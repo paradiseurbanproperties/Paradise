@@ -10,10 +10,10 @@ FASE ACTUAL
 
 RESUMEN CONFIRMADO
 - La aplicación local todavía es inmobiliaria. La reconstrucción del código no ha comenzado.
-- Rama activa: rebuild/paradise-circular en 11c5d47. Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28 en 2dc0e07.
+- Rama activa: rebuild/paradise-circular en 7a3f48b. Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28 en 2dc0e07.
 - La rama de respaldo contiene el estado confirmado antes de la reconstrucción, incluidos los cambios locales previos en CHANGELOG.md, PROGRESO.txt, docs/DEPLOYMENT.md, supabase/README.md y los archivos nuevos supabase/.gitignore y supabase/config.jsonc. Commit: 2dc0e07.
 - Existe una copia recuperable del árbol de trabajo en /tmp/paradise-inmobiliaria-worktree-2026-11-28.tar.gz. Excluye .env.local, .next, node_modules, .vercel, supabase/.temp y resultados generados. SHA-256: 3880c4667ea7dc1bb82a2aad75e74a2e0aebd6cbe8f01131ef205ed2fd080253.
-- El bundle /tmp/paradise-circular-2026-11-28.bundle pasa git bundle verify y contiene main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular con historial completo. SHA-256: 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Clonarlo y extraer el tar en directorios vacíos de /tmp confirmó la recuperación.
+- El bundle /tmp/paradise-circular-2026-11-28.bundle pasa git bundle verify y contiene main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular con historial completo hasta 11c5d47. SHA-256: 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Clonarlo y extraer el tar en directorios vacíos de /tmp confirmó la recuperación.
 - No se eliminaron archivos ni se hicieron cambios remotos.
 
 FASE 00 — AUDITORÍA INICIAL
@@ -42,10 +42,11 @@ Estado: VERIFICADO.
 
 FASE 02 — LIMPIEZA DEL DOMINIO LEGACY
 Estado: EN PROGRESO.
-- Objetivo actual: analizar imports, dependencias y recursos compartidos antes de retirar archivos inmobiliarios de la compilación activa.
+- Objetivo actual: retirar las rutas legacy después de clasificar dependencias y verificar las copias archivadas.
 - La limpieza de código aún no empezó; no se ha eliminado ni movido ningún archivo de las rutas activas.
 - Se copiaron a archive/real-estate los documentos anteriores, README/AGENTS/CHANGELOG/PROGRESO, supabase/README.md, las 26 migraciones y recursos visuales antiguos. La carpeta docs archivada coincide con el snapshot de respaldo.
 - El legacy también se conserva en las ramas y respaldos. Las copias archivadas se verificaron antes de retirar las originales activas.
+- Archivo de documentos/migraciones registrado en 7a3f48b. La rama original de respaldo no se modificó.
 - Next.js 16.3 local docs leídas: project structure, layouts/pages, route handlers, proxy, layouts y route groups. Root layout sigue obligatorio; route groups no forman parte de URL; Proxy es una sola convención y no sustituye autorización de servidor.
 - Clasificación: conservar Next/React/TypeScript/Tailwind, pnpm y CI; conservar y revisar utilidades de seguridad, SSR Supabase, validación Zod, URL canónica, tokens/tema y componentes UI genéricos. Remover las 13 features y rutas/API de dominio anterior, el shell navegación/footer, mapas actuales, metadata del catálogo, estilos de componentes antiguos y pruebas E2E anteriores.
 - Archivar fuera de rutas activas: documentos antiguos, 26 migraciones SQL, guía Supabase, changelog/progreso/README/AGENTS previos y recursos visuales de vivienda. Los archivos fuente quedan recuperables por rama y bundle.
