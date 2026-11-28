@@ -1,99 +1,79 @@
 PROYECTO: Paradise — Marketplace de economía circular
-FECHA DE ACTUALIZACIÓN: 2026-11-28 (America/Mexico_City)
+FECHA: 2026-11-28 (America/Mexico_City)
 
-FASE ACTUAL
-- Fase: 02 — Retiro controlado del dominio inmobiliario y limpieza.
-- Estado: EN PROGRESO.
-- Avance global verificable: 10% (Fases 00 y 01 verificadas).
-- Cálculo: 20 fases con peso equivalente; 2 fases verificadas = 10%.
-- Objetivo: mapear dependencias y separar con seguridad el código inmobiliario activo del archivo histórico.
+ESTADO GENERAL
+- Fase actual: 02 — Retiro controlado del dominio anterior; validación local verificada, cierre de commit/bundle pendiente.
+- Avance global verificable: 15% (Fases 00, 01 y 02 verificadas; 3/20 fases con igual ponderación).
+- Objetivo actual: guardar el diff Fase 02 en un commit local y regenerar el bundle con las tres ramas/ref actualizadas.
+- Rama activa: rebuild/paradise-circular. Último commit: 83c675a; cambios de Fase 02 en el árbol de trabajo.
+- Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
-RESUMEN CONFIRMADO
-- La aplicación local todavía es inmobiliaria. La reconstrucción del código no ha comenzado.
-- Rama activa: rebuild/paradise-circular en 7a3f48b. Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28 en 2dc0e07.
-- La rama de respaldo contiene el estado confirmado antes de la reconstrucción, incluidos los cambios locales previos en CHANGELOG.md, PROGRESO.txt, docs/DEPLOYMENT.md, supabase/README.md y los archivos nuevos supabase/.gitignore y supabase/config.jsonc. Commit: 2dc0e07.
-- Existe una copia recuperable del árbol de trabajo en /tmp/paradise-inmobiliaria-worktree-2026-11-28.tar.gz. Excluye .env.local, .next, node_modules, .vercel, supabase/.temp y resultados generados. SHA-256: 3880c4667ea7dc1bb82a2aad75e74a2e0aebd6cbe8f01131ef205ed2fd080253.
-- El bundle /tmp/paradise-circular-2026-11-28.bundle pasa git bundle verify y contiene main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular con historial completo hasta 11c5d47. SHA-256: 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Clonarlo y extraer el tar en directorios vacíos de /tmp confirmó la recuperación.
-- No se eliminaron archivos ni se hicieron cambios remotos.
+FASES VERIFICADAS
 
-FASE 00 — AUDITORÍA INICIAL
-Estado: VERIFICADO.
-- Repo: paradiseurbanproperties/Paradise; rama main; HEAD local y origin/main coinciden en cfefb360a36f023cdc081b16702f1eb42fd5a2ec al auditar. No se empujaron cambios.
-- Cambios locales anteriores inspeccionados y preservados; no se sobrescribieron. El cambio generado por el build en next-env.d.ts se restauró después de verificar que estaba limpio antes del build.
-- Stack: Next.js 16.3.0, React 19.3.0, TypeScript 5.9.x, Tailwind 4.3.0, Supabase JS/SSR, MapLibre, Vitest 4.1.12, Playwright, ESLint 9, pnpm 12.19.0, Node 26.13.1. Un único pnpm-lock.yaml. Versiones de Node y pnpm son compatibles con la configuración auditada de CI y Vercel.
-- Inventario local: 36 rutas de página/API generadas por el build, 13 módulos en src/features, 26 migraciones locales inmobiliarias y 10 archivos de pruebas Vitest más la suite Playwright. No existe todavía un módulo del marketplace.
-- Reutilizable tras revisión: estructura App Router, TypeScript, tokens y tema, componentes UI, layout y navegación, clientes SSR/browser de Supabase, validación Zod, utilidades de seguridad, configuración de pruebas, ESLint y workflow CI. Revisión pendiente en Fase 02/03.
-- Legacy que debe salir de la compilación activa: propiedades, agentes, CRM inmobiliario, visitas, mapas inmobiliarios, comparador y listas ligados a propiedades, suscripciones Premium y migraciones inmobiliarias. Se conservará en respaldo/archivo; aún no se eliminó nada.
-- Supabase MCP: respondió para el proyecto conectado fqrzfulabbjvcdusrvhu (PostgreSQL 17.12). Hay 26 tablas públicas con RLS, datos previos (15 propiedades, 7 perfiles) y un bucket privado property-images con 18 objetos. PostGIS 3.3.7 está habilitado. No se ejecutaron escrituras.
-- El MCP devolvió lista de migraciones vacía; además, no existe supabase_migrations.schema_migrations en ese proyecto. Por ello no es seguro asumir qué migraciones están aplicadas.
-- Asesores Supabase de solo lectura: 4 hallazgos de seguridad (incluye funciones SECURITY DEFINER con grants amplios y protección de contraseña filtrada deshabilitada), 16 FKs sin índice, 13 índices no usados y 11 pares de políticas RLS permisivas. No se corrigieron: pertenecen al proyecto inmobiliario conectado.
-- No hay herramienta MCP de creación/listado de proyectos en la conexión Supabase actual; el CLI supabase no está instalado. La creación aislada requiere un proyecto nuevo desde el Dashboard del propietario y vincular el MCP a su project_ref.
-- GitHub: no hay servidor MCP de GitHub en las herramientas disponibles. gh auth status informa tokens inválidos; git ls-remote sí permitió verificar origin/main. No hubo acceso API, push ni PR.
-- Vercel: no hay herramientas MCP de Vercel cargadas. Vercel CLI autenticado y solo lectura confirmó proyecto paradise, repo correcto, rama de producción main y deployment más reciente Ready. No se desplegó ni cambió configuración. La lista de variables muestra configuración Supabase para Preview además de Production; aislar Preview de cualquier escritura a producción antes de usarlo.
-- Ningún secreto o valor de variable local fue leído ni copiado a documentación o respaldo.
+FASE 00 — Auditoría inicial — VERIFICADO
+- Stack auditado: Next.js 16.3.0, React 19.3.0, TypeScript 5.9.x, Tailwind 4.3.0, Supabase JS/SSR, MapLibre, Zod, Vitest 4.1.12, Playwright, ESLint 9, Node 26.13.1 y pnpm 12.19.0. Hay un solo lockfile pnpm.
+- Línea base anterior: 36 rutas, 13 módulos de features y 26 migraciones locales; lint/typecheck pasan, 29 unitarias, build de 36 rutas y 6 E2E pasaron.
+- El proyecto Supabase MCP conectado es fqrzfulabbjvcdusrvhu, PostgreSQL 17.12, con datos y Storage previos. MCP reportó RLS en 26 tablas públicas, 15 propiedades, 7 perfiles y 18 objetos en el bucket privado property-images. No se hicieron escrituras.
+- list_migrations devolvió []; tampoco existe supabase_migrations.schema_migrations. No se asumió estado de migraciones.
+- Asesores remotos de solo lectura señalaron políticas/funciones e índices por revisar. No se corrigieron porque pertenecen al proyecto anterior.
+- Capacidades MCP: Supabase MCP activo pero sin gestión/creación de proyectos; Vercel MCP no cargado, Vercel CLI autenticado y de solo lectura; GitHub MCP ausente y credenciales de gh inválidas. git ls-remote confirmó origin/main.
+- Vercel CLI confirmó el proyecto paradise enlazado al repo y rama main; último deployment consultado Ready. No se cambió configuración ni se desplegó.
 
-FASE 01 — RESPALDO Y AISLAMIENTO
-Estado: VERIFICADO.
-- Archivo tar creado, checksum verificado y extracción de prueba completada.
-- Rama backup/paradise-inmobiliaria-2026-11-28 conserva el estado previo y los cambios locales en 2dc0e07.
-- Rama rebuild/paradise-circular activa y respaldada en bundle.
-- PLAN_MAESTRO.md define objetivos, dependencias, aceptación, pruebas/evidencia, riesgos y puertas para las 20 fases; commit dd0755b.
-- git bundle verify pasó; clon de prueba recuperó rebuild/paradise-circular en 11c5d47.
+FASE 01 — Respaldo y aislamiento — VERIFICADO
+- Snapshot de árbol: /tmp/paradise-inmobiliaria-worktree-2026-11-28.tar.gz. SHA-256 3880c4667ea7dc1bb82a2aad75e74a2e0aebd6cbe8f01131ef205ed2fd080253. Se excluyen .env.local y artefactos/dependencias regenerables; se probó extracción.
+- Rama backup conserva el estado local anterior y seis cambios previos en 2dc0e07. Rama de trabajo rebuild/paradise-circular.
+- PLAN_MAESTRO.md contiene objetivos, criterios, pruebas, evidencia, dependencias y riesgos para las 20 fases.
+- Bundle inicial /tmp/paradise-circular-2026-11-28.bundle pasó git bundle verify y fue clonado en un directorio de prueba. SHA-256 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Incluye refs hasta 11c5d47; regenerar tras el commit Fase 02.
 
-FASE 02 — LIMPIEZA DEL DOMINIO LEGACY
-Estado: EN PROGRESO.
-- Objetivo actual: retirar las rutas legacy después de clasificar dependencias y verificar las copias archivadas.
-- La limpieza de código aún no empezó; no se ha eliminado ni movido ningún archivo de las rutas activas.
-- Se copiaron a archive/real-estate los documentos anteriores, README/AGENTS/CHANGELOG/PROGRESO, supabase/README.md, las 26 migraciones y recursos visuales antiguos. La carpeta docs archivada coincide con el snapshot de respaldo.
-- El legacy también se conserva en las ramas y respaldos. Las copias archivadas se verificaron antes de retirar las originales activas.
-- Archivo de documentos/migraciones registrado en 7a3f48b. La rama original de respaldo no se modificó.
-- Next.js 16.3 local docs leídas: project structure, layouts/pages, route handlers, proxy, layouts y route groups. Root layout sigue obligatorio; route groups no forman parte de URL; Proxy es una sola convención y no sustituye autorización de servidor.
-- Clasificación: conservar Next/React/TypeScript/Tailwind, pnpm y CI; conservar y revisar utilidades de seguridad, SSR Supabase, validación Zod, URL canónica, tokens/tema y componentes UI genéricos. Remover las 13 features y rutas/API de dominio anterior, el shell navegación/footer, mapas actuales, metadata del catálogo, estilos de componentes antiguos y pruebas E2E anteriores.
-- Archivar fuera de rutas activas: documentos antiguos, 26 migraciones SQL, guía Supabase, changelog/progreso/README/AGENTS previos y recursos visuales de vivienda. Los archivos fuente quedan recuperables por rama y bundle.
-- Mantener MapLibre para la futura búsqueda geográfica; retirar Nodemailer y sus tipos, cuyo único uso actual es correo CRM antiguo. Actualizar el nombre del paquete y el ejemplo de entorno sin tocar .env.local.
-- Quitar el Proxy de sesión temporalmente para que este shell no contacte el Supabase antiguo mediante .env.local. Las bibliotecas Supabase quedan disponibles sin invocarse hasta el proyecto aislado y Fase 05.
+FASE 02 — Limpieza del dominio anterior — VALIDACIÓN VERIFICADA
+- Se trazaron imports/dependencias y se leyó la guía instalada de Next.js para estructura, layouts/páginas, route handlers, proxy y route groups.
+- Documentos anteriores, README/AGENTS/CHANGELOG/PROGRESO, README Supabase, 26 migraciones SQL y recursos visuales están archivados en archive/real-estate; la copia docs/migrations se comparó contra el snapshot.
+- El árbol activo se limpió de 13 features, grupos de rutas y APIs/Auth anteriores, mapa, navegación/footer, permisos, sitemap/robots, estilos y recursos visuales antiguos. No se aplicaron ni quedaron migraciones activas.
+- Se agregó el shell de Paradise Circular, favicon de hoja, tokens iniciales, README, AGENTS y los 12 documentos temáticos requeridos. La portada identifica que catálogo y operaciones aún no están disponibles.
+- package.json ahora usa paradise-circular. Se quitaron nodemailer y @types/nodemailer, cuyo único uso era correo CRM antiguo. MapLibre se mantiene para búsqueda geográfica futura. No se tocaron .env.local ni valores secretos.
+- Escaneo de términos antiguos en src, public, manifest, lockfile, .env.example y next.config no encontró coincidencias. Playwright verifica que /propiedades, /premium, /agentes y /admin devuelven 404.
+- Cambio local de archivos aún pendiente de commit Fase 02. No hubo escrituras remotas.
 
-VALIDACIÓN BASE DEL CÓDIGO INMOBILIARIO (2026-11-28)
-- pnpm lint: VERIFICADO, exit code 0.
+VALIDACIÓN DEL SHELL NUEVO (2026-11-28)
+- pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
 - pnpm typecheck: VERIFICADO, exit code 0.
-- pnpm test: VERIFICADO, 10 archivos y 29 pruebas pasaron.
-- pnpm build: VERIFICADO, Next.js 16.3.0 compiló y generó las 36 rutas. Aviso no fatal deprecando module.register().
-- pnpm test:e2e: VERIFICADO, 6/6 Playwright Chromium pasaron.
-- No se detectaron fallos preexistentes en estas comprobaciones. Este resultado solo establece una línea base del proyecto antiguo, no valida Paradise Circular.
-- La primera extracción de prueba del tar falló porque no existía la carpeta destino; se creó una carpeta vacía y la extracción terminó correctamente. No fue un fallo del archivo.
-- El diff de archivo exacto avisa de una línea en blanco final preexistente en la migración histórica 202611250023_simplify_crm_email.sql. Se conserva idéntica para no alterar evidencia legacy; validar whitespace del código activo excluyendo archive/.
+- pnpm test: VERIFICADO, 1 archivo y 3 pruebas pasaron.
+- pnpm build: VERIFICADO, Next.js 16.3.0 generó solo / y /_not-found.
+- pnpm test:e2e: VERIFICADO, 2/2 Playwright Chromium pasaron; axe no encontró violaciones WCAG seleccionadas en la portada.
 
-ARCHIVOS
-- Creados para el proyecto circular: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas.
-- Modificados para el proyecto circular: PROGRESO.txt, CHANGELOG.md.
-- Eliminados: ninguno.
-- Cambios previos incluidos en la rama de respaldo: CHANGELOG.md, PROGRESO.txt, docs/DEPLOYMENT.md, supabase/README.md, supabase/.gitignore, supabase/config.jsonc.
+ERRORES Y SOLUCIONES
+- Una ejecución inicial de typecheck/build encontró tipos generados obsoletos en .next/dev/types que referían rutas retiradas. Se comprobó que no había proceso Next activo, se eliminó solo .next regenerable y el build/typecheck limpio pasó.
+- El primer E2E de portada buscaba una frase como nodo exacto aunque era parte de un párrafo; se cambió a coincidencia parcial y la suite pasó 2/2.
+- Una corrida de lint paralela a Playwright chocó con creación/limpieza de test-results y dio ENOENT. Repetido solo, lint pasó. Evitar correr ambos en paralelo.
+- La primera extracción de tar no encontraba la carpeta destino; se creó el directorio vacío y extracción/clonado de prueba completaron correctamente.
+- git diff --check de la copia histórica notificó una línea en blanco final preexistente en 202611250023_simplify_crm_email.sql. La migración se preservó idéntica; el diff activo se valida aparte.
+- pnpm remove tuvo bloqueo de escritura del store en sandbox; tras autorización de elevación se retiraron ambos paquetes y pnpm verificó el lockfile contra políticas de supply chain.
+- Node emite aviso no fatal deprecando module.register(); build continúa pasando.
+
+ARCHIVOS Y MIGRACIONES
+- Nuevos: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas; favicon circular; shell de portada; seis nuevas guías; otras modificaciones reemplazan documentos antiguos por las versiones circulares.
+- Modificados: AGENTS.md, README.md, CHANGELOG.md, PROGRESO.txt, package.json, pnpm-lock.yaml, .env.example, next.config.ts, layout/globals/tokens, E2E, utilidades SSR y supabase/README.md.
+- Retirados del árbol activo: 13 módulos feature, rutas y APIs antiguas, componentes acoplados, 26 migraciones y recursos de vivienda. Las migraciones/documentos se conservan en archivo y rama de respaldo.
 - Migraciones nuevas o aplicadas: ninguna.
 
-RIESGOS Y BLOQUEOS
-- El Supabase conectado contiene datos y objetos del producto inmobiliario. No usarlo para semillas, pruebas o nuevas migraciones del marketplace.
-- No se pudo crear un proyecto Supabase nuevo con las capacidades MCP disponibles. El propietario debe crearlo en Supabase Dashboard, elegir organización/región/plan, definir contraseña segura y proporcionar el project_ref para reconfigurar el MCP. No tocar el proyecto viejo.
-- Las variables Supabase de Vercel Preview requieren separación antes de que una preview pueda escribir datos.
-- Sin GitHub MCP ni credenciales gh válidas, no hay acceso API. GitHub no recibirá pushes; el usuario ya exige autorización explícita antes de push.
-- El proyecto Vercel existente apunta a main. Ningún cambio de producción ni reemplazo del sitio está autorizado por la estrategia actual.
-- La revisión legal de privacidad/INE, los pagos reales y la activación de nuevas herramientas con costo permanecen fuera de alcance hasta autorización específica.
-
-CAMBIOS REMOTOS
-- Supabase: ninguno.
-- GitHub: ninguno.
-- Vercel: ninguno.
-- Deployments: ninguno iniciado.
+MCP, CAMBIOS REMOTOS Y RIESGOS
+- Supabase: ningún cambio remoto. El proyecto conectado tiene datos anteriores y no se debe usar para pruebas, seeds ni migraciones nuevas.
+- Bloqueo de proyecto aislado: la conexión actual no expone creación/listado de proyectos y el CLI supabase no está instalado. El propietario debe abrir Supabase Dashboard → New project, elegir organización, región y plan, configurar contraseña segura y compartir solo el project_ref para volver a vincular el MCP. Mantener el proyecto conectado antiguo intacto.
+- GitHub: sin push/PR; MCP no disponible y gh sin credenciales válidas.
+- Vercel: sin deploy ni configuración cambiada. El proyecto actual sigue conectado a main; variables Supabase existen también en Preview y deben separarse antes de habilitar escrituras.
+- No se han usado identificaciones reales, pagos reales ni datos de usuario en la reconstrucción.
+- .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Retirar rutas/features inmobiliarias, APIs antiguas, logo e imágenes de vivienda, shell y estilos antiguos; mantener solo infraestructura genérica clasificada como reutilizable.
-2. Renovar app mínima, configuración, pruebas E2E, README, AGENTS.md, Supabase README y documentación activa requerida; revisar sin referencias legacy activas.
-3. Ejecutar lint, typecheck, unitarias, build y E2E; documentar resultados y errores antes del commit de Fase 02.
+1. Revisar diff y status, guardar los cambios verificados de Fase 02 en un commit local descriptivo.
+2. Crear/verificar bundle actualizado que incluya main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular; no subirlo.
+3. Cerrar Fase 02 y empezar Fase 03 con arquitectura modular, sistema de diseño completo y layouts. No implementar funciones sin backend verificado.
 
-AUTORIZACIÓN REQUERIDA EN FASES FUTURAS
-- Ninguna para tareas locales reversibles dentro de rebuild/paradise-circular.
-- Solicitar proyecto Supabase nuevo al propietario si el Dashboard requiere seleccionar plan con costo; nunca reciclar el project_ref viejo.
-- Autorización explícita específica antes de usar documentos de identidad reales, activar pagos reales, modificar datos/configuración de producción, sustituir el deployment de producción o hacer push.
+AUTORIZACIÓN REQUERIDA
+- Ninguna para tareas locales reversibles en la rama rebuild.
+- Solicitar intervención del propietario si crear el proyecto Supabase nuevo requiere una selección de plan con costo.
+- Autorización explícita específica antes de documentos reales de identidad, pagos reales, cambios remotos/producción, reemplazar el deployment existente o hacer push.
 
 COMMIT CORRESPONDIENTE
-- Respaldo del estado previo: 2dc0e07 en backup/paradise-inmobiliaria-2026-11-28.
-- Plan Fase 00/01: dd0755b; registro de auditoría: 11c5d47. Respaldo del estado anterior: 2dc0e07.
+- Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
+- Commit Fase 02: pendiente.

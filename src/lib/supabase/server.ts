@@ -18,7 +18,7 @@ export async function createSupabaseServerClient() {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Las Server Components no pueden escribir cookies; src/proxy.ts mantiene la sesión.
+          // Las Server Components no pueden escribir cookies; el manejo SSR se habilitará con Auth.
         }
       },
     },

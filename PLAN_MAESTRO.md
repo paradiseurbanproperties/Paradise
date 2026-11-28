@@ -53,11 +53,11 @@
 
 - **Objetivo:** quitar el producto antiguo de la compilación activa sin borrar su archivo histórico.
 - **Dependencias:** Fase 01 VERIFICADA.
-- **Tareas:** documentación y 26 migraciones legacy ya copiadas y comparadas en archive/real-estate; retirar las copias activas tras validar; mapear imports, scripts, rutas, metadata, emails, imágenes y tests; retirar módulos y recursos inmobiliarios; actualizar package metadata, README y AGENTS.md.
+- **Tareas:** documentación y 26 migraciones legacy copiadas y comparadas en archive/real-estate; inventario de imports completado; rutas/features/APIs/assets anteriores retirados del árbol activo; README, AGENTS, docs, shell, E2E y package metadata renovados.
 - **Criterios de aceptación:** no quedan páginas, APIs, textos de marca ni referencias inmobiliarias activas; no hay imports rotos; legacy se recupera desde rama/archivo; lockfile no cambia salvo razón documentada.
 - **Pruebas/evidencia:** rg de términos y rutas legacy; lint, typecheck, tests y build; diff revisado por archivos eliminados.
 - **Riesgos:** borrar módulos compartidos que sí sirven; migraciones antiguas aplicadas en otro proyecto no deben reescribirse ni reutilizarse.
-- **Estado:** EN PROGRESO. Inventario y archivo histórico verificados; limpieza de código y reemplazo de documentación activa pendientes.
+- **Estado:** VERIFICADO el 2026-11-28. Lint, typecheck, 3 unitarias, build de 2 rutas, 2 E2E (incluye axe) y búsqueda en árbol activo pasan. Commit local y bundle actualizado pendientes.
 
 ### FASE 03 — Arquitectura modular, diseño y layouts
 

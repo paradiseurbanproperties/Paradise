@@ -1,75 +1,77 @@
 :root {
-  --color-brand-background: #F5F5F3;
-  --color-brand-primary: #17191C;
-  --color-brand-secondary: #5F646B;
-  --color-brand-accent: #176B5B;
-  --color-brand-blue: #42647A;
-  --color-brand-clay: #A94C35;
-  --color-brand-sand: #E8C99A;
-
-  --color-success: #236B45;
-  --color-warning: #79520B;
-  --color-danger: #A12727;
-
-  --font-body: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-  --font-display: "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --motion-standard: 180ms cubic-bezier(.2,.7,.2,1);
-  --motion-gentle: 360ms cubic-bezier(.2,.7,.2,1);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.9rem;
-  --radius-lg: 1.5rem;
-  --radius-pill: 999px;
-  --shadow-soft: 0 16px 42px rgb(22 26 30 / 8%);
-}
-
-:root,
-:root[data-theme="light"] {
   color-scheme: light;
-  --color-background: var(--color-brand-background);
-  --color-surface: #FFFFFF;
-  --color-surface-soft: #ECEDEB;
-  --color-surface-raised: #FFFFFF;
-  --color-primary: var(--color-brand-primary);
-  --color-primary-foreground: var(--color-brand-primary);
-  --color-on-primary: #FFFFFF;
-  --color-secondary: var(--color-brand-secondary);
-  --color-accent: var(--color-brand-accent);
-  --color-on-accent: #FFFFFF;
-  --color-blue: var(--color-brand-blue);
-  --color-clay: var(--color-brand-clay);
-  --color-sand: var(--color-brand-sand);
-  --color-text: #191B1F;
-  --color-muted: #555B62;
-  --color-border: #D5D7D8;
-  --color-focus: #315E85;
-  --color-premium: #806018;
-  --color-premium-glow: #D8BD76;
-  --color-overlay: rgb(17 19 21 / 52%);
+  --background: #f3f0e5;
+  --foreground: #343a35;
+  --primary: #234b37;
+  --primary-foreground: #ffffff;
+  --secondary: #78a886;
+  --secondary-foreground: #173522;
+  --muted: #dce8d9;
+  --muted-foreground: #46574a;
+  --accent: #c49a6c;
+  --border: #c8d0c5;
+  --card: #fffdf7;
+  --input: #ffffff;
+  --ring: #234b37;
+  --destructive: #a53932;
+  --success: #28633d;
+  --warning: #79520b;
+  --chart-1: #234b37;
+  --chart-2: #78a886;
+  --chart-3: #c49a6c;
+  --chart-4: #526c87;
+  --chart-5: #9a6948;
+  --font-body: "Segoe UI", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-background: #111315;
-  --color-surface: #1A1D20;
-  --color-surface-soft: #24282C;
-  --color-surface-raised: #2C3136;
-  --color-primary: #F1F2F3;
-  --color-primary-foreground: #F1F2F3;
-  --color-on-primary: #151719;
-  --color-secondary: #9AA0A6;
-  --color-blue: #A6BDD2;
-  --color-accent: #83D8BB;
-  --color-on-accent: #10211C;
-  --color-clay: #F0A184;
-  --color-sand: #E8C99A;
-  --color-text: #F4F5F6;
-  --color-muted: #C2C6CA;
-  --color-border: #484D52;
-  --color-focus: #B6D9F4;
-  --color-success: #7FCF9B;
-  --color-warning: #F1CA78;
-  --color-danger: #F0A0A0;
-  --color-premium: #DFC47A;
-  --color-premium-glow: #F4E2AA;
-  --color-overlay: rgb(0 0 0 / 72%);
+  --background: #1b241f;
+  --foreground: #f3f0e5;
+  --primary: #8ec19a;
+  --primary-foreground: #16221a;
+  --secondary: #426a4c;
+  --secondary-foreground: #f3f0e5;
+  --muted: #28382e;
+  --muted-foreground: #c8d7cb;
+  --accent: #d4ad80;
+  --border: #45564a;
+  --card: #24312a;
+  --input: #202c24;
+  --ring: #a6d3ae;
+  --destructive: #f0a09a;
+  --success: #9bd6a7;
+  --warning: #f1ca78;
+  --chart-1: #8ec19a;
+  --chart-2: #d4ad80;
+  --chart-3: #a6bdd2;
+  --chart-4: #c1a2cf;
+  --chart-5: #f0a184;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
 }

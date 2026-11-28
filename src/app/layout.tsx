@@ -1,59 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { THEME_STORAGE_KEY } from "@/constants/theme";
-import { ComparisonProvider } from "@/features/comparison/components/comparison-provider";
-import { SiteMotionProvider } from "@/components/motion/site-motion-provider";
-import { getPublicSiteSettings } from "@/features/site-settings/repositories/site-settings-repository";
-import { getSiteOrigin } from "@/lib/seo/site-url";
 import "./globals.css";
 import "@/styles/tokens.css";
 
-const themeBootstrapScript = `(() => {
-  const storageKey = ${JSON.stringify(THEME_STORAGE_KEY)};
-  let theme = "light";
-  try {
-    const savedTheme = window.localStorage.getItem(storageKey);
-    theme = savedTheme === "light" || savedTheme === "dark"
-      ? savedTheme
-      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  } catch {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  document.documentElement.dataset.theme = theme;
-})();`;
+const themeBootstrapScript =
+  "(()=>{const key='paradise-theme';let theme='light';try{const saved=localStorage.getItem(key);theme=saved==='light'||saved==='dark'?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=theme})()";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getPublicSiteSettings();
-  const title = `${settings.siteName} | Propiedades inmobiliarias`;
-  const description = settings.seoDescription || `Explora propiedades publicadas en ${settings.siteName}.`;
-  return {
-  metadataBase: getSiteOrigin(),
-  icons: {
-    icon: "/icons/paradise.png",
-    apple: "/icons/paradise.png",
-  },
+export const metadata: Metadata = {
   title: {
-    default: title,
-    template: `%s | ${settings.siteName}`,
+    default: "Paradise | Economía circular",
+    template: "%s | Paradise",
   },
-  applicationName: settings.siteName,
-  description,
+  applicationName: "Paradise",
+  description: "Dale una segunda vida. Construye un mejor planeta.",
+  alternates: { canonical: "/" },
+  icons: { icon: "/icons/favicon.svg" },
   openGraph: {
     type: "website",
     locale: "es_MX",
-    siteName: settings.siteName,
-    title,
-    description,
-    images: [{ url: "/icons/paradise.png", width: 435, height: 458, alt: "Logo de Paradise Bienes Raíces" }],
+    siteName: "Paradise",
+    title: "Paradise | Economía circular",
+    description: "Dale una segunda vida. Construye un mejor planeta.",
   },
   twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: ["/icons/paradise.png"],
+    card: "summary",
+    title: "Paradise | Economía circular",
+    description: "Dale una segunda vida. Construye un mejor planeta.",
   },
-  };
-}
+};
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -73,11 +47,7 @@ export default function RootLayout({
           id="paradise-theme-bootstrap"
         />
       </head>
-      <body>
-        <SiteMotionProvider>
-          <ComparisonProvider>{children}</ComparisonProvider>
-        </SiteMotionProvider>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
