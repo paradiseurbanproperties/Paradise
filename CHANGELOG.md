@@ -13,4 +13,5 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Fase 02 quedó registrada en el commit local `d4df80b`; el bundle recuperable actualizado se verificó con las ramas main, backup y rebuild. No hubo push ni cambios remotos.
 - Inicio de Fase 03: inventario del scaffold visual retenido; no se añadieron rutas de comercio ni se realizaron cambios remotos.
 - Fase 03 verificada: layouts base por route group, tokens semánticos, selector claro/oscuro/sistema, navegación y portada informativas, estados de error. Lint/typecheck, 5 unitarias, build y 3 E2E pasan; axe no reportó violaciones WCAG seleccionadas en ambos temas. No hay catálogo ni operaciones activas.
+- Implementación de Fase 03 guardada en el commit local `e066df1`; no se ha subido a GitHub.
 - Inicio de Fase 04: preparación del modelo PostgreSQL circular en local. El ref Supabase anterior permanece intacto; no se aplicarán migraciones hasta que exista un proyecto aislado.

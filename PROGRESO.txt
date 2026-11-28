@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
 - Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
 - Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
-- Rama activa: rebuild/paradise-circular. Fase 03 validada en el árbol de trabajo; registro/commit pendiente.
+- Rama activa: rebuild/paradise-circular. Fase 03 funcional: commit e066df1; registro de continuidad pendiente.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -97,4 +97,4 @@ COMMIT CORRESPONDIENTE
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.
 - Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; checksum registrado en la evidencia de entrega.
-- Commit Fase 03: pendiente de revisión/commit local.
+- Commit Fase 03: e066df1 (shell y sistema de diseño), local.
