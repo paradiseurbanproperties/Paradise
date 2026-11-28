@@ -109,4 +109,5 @@ COMMIT CORRESPONDIENTE
 - Diseño de Fase 04: 3d3a9d3, documentación local sin DDL.
 - Registro del checkpoint de diseño: b03a357.
 - Bundle checkpoint Fase 04 diseño: /tmp/paradise-circular-phase04-design-2026-11-28.bundle; historial completo, refs main, backup y rebuild.
+- Borrador fundacional local (SQL + documentación): 5795ec4; sin ejecutar, probar o aplicar remotamente.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
