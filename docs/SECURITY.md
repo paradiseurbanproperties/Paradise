@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase 02 todavía no implementa autenticación comercial, roles, RLS de marketplace ni documentos de identidad. Las políticas del proyecto Supabase anterior no son evidencia de seguridad para esta aplicación.
+Fase 04 prepara el diseño de datos, pero no ha implementado autenticación comercial, roles, RLS de marketplace ni documentos de identidad. Las políticas del proyecto Supabase anterior no son evidencia de seguridad para esta aplicación y no se modificarán.
 
 ## Controles requeridos
 

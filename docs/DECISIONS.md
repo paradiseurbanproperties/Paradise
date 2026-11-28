@@ -15,3 +15,11 @@
 - El tema guarda una preferencia (`system`, `light` o `dark`) separada del tema resuelto (`light` o `dark`). Un script pequeño en el `<head>` aplica el tema antes del primer render; si se elige `system`, cambios de `prefers-color-scheme` se reflejan en la página.
 - Los colores de interfaz se centralizan como tokens CSS semánticos. Los estilos globales usan esos tokens, mientras que los colores de la paleta se mantienen en `src/styles/tokens.css`.
 - La portada comunica alcance y estado. No incluye CTA que prometa catálogo, registro o transacciones antes de implementar esas funciones.
+
+## 2026-11-28 — Base de datos circular
+
+- El diseño usa migraciones imperativas timestamped con Supabase CLI: la carpeta activa parte vacía, y los cambios deben quedar versionados y revisables.
+- No habrá cambios de esquema al ref Supabase anterior. Las pruebas se ejecutarán en una pila local o en un proyecto remoto nuevo y aislado.
+- `profiles` contendrá solo campos públicos; correo y preferencias privadas se separan. La asignación de `admin` requiere un bootstrap fuera del cliente y auditoría; no se confía en `raw_user_meta_data`.
+- `listing-images` será privado inicialmente, con URLs firmadas cortas para publicaciones visibles; no se expondrán objetos de publicaciones rechazadas por hacer público el bucket.
+- El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.

@@ -16,3 +16,5 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Implementación de Fase 03 guardada en el commit local `e066df1`; no se ha subido a GitHub.
 - Bundle de recuperación con el shell de Fase 03 verificado: `/tmp/paradise-circular-phase03-2026-11-28.bundle`.
 - Inicio de Fase 04: preparación del modelo PostgreSQL circular en local. El ref Supabase anterior permanece intacto; no se aplicarán migraciones hasta que exista un proyecto aislado.
+- El ER inicial y las reglas de tipos, índices, RLS, pagos y Storage quedaron documentados; todavía no existen migraciones activas ni SQL validado.
+- El id local de Supabase se renombró a `paradise-circular`; no se vinculó ni modificó el proyecto remoto.

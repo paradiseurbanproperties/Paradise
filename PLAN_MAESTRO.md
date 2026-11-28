@@ -77,7 +77,7 @@
 - **Criterios de aceptación:** reset local reconstruye el esquema; todas las tablas expuestas tienen RLS/policies justificadas; SECURITY DEFINER tiene search_path fijo y grants mínimos; objetos de identidad privados; ninguna migración apunta al proyecto antiguo.
 - **Pruebas/evidencia:** pruebas SQL/RLS por rol, concurrencia y constraints; diff del esquema; generación de tipos y advisory review.
 - **Riesgos:** credenciales cruzadas entre ambientes, policies excesivas, datos reales en seeds o pérdida de historial.
-- **Estado:** EN PROGRESO desde 2026-11-28. Solo preparación local; proyecto Supabase aislado pendiente del propietario. No aplicar en el ref previo.
+- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage documentadas; CLI 3.4.0 consultada, pero no hay Docker/psql ni proyecto aislado. Sin SQL ejecutado ni cambios remotos; no aplicar en el ref previo.
 
 ### FASE 05 — Autenticación, CAPTCHA y perfiles
 

@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
 - Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
 - Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
-- Rama activa: rebuild/paradise-circular. Fase 03 funcional: commit e066df1; registro de continuidad pendiente.
+- Rama activa: rebuild/paradise-circular. Checkpoint Fase 03: d0dfc16; documentación de diseño Fase 04 en el árbol de trabajo, sin SQL.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -47,10 +47,14 @@ FASE 03 — Arquitectura modular, sistema de diseño y layouts — VERIFICADO
 
 FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
 - Objetivo: diseñar el modelo circular normalizado, controles RLS y políticas Storage para un Supabase aislado.
-- En ejecución: preparar guía técnica e identificar el proyecto objetivo; el ref MCP conectado todavía es del producto anterior.
-- Pendiente: crear proyecto aislado, diseñar y revisar migraciones/tests SQL, aplicar solo en el entorno nuevo, generar tipos y verificar políticas/buckets.
-- Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Requiere que el propietario cree uno desde Supabase Dashboard y comparta su `project_ref` para vincularlo.
-- Siguiente acción exacta: leer Supabase y Postgres Best Practices; diseñar la migración inicial local sin aplicarla remotamente; pedir el proyecto aislado antes de ejecutar migraciones.
+- Completado: leídas las skills Supabase y Postgres Best Practices; revisado changelog Supabase actual y documentación oficial sobre migraciones locales, RLS y Storage. Se consultó la CLI oficial 3.4.0 por `pnpm dlx` y su ayuda confirmó el subcomando de migración local.
+- Diseño redactado: ER y cardinalidades, perfiles públicos separados de privados, verificación, publicaciones, mensajes, ofertas, transacciones, pagos, comisiones, reseñas e impacto; propone FKs indexadas, checks, RLS explícito y buckets privados iniciales.
+- En ejecución: convertir el diseño en esquema/tareas migrables y alinear config local; `supabase/config.jsonc` ya identifica el workspace como `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
+- Pendiente: crear proyecto aislado; disponer de Docker-compatible/psql para pruebas locales; generar migración desde CLI; ejecutar pruebas SQL/RLS; aplicar únicamente al proyecto nuevo; generar tipos y verificar Storage.
+- Herramientas verificadas: `supabase 3.4.0` temporal con `pnpm dlx`; `supabase`, `docker`, `podman` y `psql` no existen en PATH. No se añadió dependencia ni se inició una pila local.
+- Cambios: docs/DATABASE.md, docs/SECURITY.md, docs/DECISIONS.md, supabase/README.md y `supabase/config.jsonc`; sin SQL ni tablas implementadas todavía. Cambio remoto: ninguno.
+- Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Se pidió al propietario crear uno desde Supabase Dashboard y compartir solo `project_ref`.
+- Siguiente acción exacta: completar las decisiones de esquema desde el ER, identificar cómo validar sin Docker y esperar `project_ref` antes de aplicar cambios a cualquier Supabase remoto.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -79,13 +83,14 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - Bloqueo de proyecto aislado: la conexión actual no expone creación/listado de proyectos y el CLI supabase no está instalado. El propietario debe abrir Supabase Dashboard → New project, elegir organización, región y plan, configurar contraseña segura y compartir solo el project_ref para volver a vincular el MCP. Mantener el proyecto conectado antiguo intacto.
 - GitHub: sin push/PR; MCP no disponible y gh sin credenciales válidas.
 - Vercel: sin deploy ni configuración cambiada. El proyecto actual sigue conectado a main; variables Supabase existen también en Preview y deben separarse antes de habilitar escrituras.
+- Plugins GitHub/Vercel: ambos conectores aparecen disponibles pero no instalados/conectados; permisos actuales heredan “Allow low-risk actions”. El cambio de permiso no se aplicó porque la conexión no está instalada. Es necesaria la conexión del propietario para usar sus herramientas MCP.
 - No se han usado identificaciones reales, pagos reales ni datos de usuario en la reconstrucción.
 - .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Leer las skills Supabase y Postgres Best Practices requeridas antes de escribir SQL.
-2. Inventariar entidades/cardenalidades de Fase 04 y redactar migraciones + pruebas SQL locales reproducibles, sin aplicar contra servicios remotos.
-3. Antes de ejecutar migraciones, pedir al propietario un proyecto Supabase aislado y su project_ref; vincular MCP y separar credenciales Preview de Production.
+1. Terminar de revisar el ER por etapas y comprobar el diff actual de Fase 04.
+2. Esperar el `project_ref` del proyecto nuevo y que GitHub/Vercel queden conectados; verificar identidad del proyecto y versión Postgres antes de operar.
+3. Instalar un runtime Docker-compatible o completar la vinculación segura; entonces generar migración por CLI y ejecutar pruebas SQL/RLS sin usar fqrzfulabbjvcdusrvhu.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -98,4 +103,5 @@ COMMIT CORRESPONDIENTE
 - Cierre documental Fase 02: e92ca67.
 - Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; checksum registrado en la evidencia de entrega.
 - Commit Fase 03: e066df1 (shell y sistema de diseño), local.
+- Registro/plan del checkpoint Fase 03: b33329b y d0dfc16.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
