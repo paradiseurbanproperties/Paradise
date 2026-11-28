@@ -67,7 +67,7 @@
 - **Criterios de aceptación:** colores de interfaz consumen tokens; navegación accesible y adaptable; no hay imágenes inmobiliarias ni acciones decorativas; arquitectura y decisiones quedan documentadas.
 - **Pruebas/evidencia:** lint, typecheck, pruebas de componentes y Playwright de rutas/layouts; axe y teclado iniciales.
 - **Riesgos:** incluir lógica de negocio en páginas o duplicar componentes; usar recursos sin licencia conocida.
-- **Estado:** PENDIENTE.
+- **Estado:** VERIFICADO el 2026-11-28. Lint, typecheck, 5 pruebas unitarias, build y 3 E2E; axe sin violaciones seleccionadas en temas claro/oscuro, keyboard skip y viewport móvil sin overflow. Los route groups auth/cuenta/admin aún no exponen páginas.
 
 ### FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage
 
@@ -77,7 +77,7 @@
 - **Criterios de aceptación:** reset local reconstruye el esquema; todas las tablas expuestas tienen RLS/policies justificadas; SECURITY DEFINER tiene search_path fijo y grants mínimos; objetos de identidad privados; ninguna migración apunta al proyecto antiguo.
 - **Pruebas/evidencia:** pruebas SQL/RLS por rol, concurrencia y constraints; diff del esquema; generación de tipos y advisory review.
 - **Riesgos:** credenciales cruzadas entre ambientes, policies excesivas, datos reales en seeds o pérdida de historial.
-- **Estado:** PENDIENTE. Bloqueada hasta proyecto aislado.
+- **Estado:** EN PROGRESO desde 2026-11-28. Solo preparación local; proyecto Supabase aislado pendiente del propietario. No aplicar en el ref previo.
 
 ### FASE 05 — Autenticación, CAPTCHA y perfiles
 

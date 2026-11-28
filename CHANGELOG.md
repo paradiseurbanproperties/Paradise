@@ -11,3 +11,6 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Se añadió el shell de Paradise Circular, identidad inicial, tokens, documentación del producto y pruebas E2E de la portada. Se actualizó el nombre del paquete y se retiró Nodemailer, usado únicamente por el correo anterior.
 - Validación Fase 02: lint, typecheck, 3 unitarias, build de dos rutas y 2 E2E pasan; axe no encontró violaciones seleccionadas en portada. Las rutas retiradas responden 404. No hay esquema nuevo ni funciones comerciales disponibles.
 - Fase 02 quedó registrada en el commit local `d4df80b`; el bundle recuperable actualizado se verificó con las ramas main, backup y rebuild. No hubo push ni cambios remotos.
+- Inicio de Fase 03: inventario del scaffold visual retenido; no se añadieron rutas de comercio ni se realizaron cambios remotos.
+- Fase 03 verificada: layouts base por route group, tokens semánticos, selector claro/oscuro/sistema, navegación y portada informativas, estados de error. Lint/typecheck, 5 unitarias, build y 3 E2E pasan; axe no reportó violaciones WCAG seleccionadas en ambos temas. No hay catálogo ni operaciones activas.
+- Inicio de Fase 04: preparación del modelo PostgreSQL circular en local. El ref Supabase anterior permanece intacto; no se aplicarán migraciones hasta que exista un proyecto aislado.

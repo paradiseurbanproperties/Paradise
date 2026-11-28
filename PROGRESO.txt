@@ -2,10 +2,10 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 03 — Arquitectura modular, sistema de diseño y layouts.
-- Avance global verificable: 15% (Fases 00, 01 y 02 verificadas; 3/20 fases con igual ponderación).
-- Objetivo actual: definir módulos, tokens y layouts circulares; mantener páginas sin acciones simuladas mientras el entorno Supabase aislado no exista.
-- Rama activa: rebuild/paradise-circular. Commit funcional de Fase 02: d4df80b; árbol de trabajo limpio al cierre de este registro.
+- Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
+- Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
+- Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
+- Rama activa: rebuild/paradise-circular. Fase 03 validada en el árbol de trabajo; registro/commit pendiente.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -35,7 +35,24 @@ FASE 02 — Limpieza del dominio anterior — VERIFICADO
 - Escaneo de términos antiguos en src, public, manifest, lockfile, .env.example y next.config no encontró coincidencias. Playwright verifica que /propiedades, /premium, /agentes y /admin devuelven 404.
 - Commit local d4df80b. No hubo escrituras remotas.
 
-VALIDACIÓN DEL SHELL NUEVO (2026-11-28)
+FASE 03 — Arquitectura modular, sistema de diseño y layouts — VERIFICADO
+- Tokens centralizados: fondo, texto, primaria/secundaria, muted, accent, tarjeta, input, ring, destructive/success/warning y cinco colores de gráficas; paleta en un solo archivo CSS.
+- Preferencia de tema system/light/dark persistida; el modo sistema sigue cambios de `prefers-color-scheme`. Layouts base por route group público/auth/cuenta/admin; los tres últimos no tienen páginas ni rutas publicadas todavía.
+- Portada informativa, marca SVG de hoja, navegación a secciones existentes, skip link, 404/error, reduced-motion y maquetación responsive. Sin catálogo, auth ni transacciones simuladas.
+- Archivos: README, docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/TESTING.md, CHANGELOG.md, PLAN_MAESTRO.md, PROGRESO.txt, route groups, componentes layout/navigation, tokens, tema, errores y e2e/public-site.spec.ts.
+- Migraciones/MCP/remoto: ninguno. No se hicieron escrituras externas.
+- Validación final 2026-11-28: `pnpm lint` y `pnpm typecheck` exit 0; `pnpm test` 2 archivos/5 pruebas; `pnpm build` exit 0 con `/` y `/_not-found`; `pnpm test:e2e` 3/3 Chromium. axe-core sin violaciones WCAG seleccionadas en tema claro/oscuro; prueba de preferencia sistema, teclado, viewport móvil 375 px sin overflow y 404 legacy.
+- Errores corregidos: selector Playwright ambiguo (limitado a `.hero__description`); E2E se reejecutó después del build final porque usa `next start`. Node mantiene un aviso no fatal de `module.register()`.
+- Limitaciones: axe automatizado no sustituye lector de pantalla/dispositivo físico; layouts auth/cuenta/admin se compilan, pero no se ejercitan mediante páginas inexistentes.
+
+FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
+- Objetivo: diseñar el modelo circular normalizado, controles RLS y políticas Storage para un Supabase aislado.
+- En ejecución: preparar guía técnica e identificar el proyecto objetivo; el ref MCP conectado todavía es del producto anterior.
+- Pendiente: crear proyecto aislado, diseñar y revisar migraciones/tests SQL, aplicar solo en el entorno nuevo, generar tipos y verificar políticas/buckets.
+- Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Requiere que el propietario cree uno desde Supabase Dashboard y comparta su `project_ref` para vincularlo.
+- Siguiente acción exacta: leer Supabase y Postgres Best Practices; diseñar la migración inicial local sin aplicarla remotamente; pedir el proyecto aislado antes de ejecutar migraciones.
+
+VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
 - pnpm typecheck: VERIFICADO, exit code 0.
 - pnpm test: VERIFICADO, 1 archivo y 3 pruebas pasaron.
@@ -66,9 +83,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Iniciar Fase 03: inspeccionar scaffold retenido y definir estructura modular, tokens semánticos, temas y layouts según Next.js 16 local.
-2. Implementar fundamentos de interfaz accesibles/responsive y documentar decisiones; no incluir interacciones comerciales sin backend.
-3. Antes de Fase 04, solicitar que el propietario cree un proyecto Supabase aislado y comparta el project_ref para vincular MCP/entorno de Preview.
+1. Leer las skills Supabase y Postgres Best Practices requeridas antes de escribir SQL.
+2. Inventariar entidades/cardenalidades de Fase 04 y redactar migraciones + pruebas SQL locales reproducibles, sin aplicar contra servicios remotos.
+3. Antes de ejecutar migraciones, pedir al propietario un proyecto Supabase aislado y su project_ref; vincular MCP y separar credenciales Preview de Production.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -80,3 +97,4 @@ COMMIT CORRESPONDIENTE
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.
 - Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; checksum registrado en la evidencia de entrega.
+- Commit Fase 03: pendiente de revisión/commit local.

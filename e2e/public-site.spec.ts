@@ -10,14 +10,28 @@ type AxeApi = {
   }>;
 };
 
-test("la portada presenta Paradise Circular y cumple axe WCAG seleccionada", async ({ page }) => {
+test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-MX");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dale una segunda vida.");
-  await expect(page.getByText(/Construye un mejor planeta\./)).toBeVisible();
+  await expect(page.locator(".hero__description")).toContainText("Construye un mejor planeta.");
+  await expect(page.getByText("El catálogo y las operaciones aún no están disponibles.")).toBeVisible();
+
+  const theme = page.getByLabel("Preferencia de apariencia");
+  await expect(theme).toHaveValue("system");
+  await theme.selectOption("light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await theme.selectOption("system");
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await page.evaluate(() => window.matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
   await page.addScriptTag({ content: axe.source });
-  const violations = await page.evaluate(async () => {
+  const audit = async () => page.evaluate(async () => {
     const axeApi = (window as Window & { axe?: AxeApi }).axe;
     if (!axeApi) throw new Error("axe-core no se cargó en la portada");
     const results = await axeApi.run(document, {
@@ -25,7 +39,27 @@ test("la portada presenta Paradise Circular y cumple axe WCAG seleccionada", asy
     });
     return results.violations;
   });
-  expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
+  const lightViolations = await audit();
+  expect(lightViolations, JSON.stringify(lightViolations, null, 2)).toEqual([]);
+
+  await theme.selectOption("dark");
+  const darkViolations = await audit();
+  expect(darkViolations, JSON.stringify(darkViolations, null, 2)).toEqual([]);
+});
+
+test("la portada permite saltar al contenido y cabe en viewport móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await page.locator(".skip-link").focus();
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#contenido$/);
+  await expect(page.getByRole("navigation", { name: "Navegación principal" })).toBeVisible();
+  const widths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
 
 test("las rutas anteriores no se publican en el scaffold circular", async ({ page }) => {

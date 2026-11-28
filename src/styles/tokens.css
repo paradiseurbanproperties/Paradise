@@ -9,11 +9,14 @@
   --muted: #dce8d9;
   --muted-foreground: #46574a;
   --accent: #c49a6c;
+  --accent-foreground: #342313;
   --border: #c8d0c5;
   --card: #fffdf7;
+  --card-foreground: #343a35;
   --input: #ffffff;
   --ring: #234b37;
-  --destructive: #a53932;
+  --destructive: #9f312a;
+  --destructive-foreground: #ffffff;
   --success: #28633d;
   --warning: #79520b;
   --chart-1: #234b37;
@@ -23,6 +26,9 @@
   --chart-5: #9a6948;
   --font-body: "Segoe UI", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
+  --content-width: 76rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
 }
 
 :root[data-theme="dark"] {
@@ -36,11 +42,14 @@
   --muted: #28382e;
   --muted-foreground: #c8d7cb;
   --accent: #d4ad80;
+  --accent-foreground: #2c2115;
   --border: #45564a;
   --card: #24312a;
+  --card-foreground: #f3f0e5;
   --input: #202c24;
   --ring: #a6d3ae;
   --destructive: #f0a09a;
+  --destructive-foreground: #301716;
   --success: #9bd6a7;
   --warning: #f1ca78;
   --chart-1: #8ec19a;
@@ -60,11 +69,14 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-chart-1: var(--chart-1);

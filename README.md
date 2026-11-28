@@ -6,7 +6,7 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-La reconstrucción está en Fase 02. Este repositorio contiene el armazón mínimo de la nueva experiencia y aún no ofrece catálogo, autenticación comercial ni transacciones. Consulta PROGRESO.txt para el estado verificado y PLAN_MAESTRO.md para fases, dependencias y criterios.
+La reconstrucción está preparando la Fase 04. La portada, los tokens semánticos, las preferencias de tema y los layouts base de Fase 03 están verificados. Aún no ofrece catálogo, autenticación comercial ni transacciones. Consulta PROGRESO.txt para el estado verificado y PLAN_MAESTRO.md para fases, dependencias y criterios.
 
 Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
 
