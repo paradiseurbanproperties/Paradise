@@ -73,11 +73,11 @@
 
 - **Objetivo:** crear una base de dominio segura, versionada y reconstruible.
 - **Dependencias:** Fase 03 y project_ref nuevo provisto por el propietario.
-- **Tareas:** modelar entidades necesarias y cardinalidades; diseñar migraciones desde cero, constraints, índices, triggers y funciones transaccionales; RLS; buckets y policies separadas; seeds ficticios; tipos generados desde el esquema real.
+- **Tareas:** modelar entidades necesarias y cardinalidades; diseñar migraciones desde cero, constraints, índices, triggers y funciones transaccionales; RLS; buckets y policies separadas; seeds ficticios; tipos generados desde el esquema real. La migración fundacional está en borrador local; faltan ejecución y pruebas.
 - **Criterios de aceptación:** reset local reconstruye el esquema; todas las tablas expuestas tienen RLS/policies justificadas; SECURITY DEFINER tiene search_path fijo y grants mínimos; objetos de identidad privados; ninguna migración apunta al proyecto antiguo.
 - **Pruebas/evidencia:** pruebas SQL/RLS por rol, concurrencia y constraints; diff del esquema; generación de tipos y advisory review.
 - **Riesgos:** credenciales cruzadas entre ambientes, policies excesivas, datos reales en seeds o pérdida de historial.
-- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage guardadas en commit 3d3a9d3; CLI 3.4.0 consultada, pero no hay Docker/psql ni proyecto aislado. Sin SQL ejecutado ni cambios remotos; no aplicar en el ref previo.
+- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage guardadas en 3d3a9d3; migración fundacional generada por CLI e implementada como borrador local. Sin Docker/psql no se pudo validar; no hay proyecto aislado ni cambios remotos. No aplicar en el ref previo.
 
 ### FASE 05 — Autenticación, CAPTCHA y perfiles
 

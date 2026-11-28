@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
 - Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
 - Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
-- Rama activa: rebuild/paradise-circular. Diseño Fase 04 registrado en commit local 3d3a9d3; árbol de trabajo limpio; sin SQL.
+- Rama activa: rebuild/paradise-circular. Diseño Fase 04 registrado en 3d3a9d3; migración fundacional local en borrador, sin validar ni aplicar.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -49,13 +49,14 @@ FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
 - Objetivo: diseñar el modelo circular normalizado, controles RLS y políticas Storage para un Supabase aislado.
 - Completado: leídas las skills Supabase y Postgres Best Practices; revisado changelog Supabase actual y documentación oficial sobre migraciones locales, RLS y Storage. Se consultó la CLI oficial 3.4.0 por `pnpm dlx` y su ayuda confirmó el subcomando de migración local.
 - Diseño redactado: ER y cardinalidades, perfiles públicos separados de privados, verificación, publicaciones, mensajes, ofertas, transacciones, pagos, comisiones, reseñas e impacto; propone FKs indexadas, checks, RLS explícito y buckets privados iniciales.
-- Diseño documental guardado en commit 3d3a9d3; aún no hay archivo de migración ni DDL ejecutable.
-- En ejecución: convertir el diseño en esquema/tareas migrables y alinear config local; `supabase/config.jsonc` ya identifica el workspace como `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
-- Pendiente: crear proyecto aislado; disponer de Docker-compatible/psql para pruebas locales; generar migración desde CLI; ejecutar pruebas SQL/RLS; aplicar únicamente al proyecto nuevo; generar tipos y verificar Storage.
+- Diseño documental guardado en commit 3d3a9d3. Migración `20261128214552_marketplace_foundation.sql` generada por la CLI y escrita localmente; incluye perfiles, roles, preferencias, consentimientos de solo lectura cliente, categorías base, grants, RLS y trigger `updated_at`.
+- En ejecución: el DDL recibió revisión estática y la documentación de DB, seguridad y pruebas quedó actualizada. El archivo está **IMPLEMENTADO como borrador local**, no probado ni aplicado. `git diff --cached --check` terminó con exit code 0; no equivale a validar sintaxis o RLS en PostgreSQL. `supabase/config.jsonc` identifica `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
+- Pendiente: crear proyecto aislado; disponer de runtime Docker-compatible/psql; validar sintaxis y reset desde cero; probar grants, RLS y trigger por rol; definir/validar Storage; generar tipos; aplicar solo en el nuevo proyecto si se confirma el project_ref.
 - Herramientas verificadas: `supabase 3.4.0` temporal con `pnpm dlx`; `supabase`, `docker`, `podman` y `psql` no existen en PATH. No se añadió dependencia ni se inició una pila local.
-- Cambios: docs/DATABASE.md, docs/SECURITY.md, docs/DECISIONS.md, supabase/README.md y `supabase/config.jsonc`; sin SQL ni tablas implementadas todavía. Cambio remoto: ninguno.
+- Error del bloque: la primera invocación CLI no pudo preparar `~/.cache/pnpm` por el sandbox read-only; con la autorización de acceso solicitada, la misma orden usó caché local y generó el archivo sin conexión remota.
+- Archivos de este bloque: `supabase/migrations/20261128214552_marketplace_foundation.sql`, docs/DATABASE.md, docs/SECURITY.md, supabase/README.md, PROGRESO.txt, PLAN_MAESTRO.md y CHANGELOG.md. No se cambió `supabase/config.jsonc`. Cambio remoto: ninguno.
 - Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Se pidió al propietario crear uno desde Supabase Dashboard y compartir solo `project_ref`.
-- Siguiente acción exacta: completar las decisiones de esquema desde el ER, identificar cómo validar sin Docker y esperar `project_ref` antes de aplicar cambios a cualquier Supabase remoto.
+- Siguiente acción exacta: con runtime Docker-compatible disponible, ejecutar `pnpm dlx supabase@3.4.0 start`, `pnpm dlx supabase@3.4.0 db reset` y `pnpm dlx supabase@3.4.0 test db`; corregir fallos antes de conectar el ref aislado. No usar el Supabase anterior.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.

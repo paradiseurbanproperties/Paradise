@@ -23,6 +23,13 @@ Comandos existentes:
 - pnpm build
 - pnpm test:e2e
 
+### Fase 04 — base de datos y autorización
+
+- Estado: migración fundacional escrita, sin ejecutar y sin pruebas SQL todavía. No se ha usado el MCP Supabase porque apunta al proyecto anterior.
+- Requerido en una base aislada: aplicar/resetear migraciones desde cero; comprobar RLS y grants bajo `anon`, dos usuarios `authenticated` distintos y `service_role`; verificar que perfiles no permiten INSERT/UPDATE cruzado, preferencias no son visibles entre usuarios, roles/consentimientos no se escriben desde el cliente y categorías inactivas no aparecen; probar constraints e índices de username/categoría; comprobar `updated_at` y los valores default.
+- Storage aún no está creado; probar luego acceso privado, propietario, URLs firmadas y aislamiento de documentos antes de habilitar uploads.
+- Limitación observada: no hay Docker-compatible runtime ni `psql` en PATH, por lo que esos casos siguen pendientes; no se presentan como aprobados.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

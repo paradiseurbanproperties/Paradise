@@ -2,7 +2,7 @@
 
 ## Estado
 
-El esquema del marketplace no está implementado. No hay migraciones nuevas en supabase/migrations ni cambios remotos. La conexión MCP disponible durante la auditoría apuntaba a otro proyecto y no es destino válido para este producto. Fase 04 prepara el ER y los límites de entidades; las decisiones siguen sujetas a validación con migraciones y pruebas SQL.
+La migración fundacional `20261128214552_marketplace_foundation.sql` está escrita localmente, pero aún no se ha ejecutado ni validado por PostgreSQL. No hay cambios remotos. La conexión MCP disponible durante la auditoría apunta a otro proyecto y no es destino válido para este producto.
 
 ## Diseño por fases
 
@@ -102,11 +102,19 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 
 `listing-images` y `identity-documents` serán privados inicialmente. El servidor emitirá URLs firmadas de vida corta para imágenes de publicaciones visibles; identidad solo tendrá acceso excepcional autorizado y auditado. `avatars` podrá volverse público si la política de perfil lo permite; `dispute-evidence` se añadirá cuando exista el flujo de disputas. RLS de Storage verificará propiedad y relación con el registro padre. Las filas de `listing_images` y `verification_documents` son la metadata autoritativa; los objetos binarios no se copian a PostgreSQL.
 
+### DDL fundacional en borrador
+
+La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `user_consents` y `categories`; crea checks e índices de dominio, un trigger de `updated_at`, grants por operación y RLS. Incluye las 13 categorías iniciales como catálogo de producto, no como datos de demostración. No crea roles automáticamente, no confía en metadata editable del usuario y no incluye datos privados de identidad, publicaciones, pagos o archivos. El alta de roles y el ciclo de Auth se definirán en Fase 05.
+
+Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
+
+La migración queda en estado **IMPLEMENTADO localmente, pendiente de verificación**. No se ha ejecutado en Postgres, no se han probado las policies bajo roles `anon`/`authenticated`/`service_role`, y no se han creado buckets. Validar el privilegio de ejecución del trigger, policies y grants dentro de la pila aislada antes de marcar cualquier control como verificado.
+
 ## Migraciones
 
 El proyecto usará migraciones imperativas versionadas creadas por la CLI con nombres descriptivos; el árbol `supabase/schemas/` no está configurado. Cada cambio será reproducible desde un entorno limpio y no se editarán migraciones ya aplicadas. Las 26 migraciones históricas se conservan fuera de la ruta activa en archive/real-estate/supabase/migrations y no se deben ejecutar para crear el esquema nuevo.
 
-La conexión MCP no puede crear proyectos. No hay `supabase`, Docker/Podman ni `psql` instalados en PATH; la CLI 3.4.0 se consultó temporalmente con `pnpm dlx`, pero no se pudo iniciar un stack local. Por ello, el diseño de esta fase aún no tiene migración aplicada ni validación de PostgreSQL.
+La conexión MCP no puede crear proyectos. No hay `supabase`, Docker/Podman ni `psql` instalados en PATH; la CLI 3.4.0 se ejecutó temporalmente con `pnpm dlx` para crear la migración fechada, pero no se pudo iniciar un stack local. No hay migración aplicada ni validación de PostgreSQL.
 
 ## Referencias de implementación
 

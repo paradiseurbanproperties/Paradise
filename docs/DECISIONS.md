@@ -23,3 +23,4 @@
 - `profiles` contendrá solo campos públicos; correo y preferencias privadas se separan. La asignación de `admin` requiere un bootstrap fuera del cliente y auditoría; no se confía en `raw_user_meta_data`.
 - `listing-images` será privado inicialmente, con URLs firmadas cortas para publicaciones visibles; no se expondrán objetos de publicaciones rechazadas por hacer público el bucket.
 - El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.
+- La migración fundacional no crea un trigger de Auth ni otorga al cliente escritura en `user_roles` o `user_consents`. Fase 05 implementará bootstrap controlado del rol `user` y guardado de consentimiento desde servidor después de validar la versión aceptada.

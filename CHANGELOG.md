@@ -20,3 +20,5 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - El id local de Supabase se renombró a `paradise-circular`; no se vinculó ni modificó el proyecto remoto.
 - Diseño de Fase 04 guardado localmente en `3d3a9d3`; la migración y sus pruebas quedan pendientes de un entorno PostgreSQL aislado.
 - Bundle recuperable con el diseño Fase 04 incluido: `/tmp/paradise-circular-phase04-design-2026-11-28.bundle`.
+- En curso: borrador local de migración fundacional por CLI; sin aplicar a ningún servicio.
+- Migración fundacional escrita con perfiles públicos, asignaciones de rol no editables por cliente, preferencias privadas, consentimientos append-only y 13 categorías iniciales; RLS y grants mínimos expresados en el SQL. Pendientes pruebas PostgreSQL/RLS y revisión de Storage. Sin cambios remotos.

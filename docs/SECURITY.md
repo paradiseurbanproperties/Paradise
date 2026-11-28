@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase 04 prepara el diseño de datos, pero no ha implementado autenticación comercial, roles, RLS de marketplace ni documentos de identidad. Las políticas del proyecto Supabase anterior no son evidencia de seguridad para esta aplicación y no se modificarán.
+Fase 04 tiene un borrador local de RLS y privilegios para perfiles públicos, roles confiables, preferencias, consentimientos y categorías en `supabase/migrations/20261128214552_marketplace_foundation.sql`. El SQL aún no ha sido aplicado ni probado bajo roles PostgreSQL. No hay autenticación comercial, autorización administrativa validada, buckets nuevos ni documentos de identidad implementados. Las políticas del proyecto Supabase anterior no son evidencia de seguridad para esta aplicación y no se modificarán.
 
 ## Controles requeridos
 
@@ -17,4 +17,6 @@ Fase 04 prepara el diseño de datos, pero no ha implementado autenticación come
 
 ## Verificación
 
-Cada módulo documentará sus pruebas negativas de autorización, RLS, Storage y datos privados en docs/TESTING.md. No declarar controles implementados hasta ejecutar pruebas pertinentes.
+La migración limita el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; los consentimientos son de solo lectura para el cliente y el servidor de confianza será su único escritor. `accepted_at` queda bajo el valor por defecto de PostgreSQL. El schema `private` no se expone a la API.
+
+Estos son controles expresados en el borrador SQL, no evidencia de que ya protejan una base: falta ejecutar pruebas negativas con `anon`, dos usuarios autenticados y `service_role`, además de verificar policies, grants, trigger, reinicio desde cero y Storage en un entorno aislado. Cada módulo registrará esos resultados en docs/TESTING.md. No declarar controles como verificados antes de ejecutar las pruebas.
