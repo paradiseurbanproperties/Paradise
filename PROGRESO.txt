@@ -36,7 +36,7 @@ Estado: EN PROGRESO.
 - IMPLEMENTADO: respaldo de archivos en /tmp con hash registrado.
 - IMPLEMENTADO: rama local backup/paradise-inmobiliaria-2026-11-28 con los cambios locales previos preservados en 2dc0e07.
 - IMPLEMENTADO: rama activa rebuild/paradise-circular creada desde el respaldo.
-- IMPLEMENTADO: PLAN_MAESTRO.md con objetivos, dependencias, aceptación, pruebas/evidencia, riesgos y puertas para las 20 fases.
+- IMPLEMENTADO: PLAN_MAESTRO.md con objetivos, dependencias, aceptación, pruebas/evidencia, riesgos y puertas para las 20 fases; commit dd0755b.
 - PENDIENTE: crear y verificar un git bundle final con las ramas de respaldo y reconstrucción.
 
 VALIDACIÓN BASE DEL CÓDIGO INMOBILIARIO (2026-11-28)
@@ -69,10 +69,9 @@ CAMBIOS REMOTOS
 - Deployments: ninguno iniciado.
 
 SIGUIENTE TAREA EXACTA
-1. Registrar PLAN_MAESTRO.md y PROGRESO.txt en un commit local de Fase 00/01.
-2. Crear y verificar el git bundle final en /tmp; no subirlo ni empujar ramas.
-3. Registrar la ruta y el resultado de recuperación del bundle y cerrar Fase 01.
-4. Iniciar Fase 02 eliminando código legacy solo desde rebuild y con ambos respaldos comprobados.
+1. Crear y verificar el git bundle final en /tmp; no subirlo ni empujar ramas.
+2. Registrar la ruta y el resultado de recuperación del bundle y cerrar Fase 01.
+3. Iniciar Fase 02 eliminando código legacy solo desde rebuild y con ambos respaldos comprobados.
 
 AUTORIZACIÓN REQUERIDA EN FASES FUTURAS
 - Ninguna para tareas locales reversibles dentro de rebuild/paradise-circular.
@@ -81,4 +80,4 @@ AUTORIZACIÓN REQUERIDA EN FASES FUTURAS
 
 COMMIT CORRESPONDIENTE
 - Respaldo del estado previo: 2dc0e07 en backup/paradise-inmobiliaria-2026-11-28.
-- Commit de la documentación Fase 00/01: pendiente.
+- Commit de la documentación Fase 00/01: dd0755b (docs: plan Paradise circular rebuild).
