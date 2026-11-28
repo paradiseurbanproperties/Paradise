@@ -47,7 +47,7 @@
 - **Criterios de aceptación:** el tar abre y contiene el código/configuración de proyecto sin secretos; las ramas apuntan a los commits esperados; git bundle pasa verificación; main y remoto no cambian; los cambios locales originales aparecen en la rama de respaldo.
 - **Pruebas/evidencia:** SHA-256 del tar y bundle; git bundle verify; git status y refs; registro de project_ref anterior sin realizar escrituras.
 - **Riesgos:** el respaldo de archivos omite .env.local y artefactos generados; Supabase nuevo puede tener costo; el MCP actual no puede crear proyectos.
-- **Estado:** VERIFICADO el 2026-11-28. Tar extraído en prueba; bundle final de Fase 02 verificado con refs main, backup y rebuild, y bundle inicial clonado en un directorio temporal.
+- **Estado:** VERIFICADO el 2026-11-28. Tar extraído en prueba; bundle checkpoint posterior a Fase 03 verificado con refs main, backup y rebuild, y bundle inicial clonado en un directorio temporal.
 
 ### FASE 02 — Retiro controlado del dominio inmobiliario y limpieza
 
