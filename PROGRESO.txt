@@ -24,7 +24,7 @@ FASE 01 — Respaldo y aislamiento — VERIFICADO
 - Rama backup conserva el estado local anterior y seis cambios previos en 2dc0e07. Rama de trabajo rebuild/paradise-circular.
 - PLAN_MAESTRO.md contiene objetivos, criterios, pruebas, evidencia, dependencias y riesgos para las 20 fases.
 - Bundle inicial /tmp/paradise-circular-2026-11-28.bundle pasó git bundle verify y fue clonado en un directorio de prueba. SHA-256 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc.
-- Bundle actualizado /tmp/paradise-circular-phase02-2026-11-28.bundle pasó git bundle verify y contiene historial completo y refs main (cfefb360), backup (2dc0e07) y rebuild (d4df80b). SHA-256 3fa09e4e886f260fc08d9a092cec3c21116cbf527ff110bd5292f00fb3b6add4.
+- Bundle actualizado /tmp/paradise-circular-phase02-2026-11-28.bundle pasó git bundle verify y contiene historial completo y las refs locales main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular.
 
 FASE 02 — Limpieza del dominio anterior — VERIFICADO
 - Se trazaron imports/dependencias y se leyó la guía instalada de Next.js para estructura, layouts/páginas, route handlers, proxy y route groups.
@@ -78,4 +78,5 @@ AUTORIZACIÓN REQUERIDA
 COMMIT CORRESPONDIENTE
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
-- Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; SHA-256 3fa09e4e886f260fc08d9a092cec3c21116cbf527ff110bd5292f00fb3b6add4.
+- Cierre documental Fase 02: e92ca67.
+- Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; checksum registrado en la evidencia de entrega.
