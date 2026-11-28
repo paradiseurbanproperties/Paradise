@@ -106,4 +106,6 @@ COMMIT CORRESPONDIENTE
 - Commit Fase 03: e066df1 (shell y sistema de diseño), local.
 - Registro/plan del checkpoint Fase 03: b33329b y d0dfc16.
 - Diseño de Fase 04: 3d3a9d3, documentación local sin DDL.
+- Registro del checkpoint de diseño: b03a357.
+- Bundle checkpoint Fase 04 diseño: /tmp/paradise-circular-phase04-design-2026-11-28.bundle; historial completo, refs main, backup y rebuild.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
