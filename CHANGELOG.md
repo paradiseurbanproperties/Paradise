@@ -8,6 +8,9 @@ Los cambios relevantes del proyecto se registran aquí. El formato sigue [Keep a
 - Se completó la línea base local inmobiliaria: lint, typecheck, 29 pruebas unitarias, build de 36 rutas y 6 pruebas E2E pasan.
 - Se preservó el árbol previo en un archivo local y en la rama `backup/paradise-inmobiliaria-2026-11-28`; la reconstrucción continúa en `rebuild/paradise-circular`.
 - Se añadió `PLAN_MAESTRO.md` con criterios, riesgos y dependencias para las 20 fases. La auditoría remota confirma que Supabase MCP solo apunta al proyecto inmobiliario con datos; no se escribieron datos ni se aplicaron migraciones.
+- El tar y el git bundle se extrajeron/clonaron en ubicaciones de prueba; Fase 01 queda verificada. Fase 02 comienza con inventario de dependencias, antes de retirar código legacy.
+- La inspección de imports y la guía local de Next.js separó infraestructura reutilizable de módulos inmobiliarios: conservar clientes/utilidades genéricos, Tailwind, Zod, tema y CI; archivar documentos/migraciones y retirar módulos, rutas, imágenes y correo CRM antiguos. Aún no se han borrado archivos.
+- Se copió y comparó la documentación antigua y se archivaron las 26 migraciones y los recursos visuales de vivienda bajo archive/real-estate. La carpeta antigua activa sigue intacta hasta completar la verificación de las copias.
 - No hay GitHub MCP cargado y `gh` no tiene credenciales válidas. Vercel MCP tampoco está disponible en esta sesión; Vercel CLI confirmó en modo de lectura el proyecto enlazado y un deployment Ready. No hubo push, cambio de configuración ni deployment.
 
 ## [0.20.8] — 2026-11-25

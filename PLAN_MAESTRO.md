@@ -47,17 +47,17 @@
 - **Criterios de aceptación:** el tar abre y contiene el código/configuración de proyecto sin secretos; las ramas apuntan a los commits esperados; git bundle pasa verificación; main y remoto no cambian; los cambios locales originales aparecen en la rama de respaldo.
 - **Pruebas/evidencia:** SHA-256 del tar y bundle; git bundle verify; git status y refs; registro de project_ref anterior sin realizar escrituras.
 - **Riesgos:** el respaldo de archivos omite .env.local y artefactos generados; Supabase nuevo puede tener costo; el MCP actual no puede crear proyectos.
-- **Estado:** EN PROGRESO. Tar, ramas y plan preparados; bundle pendiente.
+- **Estado:** VERIFICADO el 2026-11-28. Tar extraído en prueba; bundle verificado y clonado en un directorio temporal.
 
 ### FASE 02 — Retiro controlado del dominio inmobiliario y limpieza
 
 - **Objetivo:** quitar el producto antiguo de la compilación activa sin borrar su archivo histórico.
 - **Dependencias:** Fase 01 VERIFICADA.
-- **Tareas:** archivar documentación y migraciones legacy fuera de rutas activas; mapear imports, scripts, rutas, metadata, emails, imágenes y tests; retirar módulos y recursos inmobiliarios; actualizar package metadata, README y AGENTS.md.
+- **Tareas:** documentación y 26 migraciones legacy ya copiadas y comparadas en archive/real-estate; retirar las copias activas tras validar; mapear imports, scripts, rutas, metadata, emails, imágenes y tests; retirar módulos y recursos inmobiliarios; actualizar package metadata, README y AGENTS.md.
 - **Criterios de aceptación:** no quedan páginas, APIs, textos de marca ni referencias inmobiliarias activas; no hay imports rotos; legacy se recupera desde rama/archivo; lockfile no cambia salvo razón documentada.
 - **Pruebas/evidencia:** rg de términos y rutas legacy; lint, typecheck, tests y build; diff revisado por archivos eliminados.
 - **Riesgos:** borrar módulos compartidos que sí sirven; migraciones antiguas aplicadas en otro proyecto no deben reescribirse ni reutilizarse.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO. Inventario y archivo histórico verificados; limpieza de código y reemplazo de documentación activa pendientes.
 
 ### FASE 03 — Arquitectura modular, diseño y layouts
 

@@ -2,17 +2,18 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA DE ACTUALIZACIÓN: 2026-11-28 (America/Mexico_City)
 
 FASE ACTUAL
-- Fase: 01 — Respaldos, rama de reconstrucción y estrategia de migración.
+- Fase: 02 — Retiro controlado del dominio inmobiliario y limpieza.
 - Estado: EN PROGRESO.
-- Avance global verificable: 9% (Fase 00 verificada; 3 de 4 entregables de Fase 01 completados).
-- Cálculo: 20 fases con peso equivalente; Fase 00 = 5%; Fase 01 = 3/4 del 5% = 3.75%; redondeo a 9%.
-- Objetivo: conservar el estado inmobiliario y sus cambios locales, aislar la reconstrucción y definir las puertas de seguridad para Supabase, GitHub y Vercel.
+- Avance global verificable: 10% (Fases 00 y 01 verificadas).
+- Cálculo: 20 fases con peso equivalente; 2 fases verificadas = 10%.
+- Objetivo: mapear dependencias y separar con seguridad el código inmobiliario activo del archivo histórico.
 
 RESUMEN CONFIRMADO
 - La aplicación local todavía es inmobiliaria. La reconstrucción del código no ha comenzado.
-- Rama activa: rebuild/paradise-circular. Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28.
+- Rama activa: rebuild/paradise-circular en 11c5d47. Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28 en 2dc0e07.
 - La rama de respaldo contiene el estado confirmado antes de la reconstrucción, incluidos los cambios locales previos en CHANGELOG.md, PROGRESO.txt, docs/DEPLOYMENT.md, supabase/README.md y los archivos nuevos supabase/.gitignore y supabase/config.jsonc. Commit: 2dc0e07.
 - Existe una copia recuperable del árbol de trabajo en /tmp/paradise-inmobiliaria-worktree-2026-11-28.tar.gz. Excluye .env.local, .next, node_modules, .vercel, supabase/.temp y resultados generados. SHA-256: 3880c4667ea7dc1bb82a2aad75e74a2e0aebd6cbe8f01131ef205ed2fd080253.
+- El bundle /tmp/paradise-circular-2026-11-28.bundle pasa git bundle verify y contiene main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular con historial completo. SHA-256: 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Clonarlo y extraer el tar en directorios vacíos de /tmp confirmó la recuperación.
 - No se eliminaron archivos ni se hicieron cambios remotos.
 
 FASE 00 — AUDITORÍA INICIAL
@@ -32,12 +33,24 @@ Estado: VERIFICADO.
 - Ningún secreto o valor de variable local fue leído ni copiado a documentación o respaldo.
 
 FASE 01 — RESPALDO Y AISLAMIENTO
+Estado: VERIFICADO.
+- Archivo tar creado, checksum verificado y extracción de prueba completada.
+- Rama backup/paradise-inmobiliaria-2026-11-28 conserva el estado previo y los cambios locales en 2dc0e07.
+- Rama rebuild/paradise-circular activa y respaldada en bundle.
+- PLAN_MAESTRO.md define objetivos, dependencias, aceptación, pruebas/evidencia, riesgos y puertas para las 20 fases; commit dd0755b.
+- git bundle verify pasó; clon de prueba recuperó rebuild/paradise-circular en 11c5d47.
+
+FASE 02 — LIMPIEZA DEL DOMINIO LEGACY
 Estado: EN PROGRESO.
-- IMPLEMENTADO: respaldo de archivos en /tmp con hash registrado.
-- IMPLEMENTADO: rama local backup/paradise-inmobiliaria-2026-11-28 con los cambios locales previos preservados en 2dc0e07.
-- IMPLEMENTADO: rama activa rebuild/paradise-circular creada desde el respaldo.
-- IMPLEMENTADO: PLAN_MAESTRO.md con objetivos, dependencias, aceptación, pruebas/evidencia, riesgos y puertas para las 20 fases; commit dd0755b.
-- PENDIENTE: crear y verificar un git bundle final con las ramas de respaldo y reconstrucción.
+- Objetivo actual: analizar imports, dependencias y recursos compartidos antes de retirar archivos inmobiliarios de la compilación activa.
+- La limpieza de código aún no empezó; no se ha eliminado ni movido ningún archivo de las rutas activas.
+- Se copiaron a archive/real-estate los documentos anteriores, README/AGENTS/CHANGELOG/PROGRESO, supabase/README.md, las 26 migraciones y recursos visuales antiguos. La carpeta docs archivada coincide con el snapshot de respaldo.
+- El legacy también se conserva en las ramas y respaldos. Las copias archivadas se verificaron antes de retirar las originales activas.
+- Next.js 16.3 local docs leídas: project structure, layouts/pages, route handlers, proxy, layouts y route groups. Root layout sigue obligatorio; route groups no forman parte de URL; Proxy es una sola convención y no sustituye autorización de servidor.
+- Clasificación: conservar Next/React/TypeScript/Tailwind, pnpm y CI; conservar y revisar utilidades de seguridad, SSR Supabase, validación Zod, URL canónica, tokens/tema y componentes UI genéricos. Remover las 13 features y rutas/API de dominio anterior, el shell navegación/footer, mapas actuales, metadata del catálogo, estilos de componentes antiguos y pruebas E2E anteriores.
+- Archivar fuera de rutas activas: documentos antiguos, 26 migraciones SQL, guía Supabase, changelog/progreso/README/AGENTS previos y recursos visuales de vivienda. Los archivos fuente quedan recuperables por rama y bundle.
+- Mantener MapLibre para la futura búsqueda geográfica; retirar Nodemailer y sus tipos, cuyo único uso actual es correo CRM antiguo. Actualizar el nombre del paquete y el ejemplo de entorno sin tocar .env.local.
+- Quitar el Proxy de sesión temporalmente para que este shell no contacte el Supabase antiguo mediante .env.local. Las bibliotecas Supabase quedan disponibles sin invocarse hasta el proyecto aislado y Fase 05.
 
 VALIDACIÓN BASE DEL CÓDIGO INMOBILIARIO (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0.
@@ -46,10 +59,12 @@ VALIDACIÓN BASE DEL CÓDIGO INMOBILIARIO (2026-11-28)
 - pnpm build: VERIFICADO, Next.js 16.3.0 compiló y generó las 36 rutas. Aviso no fatal deprecando module.register().
 - pnpm test:e2e: VERIFICADO, 6/6 Playwright Chromium pasaron.
 - No se detectaron fallos preexistentes en estas comprobaciones. Este resultado solo establece una línea base del proyecto antiguo, no valida Paradise Circular.
+- La primera extracción de prueba del tar falló porque no existía la carpeta destino; se creó una carpeta vacía y la extracción terminó correctamente. No fue un fallo del archivo.
+- El diff de archivo exacto avisa de una línea en blanco final preexistente en la migración histórica 202611250023_simplify_crm_email.sql. Se conserva idéntica para no alterar evidencia legacy; validar whitespace del código activo excluyendo archive/.
 
 ARCHIVOS
-- Creados para el proyecto circular en esta fase: PLAN_MAESTRO.md.
-- Modificados para el proyecto circular en esta fase: PROGRESO.txt, CHANGELOG.md.
+- Creados para el proyecto circular: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas.
+- Modificados para el proyecto circular: PROGRESO.txt, CHANGELOG.md.
 - Eliminados: ninguno.
 - Cambios previos incluidos en la rama de respaldo: CHANGELOG.md, PROGRESO.txt, docs/DEPLOYMENT.md, supabase/README.md, supabase/.gitignore, supabase/config.jsonc.
 - Migraciones nuevas o aplicadas: ninguna.
@@ -69,9 +84,9 @@ CAMBIOS REMOTOS
 - Deployments: ninguno iniciado.
 
 SIGUIENTE TAREA EXACTA
-1. Crear y verificar el git bundle final en /tmp; no subirlo ni empujar ramas.
-2. Registrar la ruta y el resultado de recuperación del bundle y cerrar Fase 01.
-3. Iniciar Fase 02 eliminando código legacy solo desde rebuild y con ambos respaldos comprobados.
+1. Retirar rutas/features inmobiliarias, APIs antiguas, logo e imágenes de vivienda, shell y estilos antiguos; mantener solo infraestructura genérica clasificada como reutilizable.
+2. Renovar app mínima, configuración, pruebas E2E, README, AGENTS.md, Supabase README y documentación activa requerida; revisar sin referencias legacy activas.
+3. Ejecutar lint, typecheck, unitarias, build y E2E; documentar resultados y errores antes del commit de Fase 02.
 
 AUTORIZACIÓN REQUERIDA EN FASES FUTURAS
 - Ninguna para tareas locales reversibles dentro de rebuild/paradise-circular.
@@ -80,4 +95,4 @@ AUTORIZACIÓN REQUERIDA EN FASES FUTURAS
 
 COMMIT CORRESPONDIENTE
 - Respaldo del estado previo: 2dc0e07 en backup/paradise-inmobiliaria-2026-11-28.
-- Commit de la documentación Fase 00/01: dd0755b (docs: plan Paradise circular rebuild).
+- Plan Fase 00/01: dd0755b; registro de auditoría: 11c5d47. Respaldo del estado anterior: 2dc0e07.
