@@ -22,3 +22,4 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Bundle recuperable con el diseño Fase 04 incluido: `/tmp/paradise-circular-phase04-design-2026-11-28.bundle`.
 - En curso: borrador local de migración fundacional por CLI; sin aplicar a ningún servicio.
 - Migración fundacional escrita con perfiles públicos, asignaciones de rol no editables por cliente, preferencias privadas, consentimientos append-only y 13 categorías iniciales; RLS y grants mínimos expresados en el SQL. Pendientes pruebas PostgreSQL/RLS y revisión de Storage. Sin cambios remotos.
+- Bundle de recuperación actualizado y verificado después del borrador SQL: `/tmp/paradise-circular-phase04-foundation-2026-11-28.bundle` (historial completo y ramas main, backup y rebuild).

@@ -110,4 +110,5 @@ COMMIT CORRESPONDIENTE
 - Registro del checkpoint de diseño: b03a357.
 - Bundle checkpoint Fase 04 diseño: /tmp/paradise-circular-phase04-design-2026-11-28.bundle; historial completo, refs main, backup y rebuild.
 - Borrador fundacional local (SQL + documentación): 5795ec4; sin ejecutar, probar o aplicar remotamente.
+- Bundle tras el borrador Fase 04: /tmp/paradise-circular-phase04-foundation-2026-11-28.bundle; `git bundle verify` confirmó historial completo y refs main, backup, rebuild y origin/main. SHA-256: 0f6a3a36b6921b1a1b5f266a3f8adb980f3efea18ef083700615868bca5ac702.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
