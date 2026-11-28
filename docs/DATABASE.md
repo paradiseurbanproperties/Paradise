@@ -2,7 +2,7 @@
 
 ## Estado
 
-La migración fundacional `20261128214552_marketplace_foundation.sql` está escrita localmente, pero aún no se ha ejecutado ni validado por PostgreSQL. No hay cambios remotos. La conexión MCP disponible durante la auditoría apunta a otro proyecto y no es destino válido para este producto.
+Las migraciones fundacional y Storage se reconstruyeron y validaron en una pila Supabase local con PostgreSQL 17: `supabase db reset` aplicó el esquema desde cero y `supabase test db` pasó dos archivos/49 aserciones pgTAP. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -100,7 +100,7 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 
 ### Buckets previstos
 
-`listing-images` y `identity-documents` serán privados inicialmente. El servidor emitirá URLs firmadas de vida corta para imágenes de publicaciones visibles; identidad solo tendrá acceso excepcional autorizado y auditado. `avatars` podrá volverse público si la política de perfil lo permite; `dispute-evidence` se añadirá cuando exista el flujo de disputas. RLS de Storage verificará propiedad y relación con el registro padre. Las filas de `listing_images` y `verification_documents` son la metadata autoritativa; los objetos binarios no se copian a PostgreSQL.
+Estado local probado: `avatars` es público para lectura; solo el propietario administra objetos bajo su carpeta UID. `listing-images` permanece privado y el propietario administra sus archivos de staging hasta que la fase de publicaciones determine su visibilidad. `identity-documents` es privado; el usuario solo puede insertar y leer objetos propios. No se otorga acceso administrativo directo a esa tabla: Fase 06 debe entregar documentos desde servidor tras comprobar permiso y registrar auditoría. Límites locales: 2 MiB para avatar, 8 MiB para imagen de publicación y 5 MiB para identificación; tipos MIME restringidos a JPEG/PNG/WebP para imágenes y JPEG/PNG para identificación. `dispute-evidence` se añadirá con disputas. La metadata de publicación y verificación será autoritativa; los binarios no se copian a PostgreSQL.
 
 ### DDL fundacional en borrador
 
@@ -108,13 +108,13 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-La migración queda en estado **IMPLEMENTADO localmente, pendiente de verificación**. Una suite pgTAP de 28 aserciones está preparada en `supabase/tests/database/marketplace_foundation.test.sql`, pero no se ha ejecutado. No se ha ejecutado el DDL en Postgres, no se han probado las policies bajo roles `anon`/`authenticated`/`service_role`, y no se han creado buckets. Validar el privilegio de ejecución del trigger, policies y grants dentro de la pila aislada antes de marcar cualquier control como verificado.
+Las migraciones de esquema y Storage quedan en estado **VERIFICADO en la pila local**. Dos suites pgTAP pasaron 49 aserciones: la fundacional (`marketplace_foundation.test.sql`) cubre grants/RLS de las cinco tablas; `storage_foundation.test.sql` prueba configuración de buckets y políticas por UID sobre metadata de objetos. No se probaron uploads binarios por HTTP, signed URLs, auditoría del flujo admin ni migraciones remotas.
 
 ## Migraciones
 
 El proyecto usará migraciones imperativas versionadas creadas por la CLI con nombres descriptivos; el árbol `supabase/schemas/` no está configurado. Cada cambio será reproducible desde un entorno limpio y no se editarán migraciones ya aplicadas. Las 26 migraciones históricas se conservan fuera de la ruta activa en archive/real-estate/supabase/migrations y no se deben ejecutar para crear el esquema nuevo.
 
-La conexión MCP no puede crear proyectos. No hay `supabase`, Docker/Podman ni `psql` instalados en PATH; la CLI 3.4.0 se ejecutó temporalmente con `pnpm dlx` para crear la migración fechada, pero no se pudo iniciar un stack local. No hay migración aplicada ni validación de PostgreSQL.
+La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podman rootless. En esta máquina se excluyeron `logflare,vector`; Postgres y los servicios de prueba quedaron saludables. `supabase db reset` y las 49 aserciones pgTAP pasaron. Las migraciones no se han aplicado en ningún proyecto remoto; el MCP actual apunta a otro producto y no puede crear proyectos.
 
 ## Referencias de implementación
 

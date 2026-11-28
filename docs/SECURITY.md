@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase 04 tiene un borrador local de RLS y privilegios para perfiles públicos, roles confiables, preferencias, consentimientos y categorías en `supabase/migrations/20261128214552_marketplace_foundation.sql`. El SQL aún no ha sido aplicado ni probado bajo roles PostgreSQL. No hay autenticación comercial, autorización administrativa validada, buckets nuevos ni documentos de identidad implementados. Las políticas del proyecto Supabase anterior no son evidencia de seguridad para esta aplicación y no se modificarán.
+Fase 04 tiene migraciones locales para perfiles, roles confiables, preferencias, consentimientos, categorías y Storage. `supabase db reset` aplicó ambas migraciones a Postgres local y 49 aserciones pgTAP pasaron; no hay cambios remotos. Los buckets `listing-images` e `identity-documents` son privados; las policies de objeto se limitan a la carpeta UID del usuario. La revisión administrativa de identidades no tiene acceso directo todavía; Fase 06 debe implementarla en servidor con permisos y auditoría. No hay Auth comercial ni flujo real de documentos. Las políticas del Supabase anterior no son evidencia para esta aplicación y no se modificarán.
 
 ## Controles requeridos
 
@@ -19,4 +19,4 @@ Fase 04 tiene un borrador local de RLS y privilegios para perfiles públicos, ro
 
 La migración limita el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; los consentimientos son de solo lectura para el cliente y el servidor de confianza será su único escritor. `accepted_at` queda bajo el valor por defecto de PostgreSQL. El schema `private` no se expone a la API.
 
-Estos son controles expresados en el borrador SQL, no evidencia de que ya protejan una base: falta ejecutar pruebas negativas con `anon`, dos usuarios autenticados y `service_role`, además de verificar policies, grants, trigger, reinicio desde cero y Storage en un entorno aislado. Cada módulo registrará esos resultados en docs/TESTING.md. No declarar controles como verificados antes de ejecutar las pruebas.
+Las 49 pruebas ejercitan roles PostgreSQL, visibilidad de filas y mutaciones cruzadas, configuración de buckets, metadata de objetos y políticas por UID. No prueban un upload binario mediante el servicio Storage, análisis MIME de bytes, signed URLs, endpoint administrativo auditado ni una integración remota. Cada módulo registrará esos resultados en docs/TESTING.md; no extrapolar cobertura de la pila local a proyectos remotos.

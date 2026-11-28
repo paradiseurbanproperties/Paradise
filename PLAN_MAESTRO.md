@@ -72,12 +72,12 @@
 ### FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage
 
 - **Objetivo:** crear una base de dominio segura, versionada y reconstruible.
-- **Dependencias:** Fase 03 y project_ref nuevo provisto por el propietario.
-- **Tareas:** modelar entidades necesarias y cardinalidades; diseñar migraciones desde cero, constraints, índices, triggers y funciones transaccionales; RLS; buckets y policies separadas; seeds ficticios; tipos generados desde el esquema real. La migración fundacional está en borrador local; faltan ejecución y pruebas.
+- **Dependencias:** Fase 03 VERIFICADA. Un project_ref nuevo y aislado se requiere antes de cualquier aplicación remota, no para validar localmente.
+- **Tareas:** modelar entidades necesarias y cardinalidades; diseñar migraciones desde cero, constraints, índices, triggers y funciones transaccionales; RLS; buckets y policies separadas; seeds ficticios; tipos generados desde el esquema real. Esquema base y Storage ya se aplican/reconstruyen localmente; restan tipos, auditoría de controles y pruebas de Storage por HTTP.
 - **Criterios de aceptación:** reset local reconstruye el esquema; todas las tablas expuestas tienen RLS/policies justificadas; SECURITY DEFINER tiene search_path fijo y grants mínimos; objetos de identidad privados; ninguna migración apunta al proyecto antiguo.
-- **Pruebas/evidencia:** pruebas SQL/RLS por rol, concurrencia y constraints; diff del esquema; generación de tipos y advisory review.
+- **Pruebas/evidencia:** `supabase db reset` y pgTAP local (2 archivos, 49 aserciones) pasaron; cubren grants/RLS, restricciones, metadata de Storage, buckets y aislamiento por UID. Pendientes: Storage binario/HTTP, signed URLs, tipos generados, revisión adicional y ejecución del workflow en GitHub.
 - **Riesgos:** credenciales cruzadas entre ambientes, policies excesivas, datos reales en seeds o pérdida de historial.
-- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage guardadas en 3d3a9d3; migración, 28 aserciones pgTAP y workflow CI implementados como borradores locales. Sin runtime Docker-compatible/psql no se pudo validar y GitHub no está conectado; no hay proyecto aislado ni cambios remotos. No aplicar en el ref previo.
+- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial guardado en 3d3a9d3; dos migraciones locales para cinco tablas y tres buckets; pgTAP 49/49 pasó en una pila rootless Podman con `logflare,vector` excluidos. GitHub no está conectado y el workflow no corrió allí; no hay project_ref aislado ni cambios remotos. No aplicar en el ref previo.
 
 ### FASE 05 — Autenticación, CAPTCHA y perfiles
 
@@ -232,7 +232,7 @@
 ## Puertas de salida y decisiones pendientes
 
 1. Fase 01 solo cierra con archivo tar, backup de refs, branch rebuild y git bundle final comprobados.
-2. Antes de Fase 04, el propietario debe crear un proyecto Supabase aislado en su organización, seleccionar plan/región y compartir su project_ref de forma segura; reconfigurar el MCP a ese proyecto. Mantener fqrzfulabbjvcdusrvhu intacto.
+2. Antes de aplicar migraciones o integrar Auth/Storage en un servicio remoto, el propietario debe crear un proyecto Supabase aislado, confirmar organización/plan/región y compartir el project_ref de forma segura; reconfigurar el MCP. Mantener fqrzfulabbjvcdusrvhu intacto.
 3. Antes de desplegar previews, crear Supabase aislado para Preview y configurar Vercel sin variables/keys de producción.
 4. Antes de Fase 06, finalizar política de privacidad/retención y usar únicamente documentos de identidad ficticios.
 5. Fase 11 se mantiene simulada hasta autorización independiente para un proveedor y operación real.

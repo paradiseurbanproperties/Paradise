@@ -1,5 +1,5 @@
 -- Paradise Circular: foundational public data and authorization boundaries.
--- This migration is a local draft. It has not been run against PostgreSQL.
+-- Validated on the isolated local Supabase stack; not applied to remote Supabase.
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;

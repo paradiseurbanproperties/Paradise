@@ -52,13 +52,11 @@ select ok(
   (select updated_at > created_at from public.profiles where id = '10000000-0000-4000-8000-000000000001'),
   'the profile update trigger advances updated_at'
 );
+update public.profiles set display_name = 'Cambio ajeno'
+where id = '10000000-0000-4000-8000-000000000002';
 select is(
-  (with changed as (
-    update public.profiles set display_name = 'Cambio ajeno'
-    where id = '10000000-0000-4000-8000-000000000002'
-    returning id
-  ) select pg_catalog.count(*) from changed),
-  0::bigint,
+  (select display_name from public.profiles where id = '10000000-0000-4000-8000-000000000002'),
+  'Usuario Dos',
   'a user cannot update another profile'
 );
 select throws_ok(
@@ -85,15 +83,15 @@ select ok(
   (select updated_at > created_at from public.user_preferences where user_id = '10000000-0000-4000-8000-000000000001'),
   'the preference update trigger advances updated_at'
 );
+update public.user_preferences set theme = 'dark'
+where user_id = '10000000-0000-4000-8000-000000000002';
+set local role service_role;
 select is(
-  (with changed as (
-    update public.user_preferences set theme = 'dark'
-    where user_id = '10000000-0000-4000-8000-000000000002'
-    returning user_id
-  ) select pg_catalog.count(*) from changed),
-  0::bigint,
+  (select theme from public.user_preferences where user_id = '10000000-0000-4000-8000-000000000002'),
+  'system',
   'a user cannot update another account preferences'
 );
+set local role authenticated;
 select throws_ok(
   $$insert into public.user_preferences (user_id) values ('10000000-0000-4000-8000-000000000004')$$,
   '42501',
