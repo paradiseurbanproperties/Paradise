@@ -4,10 +4,11 @@ Los cambios relevantes del proyecto se registran aquí. El formato sigue [Keep a
 
 ## [Unreleased] — 2026-11-28
 
-### Acceso operacional
-- Codex tiene Supabase MCP apuntando al proyecto Paradise. La lectura de tablas confirmó RLS habilitado en el esquema público; `list_migrations` devolvió una lista vacía, pendiente de reconciliar con el esquema remoto antes de aplicar migraciones.
-- Se añadió Vercel MCP a la configuración global de Codex y OAuth informó inicio de sesión correcto. La sesión actual no expuso las herramientas Vercel, así que el proyecto y los deployments aún no se verificaron.
-- No se escribieron datos en Supabase ni se inició un deployment. Las credenciales OAuth permanecen fuera del repositorio.
+### Auditoría y reconstrucción circular
+- Se completó la línea base local inmobiliaria: lint, typecheck, 29 pruebas unitarias, build de 36 rutas y 6 pruebas E2E pasan.
+- Se preservó el árbol previo en un archivo local y en la rama `backup/paradise-inmobiliaria-2026-11-28`; la reconstrucción continúa en `rebuild/paradise-circular`.
+- Se añadió `PLAN_MAESTRO.md` con criterios, riesgos y dependencias para las 20 fases. La auditoría remota confirma que Supabase MCP solo apunta al proyecto inmobiliario con datos; no se escribieron datos ni se aplicaron migraciones.
+- No hay GitHub MCP cargado y `gh` no tiene credenciales válidas. Vercel MCP tampoco está disponible en esta sesión; Vercel CLI confirmó en modo de lectura el proyecto enlazado y un deployment Ready. No hubo push, cambio de configuración ni deployment.
 
 ## [0.20.8] — 2026-11-25
 
