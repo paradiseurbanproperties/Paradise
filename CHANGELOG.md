@@ -2,6 +2,13 @@
 
 Los cambios relevantes del proyecto se registran aquí. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado semántico cuando exista software ejecutable.
 
+## [Unreleased] — 2026-11-28
+
+### Acceso operacional
+- Codex tiene Supabase MCP apuntando al proyecto Paradise. La lectura de tablas confirmó RLS habilitado en el esquema público; `list_migrations` devolvió una lista vacía, pendiente de reconciliar con el esquema remoto antes de aplicar migraciones.
+- Se añadió Vercel MCP a la configuración global de Codex y OAuth informó inicio de sesión correcto. La sesión actual no expuso las herramientas Vercel, así que el proyecto y los deployments aún no se verificaron.
+- No se escribieron datos en Supabase ni se inició un deployment. Las credenciales OAuth permanecen fuera del repositorio.
+
 ## [0.20.8] — 2026-11-25
 
 ### Agenda de visitas de agentes

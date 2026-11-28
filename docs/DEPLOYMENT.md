@@ -2,6 +2,8 @@
 
 **Estado:** Paradise está desplegado en Vercel y el usuario confirma la experiencia móvil. El commit `554b45c` (documentación posterior al código de `5a958f2`) pasó CI y Vercel; `/registro` responde HTTP 200. Lighthouse móvil de `/` dio 99 en rendimiento y 100 en las otras categorías; ver `docs/PERFORMANCE.md`. Backups, monitorización y dominio propio no constan configurados/verificados.
 
+El 2026-11-28 se añadió Vercel MCP a la configuración global de Codex y el flujo OAuth terminó con inicio de sesión correcto. Esta sesión no cargó herramientas Vercel, por lo que todavía no se verificó el proyecto ni su estado de despliegue. La configuración y credenciales están fuera del repositorio; una sesión nueva de Codex debe confirmar el acceso antes de operar.
+
 ## Vercel — destino solicitado
 
 El proyecto usa Next.js App Router y `pnpm-lock.yaml`. `vercel.json` fija `framework: "nextjs"` para que Vercel genere el manifiesto de rutas Next aunque el preset del dashboard haya quedado en “Other”; no define rewrites ni output personalizado. El script `pnpm build` ejecuta `next build --webpack`: se fijó Webpack porque la build completa pasó con ese modo; Turbopack no pudo enlazar un puerto en este entorno de desarrollo. Node.js mínimo `20.9.0` está declarado en `package.json`. Cada push a `main` genera despliegues una vez conectado el repo. Revisar build logs y abrir el deployment Preview antes de considerarlo validado.
@@ -73,7 +75,7 @@ El callback admite códigos PKCE y tokens `token_hash` con tipo `recovery`, `ema
 
 Para permitir abrir el correo en otro navegador, copiar `supabase/templates/recovery.html` a Auth → Email Templates → Reset Password y `supabase/templates/confirmation.html` a Confirm signup. Los enlaces llaman `verifyOtp` en el servidor y guardan la sesión mediante cookies. Estas plantillas no se aplican automáticamente mediante GitHub/Vercel. Mantener `Site URL` en el dominio público canónico y `NEXT_PUBLIC_SITE_URL` de Vercel Production en el mismo origen. Solicitar un correo nuevo tras guardar; los correos anteriores no cambian.
 
-La comprobación HTTP del 24 de noviembre encontró `paradise-paradise-0f94.vercel.app` redirigiendo al SSO de Vercel, mientras `paradise-kappa-gray.vercel.app` respondió 200. No usar un dominio protegido como destino público de Auth. No se dispone de acceso administrativo a Supabase/Vercel para modificar URLs, SMTP o plantillas desde esta sesión.
+La comprobación HTTP del 24 de noviembre encontró `paradise-paradise-0f94.vercel.app` redirigiendo al SSO de Vercel, mientras `paradise-kappa-gray.vercel.app` respondió 200. No usar un dominio protegido como destino público de Auth. Desde el 2026-11-28 hay acceso MCP a Supabase en esta sesión; la lista de migraciones llegó vacía. No se modificaron URLs, SMTP, plantillas ni despliegues. Revisar el estado del proyecto desde una sesión con herramientas Vercel cargadas antes de hacer cambios administrativos.
 
 Los errores de recuperación y actualización registran únicamente código/estado. Si no llegan correos, revisar Auth logs y SMTP: un cambio de callback no soluciona un proveedor de correo rechazado o limitado. No se ha verificado entrega real a un inbox.
 

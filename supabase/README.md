@@ -1,6 +1,8 @@
 # Supabase
 
-El usuario configuró un proyecto Supabase y reporta haber aplicado las migraciones 0001–0010; confirma que flujos Premium, tracking, ranking, selector, desgloses y CSV funcionan. El usuario confirmó la firma de `search_public_properties_nearby`; un sondeo RPC anónimo y la lectura del catálogo respondieron HTTP 200 con un resultado cada una. El `PGRST125` anterior no se reprodujo con la ruta canónica y su causa no quedó identificada; falta verificar la búsqueda desde la interfaz. No se inspeccionó el historial de migraciones remoto. No ingresar secretos en este documento.
+El usuario configuró un proyecto Supabase y reporta haber aplicado las migraciones 0001–0010; confirma que flujos Premium, tracking, ranking, selector, desgloses y CSV funcionan. El usuario confirmó la firma de `search_public_properties_nearby`; un sondeo RPC anónimo y la lectura del catálogo respondieron HTTP 200 con un resultado cada una. El `PGRST125` anterior no se reprodujo con la ruta canónica y su causa no quedó identificada; falta verificar la búsqueda desde la interfaz. No ingresar secretos en este documento.
+
+El 2026-11-28, las herramientas MCP de Supabase respondieron para el proyecto `fqrzfulabbjvcdusrvhu`: se obtuvieron la URL del proyecto y el inventario de tablas públicas, todas reportadas con RLS habilitado. La consulta `list_migrations` devolvió `[]`; esto no demuestra por sí solo que el esquema esté vacío ni que falten todas las migraciones. Reconciliar historial y esquema antes de aplicar cambios. No se ejecutó SQL de escritura ni se alteró la base.
 
 Al iniciar las fases de backend se deberá:
 
