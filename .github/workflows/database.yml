@@ -1,0 +1,37 @@
+name: Database checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  supabase-local:
+    name: Supabase migration and pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Start isolated local stack
+        run: supabase start
+
+      - name: Rebuild database from migrations and seed
+        run: supabase db reset
+
+      - name: Run pgTAP authorization tests
+        run: supabase test db

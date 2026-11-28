@@ -25,3 +25,4 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Bundle de recuperación actualizado y verificado después del borrador SQL: `/tmp/paradise-circular-phase04-foundation-2026-11-28.bundle` (historial completo y ramas main, backup y rebuild).
 - Se preparó una suite pgTAP de 28 aserciones para RLS, aislamiento, grants, timestamps, categorías y restricciones; pendiente de ejecución en una pila local Supabase.
 - Se agregó `supabase/seed.sql` sin datos demostrativos; las categorías iniciales pertenecen a la migración fundacional.
+- Se añadió `.github/workflows/database.yml` para probar la reconstrucción local Supabase y pgTAP en CI, sin credenciales remotas; ejecución pendiente de push/PR autorizado.

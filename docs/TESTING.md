@@ -28,6 +28,7 @@ Comandos existentes:
 - Estado: migración fundacional escrita y suite pgTAP de 28 aserciones preparada en `supabase/tests/database/marketplace_foundation.test.sql`; todavía no se ha ejecutado. No se ha usado el MCP Supabase porque apunta al proyecto anterior.
 - Cobertura redactada: RLS habilitado en las cinco tablas; lectura pública de perfiles y categorías activas; aislamiento de roles, preferencias y consentimientos; inserción/edición de perfiles propios; prohibición de mutaciones cruzadas; consentimiento append-only de servidor y timestamp generado en DB; trigger `updated_at`; catálogo de 13 categorías, índices y campos privados ausentes.
 - Requerido en una base aislada: aplicar/resetear migraciones desde cero y correr `pnpm dlx supabase@3.4.0 test db`; corregir cualquier error de sintaxis, grants, RLS, trigger o fixtures. Estas expectativas aún no son resultados.
+- CI local preparado en `.github/workflows/database.yml`: usa Supabase CLI 3.4.0 en GitHub-hosted Ubuntu, inicia la pila local, reconstruye migraciones/seed y ejecuta pgTAP sin credenciales o secretos Supabase. Python PyYAML aceptó su sintaxis; el workflow todavía no se ha ejecutado ni validado en GitHub.
 - Storage aún no está creado; probar luego acceso privado, propietario, URLs firmadas y aislamiento de documentos antes de habilitar uploads.
 - Limitación observada: no hay Docker-compatible runtime ni `psql` en PATH, por lo que esos casos siguen pendientes; no se presentan como aprobados.
 
