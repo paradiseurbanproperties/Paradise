@@ -47,7 +47,7 @@
 - **Criterios de aceptación:** el tar abre y contiene el código/configuración de proyecto sin secretos; las ramas apuntan a los commits esperados; git bundle pasa verificación; main y remoto no cambian; los cambios locales originales aparecen en la rama de respaldo.
 - **Pruebas/evidencia:** SHA-256 del tar y bundle; git bundle verify; git status y refs; registro de project_ref anterior sin realizar escrituras.
 - **Riesgos:** el respaldo de archivos omite .env.local y artefactos generados; Supabase nuevo puede tener costo; el MCP actual no puede crear proyectos.
-- **Estado:** VERIFICADO el 2026-11-28. Tar extraído en prueba; bundle verificado y clonado en un directorio temporal.
+- **Estado:** VERIFICADO el 2026-11-28. Tar extraído en prueba; bundle final de Fase 02 verificado con refs main, backup y rebuild, y bundle inicial clonado en un directorio temporal.
 
 ### FASE 02 — Retiro controlado del dominio inmobiliario y limpieza
 
@@ -57,7 +57,7 @@
 - **Criterios de aceptación:** no quedan páginas, APIs, textos de marca ni referencias inmobiliarias activas; no hay imports rotos; legacy se recupera desde rama/archivo; lockfile no cambia salvo razón documentada.
 - **Pruebas/evidencia:** rg de términos y rutas legacy; lint, typecheck, tests y build; diff revisado por archivos eliminados.
 - **Riesgos:** borrar módulos compartidos que sí sirven; migraciones antiguas aplicadas en otro proyecto no deben reescribirse ni reutilizarse.
-- **Estado:** VERIFICADO el 2026-11-28. Lint, typecheck, 3 unitarias, build de 2 rutas, 2 E2E (incluye axe) y búsqueda en árbol activo pasan. Commit local y bundle actualizado pendientes.
+- **Estado:** VERIFICADO el 2026-11-28. Commit local d4df80b; bundle actualizado incluye main, backup y rebuild. Lint, typecheck, 3 unitarias, build de 2 rutas, 2 E2E (incluye axe) y búsqueda en árbol activo pasan.
 
 ### FASE 03 — Arquitectura modular, diseño y layouts
 

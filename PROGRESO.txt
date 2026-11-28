@@ -2,10 +2,10 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 02 — Retiro controlado del dominio anterior; validación local verificada, cierre de commit/bundle pendiente.
+- Fase actual: 03 — Arquitectura modular, sistema de diseño y layouts.
 - Avance global verificable: 15% (Fases 00, 01 y 02 verificadas; 3/20 fases con igual ponderación).
-- Objetivo actual: guardar el diff Fase 02 en un commit local y regenerar el bundle con las tres ramas/ref actualizadas.
-- Rama activa: rebuild/paradise-circular. Último commit: 83c675a; cambios de Fase 02 en el árbol de trabajo.
+- Objetivo actual: definir módulos, tokens y layouts circulares; mantener páginas sin acciones simuladas mientras el entorno Supabase aislado no exista.
+- Rama activa: rebuild/paradise-circular. Commit funcional de Fase 02: d4df80b; árbol de trabajo limpio al cierre de este registro.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -23,16 +23,17 @@ FASE 01 — Respaldo y aislamiento — VERIFICADO
 - Snapshot de árbol: /tmp/paradise-inmobiliaria-worktree-2026-11-28.tar.gz. SHA-256 3880c4667ea7dc1bb82a2aad75e74a2e0aebd6cbe8f01131ef205ed2fd080253. Se excluyen .env.local y artefactos/dependencias regenerables; se probó extracción.
 - Rama backup conserva el estado local anterior y seis cambios previos en 2dc0e07. Rama de trabajo rebuild/paradise-circular.
 - PLAN_MAESTRO.md contiene objetivos, criterios, pruebas, evidencia, dependencias y riesgos para las 20 fases.
-- Bundle inicial /tmp/paradise-circular-2026-11-28.bundle pasó git bundle verify y fue clonado en un directorio de prueba. SHA-256 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc. Incluye refs hasta 11c5d47; regenerar tras el commit Fase 02.
+- Bundle inicial /tmp/paradise-circular-2026-11-28.bundle pasó git bundle verify y fue clonado en un directorio de prueba. SHA-256 0c4af7a8e36a4073f0e654fff8788faf555cee45ec7daf6136d8f6ab14280bdc.
+- Bundle actualizado /tmp/paradise-circular-phase02-2026-11-28.bundle pasó git bundle verify y contiene historial completo y refs main (cfefb360), backup (2dc0e07) y rebuild (d4df80b). SHA-256 3fa09e4e886f260fc08d9a092cec3c21116cbf527ff110bd5292f00fb3b6add4.
 
-FASE 02 — Limpieza del dominio anterior — VALIDACIÓN VERIFICADA
+FASE 02 — Limpieza del dominio anterior — VERIFICADO
 - Se trazaron imports/dependencias y se leyó la guía instalada de Next.js para estructura, layouts/páginas, route handlers, proxy y route groups.
 - Documentos anteriores, README/AGENTS/CHANGELOG/PROGRESO, README Supabase, 26 migraciones SQL y recursos visuales están archivados en archive/real-estate; la copia docs/migrations se comparó contra el snapshot.
 - El árbol activo se limpió de 13 features, grupos de rutas y APIs/Auth anteriores, mapa, navegación/footer, permisos, sitemap/robots, estilos y recursos visuales antiguos. No se aplicaron ni quedaron migraciones activas.
 - Se agregó el shell de Paradise Circular, favicon de hoja, tokens iniciales, README, AGENTS y los 12 documentos temáticos requeridos. La portada identifica que catálogo y operaciones aún no están disponibles.
 - package.json ahora usa paradise-circular. Se quitaron nodemailer y @types/nodemailer, cuyo único uso era correo CRM antiguo. MapLibre se mantiene para búsqueda geográfica futura. No se tocaron .env.local ni valores secretos.
 - Escaneo de términos antiguos en src, public, manifest, lockfile, .env.example y next.config no encontró coincidencias. Playwright verifica que /propiedades, /premium, /agentes y /admin devuelven 404.
-- Cambio local de archivos aún pendiente de commit Fase 02. No hubo escrituras remotas.
+- Commit local d4df80b. No hubo escrituras remotas.
 
 VALIDACIÓN DEL SHELL NUEVO (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -65,9 +66,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Revisar diff y status, guardar los cambios verificados de Fase 02 en un commit local descriptivo.
-2. Crear/verificar bundle actualizado que incluya main, backup/paradise-inmobiliaria-2026-11-28 y rebuild/paradise-circular; no subirlo.
-3. Cerrar Fase 02 y empezar Fase 03 con arquitectura modular, sistema de diseño completo y layouts. No implementar funciones sin backend verificado.
+1. Iniciar Fase 03: inspeccionar scaffold retenido y definir estructura modular, tokens semánticos, temas y layouts según Next.js 16 local.
+2. Implementar fundamentos de interfaz accesibles/responsive y documentar decisiones; no incluir interacciones comerciales sin backend.
+3. Antes de Fase 04, solicitar que el propietario cree un proyecto Supabase aislado y comparta el project_ref para vincular MCP/entorno de Preview.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -76,4 +77,5 @@ AUTORIZACIÓN REQUERIDA
 
 COMMIT CORRESPONDIENTE
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
-- Commit Fase 02: pendiente.
+- Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
+- Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; SHA-256 3fa09e4e886f260fc08d9a092cec3c21116cbf527ff110bd5292f00fb3b6add4.
