@@ -2,10 +2,10 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
-- Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
-- Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
-- Rama activa: rebuild/paradise-circular. Diseño Fase 04 registrado en 3d3a9d3; migración fundacional local en borrador, sin validar ni aplicar.
+- Fase actual: 05 — Autenticación, CAPTCHA y perfiles.
+- Avance global verificable: 25% (Fases 00–04 verificadas según evidencias registradas; 5/20 fases con igual ponderación. Fase 04 validada solo en local).
+- Objetivo actual: auditar el shell de Auth actual y los docs Next/Supabase antes de implementar registro, sesión SSR, CAPTCHA y separación de datos públicos/privados.
+- Rama activa: rebuild/paradise-circular. Fase 04 local validada con migraciones, 49 pgTAP, Storage HTTP sintético, tipos y lint; cambios nuevos de tipos/workflow/documentación aún por commit.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -45,22 +45,25 @@ FASE 03 — Arquitectura modular, sistema de diseño y layouts — VERIFICADO
 - Errores corregidos: selector Playwright ambiguo (limitado a `.hero__description`); E2E se reejecutó después del build final porque usa `next start`. Node mantiene un aviso no fatal de `module.register()`.
 - Limitaciones: axe automatizado no sustituye lector de pantalla/dispositivo físico; layouts auth/cuenta/admin se compilan, pero no se ejercitan mediante páginas inexistentes.
 
-FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
+FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — VERIFICADO (LOCAL)
 - Objetivo: diseñar el modelo circular normalizado, controles RLS y políticas Storage para un Supabase aislado.
 - Completado: leídas las skills Supabase y Postgres Best Practices; revisado changelog Supabase actual y documentación oficial sobre migraciones locales, RLS y Storage. Se consultó la CLI oficial 3.4.0 por `pnpm dlx` y su ayuda confirmó el subcomando de migración local.
 - Diseño redactado: ER y cardinalidades, perfiles públicos separados de privados, verificación, publicaciones, mensajes, ofertas, transacciones, pagos, comisiones, reseñas e impacto; propone FKs indexadas, checks, RLS explícito y buckets privados iniciales.
 - Diseño documental guardado en commit 3d3a9d3. Migración `20261128214552_marketplace_foundation.sql` generada por la CLI y escrita localmente; incluye perfiles, roles, preferencias, consentimientos de solo lectura cliente, categorías base, grants, RLS y trigger `updated_at`.
 - Verificación de migraciones locales: `supabase db reset` reconstruyó Postgres desde cero con `linked_project:null`; `supabase test db` terminó con `Files=2, Tests=49, Result=PASS`. Incluye las 28 pruebas de la base fundacional y 21 de Storage. La primera prueba detectó dos CTE de modificación de datos inválidos dentro de expresiones escalares; se reemplazaron por UPDATE bajo RLS y lecturas verificables. No se probó ni modificó un proyecto remoto.
 - Runtime local habilitado en esta sesión: Podman rootless con `crun`. La pila de Supabase inició con `supabase start --exclude logflare,vector`; los servicios y Postgres aparecen saludables. `supabase db reset` terminó y aplicó la migración y el seed vacío. No se consultó ni modificó un proyecto remoto.
-- `supabase/seed.sql` no introduce datos de demostración. El workflow `.github/workflows/database.yml` reconstruye y prueba la base local en GitHub Actions; PyYAML aceptó su sintaxis, pero GitHub Actions aún no se ejecutó. `supabase/config.jsonc` identifica `paradise-circular` y declara Postgres 17, todavía sin proyecto remoto aislado para cotejar versión.
+- `supabase/seed.sql` no introduce datos de demostración. El workflow `.github/workflows/database.yml` reconstruye y prueba la base local, corre lint `public` y compara tipos; PyYAML aceptó su sintaxis y la comparación de tipos pasó localmente. GitHub Actions aún no se ejecutó. `supabase/config.jsonc` identifica `paradise-circular` y declara Postgres 17, todavía sin proyecto remoto aislado para cotejar versión.
 - Storage implementado y probado localmente tras consultar documentación vigente: `avatars` público para lectura con escritura por carpeta propia; `listing-images` privado y administrable solo por propietario mientras es staging; `identity-documents` privado, lectura/carga por propietario. Sin lectura administrativa directa hasta Fase 06, mediante endpoint servidor con permiso y auditoría. MIME y tamaños por bucket; test de metadata no sustituye upload binario.
-- Pendiente: generar tipos TypeScript desde el esquema local, correr linter/advisors SQL disponibles, probar upload/download real contra Storage local y revisar el workflow. Confirmar proyecto/ref aislado antes de operaciones remotas.
+- Tipos locales generados en `src/types/database.types.ts` con `supabase gen types typescript --local`; el resultado incluye las cinco tablas del esquema fundacional. `pnpm lint` y `pnpm typecheck` terminaron con exit 0.
+- `supabase db lint --schema public --fail-on error`: VERIFICADO, sin errores del esquema del producto. Al incluir `storage`, el analizador reporta SQL dinámico y variables `record` en `storage.list_objects_with_delimiter`, `storage.search` y `storage.search_by_timestamp`, funciones provistas por el stack Supabase, no por migraciones Paradise.
+- Resultado local: `supabase db lint --schema public --fail-on error` pasó; el workflow ahora incluye lint y comparación de tipos. La integración HTTP Storage se validó solo localmente con archivos/cuentas sintéticos.
+- Pendiente externo: ejecutar workflow en GitHub cuando la conexión esté habilitada y crear/identificar un proyecto Supabase aislado antes de Auth/Storage remotos. No hay cambios remotos ni project_ref nuevo.
 - No se añadió dependencia al proyecto; `supabase 3.4.0` se usa temporalmente desde caché `pnpm dlx`. No hay `psql` instalado en PATH. Podman fue instalado a nivel de sistema con autorización del usuario; la pila puede ejecutarse sin excluir otros servicios en CI, pero en este equipo local se requiere excluir `logflare,vector` por el runtime socket.
-- Error y solución: la primera invocación CLI no pudo preparar `~/.cache/pnpm` en el sandbox read-only; con autorización usó la caché. La pila local requirió excluir `logflare,vector` por el socket Docker. La prueba inicial detectó el CTE escalar inválido; se corrigió el harness. Reset final aplicó dos migraciones y las suites pasaron 49/49.
-- Archivos del bloque actual: nuevas migraciones `20261128230036_storage_foundation.sql` y pruebas `storage_foundation.test.sql`; modificados `marketplace_foundation.test.sql`, docs/DATABASE.md, docs/SECURITY.md, docs/PRIVACY.md, docs/TESTING.md, supabase/README.md, PLAN_MAESTRO.md, PROGRESO.txt y CHANGELOG.md. Commit local `9e14f44`. El bloque previo tiene migración base 5795ec4, suite/workflow 5a5cbdb/46a7c35. CI no se ejecutó en GitHub. `supabase/config.jsonc` no se modificó. Cambios remotos: ninguno.
+- Errores y límites: la primera prueba pgTAP detectó CTE escalar inválido; harness corregido y reset final pasó 49/49. `db lint` en `public` pasó; el análisis amplio de `storage` señaló SQL dinámico en funciones de Supabase ya instaladas, no editadas por el producto. No se modifica runtime gestionado.
+- Archivos del bloque actual: nuevo `src/types/database.types.ts`, migraciones `20261128230036_storage_foundation.sql` y prueba `storage_foundation.test.sql`; modificados `.github/workflows/database.yml`, docs/DATABASE.md, docs/SECURITY.md, docs/PRIVACY.md, docs/TESTING.md, supabase/README.md, PLAN_MAESTRO.md, PROGRESO.txt y CHANGELOG.md. Commits previos `9e14f44` y `0c01590`; commit actual pendiente. CI no se ejecutó en GitHub. `supabase/config.jsonc` no se modificó. Cambios remotos: ninguno.
 - Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Se pidió al propietario crear uno desde Supabase Dashboard y compartir solo `project_ref`.
 - Verificación de conexiones en este turno: GitHub, Vercel y Supabase aparecen disponibles pero `installed:false`; el servidor Supabase actual aún apunta al ref inmobiliario. No se recibió un `project_ref` nuevo ni se hizo cambio remoto.
-- Siguiente acción exacta: generar `src/types/database.types.ts` desde Postgres local con Supabase CLI y revisar el diff; después probar upload/download de objetos de prueba en la API local sin guardar documentos reales. Mantener el Supabase anterior sin escrituras.
+- Siguiente acción exacta: leer la documentación vigente de Next.js para Server Actions/cookies y Supabase Auth SSR, inspeccionar `src/lib/supabase` y los route groups; diseñar registro que no active operaciones comerciales sin correo confirmado y verificación aprobada. No añadir bypass CAPTCHA ni usar el proyecto remoto anterior.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -95,10 +98,10 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Generar y revisar `src/types/database.types.ts` desde el esquema PostgreSQL local con Supabase CLI.
-2. Probar una carga y descarga de un archivo sintético en Storage local; no usar documentos personales.
-3. Revisar las migraciones con herramientas de lint/advisors disponibles y ejecutar el workflow en GitHub cuando la conexión esté configurada.
-4. Antes de cualquier operación remota, confirmar un project_ref Supabase nuevo y aislado, su identidad y versión PostgreSQL; no usar el proyecto anterior.
+1. Añadir el análisis `public` y verificación de tipos generados al workflow local de base de datos.
+2. Tipos locales (`src/types/database.types.ts`), smoke HTTP Storage, lint, typecheck y 49/49 pgTAP: VERIFICADO localmente.
+3. Mantener anotados los hallazgos estáticos de las funciones Storage provistas por Supabase; no modificar dichas funciones.
+4. Ejecutar el workflow en GitHub cuando la conexión esté habilitada; antes de cualquier operación remota, confirmar un project_ref nuevo y aislado, su identidad y versión PostgreSQL.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -121,5 +124,6 @@ COMMIT CORRESPONDIENTE
 - Storage local: migración y suite de 21 aserciones implementadas, ambas migraciones probadas con reset limpio; resultado total 49/49. Commit del bloque local pendiente.
 - Validación y policies de Storage: commit `9e14f44` (`feat(db): validate foundation and add storage policies`), local; sin push.
 - Bundle tras suite y workflow: /tmp/paradise-circular-phase04-ci-2026-11-28.bundle; `git bundle verify` pasó con historial completo y refs main, backup, rebuild y origin/main. SHA-256: e3d968887ac766c846caefd3ad8f40963b73d71aaa0d4cd6c6efafbd4d59e296.
+- Bundle tras validar la base y Storage: `/tmp/paradise-circular-phase04-storage-2026-11-28.bundle`; `git bundle verify` pasó con historial completo, main, backup, rebuild y origin/main. SHA-256: `4f8288e0a300f8752f7c8efefc280af96e44c73f92de85062adad12878474760`; incluye `0c01590` y el bloque funcional `9e14f44`.
 - Bundle tras el borrador Fase 04: /tmp/paradise-circular-phase04-foundation-2026-11-28.bundle; `git bundle verify` confirmó historial completo y refs main, backup, rebuild y origin/main. SHA-256: 0f6a3a36b6921b1a1b5f266a3f8adb980f3efea18ef083700615868bca5ac702.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.

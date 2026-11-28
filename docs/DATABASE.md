@@ -95,6 +95,7 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 - PK/FK UUID; timestamps `timestamptz` en UTC; estados como `text` más `CHECK` para cambios evolutivos; `text` limitado en servidor y con checks de dominio cuando corresponda; dinero `bigint` en centavos o `numeric` exacto.
 - Índices en FKs usadas para joins/cascadas y columnas de ownership en policies; compuestos/únicos en rutas de lectura y prevención de duplicados. Índices parciales para estados activos se agregarán solo cuando las consultas estén definidas.
 - RLS se habilita en todas las tablas del esquema expuesto `public`; grants de tablas son mínimos y se diferencian de policies de filas. `auth.uid()` se envuelve en subconsulta donde aplique; policies UPDATE llevan `USING` y `WITH CHECK`.
+- `src/types/database.types.ts` se genera con Supabase CLI desde el esquema PostgreSQL local y se regenera tras cambios de migración; no se infieren tipos manualmente.
 - Vistas públicas usarán `security_invoker = true` en PostgreSQL 15+; documentos sensibles vivirán en bucket privado y nunca dependerán de una URL permanente.
 - Cada función privilegiada se mantendrá fuera del esquema expuesto cuando sea posible, con `search_path` fijo y EXECUTE revocado a roles no requeridos. Se evitarán `SECURITY DEFINER` hasta que un caso de uso lo justifique.
 
@@ -108,7 +109,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las migraciones de esquema y Storage quedan en estado **VERIFICADO en la pila local**. Dos suites pgTAP pasaron 49 aserciones: la fundacional (`marketplace_foundation.test.sql`) cubre grants/RLS de las cinco tablas; `storage_foundation.test.sql` prueba configuración de buckets y políticas por UID sobre metadata de objetos. No se probaron uploads binarios por HTTP, signed URLs, auditoría del flujo admin ni migraciones remotas.
+Las migraciones de esquema y Storage quedan en estado **VERIFICADO en la pila local**. Dos suites pgTAP pasaron 49 aserciones: la fundacional (`marketplace_foundation.test.sql`) cubre grants/RLS de las cinco tablas; `storage_foundation.test.sql` prueba configuración de buckets y políticas por UID sobre metadata. Un smoke test HTTP local adicional verificó uploads y descargas sintéticas, URL firmada propia y denegaciones entre dos cuentas. Los tipos TypeScript se generaron desde el mismo esquema. `supabase db lint --schema public --fail-on error` no encontró errores. El análisis de `storage` reportó patrones con SQL dinámico en funciones gestionadas por Supabase; no forman parte de estas migraciones.
 
 ## Migraciones
 
