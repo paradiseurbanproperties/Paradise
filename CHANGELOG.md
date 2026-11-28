@@ -18,3 +18,4 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Inicio de Fase 04: preparación del modelo PostgreSQL circular en local. El ref Supabase anterior permanece intacto; no se aplicarán migraciones hasta que exista un proyecto aislado.
 - El ER inicial y las reglas de tipos, índices, RLS, pagos y Storage quedaron documentados; todavía no existen migraciones activas ni SQL validado.
 - El id local de Supabase se renombró a `paradise-circular`; no se vinculó ni modificó el proyecto remoto.
+- Diseño de Fase 04 guardado localmente en `3d3a9d3`; la migración y sus pruebas quedan pendientes de un entorno PostgreSQL aislado.

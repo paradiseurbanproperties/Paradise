@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 04 — Esquema PostgreSQL, migraciones, RLS y Storage.
 - Avance global verificable: 20% (Fases 00, 01, 02 y 03 verificadas; 4/20 fases con igual ponderación).
 - Objetivo actual: diseñar e implementar la base de datos circular como migraciones locales reproducibles; no aplicarlas hasta contar con el proyecto Supabase aislado.
-- Rama activa: rebuild/paradise-circular. Checkpoint Fase 03: d0dfc16; documentación de diseño Fase 04 en el árbol de trabajo, sin SQL.
+- Rama activa: rebuild/paradise-circular. Diseño Fase 04 registrado en commit local 3d3a9d3; árbol de trabajo limpio; sin SQL.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -49,6 +49,7 @@ FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
 - Objetivo: diseñar el modelo circular normalizado, controles RLS y políticas Storage para un Supabase aislado.
 - Completado: leídas las skills Supabase y Postgres Best Practices; revisado changelog Supabase actual y documentación oficial sobre migraciones locales, RLS y Storage. Se consultó la CLI oficial 3.4.0 por `pnpm dlx` y su ayuda confirmó el subcomando de migración local.
 - Diseño redactado: ER y cardinalidades, perfiles públicos separados de privados, verificación, publicaciones, mensajes, ofertas, transacciones, pagos, comisiones, reseñas e impacto; propone FKs indexadas, checks, RLS explícito y buckets privados iniciales.
+- Diseño documental guardado en commit 3d3a9d3; aún no hay archivo de migración ni DDL ejecutable.
 - En ejecución: convertir el diseño en esquema/tareas migrables y alinear config local; `supabase/config.jsonc` ya identifica el workspace como `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
 - Pendiente: crear proyecto aislado; disponer de Docker-compatible/psql para pruebas locales; generar migración desde CLI; ejecutar pruebas SQL/RLS; aplicar únicamente al proyecto nuevo; generar tipos y verificar Storage.
 - Herramientas verificadas: `supabase 3.4.0` temporal con `pnpm dlx`; `supabase`, `docker`, `podman` y `psql` no existen en PATH. No se añadió dependencia ni se inició una pila local.
@@ -104,4 +105,5 @@ COMMIT CORRESPONDIENTE
 - Bundle posterior a Fase 02: /tmp/paradise-circular-phase02-2026-11-28.bundle; checksum registrado en la evidencia de entrega.
 - Commit Fase 03: e066df1 (shell y sistema de diseño), local.
 - Registro/plan del checkpoint Fase 03: b33329b y d0dfc16.
+- Diseño de Fase 04: 3d3a9d3, documentación local sin DDL.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
