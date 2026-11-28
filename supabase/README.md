@@ -22,6 +22,7 @@ El propietario debe crear un proyecto separado en Supabase Dashboard, selecciona
 - El cliente no puede insertar asignaciones de rol ni consentimientos; esas escrituras se implementarán desde servidor con validación y autorización explícitas.
 - No usar Preview con claves que puedan escribir en una base de producción.
 - Generar los tipos TypeScript desde el esquema aislado cuando se cree.
+- `seed.sql` no carga usuarios ni datos de demostración; el catálogo canónico de categorías se crea en la migración.
 - Usar migraciones imperativas timestamped creadas por la CLI (`pnpm dlx supabase@3.4.0 migration new <nombre>`); revisar cada diff y nunca editar una migración ya aplicada.
-- Para pruebas locales se requiere instalar un runtime Docker-compatible y ejecutar `pnpm dlx supabase@3.4.0 start` y `pnpm dlx supabase@3.4.0 test db`. No usar `db reset --linked` ni enviar seeds al remoto.
+- Para pruebas locales se requiere instalar un runtime Docker-compatible y ejecutar `pnpm dlx supabase@3.4.0 start`, `pnpm dlx supabase@3.4.0 db reset` y `pnpm dlx supabase@3.4.0 test db`. La suite inicial está en `supabase/tests/database/marketplace_foundation.test.sql`. No usar `db reset --linked` ni enviar seeds al remoto.
 - `supabase/config.jsonc` declara PostgreSQL 17; comprobar y ajustar `db.major_version` al proyecto aislado antes de probar o enlazar.

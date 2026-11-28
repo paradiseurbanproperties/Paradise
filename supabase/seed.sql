@@ -1,0 +1,2 @@
+-- Canonical product categories are seeded by the foundation migration.
+-- Keep this file free of demo accounts, personal data, and identity documents.

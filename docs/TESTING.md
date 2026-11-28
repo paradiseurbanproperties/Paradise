@@ -25,8 +25,9 @@ Comandos existentes:
 
 ### Fase 04 — base de datos y autorización
 
-- Estado: migración fundacional escrita, sin ejecutar y sin pruebas SQL todavía. No se ha usado el MCP Supabase porque apunta al proyecto anterior.
-- Requerido en una base aislada: aplicar/resetear migraciones desde cero; comprobar RLS y grants bajo `anon`, dos usuarios `authenticated` distintos y `service_role`; verificar que perfiles no permiten INSERT/UPDATE cruzado, preferencias no son visibles entre usuarios, roles/consentimientos no se escriben desde el cliente y categorías inactivas no aparecen; probar constraints e índices de username/categoría; comprobar `updated_at` y los valores default.
+- Estado: migración fundacional escrita y suite pgTAP de 28 aserciones preparada en `supabase/tests/database/marketplace_foundation.test.sql`; todavía no se ha ejecutado. No se ha usado el MCP Supabase porque apunta al proyecto anterior.
+- Cobertura redactada: RLS habilitado en las cinco tablas; lectura pública de perfiles y categorías activas; aislamiento de roles, preferencias y consentimientos; inserción/edición de perfiles propios; prohibición de mutaciones cruzadas; consentimiento append-only de servidor y timestamp generado en DB; trigger `updated_at`; catálogo de 13 categorías, índices y campos privados ausentes.
+- Requerido en una base aislada: aplicar/resetear migraciones desde cero y correr `pnpm dlx supabase@3.4.0 test db`; corregir cualquier error de sintaxis, grants, RLS, trigger o fixtures. Estas expectativas aún no son resultados.
 - Storage aún no está creado; probar luego acceso privado, propietario, URLs firmadas y aislamiento de documentos antes de habilitar uploads.
 - Limitación observada: no hay Docker-compatible runtime ni `psql` en PATH, por lo que esos casos siguen pendientes; no se presentan como aprobados.
 

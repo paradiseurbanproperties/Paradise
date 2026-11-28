@@ -77,7 +77,7 @@
 - **Criterios de aceptación:** reset local reconstruye el esquema; todas las tablas expuestas tienen RLS/policies justificadas; SECURITY DEFINER tiene search_path fijo y grants mínimos; objetos de identidad privados; ninguna migración apunta al proyecto antiguo.
 - **Pruebas/evidencia:** pruebas SQL/RLS por rol, concurrencia y constraints; diff del esquema; generación de tipos y advisory review.
 - **Riesgos:** credenciales cruzadas entre ambientes, policies excesivas, datos reales en seeds o pérdida de historial.
-- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage guardadas en 3d3a9d3; migración fundacional generada por CLI e implementada como borrador local. Sin Docker/psql no se pudo validar; no hay proyecto aislado ni cambios remotos. No aplicar en el ref previo.
+- **Estado:** EN PROGRESO desde 2026-11-28. ER inicial y reglas de tipos/RLS/Storage guardadas en 3d3a9d3; migración y 28 aserciones pgTAP implementadas como borradores locales. Sin runtime Docker-compatible/psql no se pudo validar; no hay proyecto aislado ni cambios remotos. No aplicar en el ref previo.
 
 ### FASE 05 — Autenticación, CAPTCHA y perfiles
 

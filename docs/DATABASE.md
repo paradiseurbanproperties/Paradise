@@ -108,7 +108,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-La migración queda en estado **IMPLEMENTADO localmente, pendiente de verificación**. No se ha ejecutado en Postgres, no se han probado las policies bajo roles `anon`/`authenticated`/`service_role`, y no se han creado buckets. Validar el privilegio de ejecución del trigger, policies y grants dentro de la pila aislada antes de marcar cualquier control como verificado.
+La migración queda en estado **IMPLEMENTADO localmente, pendiente de verificación**. Una suite pgTAP de 28 aserciones está preparada en `supabase/tests/database/marketplace_foundation.test.sql`, pero no se ha ejecutado. No se ha ejecutado el DDL en Postgres, no se han probado las policies bajo roles `anon`/`authenticated`/`service_role`, y no se han creado buckets. Validar el privilegio de ejecución del trigger, policies y grants dentro de la pila aislada antes de marcar cualquier control como verificado.
 
 ## Migraciones
 

@@ -50,13 +50,14 @@ FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — EN PROGRESO
 - Completado: leídas las skills Supabase y Postgres Best Practices; revisado changelog Supabase actual y documentación oficial sobre migraciones locales, RLS y Storage. Se consultó la CLI oficial 3.4.0 por `pnpm dlx` y su ayuda confirmó el subcomando de migración local.
 - Diseño redactado: ER y cardinalidades, perfiles públicos separados de privados, verificación, publicaciones, mensajes, ofertas, transacciones, pagos, comisiones, reseñas e impacto; propone FKs indexadas, checks, RLS explícito y buckets privados iniciales.
 - Diseño documental guardado en commit 3d3a9d3. Migración `20261128214552_marketplace_foundation.sql` generada por la CLI y escrita localmente; incluye perfiles, roles, preferencias, consentimientos de solo lectura cliente, categorías base, grants, RLS y trigger `updated_at`.
-- En ejecución: el DDL recibió revisión estática y la documentación de DB, seguridad y pruebas quedó actualizada. El archivo está **IMPLEMENTADO como borrador local**, no probado ni aplicado. `git diff --cached --check` terminó con exit code 0; no equivale a validar sintaxis o RLS en PostgreSQL. `supabase/config.jsonc` identifica `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
-- Pendiente: crear proyecto aislado; disponer de runtime Docker-compatible/psql; validar sintaxis y reset desde cero; probar grants, RLS y trigger por rol; definir/validar Storage; generar tipos; aplicar solo en el nuevo proyecto si se confirma el project_ref.
+- En ejecución: el DDL recibió revisión estática y se preparó `supabase/tests/database/marketplace_foundation.test.sql` con 28 aserciones pgTAP; ambas piezas están **IMPLEMENTADAS como borradores locales**, aún sin ejecución. `supabase/seed.sql` existe y no introduce datos de demostración. La suite cubre RLS, privilegios, aislamiento entre usuarios, timestamps, categorías e índices. El diff pendiente aún debe validarse y no equivale a ejecutar SQL/RLS. `supabase/config.jsonc` identifica `paradise-circular`, pero aún declara Postgres 17 sin verificar el nuevo proyecto.
+- Pendiente: crear proyecto aislado; disponer de runtime Docker-compatible/psql; validar sintaxis y reset desde cero; ejecutar las 28 aserciones y corregir fallos; definir/validar Storage; generar tipos; aplicar solo en el nuevo proyecto si se confirma el project_ref.
 - Herramientas verificadas: `supabase 3.4.0` temporal con `pnpm dlx`; `supabase`, `docker`, `podman` y `psql` no existen en PATH. No se añadió dependencia ni se inició una pila local.
 - Error del bloque: la primera invocación CLI no pudo preparar `~/.cache/pnpm` por el sandbox read-only; con la autorización de acceso solicitada, la misma orden usó caché local y generó el archivo sin conexión remota.
-- Archivos de este bloque: `supabase/migrations/20261128214552_marketplace_foundation.sql`, docs/DATABASE.md, docs/SECURITY.md, supabase/README.md, PROGRESO.txt, PLAN_MAESTRO.md y CHANGELOG.md. No se cambió `supabase/config.jsonc`. Cambio remoto: ninguno.
+- Archivos del bloque actual: `supabase/tests/database/marketplace_foundation.test.sql`, `supabase/seed.sql`, docs/TESTING.md, docs/DATABASE.md, supabase/README.md, PROGRESO.txt y CHANGELOG.md. La migración base sigue en 5795ec4. No se cambió `supabase/config.jsonc`. Cambio remoto: ninguno.
 - Restricción: no escribir ni probar con datos en fqrzfulabbjvcdusrvhu; el MCP actual no crea proyectos. Se pidió al propietario crear uno desde Supabase Dashboard y compartir solo `project_ref`.
-- Siguiente acción exacta: con runtime Docker-compatible disponible, ejecutar `pnpm dlx supabase@3.4.0 start`, `pnpm dlx supabase@3.4.0 db reset` y `pnpm dlx supabase@3.4.0 test db`; corregir fallos antes de conectar el ref aislado. No usar el Supabase anterior.
+- Verificación de conexiones en este turno: GitHub, Vercel y Supabase aparecen disponibles pero `installed:false`; el servidor Supabase actual aún apunta al ref inmobiliario. No se recibió un `project_ref` nuevo ni se hizo cambio remoto.
+- Siguiente acción exacta: habilitar un runtime Docker-compatible local; ejecutar `pnpm dlx supabase@3.4.0 start`, `pnpm dlx supabase@3.4.0 db reset` y `pnpm dlx supabase@3.4.0 test db`; corregir los resultados antes de conectar el ref aislado. No usar el Supabase anterior.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -78,21 +79,23 @@ ARCHIVOS Y MIGRACIONES
 - Nuevos: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas; favicon circular; shell de portada; seis nuevas guías; otras modificaciones reemplazan documentos antiguos por las versiones circulares.
 - Modificados: AGENTS.md, README.md, CHANGELOG.md, PROGRESO.txt, package.json, pnpm-lock.yaml, .env.example, next.config.ts, layout/globals/tokens, E2E, utilidades SSR y supabase/README.md.
 - Retirados del árbol activo: 13 módulos feature, rutas y APIs antiguas, componentes acoplados, 26 migraciones y recursos de vivienda. Las migraciones/documentos se conservan en archivo y rama de respaldo.
-- Migraciones nuevas o aplicadas: ninguna.
+- Migración activa nueva (no aplicada): `supabase/migrations/20261128214552_marketplace_foundation.sql`. Migraciones aplicadas: ninguna. Las 26 migraciones antiguas siguen en `archive/real-estate/supabase/migrations`.
 
 MCP, CAMBIOS REMOTOS Y RIESGOS
 - Supabase: ningún cambio remoto. El proyecto conectado tiene datos anteriores y no se debe usar para pruebas, seeds ni migraciones nuevas.
 - Bloqueo de proyecto aislado: la conexión actual no expone creación/listado de proyectos y el CLI supabase no está instalado. El propietario debe abrir Supabase Dashboard → New project, elegir organización, región y plan, configurar contraseña segura y compartir solo el project_ref para volver a vincular el MCP. Mantener el proyecto conectado antiguo intacto.
-- GitHub: sin push/PR; MCP no disponible y gh sin credenciales válidas.
-- Vercel: sin deploy ni configuración cambiada. El proyecto actual sigue conectado a main; variables Supabase existen también en Preview y deben separarse antes de habilitar escrituras.
-- Plugins GitHub/Vercel: ambos conectores aparecen disponibles pero no instalados/conectados; permisos actuales heredan “Allow low-risk actions”. El cambio de permiso no se aplicó porque la conexión no está instalada. Es necesaria la conexión del propietario para usar sus herramientas MCP.
+- GitHub: sin push/PR; MCP no disponible y gh sin credenciales válidas. En la comprobación actual, la conexión aparece disponible pero no instalada.
+- Vercel: sin deploy ni configuración cambiada. El proyecto actual sigue conectado a main; variables Supabase existen también en Preview y deben separarse antes de habilitar escrituras. La conexión actual no está instalada.
+- Supabase: el endpoint MCP sigue activo para el proyecto anterior; la conexión separada de administración aparece disponible pero no instalada. No hay project_ref nuevo.
+- Permisos de conexiones: no se modificaron. La cuenta debe completar la conexión antes de que podamos verificar acceso al repositorio, proyecto Vercel o nuevo Supabase.
 - No se han usado identificaciones reales, pagos reales ni datos de usuario en la reconstrucción.
 - .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
 
 SIGUIENTE TAREA EXACTA
-1. Terminar de revisar el ER por etapas y comprobar el diff actual de Fase 04.
-2. Esperar el `project_ref` del proyecto nuevo y que GitHub/Vercel queden conectados; verificar identidad del proyecto y versión Postgres antes de operar.
-3. Instalar un runtime Docker-compatible o completar la vinculación segura; entonces generar migración por CLI y ejecutar pruebas SQL/RLS sin usar fqrzfulabbjvcdusrvhu.
+1. Habilitar un runtime Docker-compatible local y ejecutar `pnpm dlx supabase@3.4.0 start`, `pnpm dlx supabase@3.4.0 db reset` y `pnpm dlx supabase@3.4.0 test db` contra la pila local.
+2. Corregir todo error de migración o de las 28 aserciones pgTAP y repetir desde una base limpia; registrar resultados reales.
+3. Después de validar localmente, confirmar un project_ref Supabase nuevo y aislado; inspeccionar su identidad y versión PostgreSQL antes de cualquier operación remota.
+4. Completar las conexiones de GitHub y Vercel desde la interfaz y verificar los repositorios/proyectos exactos; no hacer push ni deploy sin autorización específica.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
