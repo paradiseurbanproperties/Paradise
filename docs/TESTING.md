@@ -59,11 +59,12 @@ Comandos existentes:
 
 ### Fase 07 — Publicaciones (en progreso)
 
-- `supabase test db`: cinco archivos/166 aserciones pgTAP PASS. La suite nueva cubre RLS de listings, imágenes e historiales, edición y acceso cruzado, elegibilidad de vendedor, transiciones, historial, moderación AAL2/no autoaprobación y lectura de objetos Storage ligados a publicaciones visibles. Dos suites existentes ahora aíslan sus fixtures para poder correr en una base con usuarios preexistentes.
-- `supabase db lint --schema public --fail-on error`: PASS, sin errores del esquema público.
-- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó 7 archivos/26 pruebas.
-- `pnpm build`: PASS; Next.js 16.3.0 compiló y enumeró 20 rutas, incluyendo las dos páginas de publicaciones. Node mostró el aviso no fatal deprecando `module.register()`.
-- No hay E2E del CRUD de publicaciones. Upload, orden y eliminación de fotos tampoco tienen pruebas porque su handler aún no está implementado. La puerta de Fase 07 sigue cerrada.
+- `supabase test db`: cinco archivos/180 aserciones pgTAP PASS. Incluye RPC de registrar/reordenar/borrar metadata, guardas por estado, acceso Storage público/propietario/admin AAL2 y motivos de rechazo.
+- `supabase db lint --schema public --fail-on error`: exit 0, sin errores; tres advertencias `extra` identifican `v_listing` como variable no leída directamente en RPCs que bloquean filas con `FOR UPDATE`.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó 8 archivos/30 pruebas.
+- `pnpm build`: PASS; Next.js 16.3.0 enumeró 23 rutas, incluidas fotos y moderación.
+- `pnpm test:e2e:local`: PASS, 4 y 1 SKIP intencional. El flujo Auth probó foto sintética subida como MIME distinto, preview, orden, borrado, IDOR, moderación de identidad ficticia y aprobación de una publicación con imagen Storage firmada. Las cuentas y objetos ficticios se eliminaron del stack loopback.
+- La puerta de Fase 07 sigue cerrada hasta implementar denuncias y completar los criterios pendientes. No se hicieron pruebas ni cambios remotos.
 
 ## Cobertura progresiva
 

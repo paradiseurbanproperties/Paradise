@@ -105,11 +105,11 @@
 
 - **Objetivo:** permitir que usuarios autorizados creen y administren artículos circulares.
 - **Dependencias:** Fases 04 y 05; verificación para publicar según regla final.
-- **Tareas:** categorías, publicaciones, estados comercial/físico separados, borrador, CRUD, imágenes públicas autorizadas, reordenamiento, precio e historial, moderación, denuncias y archivo.
+- **Tareas:** categorías, publicaciones, estados comercial/físico separados, borrador, CRUD, imágenes privadas con lectura autorizada, reordenamiento, precio e historial, moderación, denuncias y archivo.
 - **Criterios de aceptación:** validación servidor, propiedad y permisos; límites de publicación/imagen; reservado/vendido coordinado con transacción; no contar cierres externos como pagos Paradise.
 - **Pruebas/evidencia:** CRUD, archivo, imágenes, historial, moderación, políticas de artículos prohibidos y propiedad ajena.
 - **Riesgos:** archivos maliciosos, objetos huérfanos, cambios históricos inconsistentes.
-- **Estado:** EN PROGRESO (2026-11-28). Migraciones locales, RLS/grants, historial de precio/estado y borradores con acciones de servidor están implementados; 166 aserciones pgTAP, `db lint public`, 26 unitarias, lint y typecheck pasan localmente. Pendiente el upload/reordenamiento/eliminación segura de imágenes, pruebas HTTP/E2E del CRUD, interfaz de moderación/denuncia y documentación final. No hay cambio remoto.
+- **Estado:** EN PROGRESO (2026-11-28). CRUD de borradores, carga WebP saneada, Storage privado, orden/borrado, revisión admin+AAL2 y su recorrido E2E están implementados. Validación local actual: pgTAP 180/180; Vitest 30; lint/typecheck/build 23 rutas pasan; E2E 4 PASS/1 SKIP intencional. `db lint` sin errores y con tres advertencias `extra` sobre variables de bloqueo. Faltan denuncias y su moderación, revisión de todos los criterios y cierre documental. Ninguna verificación remota ni cambio remoto.
 
 ### FASE 08 — Marketplace, filtros, búsqueda, favoritos y ubicación
 

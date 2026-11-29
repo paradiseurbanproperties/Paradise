@@ -123,10 +123,11 @@ E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, deci
 - `listing_images` conserva ruta aleatoria bajo `uid/listing_id/image_id.webp`, alt text, posición, tamaño y dimensiones; hay máximo de diez posiciones por restricción. Binarios no se guardan en PostgreSQL.
 - `listing_price_history` y `listing_status_history` se llenan con triggers y no tienen grants de escritura para el cliente. Guardan actor y reloj de cambio; se usan valores de reloj de pared para ordenar eventos dentro de una transacción.
 - `private.account_controls` mantiene estado de cuenta no modificable desde la API. La RPC de elegibilidad exige cuenta activa, email confirmado y solicitud de verificación más reciente aprobada. `transition_listing` bloquea la fila, revisa ownership, admin+AAL2, impide auto-moderación y restringe transiciones a la máquina definida.
-- La migración `20261129030422_circular_listings.sql` crea el modelo y las policies; `20261129032421_circular_listing_path_constraint.sql` corrige el patrón de `.webp` sin reescribir la migración aplicada; `20261129032747_listing_history_ordering.sql` ajusta el orden histórico y la lectura admin de historial.
-- Las cinco suites pgTAP pasaron 166 aserciones. Cubren RLS, borrador del propio usuario, ediciones cruzadas, campos/status inmutables por cliente, historial, elegibilidad, AAL1/AAL2, autoría admin y Storage. `db lint --schema public --fail-on error` no detectó errores. No hubo aplicación remota.
-- Las Server Actions actuales crean/actualizan borradores y solicitan transición; lint, typecheck y Vitest (7 archivos/26 pruebas) pasan. Todavía no se han probado vía navegador ni con E2E.
-- Falta upload/reordenamiento de imágenes por servidor, interfaz de moderación, denuncias, archivo definitivo y flujo E2E; no considerar Fase 07 terminada.
+- Las migraciones `20261129030422`, `20261129032421` y `20261129032747` crean el modelo y sus políticas; `20261129035501_listing_image_reordering.sql` añade reordenamiento transaccional y RPC de metadata; `20261129041152_listing_moderation_storage_access.sql` permite leer objetos pendientes solo a admin+AAL2.
+- `listing-images` es privado y permite lectura pública únicamente si una publicación está visible; el propietario puede leer sus propias fotos. Un admin AAL2 puede leer fotos en revisión para moderar. No hay grants directos de escritura desde clientes.
+- `supabase test db` pasó 5 archivos/180 aserciones. Cubren RLS, ownership, historial, transiciones, rechazo con motivo, AAL1/AAL2, no autoaprobación, visibilidad y RPC server-only para fotos. `db lint --schema public --fail-on error` terminó sin errores; reportó tres advertencias `extra` por variables usadas para bloquear filas en los RPC de imágenes.
+- Upload, orden y borrado se probaron por HTTP E2E local con PNG sintético, MIME declarado falsamente, Storage y metadata real; también se verificaron IDOR y vista firmada en cola de moderación. El frontend nunca recibe el `service_role`.
+- Fase 07 sigue incompleta: faltan denuncias y su flujo de revisión, además de los criterios pendientes del plan. No hubo aplicación remota.
 
 ### DDL fundacional en borrador
 

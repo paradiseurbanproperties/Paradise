@@ -4,8 +4,9 @@ FECHA: 2026-11-28 (America/Mexico_City)
 ESTADO GENERAL
 - Fase actual: 07 — Productos, categorías y publicaciones (EN PROGRESO).
 - Avance global verificable: 35% (las fases se ponderan por igual; Fase 07 aún no satisface su puerta de salida).
-- Objetivo actual: cerrar Fase 07 con CRUD de publicaciones, sanitización de imágenes por servidor, moderación básica y pruebas E2E; conservar Auth y Storage y no conectar ni modificar el proyecto Supabase anterior.
-- Rama activa: rebuild/paradise-circular. Fases 04–06 verificadas solo localmente. Fase 07 continúa en progreso; implementación inicial `5d9e896`, registro de checkpoint `0c24d3f`. Fase 06 implementada en `6ada4f4`; sin push. Auth quedó en `635e78c`. Commits previos recientes: `4ef59e6`, `5c21167`, `7f887f6`, `9e14f44`, `0c01590`.
+- Objetivo actual: completar Fase 07. CRUD de borradores, saneamiento WebP, Storage privado, reordenamiento/borrado de fotos y cola AAL2 de moderación están implementados; faltan denuncias de publicaciones, su flujo probado y revisar la puerta completa de fase.
+- Rama activa: rebuild/paradise-circular. Fases 00–06 verificadas localmente. Fase 07 sigue EN PROGRESO; fotos y moderación están implementadas en el árbol local. El proyecto Supabase anterior sigue intacto; no push ni deploy.
+- Última verificación local: Vitest 8 archivos/30 pruebas; pgTAP 5 suites/180 aserciones; lint/typecheck PASS; build Next 16.3.0 con 23 rutas; E2E completo 4 PASS/1 SKIP intencional y E2E dirigido de Auth/publicación/moderación tras extraer el repositorio 1 PASS. `db lint public` terminó sin errores y listó tres advertencias `extra` por variables usadas para bloquear filas. Ninguna validación de este bloque es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -111,18 +112,19 @@ INICIO FASE 07 — MODELO DE PUBLICACIONES (2026-11-28)
 - Riesgos: no existe todavía proyecto Supabase aislado; no se ha comprobado autorización de publicación en un entorno remoto; la policy actual de Storage debe reemplazarse solo en la migración local versionada.
 - Siguiente tarea exacta: crear una migración timestamped nueva con la CLI 3.4.0, definir constraints/RLS/grants y policies Storage para publicaciones/metadata/historial, añadir pgTAP de aislamiento, transiciones y visibilidad; aplicar solo incrementalmente a Supabase local, sin `db reset`.
 
-CHECKPOINT FASE 07 — ESQUEMA Y BORRADORES (2026-11-28)
+CHECKPOINT FASE 07 — FOTOS Y MODERACIÓN (2026-11-28)
 - Estado: EN PROGRESO; la puerta de fase sigue cerrada. Rama `rebuild/paradise-circular`.
-- Completado: tres migraciones aditivas locales crean listings, metadata de imágenes, historiales, cuenta privada, políticas RLS/Storage y RPC de transiciones/moderación. Se aplicaron incrementalmente a Supabase local; no se ejecutó reset y no se conectó un proyecto remoto.
-- Seguridad/modelo: dinero como centavos enteros MXN; condición física y estado comercial separados; cuentas activas + email confirmado + verificación más reciente aprobada para enviar a revisión; admin requiere AAL2 y no puede aprobar su propia publicación. El cliente solo crea/edita borradores propios y no escribe metadata ni objetos de Storage.
-- Completado en aplicación: páginas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar`, validación Zod, creación/edición de borrador, enviar a revisión, pausar y archivar. El catálogo no muestra fixtures ni datos inventados.
-- Validación observada en esta sesión: `pnpm lint` PASS; `pnpm typecheck` PASS; `pnpm test` PASS, 7 archivos/26 pruebas; `pnpm build` PASS, 20 rutas. Aviso no fatal de Node sobre `module.register()`. Validación DB local previa de este bloque: 5 suites/166 aserciones pgTAP PASS y `db lint --schema public --fail-on error` PASS.
-- Soluciones: la primera regex de ruta `.webp` se corrigió con migración nueva `20261129032421`, sin editar la migración ya aplicada. El historial usa `clock_timestamp()` para orden determinista dentro de una transacción (`20261129032747`). La suite de Storage ahora verifica que Supabase rechaza DELETE SQL directo y que la API de Storage es el canal requerido.
-- Archivos añadidos/modificados en el bloque: módulo `src/features/listings/`, dos rutas de cuenta, `src/types/database.types.ts`, estilos y enlace de cuenta; tres migraciones y `circular_listings.test.sql`; pruebas existentes de Storage/fundacional/verificación ahora aíslan fixtures; el workflow DB normaliza espacios finales al comparar tipos; se actualizan README, API, arquitectura, base, seguridad, pruebas, guías de usuario/admin, `supabase/README.md`, PLAN y CHANGELOG.
-- Migraciones aplicadas: `20261129030422_circular_listings.sql`, `20261129032421_circular_listing_path_constraint.sql`, `20261129032747_listing_history_ordering.sql`, únicamente en Supabase local. Remotas aplicadas: ninguna.
-- MCP/servicios externos: Supabase MCP continúa asociado al proyecto inmobiliario antiguo; no se usó. GitHub/Vercel MCP siguen sin conexión confirmada. No push, PR, deploy, configuración ni cambios remotos.
-- Pendiente/riesgo: faltan upload, reescritura WebP, reorder y eliminación segura de fotos; interfaz de moderación/denuncias; E2E HTTP de CRUD, propiedad, estados y fotos. No permitir carga directa al bucket. No hay proyecto Supabase aislado remoto.
-- Siguiente tarea exacta: leer la guía vigente de Next.js Route Handlers y validar Sharp/Storage patterns; implementar un handler server-only de una foto por petición, limitado por tamaño y decodificación real, reescritura WebP sin metadatos, autorización de propiedad/estado y persistencia consistente objeto+metadata; luego exponer progreso/fotos en edición y probar con datos sintéticos en Supabase local.
+- Completado en aplicación: CRUD de borradores; endpoint `POST/PATCH/DELETE /api/cuenta/publicaciones/{listingId}/imagenes`; formato JPEG/PNG/WebP detectado por decodificación Sharp y reescrito a WebP sin metadata; máx. entrada/salida 4 MiB, 2000×2000 y diez fotos por publicación; UI de vista previa, orden y borrado. El multipart aplica un máximo propio de 4 MiB + 64 KiB. No se verificó el límite o deployment remoto de Vercel.
+- Seguridad/Storage: bucket `listing-images` privado, WebP hasta 4 MiB y sin escritura directa desde clientes. El handler valida origen, sesión, propietario y estado editable antes de subir; la metadata solo se crea vía RPC service-role. Borrado usa compensación ante fallos; fotos se sirven con URL firmada de cinco minutos. No hay fotos reales ni datos de identidad en esta fase.
+- Moderación: `/admin/publicaciones` requiere rol admin y AAL2. Revisa campos e imágenes mediante enlaces firmados; aprueba o rechaza con motivo. La Server Action valida entrada y MFA; `transition_listing` aplica ownership, estado, elegibilidad, AAL2 y prohíbe auto-moderación. Las imágenes de artículos pendientes tienen policy Storage AAL2 específica.
+- Migraciones nuevas `20261129035501_listing_image_reordering.sql` y `20261129041152_listing_moderation_storage_access.sql`, aplicadas incrementalmente solo en Supabase local. No se ejecutó reset ni se vinculó destino remoto. Tipos TS regenerados localmente.
+- Validación de este bloque: `pnpm lint`, `pnpm typecheck`, `pnpm test` (8 archivos/30 pruebas) PASS; `supabase test db` 5 archivos/180 aserciones PASS; `pnpm build` PASS, 23 rutas; `pnpm test:e2e:local` PASS, 4 y 1 SKIP intencional. E2E verificó carga PNG sintética con MIME declarado falso, preview, orden, borrado, IDOR, Auth ficticia/MFA y aprobación admin de una publicación con foto cuya imagen firmada cargó.
+- `db lint --schema public --fail-on error`: exit 0, sin errores; tres advertencias `extra` señalan `v_listing` sin lectura directa en RPCs que adquieren bloqueo `FOR UPDATE`. Se conserva la migración aplicada; la advertencia no cambia el bloqueo ni los tests.
+- Fallos corregidos durante pruebas: expectativas de conteo pgTAP se acotaron a fixtures cuando había datos E2E anteriores; la foto propia pausada se probó por ruta exacta. Las pruebas E2E limpian usuarios sintéticos, publicaciones y Storage solo en loopback; al final se verificó que quedaran cero cuentas y publicaciones `auth-/review-*@example.test`.
+- Archivos añadidos/modificados: `src/features/listings/image-constants.ts`, `image-validation.ts`, sus pruebas, `listing-image-manager.tsx`, `moderation-repository.ts`, API de imágenes y página admin; acciones, repositorios, páginas de cuenta, layout admin, estilos, tipos DB, E2E y suite pgTAP. README, plan, changelog y guías de dominio reflejan el alcance local.
+- MCP/servicios externos: no se llamó al MCP Supabase, que continúa asociado al proyecto inmobiliario antiguo. No hay GitHub/Vercel MCP conectado. Ningún cambio remoto, push, PR, variable ni deployment.
+- Riesgos/pedientes: faltan denuncias de publicaciones y su moderación; catálogo público pertenece a Fase 08; no hay proyecto Supabase nuevo aislado para validar los servicios reales. El endpoint de fotos aún no se ha verificado en Vercel remoto.
+- Siguiente tarea exacta: revisar diff y documentación, guardar la implementación en commit local sin push y registrar sus hashes. Después diseñar denuncias de publicaciones y su revisión/moderación; mantener Fase 07 abierta hasta verificar todos sus criterios.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -144,7 +146,7 @@ ARCHIVOS Y MIGRACIONES
 - Nuevos: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas; favicon circular; shell de portada; seis nuevas guías; otras modificaciones reemplazan documentos antiguos por las versiones circulares.
 - Modificados: AGENTS.md, README.md, CHANGELOG.md, PROGRESO.txt, package.json, pnpm-lock.yaml, .env.example, next.config.ts, layout/globals/tokens, E2E, utilidades SSR y supabase/README.md.
 - Retirados del árbol activo: 13 módulos feature, rutas y APIs antiguas, componentes acoplados, 26 migraciones y recursos de vivienda. Las migraciones/documentos se conservan en archivo y rama de respaldo.
-- Migraciones fundacionales Fase 04: `20261128214552_marketplace_foundation.sql`, `20261128230036_storage_foundation.sql` y `20261128234302_auth_profiles_and_consents.sql`; Fase 06: `20261129011735`, `20261129014122`, `20261129015503`; Fase 07: `20261129030422`, `20261129032421`, `20261129032747`. Las nueve migraciones están activas y se aplicaron solo a la pila local; ninguna migración remota fue aplicada. Las 26 migraciones inmobiliarias siguen en `archive/real-estate/supabase/migrations`.
+- Migraciones fundacionales Fase 04: `20261128214552_marketplace_foundation.sql`, `20261128230036_storage_foundation.sql` y `20261128234302_auth_profiles_and_consents.sql`; Fase 06: `20261129011735`, `20261129014122`, `20261129015503`; Fase 07: `20261129030422`, `20261129032421`, `20261129032747`, `20261129035501`, `20261129041152`. Las once migraciones activas se aplicaron solo a la pila local; ninguna migración remota fue aplicada. Las 26 migraciones inmobiliarias siguen en `archive/real-estate/supabase/migrations`.
 
 MCP, CAMBIOS REMOTOS Y RIESGOS
 - Supabase: ningún cambio remoto. El proyecto conectado tiene datos anteriores y no se debe usar para pruebas, seeds ni migraciones nuevas.
@@ -157,11 +159,11 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Consultar la guía local vigente de Next.js Route Handlers y documentar límites de lectura del multipart; respetar las policies Storage ya aplicadas.
-2. Implementar upload server-only de una foto por petición: autenticar sesión, confirmar propiedad/estado editable, limitar bytes/dimensiones/píxeles, detectar formato por contenido, reescribir a WebP sin metadata, usar ruta UUID e insertar metadata solo tras upload validado.
-3. Añadir UI de selección/vista previa/eliminación/reordenamiento dentro de la edición; operaciones deben limitarse a diez imágenes y nunca dar escritura directa al bucket.
-4. Probar con binarios sintéticos en la pila local: formatos falsificados, imagen corrupta, dimensiones/peso extremos, IDOR, permisos por estado, orden y rollback/limpieza de objetos.
-5. Añadir E2E de publicaciones; después completar moderación y criterios restantes de Fase 07. No modificar Supabase remoto, GitHub ni Vercel.
+1. Cerrar el bloque actual con prueba E2E dirigida tras el refactor de consulta admin, revisión del diff y commits locales separados de código y documentación.
+2. Diseñar el reporte de publicaciones: modelo de datos, roles, restricciones de duplicidad/abuso, RLS, auditoría y política de estados; crear migración únicamente contra Supabase local.
+3. Implementar creación y revisión de denuncias con permisos servidor/RLS, estados y pruebas unitarias, pgTAP y E2E. No consultar/escribir el proyecto Supabase anterior.
+4. Revisar los criterios restantes de Fase 07 (archivo, políticas de producto, precio/historial, integridad/transiciones y documentación); mantener sin catálogo público hasta Fase 08.
+5. No modificar GitHub, Vercel, producción ni usar datos reales sin autorización específica.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.

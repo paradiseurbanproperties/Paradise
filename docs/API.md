@@ -18,9 +18,11 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 
 No se expone API REST para publicaciones. `createListingAction`, `updateListingAction` y `transitionListingAction` son Server Actions del módulo `src/features/listings`. Zod valida campos y precios antes de consultar la base. Cada acción vuelve a verificar la sesión en servidor; Postgres/RLS valida propietario, estado y categoría. La edición no recibe campos de propietario ni de estado comercial. La RPC `transition_listing` aplica transiciones autorizadas; publicar en revisión exige correo confirmado, identidad aprobada y cuenta activa, y la moderación requiere admin+AAL2 y distinto autor.
 
-Las rutas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar` permiten crear borradores, editarlos, enviarlos a revisión, pausarlos y archivarlos. No hay aún API de fotos, reorder, eliminación de publicación ni endpoint de catálogo; no cargar binarios directamente al bucket.
+Las rutas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar` permiten crear borradores, editarlos, enviarlos a revisión, pausarlos, archivarlos y gestionar sus fotos. `POST`, `PATCH` y `DELETE /api/cuenta/publicaciones/{listingId}/imagenes` admiten una foto por petición, un máximo de diez imágenes, y validan origen, sesión, propietario y estado antes de modificar Storage/metadata. El handler consume como máximo 4 MiB + 64 KiB de multipart, decodifica JPEG/PNG/WebP con Sharp y almacena WebP saneado. No se habilita escritura directa al bucket.
 
-La validación local del módulo consta de pgTAP para RLS, ownership, elegibilidad, historial y acceso a objetos, más pruebas unitarias de campos y conversión MXN a centavos. El flujo completo del navegador y las imágenes todavía no tienen prueba HTTP/E2E.
+`moderateListingAction` acepta solo `approve` o `reject` y motivos permitidos; verifica sesión admin+AAL2 y delega la transición en la RPC. `/admin/publicaciones` consulta vía repositorio server-only y emite URL firmada de cinco minutos solo para foto pendiente. No existe endpoint de catálogo público ni flujo de denuncias todavía.
+
+Validación local: pgTAP cubre RLS, ownership, elegibilidad, historial, RPC de imágenes y acceso a Storage; Vitest cubre esquemas/sanitización. Playwright probó alta de borrador, upload con MIME declarado falso, signed preview, reorder, borrado, IDOR y aprobación AAL2 con imagen real de la pila local. El resultado no valida servicios remotos.
 
 ## Convenciones
 

@@ -21,7 +21,7 @@
 - El diseño usa migraciones imperativas timestamped con Supabase CLI: la carpeta activa parte vacía, y los cambios deben quedar versionados y revisables.
 - No habrá cambios de esquema al ref Supabase anterior. Las pruebas se ejecutarán en una pila local o en un proyecto remoto nuevo y aislado.
 - `profiles` contendrá solo campos públicos; correo y preferencias privadas se separan. La asignación de `admin` requiere un bootstrap fuera del cliente y auditoría; no se confía en `raw_user_meta_data`.
-- `listing-images` será privado inicialmente, con URLs firmadas cortas para publicaciones visibles; no se expondrán objetos de publicaciones rechazadas por hacer público el bucket.
+- `listing-images` permanece privado. El Route Handler reescribe los uploads como WebP sin metadata y no permite escritura directa del navegador. URLs firmadas de cinco minutos solo se emiten para fotos visibles o, bajo admin+AAL2, para moderación de artículos pendientes; no se publican objetos de publicaciones rechazadas.
 - El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.
 - El alta Auth usa `private.handle_auth_user_created()` para crear perfil, preferencias, rol base `user` y consentimientos versionados de forma atómica. Ignora rol en metadata de usuario y no habilita por sí sola actividad comercial.
 
@@ -40,3 +40,10 @@
 - Las decisiones son append-only, revisor distinto del solicitante, auditoría minimizada y proxy protegido. E2E HTTP local probó preview `no-store`, fail-closed si falla el cierre de auditoría, borrado tras decisión y Cron autenticado que elimina un objeto vencido. Los plazos de 7/90 días son técnicos y no tienen revisión legal; la tarea de Vercel y Supabase remotos queda sin verificar.
 - Migraciones `20261129011735`, `20261129014122` y `20261129015503` quedaron aplicadas en Supabase local sin reset. La protección de concurrencia y el guard que conserva metadata si el objeto aún existe se añadieron como migraciones forward.
 - TOTP está habilitado en `supabase/config.jsonc`; Auth local se reinició preservando volumen y el E2E completó enrolamiento y reto MFA al volver a iniciar sesión.
+
+## 2026-11-28 — Fotos y moderación de publicaciones
+
+- Las fotos se cargan una a la vez por Route Handler con límite multipart de aplicación de 4 MiB + 64 KiB. Sharp decodifica JPEG/PNG/WebP, limita dimensiones/píxeles y reescribe WebP sin metadatos antes de almacenar en el bucket privado.
+- La metadata y el orden solo cambian mediante RPC restringidas al servidor. Si la metadata no se puede completar tras cargar un objeto, el handler intenta compensar borrando el objeto; el flujo E2E cubre upload, reorder y delete en loopback.
+- La revisión de fotos pendientes requiere admin+AAL2 y URL firmada temporal. La cola usa repositorio server-only y excluye publicaciones del administrador; la RPC también prohíbe auto-moderación.
+- Estas rutas se probaron solo con la pila local. El límite local no acredita límites ni configuración de Vercel; no se realizó deployment.

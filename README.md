@@ -6,7 +6,7 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 05 y 06 (autenticación, perfiles y flujo ficticio de verificación) quedaron verificadas únicamente en la pila local. La Fase 07 está en progreso: ya existe el modelo protegido de publicaciones y el usuario puede crear, editar, enviar a revisión, pausar y archivar borradores desde su cuenta. Aún no hay carga segura de fotos ni catálogo público. Ninguna prueba local acredita un servicio remoto. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 05 y 06 (autenticación, perfiles y flujo ficticio de verificación) quedaron verificadas únicamente en la pila local. La Fase 07 sigue en progreso: el usuario puede gestionar borradores y fotos WebP saneadas por servidor; administradores con MFA AAL2 pueden revisar, aprobar o rechazar publicaciones. Faltan denuncias y cerrar los criterios de la fase. Aún no hay catálogo público. Ninguna prueba local acredita un servicio remoto. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
 Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
 

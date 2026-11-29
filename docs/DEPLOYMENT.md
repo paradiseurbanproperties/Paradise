@@ -31,3 +31,7 @@ La comprobación actual muestra los conectores GitHub y Vercel sin conexión en 
 ## Publicación
 
 Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. Cualquier cambio de producción o push requiere autorización específica del propietario.
+
+### Carga de imágenes de publicaciones
+
+El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una sola imagen, decodifica y vuelve a codificar el archivo antes de Storage. Esto se verificó en build y E2E local; no se ha comprobado contra límites, variables ni deployment de Vercel. Mantener Supabase de Preview aislado de Production y volver a verificar el flujo en un proyecto de prueba antes de habilitarlo en un ambiente remoto.
