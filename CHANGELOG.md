@@ -4,6 +4,14 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-28
 
+### Fase 07 — Base de publicaciones y borradores (en progreso)
+- Añadidas las tablas `listings`, `listing_images`, `listing_price_history`, `listing_status_history` y controles privados del estado de cuenta; RLS limita lectura, edición y transición por usuario, estado y admin+AAL2.
+- `listing-images` continúa privado; Storage solo permite lectura vinculada a imágenes de publicaciones visibles o propias. El cliente no puede subir objetos ni modificar metadata hasta que exista sanitización server-side.
+- Implementados formularios y Server Actions de cuenta para crear/editar borradores, enviar a revisión, pausar y archivar. Publicar requiere correo confirmado, verificación aprobada y cuenta activa; aprobación propia está prohibida.
+- Tres migraciones aditivas se aplicaron solo al Supabase local. Se corrigió la regex de rutas WebP mediante nueva migración y se usó reloj de pared para ordenar historiales creados en una misma transacción.
+- Validación local: 166 aserciones pgTAP en cinco archivos, `db lint public`, 26 unitarias, lint, typecheck y build de 20 rutas pasan. Las Server Actions aún no tienen E2E.
+- Pendiente: upload/reordenamiento/borrado seguro de fotos, interfaz de moderación, denuncias y prueba E2E; sin cambios remotos, push ni despliegue.
+
 ### Fase 06 — Verificación local completada
 - Añadidas solicitudes de verificación demo, metadata privada, decisiones append-only, auditoría minimizada de acceso, RPCs restringidos y purga con plazos técnicos; migraciones `20261129011735`, `20261129014122` y `20261129015503` aplicadas solo a Supabase local sin reset.
 - El bucket `identity-documents` ya no permite carga/lectura directa a clientes. El único archivo admitido en el modo local es una muestra ficticia sin PII por checksum exacto, reescrita en servidor con Sharp.

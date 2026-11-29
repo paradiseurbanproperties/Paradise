@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las tres migraciones fundacionales/Auth/Storage originales se reconstruyeron y validaron localmente con `supabase db reset` y 65 aserciones pgTAP. Las tres migraciones de Fase 06 se aplicaron incrementalmente con `supabase migration up`, sin reset; las cuatro suites pgTAP pasan 104 aserciones y `db lint public` no encontró errores. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage originales se reconstruyeron localmente. Las tres migraciones de Fase 06 y tres migraciones aditivas de Fase 07 se aplicaron incrementalmente, sin reset; cinco suites pgTAP pasan 166 aserciones y `db lint public` no encontró errores. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -101,7 +101,7 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 
 ### Buckets previstos
 
-`avatars` es público para lectura; el propietario administra objetos bajo su carpeta UID. `listing-images` permanece privado y conserva políticas de staging hasta Fase 07. `identity-documents` es privado, limitado a JPEG y 4 MiB, y no tiene policies cliente de SELECT/INSERT/UPDATE/DELETE. El servidor carga solo la salida reescrita desde el fixture exacto y un proxy auditado atiende la revisión admin+AAL2 con `no-store`. `dispute-evidence` se añadirá con disputas. La metadata de publicación y verificación es autoritativa; los binarios no se copian a PostgreSQL.
+`avatars` es público para lectura; el propietario administra objetos bajo su carpeta UID. `listing-images` es privado, solo acepta WebP hasta 4 MiB y no tiene escritura directa del cliente; su policy SELECT exige metadata ligada a publicación visible o acceso del dueño. Falta implementar el handler que valida y reescribe binarios. `identity-documents` es privado, limitado a JPEG y 4 MiB, y no tiene policies cliente de SELECT/INSERT/UPDATE/DELETE. El servidor carga solo la salida reescrita desde el fixture exacto y un proxy auditado atiende la revisión admin+AAL2 con `no-store`. `dispute-evidence` se añadirá con disputas. La metadata de publicación y verificación es autoritativa; los binarios no se copian a PostgreSQL.
 
 Estado tras Fase 06, VERIFICADO EN LA BASE LOCAL: migraciones `20261129011735_identity_verification.sql`, `20261129014122_verification_access_race_guard.sql` y `20261129015503_verification_purge_storage_guard.sql` añaden solicitudes, metadata mínima, historial append-only, eventos de acceso y purga. RLS limita lecturas a propietario o admin+AAL2; funciones SECURITY DEFINER fijan `search_path` y tienen grants explícitos. No hay policies directas para el bucket de identidad. El guard de purga conserva metadata si el objeto sigue en Storage.
 
@@ -117,19 +117,30 @@ Estado tras Fase 06, VERIFICADO EN LA BASE LOCAL: migraciones `20261129011735_id
 
 E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, decisión y eliminación por Storage API y Cron. El proyecto remoto anterior no se consultó ni modificó para esta fase; no se admite operación con documentos reales.
 
+### Modelo de Fase 07 (implementado y probado en local; fase incompleta)
+
+- `listings` conserva vendedor, categoría, campos del artículo, precio en centavos enteros MXN, condición física, tipo de circularidad, entrega y estado comercial separado. Checks limitan textos, precio, peso, moneda y opciones de entrega; los índices sirven ownership, catálogo por categoría/precio y cola de moderación.
+- `listing_images` conserva ruta aleatoria bajo `uid/listing_id/image_id.webp`, alt text, posición, tamaño y dimensiones; hay máximo de diez posiciones por restricción. Binarios no se guardan en PostgreSQL.
+- `listing_price_history` y `listing_status_history` se llenan con triggers y no tienen grants de escritura para el cliente. Guardan actor y reloj de cambio; se usan valores de reloj de pared para ordenar eventos dentro de una transacción.
+- `private.account_controls` mantiene estado de cuenta no modificable desde la API. La RPC de elegibilidad exige cuenta activa, email confirmado y solicitud de verificación más reciente aprobada. `transition_listing` bloquea la fila, revisa ownership, admin+AAL2, impide auto-moderación y restringe transiciones a la máquina definida.
+- La migración `20261129030422_circular_listings.sql` crea el modelo y las policies; `20261129032421_circular_listing_path_constraint.sql` corrige el patrón de `.webp` sin reescribir la migración aplicada; `20261129032747_listing_history_ordering.sql` ajusta el orden histórico y la lectura admin de historial.
+- Las cinco suites pgTAP pasaron 166 aserciones. Cubren RLS, borrador del propio usuario, ediciones cruzadas, campos/status inmutables por cliente, historial, elegibilidad, AAL1/AAL2, autoría admin y Storage. `db lint --schema public --fail-on error` no detectó errores. No hubo aplicación remota.
+- Las Server Actions actuales crean/actualizan borradores y solicitan transición; lint, typecheck y Vitest (7 archivos/26 pruebas) pasan. Todavía no se han probado vía navegador ni con E2E.
+- Falta upload/reordenamiento de imágenes por servidor, interfaz de moderación, denuncias, archivo definitivo y flujo E2E; no considerar Fase 07 terminada.
+
 ### DDL fundacional en borrador
 
 La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `user_consents` y `categories`; crea checks e índices de dominio, un trigger de `updated_at`, grants por operación y RLS. Incluye las 13 categorías iniciales como catálogo de producto, no como datos de demostración. No confía en metadata editable del usuario y no incluye datos privados de identidad, publicaciones, pagos o archivos. El tercer archivo, `20261128234302_auth_profiles_and_consents.sql`, añade el trigger `private.handle_auth_user_created()` que crea perfil, rol base `user`, preferencias y dos consentimientos versionados al alta Auth. Valida `username`/`displayName` y exige las versiones actuales de los borradores; ignora cualquier rol que envíe el cliente. La función usa `search_path` vacío y revoca ejecución directa a roles de API.
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las tres migraciones de esquema/Auth/Storage quedan **VERIFICADAS en la pila local**. Las suites `marketplace_foundation.test.sql`, `storage_foundation.test.sql` y `auth_bootstrap.test.sql` pasaron 65 aserciones en total. Un smoke HTTP Storage anterior verificó objetos sintéticos, URL firmada propia y denegaciones entre dos cuentas. `auth_bootstrap.test.sql` prueba campos de perfil, rol base, metadata adversaria, consentimientos y atomicidad. Los tipos TypeScript se generaron desde el mismo esquema. `db lint` del esquema `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones de Supabase, fuera de estas migraciones.
+Las nueve migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 166 aserciones en cinco archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron generados desde el esquema local. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
 
 ## Migraciones
 
 El proyecto usará migraciones imperativas versionadas creadas por la CLI con nombres descriptivos; el árbol `supabase/schemas/` no está configurado. Cada cambio será reproducible desde un entorno limpio y no se editarán migraciones ya aplicadas. Las 26 migraciones históricas se conservan fuera de la ruta activa en archive/real-estate/supabase/migrations y no se deben ejecutar para crear el esquema nuevo.
 
-La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podman rootless. En esta máquina se excluyen `logflare,vector`; Postgres y los servicios de prueba quedaron saludables. La última reconstrucción local pasó las 65 aserciones pgTAP. La migración Auth solo se aplicó a la base local; ninguna migración nueva se aplicó remotamente. El MCP actual apunta a otro producto y no puede crear proyectos.
+La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podman rootless. En esta máquina se excluyen `logflare,vector`; Postgres y los servicios de prueba quedaron saludables. La última suite incremental pasó 166 aserciones pgTAP. Las migraciones se aplicaron solo a la base local; ninguna migración nueva se aplicó remotamente. El MCP actual apunta a otro producto y no puede crear proyectos.
 
 ## Referencias de implementación
 

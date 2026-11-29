@@ -1,0 +1,108 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import type { AuthActionState } from "@/features/auth/action-state";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { parseListingFormData } from "@/features/listings/schemas";
+
+function invalidFields(error: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } }): AuthActionState {
+  const fieldErrors = Object.fromEntries(
+    Object.entries(error.flatten().fieldErrors).filter((entry): entry is [string, string[]] => Boolean(entry[1]?.length)),
+  );
+  return { status: "error", message: "Revisa los campos marcados.", fieldErrors };
+}
+
+async function getSignedInUser() {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  return error ? { supabase, user: null } : { supabase, user };
+}
+
+export async function createListingAction(
+  _previous: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = parseListingFormData(formData);
+  if (!parsed.success) return invalidFields(parsed.error);
+
+  const { supabase, user } = await getSignedInUser();
+  if (!user) return { status: "error", message: "Inicia sesión para guardar un borrador." };
+
+  const { data, error } = await supabase
+    .from("listings")
+    .insert(parsed.data)
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    return { status: "error", message: "No pudimos guardar el borrador. Revisa la categoría e inténtalo de nuevo." };
+  }
+
+  revalidatePath("/cuenta/publicaciones");
+  redirect(`/cuenta/publicaciones/${data.id}/editar?created=1`);
+}
+
+export async function updateListingAction(
+  listingId: string,
+  _previous: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const id = z.string().uuid().safeParse(listingId);
+  if (!id.success) return { status: "error", message: "La publicación no es válida." };
+
+  const parsed = parseListingFormData(formData);
+  if (!parsed.success) return invalidFields(parsed.error);
+
+  const { supabase, user } = await getSignedInUser();
+  if (!user) return { status: "error", message: "Inicia sesión para editar esta publicación." };
+
+  const { data, error } = await supabase
+    .from("listings")
+    .update(parsed.data)
+    .eq("id", id.data)
+    .eq("seller_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { status: "error", message: "No se guardaron los cambios. La publicación puede estar en revisión o ya no ser editable." };
+  }
+
+  revalidatePath("/cuenta/publicaciones");
+  revalidatePath(`/cuenta/publicaciones/${id.data}/editar`);
+  return { status: "success", message: "Cambios guardados." };
+}
+
+export async function transitionListingAction(
+  _previous: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = z.object({
+    listingId: z.string().uuid(),
+    action: z.enum(["submit_for_review", "pause", "archive"]),
+  }).safeParse({
+    listingId: formData.get("listingId"),
+    action: formData.get("action"),
+  });
+  if (!parsed.success) return { status: "error", message: "La acción solicitada no es válida." };
+
+  const { supabase, user } = await getSignedInUser();
+  if (!user) return { status: "error", message: "Inicia sesión para administrar la publicación." };
+
+  const { error } = await supabase.rpc("transition_listing", {
+    p_listing_id: parsed.data.listingId,
+    p_action: parsed.data.action,
+  });
+  if (error) {
+    const message = parsed.data.action === "submit_for_review"
+      ? "Para enviar a revisión necesitas correo confirmado, identidad aprobada y una cuenta activa."
+      : "No se pudo cambiar el estado de esta publicación.";
+    return { status: "error", message };
+  }
+
+  revalidatePath("/cuenta/publicaciones");
+  revalidatePath(`/cuenta/publicaciones/${parsed.data.listingId}/editar`);
+  return { status: "success", message: "Estado actualizado." };
+}

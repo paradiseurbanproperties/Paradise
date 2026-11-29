@@ -32,7 +32,12 @@ select is(
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 
-select is((select pg_catalog.count(*) from public.profiles), 4::bigint,
+select is((select pg_catalog.count(*) from public.profiles where id in (
+  '10000000-0000-4000-8000-000000000001',
+  '10000000-0000-4000-8000-000000000002',
+  '10000000-0000-4000-8000-000000000003',
+  '10000000-0000-4000-8000-000000000004'
+)), 4::bigint,
   'authenticated users can read public profiles');
 select is((select pg_catalog.count(*) from public.user_roles), 1::bigint,
   'a user can read only their own role assignment');

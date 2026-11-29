@@ -37,10 +37,10 @@ export function FieldError({ name, state }: { name: string; state: AuthActionSta
   return <p className="field-error" id={`${name}-error`}>{errors[0]}</p>;
 }
 
-export function SubmitButton({ children, pendingLabel }: { children: string; pendingLabel: string }) {
+export function SubmitButton({ children, pendingLabel, disabled = false }: { children: string; pendingLabel: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button className="button button--primary button--large auth-submit" disabled={pending} type="submit">
+    <button className="button button--primary button--large auth-submit" disabled={pending || disabled} type="submit">
       {pending ? pendingLabel : children}
     </button>
   );

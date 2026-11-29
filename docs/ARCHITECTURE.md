@@ -12,6 +12,8 @@ Fase 05 añade los flujos Auth en `src/features/auth`: acciones de servidor Zod,
 
 El registro y la recuperación usan CAPTCHA nativo de Supabase Auth; la aplicación envía el token una sola vez a la operación correspondiente. La base Auth, correo y claves usadas se validaron únicamente en Supabase local/Mailpit con claves públicas dummy. Esto no valida la configuración de un proyecto remoto o SMTP de producción.
 
+Fase 07 incorpora `src/features/listings`: esquemas Zod, Server Actions, repositorio server-side y formularios del área de cuenta. Los clientes solo crean borradores propios y editan campos permitidos; una RPC bloquea transiciones inválidas y exige email confirmado, verificación aprobada y cuenta activa para enviar a moderación. Las imágenes siguen pendientes de una ruta server-side que valide y reescriba binarios antes de Storage.
+
 ## Límites
 
 - UI: src/app y src/components; formularios accesibles con estados explícitos.

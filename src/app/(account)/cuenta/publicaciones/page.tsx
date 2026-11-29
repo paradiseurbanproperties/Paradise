@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CreateListingForm } from "@/features/listings/create-listing-form";
+import { canCurrentUserPublishListings, getActiveCategories, getSellerListings } from "@/features/listings/repository";
+import { getCurrentIdentity } from "@/features/auth/dal";
+
+export const metadata = { title: "Mis publicaciones" };
+
+const statusLabels: Record<string, string> = {
+  draft: "Borrador",
+  pending_review: "En revisión",
+  active: "Activa",
+  reserved: "Reservada",
+  sold: "Vendida",
+  paused: "Pausada",
+  rejected: "Requiere cambios",
+  archived: "Archivada",
+};
+
+function formatMxn(minorUnits: number) {
+  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(minorUnits / 100);
+}
+
+export default async function ListingsAccountPage() {
+  const identity = await getCurrentIdentity();
+  if (!identity) redirect("/iniciar-sesion?next=/cuenta/publicaciones");
+
+  const [categories, listings, canPublish] = await Promise.all([
+    getActiveCategories(),
+    getSellerListings(identity.userId),
+    canCurrentUserPublishListings(),
+  ]);
+
+  return (
+    <section aria-labelledby="listings-title" className="account-card listing-manager" id="contenido">
+      <Link className="quiet-link" href="/cuenta">← Volver a mi cuenta</Link>
+      <p className="eyebrow">Tu actividad circular</p>
+      <h1 id="listings-title">Mis publicaciones.</h1>
+      <p className="auth-card__intro">Crea borradores y administra tus artículos. Enviar una publicación a revisión exige correo confirmado, identidad aprobada y cuenta activa.</p>
+
+      <section aria-labelledby="new-listing-title" className="listing-manager__section">
+        <h2 id="new-listing-title">Crear un borrador</h2>
+        <p className="field-hint">Las fotos seguras y el reordenamiento se habilitarán en el siguiente bloque de esta fase. Por ahora puedes guardar los datos del artículo.</p>
+        <CreateListingForm categories={categories} />
+      </section>
+
+      <section aria-labelledby="seller-listings-title" className="listing-manager__section">
+        <h2 id="seller-listings-title">Tus artículos</h2>
+        {listings.length ? (
+          <ul className="seller-listings">
+            {listings.map((listing) => (
+              <li className="seller-listing" key={listing.id}>
+                <div>
+                  <span className="seller-listing__status">{statusLabels[listing.status] ?? "Estado actualizado"}</span>
+                  <h3>{listing.title}</h3>
+                  <p>{formatMxn(listing.price_mxn_minor)}</p>
+                </div>
+                <Link className="button button--secondary button--small" href={`/cuenta/publicaciones/${listing.id}/editar`}>
+                  Administrar
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="empty-state">Aún no has guardado artículos.</p>
+        )}
+        {!canPublish ? <p className="field-hint">Tus borradores se conservan mientras completas la verificación.</p> : null}
+      </section>
+    </section>
+  );
+}

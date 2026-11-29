@@ -2,9 +2,9 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 07 — Productos, categorías y publicaciones.
-- Avance global verificable: 35% (Fases 00–06 verificadas según criterios y evidencias registradas; 7/20 fases con igual ponderación. Fases 04–06 validadas localmente; no implica conexión remota).
-- Objetivo actual: auditar los recursos reutilizables y definir el modelo de publicaciones antes de implementar CRUD de productos; conservar Auth, roles y Storage validados y no abrir operaciones hasta contar con proyecto Supabase aislado.
+- Fase actual: 07 — Productos, categorías y publicaciones (EN PROGRESO).
+- Avance global verificable: 35% (las fases se ponderan por igual; Fase 07 aún no satisface su puerta de salida).
+- Objetivo actual: cerrar Fase 07 con CRUD de publicaciones, sanitización de imágenes por servidor, moderación básica y pruebas E2E; conservar Auth y Storage y no conectar ni modificar el proyecto Supabase anterior.
 - Rama activa: rebuild/paradise-circular. Fases 04–06 verificadas solo localmente. Fase 06 implementada en `6ada4f4`; sin push. Auth quedó en `635e78c`. Commits previos recientes: `4ef59e6`, `5c21167`, `7f887f6`, `9e14f44`, `0c01590`.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
@@ -100,6 +100,30 @@ FASE 06 — Verificación ficticia y administración — VERIFICADO LOCALMENTE (
 - Límites pendientes para fases posteriores: proyecto Supabase nuevo aislado, SMTP/CAPTCHA/MFA y Storage remotos; ejecución real de Vercel Cron; revisión profesional de retención/privacidad. No usar IDs reales ni conectar previews a Production.
 - Siguiente tarea exacta: iniciar Fase 07 leyendo las reglas de continuidad y arquitectura, inspeccionar rutas/components/assets y políticas Storage activas; definir estados/campos e índices de `listings` e imágenes acorde al modelo y las autorizaciones existentes. Antes de crear una migración, consultar la guía vigente de Next.js/Storage según el código afectado y la guía Postgres.
 
+INICIO FASE 07 — MODELO DE PUBLICACIONES (2026-11-28)
+- Estado: EN PROGRESO. Rama `rebuild/paradise-circular`, árbol limpio al inicio; últimos commits locales `6c59713` (documentación F06) y `6ada4f4` (F06). Sin cambios remotos.
+- Auditoría del alcance: categorías circulares ya existen (13 activas); aún no hay rutas ni módulos de catálogo/publicación. `listing-images` es privado, admite JPEG/PNG/WebP hasta 8 MiB y tiene una policy amplia por carpeta UID, sin vínculo de base de datos con publicación ni validación binaria en servidor.
+- Decisión previa a implementación: mantener el bucket privado y exigir rutas con UID/publicación/imagen; asociar cada objeto con metadata SQL y permitir lectura pública únicamente a imágenes de publicaciones visibles. Borradores, rechazadas y pausadas no deben ser descargables públicamente.
+- Modelo a implementar primero: `listings`, `listing_images`, `listing_price_history` y `listing_status_history`; condición física y circularidad separadas del estado comercial. El cliente crea borradores y edita solo estados editables; publicar requiere email confirmado y última verificación aprobada. Reservar/vender queda reservado para transacciones atómicas de Fase 10.
+- Fuentes consultadas: documentación vigente de Supabase Storage y migraciones; `supabase/config.jsonc` declara PostgreSQL 17 y no enlaza ref remoto. Las reglas de rendimiento exigen índices en ownership/FKs/RLS; políticas Storage deben limitar cada operación según caso.
+- Tareas: inspección y diseño — VERIFICADO; esquema/RLS/Storage local — PENDIENTE; CRUD servidor e imágenes — PENDIENTE; pruebas pgTAP/unitarias/E2E — PENDIENTE; documentación de dominio — PENDIENTE.
+- MCP/servicios: Supabase MCP continúa asociado al ref inmobiliario y no se invoca para lecturas/escrituras de Paradise Circular; GitHub y Vercel MCP sin conexión confirmada. No hubo acciones remotas.
+- Riesgos: no existe todavía proyecto Supabase aislado; no se ha comprobado autorización de publicación en un entorno remoto; la policy actual de Storage debe reemplazarse solo en la migración local versionada.
+- Siguiente tarea exacta: crear una migración timestamped nueva con la CLI 3.4.0, definir constraints/RLS/grants y policies Storage para publicaciones/metadata/historial, añadir pgTAP de aislamiento, transiciones y visibilidad; aplicar solo incrementalmente a Supabase local, sin `db reset`.
+
+CHECKPOINT FASE 07 — ESQUEMA Y BORRADORES (2026-11-28)
+- Estado: EN PROGRESO; la puerta de fase sigue cerrada. Rama `rebuild/paradise-circular`.
+- Completado: tres migraciones aditivas locales crean listings, metadata de imágenes, historiales, cuenta privada, políticas RLS/Storage y RPC de transiciones/moderación. Se aplicaron incrementalmente a Supabase local; no se ejecutó reset y no se conectó un proyecto remoto.
+- Seguridad/modelo: dinero como centavos enteros MXN; condición física y estado comercial separados; cuentas activas + email confirmado + verificación más reciente aprobada para enviar a revisión; admin requiere AAL2 y no puede aprobar su propia publicación. El cliente solo crea/edita borradores propios y no escribe metadata ni objetos de Storage.
+- Completado en aplicación: páginas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar`, validación Zod, creación/edición de borrador, enviar a revisión, pausar y archivar. El catálogo no muestra fixtures ni datos inventados.
+- Validación observada en esta sesión: `pnpm lint` PASS; `pnpm typecheck` PASS; `pnpm test` PASS, 7 archivos/26 pruebas; `pnpm build` PASS, 20 rutas. Aviso no fatal de Node sobre `module.register()`. Validación DB local previa de este bloque: 5 suites/166 aserciones pgTAP PASS y `db lint --schema public --fail-on error` PASS.
+- Soluciones: la primera regex de ruta `.webp` se corrigió con migración nueva `20261129032421`, sin editar la migración ya aplicada. El historial usa `clock_timestamp()` para orden determinista dentro de una transacción (`20261129032747`). La suite de Storage ahora verifica que Supabase rechaza DELETE SQL directo y que la API de Storage es el canal requerido.
+- Archivos añadidos/modificados en el bloque: módulo `src/features/listings/`, dos rutas de cuenta, `src/types/database.types.ts`, estilos y enlace de cuenta; tres migraciones y `circular_listings.test.sql`; pruebas existentes de Storage/fundacional/verificación ahora aíslan fixtures; el workflow DB normaliza espacios finales al comparar tipos; se actualizan README, API, arquitectura, base, seguridad, pruebas, guías de usuario/admin, `supabase/README.md`, PLAN y CHANGELOG.
+- Migraciones aplicadas: `20261129030422_circular_listings.sql`, `20261129032421_circular_listing_path_constraint.sql`, `20261129032747_listing_history_ordering.sql`, únicamente en Supabase local. Remotas aplicadas: ninguna.
+- MCP/servicios externos: Supabase MCP continúa asociado al proyecto inmobiliario antiguo; no se usó. GitHub/Vercel MCP siguen sin conexión confirmada. No push, PR, deploy, configuración ni cambios remotos.
+- Pendiente/riesgo: faltan upload, reescritura WebP, reorder y eliminación segura de fotos; interfaz de moderación/denuncias; E2E HTTP de CRUD, propiedad, estados y fotos. No permitir carga directa al bucket. No hay proyecto Supabase aislado remoto.
+- Siguiente tarea exacta: leer la guía vigente de Next.js Route Handlers y validar Sharp/Storage patterns; implementar un handler server-only de una foto por petición, limitado por tamaño y decodificación real, reescritura WebP sin metadatos, autorización de propiedad/estado y persistencia consistente objeto+metadata; luego exponer progreso/fotos en edición y probar con datos sintéticos en Supabase local.
+
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
 - pnpm typecheck: VERIFICADO, exit code 0.
@@ -120,7 +144,7 @@ ARCHIVOS Y MIGRACIONES
 - Nuevos: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas; favicon circular; shell de portada; seis nuevas guías; otras modificaciones reemplazan documentos antiguos por las versiones circulares.
 - Modificados: AGENTS.md, README.md, CHANGELOG.md, PROGRESO.txt, package.json, pnpm-lock.yaml, .env.example, next.config.ts, layout/globals/tokens, E2E, utilidades SSR y supabase/README.md.
 - Retirados del árbol activo: 13 módulos feature, rutas y APIs antiguas, componentes acoplados, 26 migraciones y recursos de vivienda. Las migraciones/documentos se conservan en archivo y rama de respaldo.
-- Migraciones activas nuevas: `20261128214552_marketplace_foundation.sql` y `20261128230036_storage_foundation.sql`. Ambas aplicadas y pgTAP validadas solo en la pila local; migraciones remotas aplicadas: ninguna. Las 26 migraciones antiguas siguen en `archive/real-estate/supabase/migrations`.
+- Migraciones fundacionales Fase 04: `20261128214552_marketplace_foundation.sql`, `20261128230036_storage_foundation.sql` y `20261128234302_auth_profiles_and_consents.sql`; Fase 06: `20261129011735`, `20261129014122`, `20261129015503`; Fase 07: `20261129030422`, `20261129032421`, `20261129032747`. Las nueve migraciones están activas y se aplicaron solo a la pila local; ninguna migración remota fue aplicada. Las 26 migraciones inmobiliarias siguen en `archive/real-estate/supabase/migrations`.
 
 MCP, CAMBIOS REMOTOS Y RIESGOS
 - Supabase: ningún cambio remoto. El proyecto conectado tiene datos anteriores y no se debe usar para pruebas, seeds ni migraciones nuevas.
@@ -133,11 +157,11 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Leer `AGENTS.md`, `PLAN_MAESTRO.md`, `README.md` y las secciones pertinentes de `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/TESTING.md` y `supabase/README.md`.
-2. Inspeccionar rutas, features, componentes, recursos visuales, policies de `listing-images`, estado de Git y dependencias activas; no mover activos ni cambiar migraciones fundacionales sin revisar sus consumidores.
-3. Diseñar el modelo mínimo de Fase 07: categorías, listings, condición física/estado comercial, precios, snapshots de imágenes y estados, índices, reglas de archivo y moderación inicial.
-4. Consultar la guía vigente de Next.js y Supabase Storage y leer Postgres Best Practices antes de editar código de rutas, policies o esquema; crear migración con CLI, nunca editar una ya aplicada ni ejecutar reset.
-5. Implementar CRUD local con validación/autorización en servidor, RLS y pruebas de propiedad/IDOR; mantener catálogo vacío sin inventar productos y no habilitar operaciones comerciales en servicios remotos.
+1. Consultar la guía local vigente de Next.js Route Handlers y documentar límites de lectura del multipart; respetar las policies Storage ya aplicadas.
+2. Implementar upload server-only de una foto por petición: autenticar sesión, confirmar propiedad/estado editable, limitar bytes/dimensiones/píxeles, detectar formato por contenido, reescribir a WebP sin metadata, usar ruta UUID e insertar metadata solo tras upload validado.
+3. Añadir UI de selección/vista previa/eliminación/reordenamiento dentro de la edición; operaciones deben limitarse a diez imágenes y nunca dar escritura directa al bucket.
+4. Probar con binarios sintéticos en la pila local: formatos falsificados, imagen corrupta, dimensiones/peso extremos, IDOR, permisos por estado, orden y rollback/limpieza de objetos.
+5. Añadir E2E de publicaciones; después completar moderación y criterios restantes de Fase 07. No modificar Supabase remoto, GitHub ni Vercel.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -167,3 +191,4 @@ COMMIT CORRESPONDIENTE
 - Bundle tras validar la base y Storage: `/tmp/paradise-circular-phase04-storage-2026-11-28.bundle`; `git bundle verify` pasó con historial completo, main, backup, rebuild y origin/main. SHA-256: `4f8288e0a300f8752f7c8efefc280af96e44c73f92de85062adad12878474760`; incluye `0c01590` y el bloque funcional `9e14f44`.
 - Bundle tras el borrador Fase 04: /tmp/paradise-circular-phase04-foundation-2026-11-28.bundle; `git bundle verify` confirmó historial completo y refs main, backup, rebuild y origin/main. SHA-256: 0f6a3a36b6921b1a1b5f266a3f8adb980f3efea18ef083700615868bca5ac702.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
+- Fase 07 — esquema y CRUD inicial: commit local se registra después de crearlo; no hacer push.

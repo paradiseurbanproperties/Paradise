@@ -108,13 +108,18 @@ select is(
 );
 select lives_ok(
   $$select public.finish_verification_document_access(
-    (select id from public.verification_document_access_events where event_type = 'attempt' limit 1),
+    (select id from public.verification_document_access_events
+     where event_type = 'attempt'
+       and request_id = (select id from public.verification_requests where user_id = '60000000-0000-4000-8000-000000000001')
+     order by created_at desc, id desc limit 1),
     'served', 1024
   )$$,
   'a successful server read appends a separate access result'
 );
 select is(
-  (select pg_catalog.count(*) from public.verification_document_access_events where actor_id = '60000000-0000-4000-8000-000000000002'),
+  (select pg_catalog.count(*) from public.verification_document_access_events
+   where actor_id = '60000000-0000-4000-8000-000000000002'
+     and request_id = (select id from public.verification_requests where user_id = '60000000-0000-4000-8000-000000000001')),
   2::bigint,
   'both the access attempt and its result are auditable'
 );
@@ -125,7 +130,8 @@ set local request.jwt.claim.sub = '60000000-0000-4000-8000-000000000002';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"60000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 select is(
-  (select pg_catalog.count(*) from public.verification_requests where status = 'pending_review'),
+  (select pg_catalog.count(*) from public.verification_requests
+   where status = 'pending_review' and user_id = '60000000-0000-4000-8000-000000000001'),
   0::bigint,
   'an administrator without AAL2 cannot read the review queue'
 );
@@ -137,7 +143,8 @@ select throws_ok(
 
 set local request.jwt.claims = '{"sub":"60000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}';
 select is(
-  (select pg_catalog.count(*) from public.verification_requests where status = 'pending_review'),
+  (select pg_catalog.count(*) from public.verification_requests
+   where status = 'pending_review' and user_id = '60000000-0000-4000-8000-000000000001'),
   1::bigint,
   'an administrator at AAL2 can read the review queue'
 );

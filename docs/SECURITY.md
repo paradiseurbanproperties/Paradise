@@ -2,11 +2,13 @@
 
 ## Estado
 
-Fases 04–06 están verificadas únicamente en la pila local. Seis migraciones locales contienen el esquema, Storage, Auth y la verificación ficticia. Las suites pgTAP pasaron 104 aserciones; `db lint public` no encontró errores. Auth local, carga del fixture y MFA TOTP se probaron con Mailpit. No se aplicaron migraciones remotas ni se verificó un SMTP o CAPTCHA de producción. El Supabase anterior no es evidencia para esta app ni será modificado.
+Fases 04–06 están verificadas únicamente en la pila local; Fase 07 continúa en progreso. Nueve migraciones locales contienen el esquema, Storage, Auth, verificación ficticia y base de publicaciones. Las suites pgTAP pasaron 166 aserciones en cinco archivos; `db lint public` no encontró errores. Auth local, carga del fixture y MFA TOTP se probaron con Mailpit. No se aplicaron migraciones remotas ni se verificó un SMTP o CAPTCHA de producción. El Supabase anterior no es evidencia para esta app ni será modificado.
 
 Fase 06 implementa localmente tablas/RLS para solicitudes, documentos, decisiones y eventos; las policies de Storage para lectura/carga directa de `identity-documents` fueron retiradas. El upload del fixture exacto por checksum y reescritura Sharp pasó E2E. pgTAP comprueba permisos, AAL, auto-revisión, auditoría y purga; E2E HTTP local comprueba cola admin+AAL2, denegación no-admin, proxy, fail-closed sin bytes y eliminación por Storage API/Cron local.
 
 La lectura administrativa no genera URLs firmadas reutilizables: un proxy servidor autentica rol admin+AAL2, registra intento, descarga el objeto privado, agrega el resultado de auditoría y responde con `Cache-Control: private, no-store`. Si la auditoría falla, no envía los bytes. Un revisor no puede revisar su propia solicitud. `PARADISE_IDENTITY_DEMO_ENABLED` requiere backend Supabase loopback y flag explícito; se desactiva con `PARADISE_DEPLOYMENT_ENV=production` y en cualquier despliegue Vercel. El servidor admite únicamente el fixture exacto.
+
+La base de publicaciones tiene RLS en listings, imágenes e historiales; reserva una tabla privada para estado de cuenta. El cliente no puede escribir metadata de imagen ni subir/borrar objetos. La policy Storage permite leer binarios solo si existe metadata unida a una publicación visible, o si el propietario consulta su propio artículo. El bucket acepta únicamente WebP hasta 4 MiB, a la espera de que se implemente el handler servidor que decodificará y reescribirá fotos. No subir fotos directamente desde el navegador.
 
 ## Controles requeridos
 
@@ -30,4 +32,4 @@ La lectura administrativa no genera URLs firmadas reutilizables: un proxy servid
 
 Las migraciones limitan el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; las aceptaciones se insertan dentro del trigger de alta, y `accepted_at` queda bajo el valor por defecto de PostgreSQL. El schema `private` no se expone a la API.
 
-Las 104 aserciones pgTAP de cuatro archivos cubren grants/RLS fundacionales y de Fase 06, AAL1/AAL2, no auto-revisión, auditoría, carrera de lectura/cierre y condiciones de purga. En esta fase pasan 23 unitarias, lint, typecheck, build, `db lint public`, E2E local de registro/perfil/upload/MFA/admin/proxy/Storage/Cron y CAPTCHA inválido. No se comprobó SMTP/CAPTCHA/MFA, Storage ni Cron remotos; tampoco se usaron documentos reales. No extrapolar cobertura local a proyectos remotos.
+Las 166 aserciones pgTAP de cinco archivos cubren grants/RLS fundacionales, Fase 06 y publicaciones; incluyen aislamiento de listings e imágenes, transiciones, historial, acceso Storage público/propietario, AAL1/AAL2 y denegación de auto-moderación. Las 26 pruebas unitarias actuales, lint y typecheck pasan. Las pruebas E2E existentes validan Auth/verificación, no aún el CRUD de publicaciones. No se comprobó SMTP/CAPTCHA/MFA, Storage ni Cron remotos; tampoco se usaron documentos reales. No extrapolar cobertura local a proyectos remotos.

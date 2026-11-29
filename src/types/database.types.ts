@@ -2,7 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
             "categories": {
@@ -25,6 +25,92 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"listing_images": {
+                  Row: {
+                    "alt_text": string,"byte_size": number,"created_at": string,"height": number,"id": string,"listing_id": string,"mime_type": string,"position": number,"storage_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string,"byte_size": number,"created_at"?: string,"height": number,"id"?: string,"listing_id": string,"mime_type"?: string,"position": number,"storage_path": string,"width": number
+                  }
+                  Update: {
+                    "alt_text"?: string,"byte_size"?: number,"created_at"?: string,"height"?: number,"id"?: string,"listing_id"?: string,"mime_type"?: string,"position"?: number,"storage_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_images_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listing_price_history": {
+                  Row: {
+                    "changed_at": string,"changed_by": string | null,"currency": string,"id": string,"listing_id": string,"new_price_mxn_minor": number,"previous_price_mxn_minor": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"changed_by"?: string | null,"currency"?: string,"id"?: string,"listing_id": string,"new_price_mxn_minor": number,"previous_price_mxn_minor"?: number | null
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string | null,"currency"?: string,"id"?: string,"listing_id"?: string,"new_price_mxn_minor"?: number,"previous_price_mxn_minor"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_price_history_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listing_status_history": {
+                  Row: {
+                    "actor_id": string | null,"changed_at": string,"id": string,"listing_id": string,"new_status": string,"previous_status": string | null,"reason_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"listing_id": string,"new_status": string,"previous_status"?: string | null,"reason_code": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"listing_id"?: string,"new_status"?: string,"previous_status"?: string | null,"reason_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_status_history_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listings": {
+                  Row: {
+                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand"?: string | null,"category_id": string,"circularity_type": string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description": string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition": string,"price_mxn_minor": number,"seller_id"?: string,"state"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"weight_grams"?: number | null
+                  }
+                  Update: {
+                    "brand"?: string | null,"category_id"?: string,"circularity_type"?: string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description"?: string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition"?: string,"price_mxn_minor"?: number,"seller_id"?: string,"state"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"weight_grams"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listings_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listings_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"municipality": string | null,"updated_at": string,"username": string
@@ -37,7 +123,7 @@ isOneToOne: false
                     "avatar_path"?: string | null,"bio"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"municipality"?: string | null,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_consents": {
                   Row: {
@@ -51,7 +137,7 @@ isOneToOne: false
                     "accepted_at"?: string,"document_type"?: string,"document_version"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_preferences": {
                   Row: {
@@ -65,7 +151,7 @@ isOneToOne: false
                     "created_at"?: string,"locale"?: string,"theme"?: string,"timezone"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"user_roles": {
                   Row: {
@@ -79,7 +165,7 @@ isOneToOne: false
                     "created_at"?: string,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
-                    
+
                   ]
                 },"verification_document_access_events": {
                   Row: {
@@ -176,6 +262,9 @@ isOneToOne: false
             "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },
+"can_current_user_publish_listings":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "finish_verification_document_access":
 { Args: { "p_attempt_id": string,"p_byte_count": number,"p_event_type": string }; Returns: boolean
                            },
@@ -195,6 +284,9 @@ isOneToOne: false
                            },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
+                           },
+"transition_listing":
+{ Args: { "p_action": string,"p_listing_id": string,"p_reason_code"?: string }; Returns: string
                            }
           }
           Enums: {
@@ -314,7 +406,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+
           }
         }
 } as const

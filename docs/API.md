@@ -14,6 +14,14 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - `GET /api/internal/purge-verifications`: Vercel Cron autenticado con `Authorization: Bearer $CRON_SECRET`; purga objetos vencidos y metadata/eventos con retención técnica de 90 días. No se ha desplegado ni ejecutado remotamente.
 - Verificación local: E2E comprobó upload exacto del fixture, cola bajo admin+AAL2, preview HTTP con `no-store`, auditoría positiva y fail-closed sin bytes, decisión, eliminación Storage inmediata y Cron autenticado con purga real. Las RPC/RLS pasaron pgTAP, el sanitizer unitario y `db lint public`. No se ejecutó Vercel Cron ni se modificó Supabase remoto. No aceptar INE real; el código solo admite el fixture local exacto.
 
+## Fase 07 — Publicaciones (parcial, local)
+
+No se expone API REST para publicaciones. `createListingAction`, `updateListingAction` y `transitionListingAction` son Server Actions del módulo `src/features/listings`. Zod valida campos y precios antes de consultar la base. Cada acción vuelve a verificar la sesión en servidor; Postgres/RLS valida propietario, estado y categoría. La edición no recibe campos de propietario ni de estado comercial. La RPC `transition_listing` aplica transiciones autorizadas; publicar en revisión exige correo confirmado, identidad aprobada y cuenta activa, y la moderación requiere admin+AAL2 y distinto autor.
+
+Las rutas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar` permiten crear borradores, editarlos, enviarlos a revisión, pausarlos y archivarlos. No hay aún API de fotos, reorder, eliminación de publicación ni endpoint de catálogo; no cargar binarios directamente al bucket.
+
+La validación local del módulo consta de pgTAP para RLS, ownership, elegibilidad, historial y acceso a objetos, más pruebas unitarias de campos y conversión MXN a centavos. El flujo completo del navegador y las imágenes todavía no tienen prueba HTTP/E2E.
+
 ## Convenciones
 
 - Validar request y respuesta con esquemas tipados.

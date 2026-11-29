@@ -109,7 +109,7 @@
 - **Criterios de aceptación:** validación servidor, propiedad y permisos; límites de publicación/imagen; reservado/vendido coordinado con transacción; no contar cierres externos como pagos Paradise.
 - **Pruebas/evidencia:** CRUD, archivo, imágenes, historial, moderación, políticas de artículos prohibidos y propiedad ajena.
 - **Riesgos:** archivos maliciosos, objetos huérfanos, cambios históricos inconsistentes.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO (2026-11-28). Migraciones locales, RLS/grants, historial de precio/estado y borradores con acciones de servidor están implementados; 166 aserciones pgTAP, `db lint public`, 26 unitarias, lint y typecheck pasan localmente. Pendiente el upload/reordenamiento/eliminación segura de imágenes, pruebas HTTP/E2E del CRUD, interfaz de moderación/denuncia y documentación final. No hay cambio remoto.
 
 ### FASE 08 — Marketplace, filtros, búsqueda, favoritos y ubicación
 

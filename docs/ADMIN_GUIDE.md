@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase 06 añade `/admin/verificaciones` como cola administrativa local para solicitudes ficticias. El servidor verifica rol `admin` desde `user_roles` y AAL2; el RPC repite ambas comprobaciones y prohíbe auto-revisión. E2E HTTP local verificó la cola, lectura JPEG auditada con `no-store`, rechazo fail-closed sin bytes, decisión y borrado inmediato de Storage. El rol de la cuenta E2E se crea solo en la pila local y se revoca al terminar. Los demás módulos administrativos aún no existen.
+Fase 06 añade `/admin/verificaciones` como cola administrativa local para solicitudes ficticias. El servidor verifica rol `admin` desde `user_roles` y AAL2; el RPC repite ambas comprobaciones y prohíbe auto-revisión. E2E HTTP local verificó la cola, lectura JPEG auditada con `no-store`, rechazo fail-closed sin bytes, decisión y borrado inmediato de Storage. Fase 07 agrega la transición SQL para aprobar o rechazar publicaciones con admin+AAL2 y prohíbe aprobar artículos propios, pero aún no hay una interfaz de moderación de publicaciones. El rol de la cuenta E2E se crea solo en la pila local y se revoca al terminar.
 
 ## Reglas previstas
 

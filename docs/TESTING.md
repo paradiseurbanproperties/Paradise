@@ -57,6 +57,14 @@ Comandos existentes:
 - El mismo E2E revoca temporalmente el grant del RPC de finalización para simular un fallo de auditoría: el proxy responde 503 sin bytes ni caché y el grant se restaura en `finally`. Comprueba también `GET /api/internal/purge-verifications`: 401 sin secreto, y 200 con el secreto efímero, objeto real eliminado, metadata y evento de purga coherentes.
 - Los permisos HTTP AAL1 y no-admin también se comprueban en pgTAP; no se creó un administrador persistente. Nunca usar `db reset` en el volumen del propietario ni documentos reales. Estas pruebas solo acreditan Supabase local, no un proyecto remoto.
 
+### Fase 07 — Publicaciones (en progreso)
+
+- `supabase test db`: cinco archivos/166 aserciones pgTAP PASS. La suite nueva cubre RLS de listings, imágenes e historiales, edición y acceso cruzado, elegibilidad de vendedor, transiciones, historial, moderación AAL2/no autoaprobación y lectura de objetos Storage ligados a publicaciones visibles. Dos suites existentes ahora aíslan sus fixtures para poder correr en una base con usuarios preexistentes.
+- `supabase db lint --schema public --fail-on error`: PASS, sin errores del esquema público.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó 7 archivos/26 pruebas.
+- `pnpm build`: PASS; Next.js 16.3.0 compiló y enumeró 20 rutas, incluyendo las dos páginas de publicaciones. Node mostró el aviso no fatal deprecando `module.register()`.
+- No hay E2E del CRUD de publicaciones. Upload, orden y eliminación de fotos tampoco tienen pruebas porque su handler aún no está implementado. La puerta de Fase 07 sigue cerrada.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.
