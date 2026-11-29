@@ -20,6 +20,14 @@ La comprobación actual muestra los conectores GitHub y Vercel sin conexión en 
 - `SUPABASE_AUTH_CAPTCHA_SECRET` pertenece a la configuración de la CLI Supabase local (`supabase/.env.example`) y no al entorno público de Next.js. El secreto dummy está permitido solo en la pila local de pruebas. Un proyecto remoto requiere su propia configuración Turnstile y correo SMTP; no se han configurado ni verificado.
 - `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` verifican que el API objetivo sea `127.0.0.1:54321`, ocultan las claves generadas por la CLI y conservan el volumen de datos al reiniciar Auth. Next.js carga `.env.local` durante el build como parte de su mecanismo estándar; el helper no lo inspecciona ni modifica, y pasa las variables públicas necesarias explícitamente para que los tests usen la instancia local.
 
+## Verificación y retención (configuración local, no desplegada)
+
+- `SUPABASE_SERVICE_ROLE_KEY`: secreto exclusivamente de servidor. Nunca usar `NEXT_PUBLIC_`; el cliente de servicio se importa desde módulos `server-only`.
+- `PARADISE_DEPLOYMENT_ENV`: usar `production` en despliegues propios; Vercel también se detecta automáticamente. `PARADISE_IDENTITY_DEMO_ENABLED` solo funciona con flag explícito y backend Supabase loopback, y se apaga con `PARADISE_DEPLOYMENT_ENV=production` o en cualquier Vercel. La build local de E2E configura `development`; el servidor acepta únicamente el SHA-256 del fixture ficticio.
+- `CRON_SECRET`: secreto aleatorio requerido para `GET /api/internal/purge-verifications`; configurar en los ambientes que ejecuten la limpieza.
+- `vercel.json` registra la ruta de purga diaria. El handler se validó por HTTP contra Supabase local con secreto efímero; el Cron de Vercel no se ha configurado, desplegado ni comprobado. Frecuencia/precisión efectiva depende del plan y configuración remota.
+- Auth TOTP está habilitado en `supabase/config.jsonc` para pruebas locales; enrolamiento y reto de login se probaron localmente. Site URL, redirect URLs, factores y secretos de Production no se han cambiado ni verificado.
+
 ## Publicación
 
 Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. Cualquier cambio de producción o push requiere autorización específica del propietario.

@@ -2,10 +2,10 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 06 — Verificación de identidad y administración de solicitudes.
-- Avance global verificable: 30% (Fases 00–05 verificadas según evidencias registradas; 6/20 fases con igual ponderación. Fases 04 y 05 validadas localmente; no implica conexión remota).
-- Objetivo actual: diseñar un flujo demostrativo de verificación con archivos exclusivamente ficticios, validar Storage/RLS y retención, y construir acceso de revisión específico y auditado sin aceptar documentos reales.
-- Rama activa: rebuild/paradise-circular. Fases 04–05 validadas solo localmente. Auth registrada en el commit local `635e78c`; sin push. Commits previos recientes: `9e14f44`, `0c01590`, `47c31b0`, `675457e`, `cc1ca99`.
+- Fase actual: 07 — Productos, categorías y publicaciones.
+- Avance global verificable: 35% (Fases 00–06 verificadas según criterios y evidencias registradas; 7/20 fases con igual ponderación. Fases 04–06 validadas localmente; no implica conexión remota).
+- Objetivo actual: auditar los recursos reutilizables y definir el modelo de publicaciones antes de implementar CRUD de productos; conservar Auth, roles y Storage validados y no abrir operaciones hasta contar con proyecto Supabase aislado.
+- Rama activa: rebuild/paradise-circular. Fases 04–06 verificadas solo localmente. Fase 06 implementada en `6ada4f4`; sin push. Auth quedó en `635e78c`. Commits previos recientes: `4ef59e6`, `5c21167`, `7f887f6`, `9e14f44`, `0c01590`.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -79,18 +79,26 @@ FASE 05 — Autenticación, CAPTCHA y perfiles — VERIFICADO LOCALMENTE (2026-1
 - Dependencias añadidas: ninguna. No se modificó lockfile.
 - Migraciones: 3 aplicadas en la pila local aislada (fundacional, Storage, Auth); remoto: ninguna.
 - MCP y remoto: las herramientas MCP de Supabase están disponibles y exponen operaciones de escritura, pero siguen asociadas al ref antiguo `fqrzfulabbjvcdusrvhu`; no se invocaron escrituras y no pueden crear proyectos. El catálogo de conectores reporta GitHub y Vercel sin conexión en esta cuenta; Vercel CLI permite solo lectura y `gh` no tiene autenticación válida. No cambié permisos; no hubo push, PR, variables remotas, despliegue ni otros cambios remotos.
-- Riesgos pendientes: CAPTCHA/SMTP de proyecto remoto sin configurar; cuenta real no registrada; MFA/admin aún no existe; privacidad legal por revisar; flujo INE no implementado y ningún documento real debe usarse. La verificación local no demuestra producción.
+- Riesgos que quedaron al cierre de Fase 05: CAPTCHA/SMTP remoto sin configurar; sin MFA/admin ni flujo de identidad; privacidad legal por revisar. Fase 06 los atendió solo en modo local ficticio; nada de esto demuestra producción ni autoriza documentos reales.
 - Siguiente fase: Fase 06; estado, auditoría y tarea exacta actualizados en la sección siguiente.
 
-FASE 06 — Verificación de identidad y administración — EN PROGRESO
-- Auditoría y diseño documentados en el commit local `7f887f6` (`docs: define identity verification controls`); aún no hay código de la función.
-- Auditoría exclusivamente local de las tres migraciones: bucket privado `identity-documents`, límite 5 MiB, allowlist JPEG/PNG, políticas Storage SELECT/INSERT solo para carpeta UID del propietario; no hay UPDATE/DELETE ni regla para revisores.
-- El esquema actual no tiene solicitudes, decisiones, auditoría ni datos de verificación. `user_roles` admite `user/admin`, pero no existe bootstrap administrativo y el cliente no puede escribir roles. No se verificó ningún estado remoto.
-- La política de bucket valida la metadata del objeto, no que los bytes correspondan al MIME declarado; el smoke anterior probó PNG sintético y aislamiento de cuentas, no manipulación de bytes.
-- Decisión de alcance: pruebas solo con fixtures inequívocamente ficticios; no permitir operación comercial ni comunicar que una revisión visual acredita autenticidad plena. No OCR, biometría, extracción de CURP ni domicilio.
-- Diseño registrado (todavía no implementado): solicitud con un único intento abierto por persona; documentos con object key aleatoria y metadata mínima; decisiones append-only, reviewer distinto al solicitante, auditoría minimizada de acceso, rol admin más AAL2 servidor y URL firmada ≤60 s sin policy directa de Storage al admin. Firma binaria JPEG/PNG y reescritura para retirar metadata.
-- Retención propuesta para demo: borrar binario al cierre o a las 24 h; conservar metadatos/auditoría minimizados 90 días y luego purgar/anonimizar. El mecanismo de purga deberá probarse; los plazos no constituyen política legal aprobada.
-- Siguiente tarea exacta: implementar migración y permisos RLS/RPC; construir uploader demo local con firma binaria real y reescritura de imagen; añadir guardia servidor de rol+AAL2 y handler de acceso firmado con auditoría previa; implementar purga y pruebas pgTAP/HTTP/E2E. No activar fuera de demo ni usar INE real.
+FASE 06 — Verificación ficticia y administración — VERIFICADO LOCALMENTE (2026-11-28)
+- Objetivo cumplido: demostrar carga, revisión protegida, MFA, auditoría y retención de archivos ficticios sin recolectar identificaciones auténticas. La verificación no habilita operaciones comerciales ni demuestra configuración remota.
+- Auditoría inicial local: `identity-documents` era privado, 5 MiB, MIME JPEG/PNG y tenía policies Storage SELECT/INSERT por carpeta de dueño; faltaban requests/reviews/audit. No se inspeccionó ni modificó ningún estado remoto.
+- Implementación local: requests/documents/reviews/access-events con RLS y grants; RPC de envío exige email confirmado y objeto propio; RPC de revisión exige admin+AAL2, impide auto-revisión y conserva decisiones append-only. Storage ya no admite lectura/carga directa de identidad por clientes.
+- Migraciones `20261129011735_identity_verification.sql`, `20261129014122_verification_access_race_guard.sql` y `20261129015503_verification_purge_storage_guard.sql` aplicadas a Supabase local con `migration up`, sin reset. `migration list` confirmó destino 127.0.0.1 y ledger al día; no se ejecutó migración remota.
+- El fixture `public/demo/verificacion-ficticia.png` no contiene PII; el SHA-256 permitido es `7dc82e6ad098eb5d37ec6ffd2f75502d47d770284447ac636d37554b146cfde9`. El servidor valida dimensiones/contenido con Sharp y reescribe JPEG sin EXIF/ICC. El modo requiere flag, Supabase loopback y entorno no Production/Vercel.
+- Implementadas rutas `/api/verificaciones/documento`, `/api/admin/verificaciones/[requestId]/documento`, `/api/internal/purge-verifications`, páginas `/cuenta/verificacion` y `/admin/verificaciones`, y configuración TOTP. La revisión sirve bytes por proxy `no-store` auditado, nunca por URL firmada reutilizable. La migración 3 impide cerrar metadata mientras siga el objeto en Storage.
+- Auth local se reinició sin `--no-backup`, `--all` ni reset para cargar TOTP; la salida confirmó backup y preservación del volumen. El E2E autenticado configuró y verificó TOTP y completó un segundo inicio mediante el reto AAL2.
+- Validación local final: `pnpm lint` y `pnpm typecheck` exit 0; `pnpm test` 6 archivos/23 pruebas PASS; `supabase db lint --schema public --fail-on error` sin errores; `supabase test db` 4 archivos/104 aserciones PASS; build Next.js 16.3.0 PASS; `pnpm test:e2e:local` 4 PASS/1 SKIP intencional. El caso CAPTCHA inválido pasó por separado con `pnpm test:e2e:local:captcha-fail` (1 PASS).
+- E2E HTTP local verificó: denegación para cuenta no admin, cola bajo admin+AAL2 efímero, lectura JPEG con `private, no-store`, eventos `attempt/served`, respuesta 503 sin bytes si falla el finalizador de auditoría, restauración del grant, decisión admin y eliminación inmediata por Storage API. También verificó el endpoint de retención: 401 sin secreto; 200 autenticado, eliminación del archivo expirado y evento de purga.
+- `pgTAP` verifica RLS/grants, AAL1/AAL2, auto-revisión, auditoría y carrera de lectura/cierre. El rol admin de E2E se revoca en `finally`; el secreto Cron es aleatorio efímero en el proceso de prueba. No se dejó usuario o permiso elevado persistente.
+- Retención técnica: solicitudes sin resolver vencen a los 7 días; al resolver se elimina el binario inmediatamente y, si falla, el Cron reintenta; metadata/eventos se purgan a los 90 días. La frecuencia remota no está configurada y estos valores no son política legal aprobada.
+- Errores corregidos: al inicio el proxy comparaba la carpeta del solicitante con el UUID del administrador y respondía 503; ahora valida la estructura UUID/JPEG que devuelve el RPC y registra un fallo si no cumple. Se sustituyó una expectativa frágil de `naturalWidth` por comprobación HTTP del cuerpo. La prueba de fallo cerrado detectó sintaxis incorrecta en `REVOKE`; se corrigió a `FROM` y la corrida final pasó. No se alteraron migraciones ya aplicadas.
+- Archivos de este bloque: cambiados `src/app/api/admin/verificaciones/[requestId]/documento/route.ts`, `e2e/auth.spec.ts` y `scripts/test-local-auth-e2e.mjs`; documentación actualizada en PROGRESO/PLAN/CHANGELOG, README, guías de admin/API/DB/seguridad/privacidad/pruebas/despliegue/decisiones y `supabase/README.md`. No se añadieron migraciones ni se borraron archivos.
+- Remoto: ningún proyecto Supabase, GitHub, Vercel, rama remota, variable ni deployment cambió. Commit local Fase 06: `6ada4f4` (`feat(verification): add fictitious identity review flow`); no push.
+- Límites pendientes para fases posteriores: proyecto Supabase nuevo aislado, SMTP/CAPTCHA/MFA y Storage remotos; ejecución real de Vercel Cron; revisión profesional de retención/privacidad. No usar IDs reales ni conectar previews a Production.
+- Siguiente tarea exacta: iniciar Fase 07 leyendo las reglas de continuidad y arquitectura, inspeccionar rutas/components/assets y políticas Storage activas; definir estados/campos e índices de `listings` e imágenes acorde al modelo y las autorizaciones existentes. Antes de crear una migración, consultar la guía vigente de Next.js/Storage según el código afectado y la guía Postgres.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -125,11 +133,11 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Leer `AGENTS.md`, `PLAN_MAESTRO.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `docs/DATABASE.md`, `docs/TESTING.md` y `supabase/README.md`; consultar las skills Supabase y Postgres antes de tocar esquema o Storage.
-2. Auditar políticas reales del bucket `identity-documents`, tabla de roles, grants y mecanismo de auditoría en las tres migraciones locales; no inferir estado remoto.
-3. Diseñar la solicitud de verificación, revisión inmutable, estados, retención y acceso de corta duración con datos exclusivamente ficticios; mantener documentos privados y sin acceso admin SQL directo.
-4. Implementar migración y flujo administrativo mínimo local, con autorización servidor, auditoría minimizada, acceso temporal y pruebas RLS/IDOR/archivo inválido. Mantener operaciones comerciales bloqueadas.
-5. Validar con reset local, pgTAP, lint, typecheck, unitarias y E2E pertinentes; nunca usar identificaciones reales ni el project_ref `fqrzfulabbjvcdusrvhu`.
+1. Leer `AGENTS.md`, `PLAN_MAESTRO.md`, `README.md` y las secciones pertinentes de `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/SECURITY.md`, `docs/TESTING.md` y `supabase/README.md`.
+2. Inspeccionar rutas, features, componentes, recursos visuales, policies de `listing-images`, estado de Git y dependencias activas; no mover activos ni cambiar migraciones fundacionales sin revisar sus consumidores.
+3. Diseñar el modelo mínimo de Fase 07: categorías, listings, condición física/estado comercial, precios, snapshots de imágenes y estados, índices, reglas de archivo y moderación inicial.
+4. Consultar la guía vigente de Next.js y Supabase Storage y leer Postgres Best Practices antes de editar código de rutas, policies o esquema; crear migración con CLI, nunca editar una ya aplicada ni ejecutar reset.
+5. Implementar CRUD local con validación/autorización en servidor, RLS y pruebas de propiedad/IDOR; mantener catálogo vacío sin inventar productos y no habilitar operaciones comerciales en servicios remotos.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -138,6 +146,7 @@ AUTORIZACIÓN REQUERIDA
 
 COMMIT CORRESPONDIENTE
 - Fase 05: `635e78c` (`feat(auth): implement local signup and profiles`), local, sin push.
+- Fase 06: `6ada4f4` (`feat(verification): add fictitious identity review flow`), local, sin push.
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.

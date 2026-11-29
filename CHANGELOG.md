@@ -4,6 +4,15 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-28
 
+### Fase 06 — Verificación local completada
+- Añadidas solicitudes de verificación demo, metadata privada, decisiones append-only, auditoría minimizada de acceso, RPCs restringidos y purga con plazos técnicos; migraciones `20261129011735`, `20261129014122` y `20261129015503` aplicadas solo a Supabase local sin reset.
+- El bucket `identity-documents` ya no permite carga/lectura directa a clientes. El único archivo admitido en el modo local es una muestra ficticia sin PII por checksum exacto, reescrita en servidor con Sharp.
+- Añadidos upload autenticado, cuenta de verificación, guardia de administración con rol+AAL2, cola de revisión, entrega de imagen no cacheable auditada y ruta de retención protegida por `CRON_SECRET`.
+- Corregida la ruta UUID del proxy de revisión: los archivos están bajo la carpeta del solicitante, no la del administrador. Un test HTTP demuestra que el admin+AAL2 recibe JPEG `no-store`, se audita lectura y revisión, y no se envían bytes si falla el RPC de cierre de auditoría.
+- E2E autenticado validó la cola, revisión, borrado inmediato en Storage y purga Cron local (401 sin secreto; 200 con secreto aleatorio temporal, elimina el objeto vencido). El rol administrativo temporal se elimina al finalizar.
+- Validación local final: lint/typecheck, 23 pruebas unitarias, build, `db lint public`, 104 aserciones pgTAP, E2E completo 4 PASS/1 SKIP intencional y CAPTCHA Always fail 1/1 PASS.
+- Fase 06 está verificada solo localmente. No se tocó Supabase remoto, Vercel, GitHub ni producción; no se usaron documentos reales. Configuración remota, Vercel Cron y revisión legal siguen pendientes.
+
 ### Fase 05 — Autenticación local
 - Implementados registro, confirmación, login/logout, recuperación y cambio de contraseña, perfil público/privado y callback PKCE; sesión actualizada por Next Proxy.
 - Supabase Auth usa CAPTCHA Turnstile nativo y límites de Auth locales; cada token se envía una sola vez.
@@ -13,7 +22,7 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ### Fase 06 — Auditoría inicial
 - Revisadas en local las policies del bucket privado de identidad y las tablas/roles actuales: propietario con SELECT/INSERT por carpeta, límite 5 MiB y MIME JPEG/PNG; no hay solicitudes, decisiones, historial ni auditoría admin, ni validación del contenido binario. Sin consultas remotas.
-- Fase 06 queda en progreso. Diseño propuesto en docs/DATABASE.md, docs/PRIVACY.md y docs/SECURITY.md: solo demo ficticia, rol admin+AAL2 verificado en servidor, revisión append-only, signed URL de 60 s auditada, autoaprobación prohibida y purga de binario/metadata con plazos técnicos. No se implementó el flujo ni se habilitaron operaciones comerciales.
+- Auditoría y diseño original están en docs/DATABASE.md, docs/PRIVACY.md y docs/SECURITY.md. Se cambió la entrega desde URL firmada a proxy autenticado con `no-store`, porque un token expirado no basta para asegurar retirada inmediata desde caché/CDN.
 
 ### Reconstrucción
 - Se creó una rama local independiente y se verificó la recuperación del árbol previo.

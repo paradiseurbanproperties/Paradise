@@ -46,6 +46,17 @@ Comandos existentes:
 - Cobertura observada: confirmación de correo, sesión/callback PKCE, perfil privado/público, privacidad del correo, recuperación, actualización de contraseña, logout/login, metadata de rol no confiable, consentimientos versionados y CAPTCHA inválido.
 - Límites: no se probó SMTP/Turnstile remoto, alta con cuenta externa real, MFA/admin, verificación de identidad, lector físico ni notificaciones externas. Los tests no acreditan producción.
 
+### Fase 06 — Verificación ficticia (verificada localmente)
+
+- `pnpm test`: 6 archivos/23 pruebas PASS, incluida aceptación del checksum exacto, rechazo de bytes alterados, límites de imagen, reescritura JPEG sin EXIF/ICC y barreras del modo demo.
+- `pnpm lint` y `pnpm typecheck`: exit 0. Build Next.js 16.3.0 completó mediante el helper local.
+- `supabase test db`: 4 archivos/104 aserciones pgTAP PASS. Cubre email confirmado, solicitud pendiente única, Storage sin policies directas, grants/RLS, AAL1/AAL2, no auto-revisión, decisiones append-only, auditoría, carrera entre cierre y lectura, expiración y guardas de purga.
+- `supabase db lint --schema public --fail-on error`: sin errores del esquema público. Tres migraciones de Fase 06 aplicadas al stack local sin reset; ningún cambio remoto.
+- `pnpm test:e2e:local`: 4 PASS y 1 SKIP intencional porque CAPTCHA Always fail se ejecuta separado. Verifica registro/confirmación Mailpit, perfil público/privado, archivo arbitrario rechazado, fixture único, recuperación, TOTP/login MFA, denegación no-admin, cola admin+AAL2, preview JPEG auditada `no-store`, decisión y eliminación por Storage API.
+- `pnpm test:e2e:local:captcha-fail`: 1 PASS; Auth rechazó el token inválido y el helper restauró el modo Always pass con volumen conservado.
+- El mismo E2E revoca temporalmente el grant del RPC de finalización para simular un fallo de auditoría: el proxy responde 503 sin bytes ni caché y el grant se restaura en `finally`. Comprueba también `GET /api/internal/purge-verifications`: 401 sin secreto, y 200 con el secreto efímero, objeto real eliminado, metadata y evento de purga coherentes.
+- Los permisos HTTP AAL1 y no-admin también se comprueban en pgTAP; no se creó un administrador persistente. Nunca usar `db reset` en el volumen del propietario ni documentos reales. Estas pruebas solo acreditan Supabase local, no un proyecto remoto.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

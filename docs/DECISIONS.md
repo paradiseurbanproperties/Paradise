@@ -33,8 +33,10 @@
 - El perfil público omite correo y datos privados. Editar el perfil usa sesión servidor y RLS; guardar el rol admin desde `user_metadata` no tiene efecto.
 - Se configuró rate limiting nativo de Supabase Auth para signup/sign-in, verificación de tokens, refresh y correo en el entorno local. No es una medición ni configuración de producción; debe revisarse por ambiente antes de operar.
 
-## 2026-11-28 — Diseño de verificación demo (pendiente)
+## 2026-11-28 — Verificación demo local (VERIFICADA EN LOCAL)
 
-- La revisión de documentos no tendrá policy directa de Storage para el rol admin. El acceso administrativo se realizará en servidor solo tras validar rol confiable y sesión AAL2; se auditará antes de generar URL de lectura con vigencia máxima de 60 segundos.
-- Las decisiones de revisión serán append-only y el revisor no podrá ser el solicitante. La auditoría registra actor, recurso, propósito/resultados y timestamps minimizados, nunca el binario ni la URL firmada.
-- Solo archivos sintéticos claramente marcados; el módulo debe estar apagado fuera de demo. La retención propuesta es borrar binarios al cerrar o en 24 horas y purgar/anonimizar metadata 90 días después. Son decisiones técnicas, sujetas a validación legal y a implementar un mecanismo verificable de purga.
+- El cliente no obtiene policy directa ni URL firmada para `identity-documents`. El servidor valida rol confiable y AAL2, registra el acceso y sirve bytes con `no-store`; Supabase documenta que la expiración del token de signed URL no invalida inmediatamente una copia cacheada.
+- Solo se admite localmente un PNG ficticio sin PII mediante SHA-256 exacto; Sharp lo decodifica, aplica límites y lo reescribe como JPEG sin metadata. El modo exige Supabase loopback y se desactiva con `PARADISE_DEPLOYMENT_ENV=production` o en Vercel.
+- Las decisiones son append-only, revisor distinto del solicitante, auditoría minimizada y proxy protegido. E2E HTTP local probó preview `no-store`, fail-closed si falla el cierre de auditoría, borrado tras decisión y Cron autenticado que elimina un objeto vencido. Los plazos de 7/90 días son técnicos y no tienen revisión legal; la tarea de Vercel y Supabase remotos queda sin verificar.
+- Migraciones `20261129011735`, `20261129014122` y `20261129015503` quedaron aplicadas en Supabase local sin reset. La protección de concurrencia y el guard que conserva metadata si el objeto aún existe se añadieron como migraciones forward.
+- TOTP está habilitado en `supabase/config.jsonc`; Auth local se reinició preservando volumen y el E2E completó enrolamiento y reto MFA al volver a iniciar sesión.

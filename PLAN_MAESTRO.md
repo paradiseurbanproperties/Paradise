@@ -93,13 +93,13 @@
 
 - **Objetivo:** construir un flujo demostrable sin recopilar identificaciones auténticas.
 - **Dependencias:** Fase 05.
-- **Tareas:** estados de verificación; carga ficticia marcada, validación MIME real/tamaño/propiedad, almacenamiento privado, URLs breves, cola de revisión, decisiones, motivos, auditoría y notificaciones; retención y eliminación.
-- **Criterios de aceptación:** documentos solo son accesibles al dueño y a revisores autorizados con auditoría; no se guardan CURP/domicilio ni se usa OCR/biometría; cuenta pendiente no opera comercialmente.
-- **Pruebas/evidencia:** archivos inválidos, IDOR, acceso anónimo y entre usuarios, acceso temporal, acciones de revisor y borrado.
+- **Tareas:** estados, upload ficticio por fixture exacto, decodificación/reescritura, bucket privado, proxy no-cache, cola, MFA TOTP, decisiones inmutables, auditoría minimizada y purga.
+- **Criterios de aceptación:** solo fixture ficticio en no-Production; acceso revisado en servidor con admin+AAL2, auditado antes/después y sin URL directa; no se guardan CURP/domicilio ni se usa OCR/biometría; decisiones no permiten auto-revisión.
+- **Pruebas/evidencia:** 23 unitarias, 104 aserciones pgTAP, lint, typecheck, build local, CAPTCHA inválido y E2E local completo. HTTP local prueba denegación no-admin, cola bajo admin+AAL2, JPEG `no-store`, auditoría positiva y fail-closed sin bytes, decisión, borrado por Storage API, endpoint Cron sin/con secreto y purga real del objeto expirado.
 - **Riesgos:** exposición de documentos; representación incorrecta de una revisión visual como autenticidad plena; revisión legal pendiente.
-- **Auditoría local:** el bucket privado `identity-documents` acepta MIME JPEG/PNG y hasta 5 MiB; Storage RLS limita metadata SELECT/INSERT a la carpeta del dueño y no admite UPDATE/DELETE. No existe tabla de solicitud, historial de revisión, auditoría, permiso administrativo ni validación del contenido binario. `user_roles` solo permite `user/admin`, sin usuario admin creado. No se consultó el Supabase remoto.
-- **Diseño registrado, aún no implementado:** solicitudes con un intento abierto por usuario; documentos con object key aleatoria y metadata mínima; revisiones append-only y bloqueo `reviewer_id <> applicant_id`; logs minimizados de cada firma; acceso servidor solo con rol admin y AAL2; URL firmada de máximo 60 s, sin policy Storage directa para admin; valida firma binaria y elimina metadata; modo demo bloqueado en Production. Propuesta de retención: binario al cierre o 24 h máximo, metadatos/auditoría 90 días y luego purga/anónimo; falta validar y probar la purga.
-- **Estado:** EN PROGRESO desde 2026-11-28. No se recopilarán documentos reales. El diseño está redactado en docs/DATABASE.md y docs/PRIVACY.md; la migración, el handler, MFA, upload y purga siguen pendientes.
+- **Auditoría local:** inicialmente el bucket aceptaba JPEG/PNG, 5 MiB y policy de dueño; el nuevo SQL elimina SELECT/INSERT cliente, baja a JPEG 4 MiB y crea solicitudes, documentos, revisiones y eventos. Nada remoto se consultó o modificó.
+- **Implementación local:** migraciones `20261129011735`, `20261129014122` y `20261129015503`; fixture `FICTICIO` por SHA-256 exacto, Sharp JPEG, carga autenticada, cuenta demo, cola admin, TOTP, RPC AAL2, proxy auditado `no-store`, guard contra borrar metadata mientras exista el objeto y Cron de retención. Aplicadas incrementalmente sin reset; Auth se reinició con backup para leer TOTP.
+- **Estado:** VERIFICADO LOCALMENTE el 2026-11-28. Solo procesa el fixture sintético en loopback; no se probó Auth/Storage/Cron remoto ni se recopilaron documentos reales. Evidencia en PROGRESO.txt y docs/TESTING.md. Sin despliegue, push ni cambios remotos.
 
 ### FASE 07 — Productos, categorías y publicaciones
 

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las migraciones fundacional, Storage y bootstrap de Auth se reconstruyeron y validaron en una pila Supabase local con PostgreSQL 17: `supabase db reset` aplicó el esquema desde cero y `supabase test db` pasó tres archivos/65 aserciones pgTAP. `supabase db lint --schema public --fail-on error` no reportó errores. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage originales se reconstruyeron y validaron localmente con `supabase db reset` y 65 aserciones pgTAP. Las tres migraciones de Fase 06 se aplicaron incrementalmente con `supabase migration up`, sin reset; las cuatro suites pgTAP pasan 104 aserciones y `db lint public` no encontró errores. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -101,21 +101,21 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 
 ### Buckets previstos
 
-Estado local probado: `avatars` es público para lectura; solo el propietario administra objetos bajo su carpeta UID. `listing-images` permanece privado y el propietario administra sus archivos de staging hasta que la fase de publicaciones determine su visibilidad. `identity-documents` es privado; el usuario solo puede insertar y leer objetos propios. No se otorga acceso administrativo directo a esa tabla: Fase 06 debe entregar documentos desde servidor tras comprobar permiso y registrar auditoría. Límites locales: 2 MiB para avatar, 8 MiB para imagen de publicación y 5 MiB para identificación; tipos MIME restringidos a JPEG/PNG/WebP para imágenes y JPEG/PNG para identificación. `dispute-evidence` se añadirá con disputas. La metadata de publicación y verificación será autoritativa; los binarios no se copian a PostgreSQL.
+`avatars` es público para lectura; el propietario administra objetos bajo su carpeta UID. `listing-images` permanece privado y conserva políticas de staging hasta Fase 07. `identity-documents` es privado, limitado a JPEG y 4 MiB, y no tiene policies cliente de SELECT/INSERT/UPDATE/DELETE. El servidor carga solo la salida reescrita desde el fixture exacto y un proxy auditado atiende la revisión admin+AAL2 con `no-store`. `dispute-evidence` se añadirá con disputas. La metadata de publicación y verificación es autoritativa; los binarios no se copian a PostgreSQL.
 
-Auditoría Fase 06: las policies actuales de `identity-documents` permiten al dueño `SELECT`/`INSERT` solo bajo su carpeta UID; no hay `UPDATE`/`DELETE` ni excepción administrativa. Los límites MIME/tamaño de Storage aplican a la metadata y no acreditan el contenido real del binario. Aún no existe modelo de solicitud/revisión/auditoría. No cambiar estas policies hasta definir la entrega administrativa temporal y probada; no usar archivos reales.
+Estado tras Fase 06, VERIFICADO EN LA BASE LOCAL: migraciones `20261129011735_identity_verification.sql`, `20261129014122_verification_access_race_guard.sql` y `20261129015503_verification_purge_storage_guard.sql` añaden solicitudes, metadata mínima, historial append-only, eventos de acceso y purga. RLS limita lecturas a propietario o admin+AAL2; funciones SECURITY DEFINER fijan `search_path` y tienen grants explícitos. No hay policies directas para el bucket de identidad. El guard de purga conserva metadata si el objeto sigue en Storage.
 
-### Propuesta de modelo para Fase 06 (no implementada)
+### Modelo de Fase 06 (implementado y verificado en local)
 
-- `verification_requests`: cada intento y su estado; UUID, `user_id`, timestamps, estado controlado por RPC de servidor y un índice parcial que impida más de una solicitud abierta por usuario. No guardar CURP, domicilio, número de credencial ni datos extraídos.
-- `verification_documents`: metadata mínima ligada a solicitud, object key aleatoria sin filename original, tipo permitido, tamaño y fecha de expiración. El binario se conserva solo en `identity-documents` privado.
-- `verification_reviews`: historial append-only con revisor, decisión, código de motivo y fecha. Restricción `reviewer_id <> user_id`; una modificación posterior será un nuevo evento, nunca una edición de la decisión anterior.
-- `verification_document_access_logs`: actor, solicitud/documento, propósito codificado, resultado, fecha y duración de URL. Sin URL, bytes, secreto ni imagen en el log.
-- La fila pertenece al usuario; revisión y firma pasan por un handler servidor que verifica rol `admin` desde `user_roles` y AAL2 en la sesión. No se otorga una policy Storage directa al administrador. El handler registra el intento, genera una URL firmada de hasta 60 segundos usando cliente privilegiado exclusivamente servidor, agrega un evento de resultado y solo entonces devuelve la URL. Si cualquier auditoría falla, no entrega la URL.
-- El upload debe validar tamaño y firma binaria JPEG/PNG, reescribir la imagen para quitar metadata y generar un object key UUID; el MIME declarado por Storage no es validación de contenido. Pruebas solo con un fixture con marca visible `FICTICIO`.
-- El modo de verificación demo quedará bloqueado en producción. Retención técnica propuesta para la demostración: eliminar binarios al cerrar la revisión o en un máximo de 24 horas; conservar el resultado mínimo/auditoría 90 días desde cierre y después borrar o anonimizar. La aplicación debe tener un mecanismo de purga verificable antes de marcar ese criterio como cumplido. Son valores técnicos académicos, no una política legal aprobada.
+- `verification_requests` conserva estado de demo, expiry y timestamps; índice parcial evita dos solicitudes pendientes. El RPC requiere email confirmado, path UUID propio, metadata de Storage consistente y límite de tres envíos por 24 h. El status no lo edita el cliente.
+- `verification_documents` liga una solicitud a una object key UUID aleatoria, JPEG y tamaño; filename original y datos extraídos no se guardan. Storage no permite acceso directo al cliente.
+- `verification_reviews` conserva decisión/código de motivo append-only; el revisor difiere del solicitante. El RPC verifica `user_roles.admin` y `auth.jwt()->>'aal' = 'aal2'` en cada llamada.
+- `verification_document_access_events` registra intento, resultado, denegación o purga, con actor/request/document UUID minimizados, motivo codificado y byte count; no persiste URL, token, path, bytes ni texto libre. Un advisory lock aplica límite de 20 accesos administrativos por hora.
+- La vista previa sale de un Route Handler server-only que valida admin+AAL2, registra intento, lee Storage con service key del servidor, agrega resultado y sirve JPEG con `Cache-Control: private, no-store`; no emite un token firmado reutilizable. Una guardia SQL bloquea completar una lectura tras cerrar la solicitud.
+- Upload local admite solo el PNG sintético `public/demo/verificacion-ficticia.png` por SHA-256, decodifica con Sharp, limita dimensiones y reescribe JPEG sin EXIF/ICC. El modo requiere flag explícito y URL Supabase loopback; se desactiva con `PARADISE_DEPLOYMENT_ENV=production` y en Vercel.
+- Solicitudes pendientes vencen técnicamente a 7 días; al cerrar se fija el binario como vencido y la acción intenta borrarlo enseguida. Un Cron con `CRON_SECRET` reintenta objetos vencidos; E2E local comprobó eliminación por HTTP. Metadata, revisiones y eventos se purgan a los 90 días. No se probó el Cron de Vercel ni Supabase remoto. Los valores no son política legal aprobada.
 
-La propuesta queda sujeta a validación local, pruebas pgTAP/HTTP y comprobación de la ruta de eliminación. No habilita carga ni revisión todavía.
+E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, decisión y eliminación por Storage API y Cron. El proyecto remoto anterior no se consultó ni modificó para esta fase; no se admite operación con documentos reales.
 
 ### DDL fundacional en borrador
 

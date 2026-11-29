@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las páginas `/terminos` y `/privacidad` son borradores académicos que indican la revisión profesional pendiente antes de operar comercialmente. Signup exige aceptar las versiones actuales y guarda ambos consentimientos con fecha de base de datos. No solicitar identificaciones reales durante desarrollo, seeds o pruebas. El flujo para documentos y acceso administrativo todavía no existe.
+Las páginas `/terminos` y `/privacidad` son borradores académicos que indican la revisión profesional pendiente antes de operar comercialmente. Signup exige aceptar las versiones actuales y guarda ambos consentimientos con fecha de base de datos. No solicitar identificaciones reales durante desarrollo, seeds o pruebas. Fase 06 ya probó en local el upload de un fixture ficticio sin datos personales; no es un flujo aprobado para identidades reales ni para operar.
 
 ## Principios
 
@@ -10,9 +10,10 @@ Las páginas `/terminos` y `/privacidad` son borradores académicos que indican 
 - No exponer correo, domicilio exacto, documentos ni información financiera en perfiles públicos.
 - El correo vive en Supabase Auth y no se copia al perfil público. `/perfil/[username]` expone solo nombre de usuario, nombre público, biografía, municipio y fecha de creación.
 - Consentimientos se guardan en filas separadas y versionadas en la transacción de alta. Los valores actuales identifican los documentos como borradores académicos.
-- `identity-documents` se crea privado en la pila local, admite JPEG/PNG hasta 5 MiB y limita lectura/carga al propietario. Un PNG de prueba de 1 píxel confirmó carga, descarga propia, URL firmada propia y bloqueo entre cuentas; se eliminó después del test. No se cargaron documentos reales ni se desplegó Storage remoto. El acceso administrativo auditado, retención y eliminación deben implementarse y probarse antes de habilitar la demo.
-- La auditoría de Fase 06 confirmó que las policies actuales no permiten al administrador leer estos objetos; tampoco existe aún un registro de solicitud, revisión o auditoría. Un flujo futuro deberá estar deshabilitado fuera del entorno demo y utilizar solo archivos ficticios hasta que la política legal y de retención se apruebe.
-- Propuesta técnica aún no implementada para la demo: eliminar el binario al cerrar la revisión o a las 24 horas como máximo y conservar solo estado/eventos minimizados por 90 días desde cierre, luego borrar o anonimizar. La purga debe probarse antes de habilitar el flujo; estos plazos no reemplazan una política de privacidad revisada profesionalmente.
+- `identity-documents` se conserva privado. Fase 06 quitó las policies cliente de SELECT/INSERT; solo un Route Handler server-only con Service Role almacena bytes ya reescritos. La página ofrece `public/demo/verificacion-ficticia.png`, que no contiene nombre, imagen facial, folio o domicilio. El servidor compara SHA-256 exacto; archivos arbitrarios, incluidos documentos reales, se rechazan.
+- La entrega a revisores es un proxy autenticado con rol admin+AAL2, eventos de auditoría y `Cache-Control: no-store`; no se expone object key a otros usuarios ni se emite una URL firmada reutilizable. La auditoría no almacena bytes, URL, token ni texto libre.
+- El servidor intenta eliminar el binario al terminar una revisión. Una función SQL conserva la metadata si el objeto aún aparece en Storage. Solicitudes pendientes caducan técnicamente a los 7 días; el Cron local autenticado volvió a intentar y eliminó un objeto expirado en E2E. Estados/eventos se purgan después de 90 días; son decisiones técnicas académicas, no una política legal ni una garantía de disponibilidad.
+- El flujo exige `PARADISE_IDENTITY_DEMO_ENABLED=true`, Supabase loopback y entorno no Production/Vercel. E2E local comprobó bytes inválidos, fixture permitido, TOTP, cola, proxy admin, borrado inmediato y retención local. No se recopilaron documentos reales ni se desplegó Storage remotamente.
 - No usar OCR, reconocimiento facial o biometría sin autorización independiente.
 - Definir exportación, rectificación, eliminación, anonimización y conservación legal.
 - No guardar PII, secretos ni mensajes privados íntegros en auditoría o analítica.

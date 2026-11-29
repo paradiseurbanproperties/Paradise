@@ -25,6 +25,10 @@
 
 - No uses el Supabase conectado anteriormente para el esquema nuevo. Solo trabaja con el project_ref aislado que el propietario confirme y que aparezca vinculado en la sesión.
 - Nunca expongas service_role ni secretos en el navegador, NEXT_PUBLIC, logs, tests, documentación o commits.
+- El flujo de verificación de Fase 06 solo puede procesar `public/demo/verificacion-ficticia.png` por SHA-256 exacto. El modo demo requiere backend loopback y flag explícito; se apaga en `PARADISE_DEPLOYMENT_ENV=production` y en Vercel. No agregar uploads reales sin autorización independiente y revisión de privacidad.
+- `identity-documents` no tiene policy Storage cliente para lectura/carga. Usa únicamente los handlers server-only de verificación, que validan rol admin+AAL2, auditan el acceso y responden `no-store`.
+- `SUPABASE_SERVICE_ROLE_KEY` solo va a servidor; las pruebas E2E solo lo aceptan cuando el helper comprueba que el Supabase URL es el loopback local.
+- Las migraciones `20261129011735`, `20261129014122` y `20261129015503` están aplicadas al stack local. No las edites; crea una nueva con CLI. No reinicies con reset: preserva el volumen local.
 - Valida entradas y permisos en servidor; activa RLS en tablas expuestas y aplica mínimo privilegio a Storage, funciones y roles.
 - No confíes en roles, importes, estados de pago o propiedad enviados por el navegador.
 - Usa solo identificaciones ficticias marcadas como demostración. No uses OCR, biometría ni documentos reales sin autorización independiente.

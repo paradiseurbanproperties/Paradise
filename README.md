@@ -6,7 +6,7 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-La Fase 05 (autenticación, CAPTCHA y perfiles) quedó verificada únicamente en la pila local. Registro con confirmación de correo, login/logout, recuperación de contraseña y perfil público están conectados a Supabase Auth/Postgres local. No hay catálogo ni operaciones comerciales; publicar y operar requerirá la aprobación de identidad de la Fase 06. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 05 y 06 (autenticación, perfiles y flujo ficticio de verificación) quedaron verificadas únicamente en la pila local. Registro, confirmación, perfil, MFA administrativo, carga de un archivo sintético, revisión auditada y retención funcionan en E2E local. No hay catálogo ni operaciones comerciales; la aprobación del flujo académico no habilita vendedores reales. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
 Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
 

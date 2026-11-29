@@ -6,6 +6,14 @@ Todavía no hay una API REST de negocio. La autenticación se realiza mediante S
 
 Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, devuelve mensajes que no enumeran cuentas y el trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. No hay operaciones comerciales disponibles.
 
+## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
+
+- `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.
+- `GET /api/admin/verificaciones/{requestId}/documento`: verifica admin y AAL2 en servidor; el RPC server-only registra el intento y autoriza solo solicitudes pendientes. La ruta descarga el objeto privado, agrega evento de resultado y responde JPEG con `private, no-store`, `nosniff` y CSP `sandbox`. Si la auditoría falla, no entrega bytes.
+- Acción `reviewIdentityVerificationAction`: valida decisión/motivo contra enums, comprueba admin+AAL2 y llama `review_identity_verification`; intenta borrar inmediatamente el archivo después del commit y reporta si la limpieza queda pendiente. El RPC bloquea auto-revisión y decisiones inválidas.
+- `GET /api/internal/purge-verifications`: Vercel Cron autenticado con `Authorization: Bearer $CRON_SECRET`; purga objetos vencidos y metadata/eventos con retención técnica de 90 días. No se ha desplegado ni ejecutado remotamente.
+- Verificación local: E2E comprobó upload exacto del fixture, cola bajo admin+AAL2, preview HTTP con `no-store`, auditoría positiva y fail-closed sin bytes, decisión, eliminación Storage inmediata y Cron autenticado con purga real. Las RPC/RLS pasaron pgTAP, el sanitizer unitario y `db lint public`. No se ejecutó Vercel Cron ni se modificó Supabase remoto. No aceptar INE real; el código solo admite el fixture local exacto.
+
 ## Convenciones
 
 - Validar request y respuesta con esquemas tipados.
