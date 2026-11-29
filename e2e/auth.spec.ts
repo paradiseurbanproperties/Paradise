@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 
@@ -180,6 +180,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   const displayName = "Cuenta Paradise Local";
   const testListingIds: string[] = [];
   let pendingListingId: string | undefined;
+  let reviewSellerStorageState: Awaited<ReturnType<BrowserContext["storageState"]>> | null = null;
 
   await page.goto("/registro");
   await page.getByLabel("Nombre visible").fill(displayName);
@@ -536,6 +537,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await expect(sellerPage.getByRole("link", { name: /Política de publicaciones/ })).toHaveAttribute("href", "/politica-de-publicaciones");
       await sellerPage.getByRole("button", { name: "Enviar a revisión" }).click();
       await expect(sellerPage.getByText("La publicación espera una decisión de moderación.")).toBeVisible();
+      reviewSellerStorageState = await sellerContext.storageState();
     } finally {
       await sellerContext.close();
     }
@@ -551,11 +553,45 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await expect(page.getByRole("status")).toContainText("La decisión quedó registrada");
     runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') or not exists (select 1 from public.listing_policy_acceptances acceptances join public.profiles profiles on profiles.id = acceptances.user_id where profiles.username = '${reviewUsername}' and acceptances.policy_version = 'listing-policy-2026-11-28-v1') then raise exception 'listing moderation, acceptance or audit record was not persisted'; end if; end $$`);
 
-    const anonymousMarketplaceContext = await browser.newContext();
+    const locationSellerContext = await browser.newContext({
+      storageState: reviewSellerStorageState ?? undefined,
+      permissions: ["geolocation"],
+      geolocation: { latitude: 19.436, longitude: -99.126 },
+    });
+    try {
+      const locationSellerPage = await locationSellerContext.newPage();
+      await locationSellerPage.goto(`/cuenta/publicaciones/${pendingListingId}/editar`);
+      await locationSellerPage.getByRole("button", { name: "Usar mi ubicación como zona aproximada" }).click();
+      await expect(locationSellerPage.getByText("Zona lista: aproximadamente 1 km de precisión. Aún no se ha guardado.", { exact: true })).toBeVisible();
+      await locationSellerPage.getByRole("button", { name: "Guardar zona aproximada" }).click();
+      await expect(locationSellerPage.getByText("Esta publicación tiene una zona aproximada guardada.", { exact: true })).toBeVisible();
+    } finally {
+      await locationSellerContext.close();
+    }
+    runLocalSql(`do $$ begin if not exists (select 1 from private.listing_approximate_locations where listing_id = '${pendingListingId}' and latitude = 19.44 and longitude = -99.13) then raise exception 'the listing location was not stored at the expected coarse precision'; end if; end $$`);
+
+    const anonymousMarketplaceContext = await browser.newContext({
+      permissions: ["geolocation"],
+      geolocation: { latitude: 19.436, longitude: -99.126 },
+    });
     try {
       const marketplacePage = await anonymousMarketplaceContext.newPage();
       const catalogResponse = await marketplacePage.goto(`/publicaciones?q=${encodeURIComponent("Lámpara circular")}`);
       expect(catalogResponse?.status()).toBe(200);
+      await marketplacePage.getByRole("button", { name: "Buscar con mi zona aproximada" }).click();
+      const nearbyCard = marketplacePage.locator(".nearby-search__results .marketplace-card").filter({ hasText: "Lámpara circular en moderación" });
+      await expect(nearbyCard).toBeVisible();
+      await expect(marketplacePage.getByRole("heading", { name: "Artículos en un radio de 10 km" })).toBeVisible();
+      await marketplacePage.getByLabel("Distancia máxima").selectOption("5");
+      await expect(marketplacePage.getByRole("heading", { name: "Artículos en un radio de 10 km" })).toBeVisible();
+      await marketplacePage.getByRole("button", { name: "Actualizar artículos cercanos" }).click();
+      await expect(marketplacePage.getByRole("heading", { name: "Artículos en un radio de 5 km" })).toBeVisible();
+      await expect(nearbyCard.getByText("A menos de 1 km", { exact: true })).toBeVisible();
+      await expect(marketplacePage.getByText("La ubicación aproximada se usa solo para esta sesión de búsqueda.", { exact: true })).toBeVisible();
+      expect(new URL(marketplacePage.url()).search).not.toMatch(/(?:latitude|longitude|lat|lng)=/i);
+      await marketplacePage.getByRole("button", { name: "Quitar ubicación" }).click();
+      await expect(marketplacePage.locator(".nearby-search__results")).toHaveCount(0);
+
       const marketplaceCard = marketplacePage.locator(".marketplace-card").filter({ hasText: "Lámpara circular en moderación" });
       await expect(marketplaceCard).toBeVisible();
       await expect(marketplaceCard.getByText("Identidad verificada", { exact: true })).toBeVisible();

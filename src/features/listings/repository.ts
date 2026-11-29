@@ -41,6 +41,18 @@ export async function getSellerListing(listingId: string, sellerId: string): Pro
   return data;
 }
 
+export async function getSellerListingApproximateLocation(listingId: string, sellerId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user || user.id !== sellerId) return null;
+
+  const { data, error } = await supabase.rpc("get_my_listing_approximate_location", {
+    p_listing_id: listingId,
+  });
+  if (error) throw new Error("No fue posible cargar tu zona aproximada.");
+  return data[0] ?? null;
+}
+
 export async function getSellerListingImages(listingId: string) {
   const supabase = await createSupabaseServerClient();
   const { data: images, error } = await supabase

@@ -6,7 +6,8 @@ import { platformTimeZone } from "@/config/locale";
 import { EditListingForm } from "@/features/listings/edit-listing-form";
 import { ListingTransitionForm } from "@/features/listings/listing-transition-form";
 import { ListingImageManager } from "@/features/listings/listing-image-manager";
-import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingImages, getSellerListingPriceHistory } from "@/features/listings/repository";
+import { ListingLocationManager } from "@/features/listings/listing-location-manager";
+import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingApproximateLocation, getSellerListingImages, getSellerListingPriceHistory } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
 
 type EditListingPageProps = {
@@ -71,6 +72,9 @@ export default async function EditListingPage({ params, searchParams }: EditList
     getSellerListingPriceHistory(listingId),
   ]);
   if (!listing) notFound();
+  const approximateLocation = listing.status === "active"
+    ? await getSellerListingApproximateLocation(listing.id, identity.userId)
+    : null;
 
   const canEdit = ["draft", "paused", "rejected"].includes(listing.status);
 
@@ -92,6 +96,19 @@ export default async function EditListingPage({ params, searchParams }: EditList
       )}
 
       <ListingImageManager editable={canEdit} images={images} listingId={listing.id} />
+
+      {listing.status === "active" ? (
+        <ListingLocationManager
+          initialLocation={approximateLocation}
+          key={`${listing.id}:${approximateLocation?.latitude ?? "none"}:${approximateLocation?.longitude ?? "none"}`}
+          listingId={listing.id}
+        />
+      ) : (
+        <section aria-labelledby="listing-location-title" className="listing-manager__section">
+          <h2 id="listing-location-title">Zona aproximada para búsqueda por distancia</h2>
+          <p>Cuando la publicación esté activa, podrás compartir voluntariamente una zona aproximada para aparecer en búsquedas cercanas.</p>
+        </section>
+      )}
 
       <details className="listing-preview">
         <summary>Vista previa privada de la ficha</summary>

@@ -4,6 +4,7 @@ import { getActiveCategories } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
+import { NearbySearch } from "@/features/search/nearby-search";
 import { searchMarketplaceListings } from "@/features/search/repository";
 import { parseMarketplaceFilters, type MarketplaceFilters, type MarketplaceSearchParams } from "@/features/search/schemas";
 import { circularityLabels, conditionLabels } from "@/features/search/presentation";
@@ -136,6 +137,8 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
       {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
       {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
       {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
+
+      <NearbySearch filters={parsed.filters} key={currentPage} returnTo={currentPage} />
 
       <section aria-labelledby="catalog-results-title" className="catalog-results">
         <div className="catalog-results__heading">

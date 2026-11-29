@@ -1,3 +1,5 @@
+'use client';
+
 import Link from "next/link";
 import { FavoriteControl } from "@/features/favorites/favorite-control";
 import type { MarketplaceListing } from "@/features/search/repository";
@@ -5,12 +7,13 @@ import { circularityLabels, conditionLabels, formatMxn } from "@/features/search
 
 /* eslint-disable @next/next/no-img-element -- These private product files are served with short-lived signed URLs. */
 
-export function MarketplaceListingCard({ listing, isAuthenticated, isFavorite, isOwnListing, returnTo }: {
+export function MarketplaceListingCard({ listing, isAuthenticated, isFavorite, isOwnListing, returnTo, distanceKm }: {
   listing: MarketplaceListing & { imageUrl: string | null };
   isAuthenticated: boolean;
   isFavorite: boolean;
   isOwnListing: boolean;
   returnTo: string;
+  distanceKm?: number;
 }) {
   const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
 
@@ -27,6 +30,7 @@ export function MarketplaceListingCard({ listing, isAuthenticated, isFavorite, i
         <p className="marketplace-card__price">{formatMxn(listing.price_mxn_minor)}</p>
         <p className="marketplace-card__condition">{conditionLabels[listing.physical_condition] ?? listing.physical_condition} · {circularityLabels[listing.circularity_type] ?? listing.circularity_type}</p>
         {location ? <p className="marketplace-card__location">{location}</p> : null}
+        {distanceKm !== undefined ? <p className="marketplace-card__location">{distanceKm < 1 ? "A menos de 1 km" : `Aproximadamente ${distanceKm} km`}</p> : null}
         <p className="marketplace-card__seller">
           <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
           {listing.seller_verified ? <span className="verified-badge">Identidad verificada</span> : null}

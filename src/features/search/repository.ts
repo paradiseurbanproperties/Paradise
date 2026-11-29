@@ -2,10 +2,13 @@ import "server-only";
 
 import type { Database } from "@/types/database.types";
 import type { MarketplaceFilters } from "@/features/search/schemas";
+import type { ApproximateCoordinates } from "@/features/search/geolocation";
+import { roundCoordinatesForSharing } from "@/features/search/geolocation";
 import { mexicoCityDateStartUtc, mexicoCityDayAfterStartUtc } from "@/features/search/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_listings"]["Row"], "search_document">;
+export type NearbyMarketplaceListing = MarketplaceListing & { imageUrl: string | null; distanceKm: number };
 
 export const marketplaceListingSelect = "id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height" as const;
 
@@ -59,6 +62,63 @@ export async function searchMarketplaceListings(filters: MarketplaceFilters) {
     })),
     totalCount: count ?? 0,
     pageSize,
+  };
+}
+
+export async function searchMarketplaceListingsNearby(
+  filters: MarketplaceFilters,
+  coordinates: ApproximateCoordinates,
+  radiusKm: 1 | 5 | 10 | 25 | 50,
+) {
+  const approximate = roundCoordinatesForSharing(coordinates.latitude, coordinates.longitude);
+  const supabase = await createSupabaseServerClient();
+  const { data: matches, error: searchError } = await supabase.rpc("search_marketplace_nearby", {
+    p_latitude: approximate.latitude,
+    p_longitude: approximate.longitude,
+    p_radius_km: radiusKm,
+    p_query: filters.query || undefined,
+    p_category_id: filters.categoryId,
+    p_min_price_mxn_minor: filters.minPriceMinor,
+    p_max_price_mxn_minor: filters.maxPriceMinor,
+    p_condition: filters.condition,
+    p_circularity_type: filters.circularity,
+    p_verified_only: filters.verifiedOnly,
+    p_municipality: filters.municipality || undefined,
+    p_state: filters.state || undefined,
+    p_published_from: filters.publishedFrom ? mexicoCityDateStartUtc(filters.publishedFrom) : undefined,
+    p_published_to: filters.publishedTo ? mexicoCityDayAfterStartUtc(filters.publishedTo) : undefined,
+    p_sort: filters.sort,
+    p_page: filters.page,
+  });
+
+  if (searchError || !matches) throw new Error("No fue posible buscar artículos cercanos.");
+  const ids = matches.map(({ listing_id }) => listing_id);
+  if (!ids.length) {
+    return { listings: [], totalCount: 0, pageSize, page: filters.page };
+  }
+
+  const { data, error } = await supabase
+    .from("marketplace_listings")
+    .select(marketplaceListingSelect)
+    .in("id", ids);
+  if (error || !data) throw new Error("No fue posible cargar el catálogo cercano.");
+
+  const distanceById = new Map(matches.map(({ listing_id, distance_km }) => [listing_id, distance_km]));
+  const listingById = new Map(data.map((listing) => [listing.id, listing]));
+  const ordered = ids.flatMap((id) => {
+    const listing = listingById.get(id);
+    const distanceKm = distanceById.get(id);
+    return listing && distanceKm !== undefined ? [{ ...listing, distanceKm }] : [];
+  });
+  const signedUrls = await signListingImages(ordered);
+  return {
+    listings: ordered.map((listing): NearbyMarketplaceListing => ({
+      ...listing,
+      imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+    })),
+    totalCount: matches[0]?.total_count ?? 0,
+    pageSize,
+    page: filters.page,
   };
 }
 

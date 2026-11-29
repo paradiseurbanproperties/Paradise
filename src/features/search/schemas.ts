@@ -52,6 +52,24 @@ export type MarketplaceFilters = {
 
 export type MarketplaceSearchParams = Record<string, string | string[] | undefined>;
 
+export function marketplaceFiltersToSearchParams(filters: MarketplaceFilters): Record<string, string> {
+  return {
+    q: filters.query,
+    category: filters.categoryId ?? "",
+    min: filters.minPriceMinor === undefined ? "" : (filters.minPriceMinor / 100).toFixed(2),
+    max: filters.maxPriceMinor === undefined ? "" : (filters.maxPriceMinor / 100).toFixed(2),
+    condition: filters.condition ?? "",
+    circularity: filters.circularity ?? "",
+    verified: filters.verifiedOnly ? "1" : "",
+    sort: filters.sort,
+    municipality: filters.municipality,
+    state: filters.state,
+    from: filters.publishedFrom ?? "",
+    to: filters.publishedTo ?? "",
+    page: String(filters.page),
+  };
+}
+
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] ?? "" : value ?? "";
 }

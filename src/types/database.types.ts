@@ -410,6 +410,9 @@ isOneToOne: false
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"clear_my_listing_approximate_location":
+{ Args: { "p_listing_id": string }; Returns: undefined
+                           },
 "delete_listing_image_metadata":
 { Args: { "p_image_id": string,"p_listing_id": string,"p_seller_id": string }; Returns: string
                            },
@@ -418,6 +421,11 @@ isOneToOne: false
                            },
 "finish_verification_document_purge":
 { Args: { "p_document_id": string }; Returns: boolean
+                           },
+"get_my_listing_approximate_location":
+{ Args: { "p_listing_id": string }; Returns: {
+              "latitude": number,"longitude": number
+            }[]
                            },
 "is_public_listing_seller_verified":
 { Args: { "p_listing_id": string }; Returns: boolean
@@ -441,6 +449,14 @@ isOneToOne: false
                            },
 "review_listing_report":
 { Args: { "p_report_id": string,"p_resolution_code": string }; Returns: string
+                           },
+"search_marketplace_nearby":
+{ Args: { "p_category_id"?: string,"p_circularity_type"?: string,"p_condition"?: string,"p_latitude": number,"p_longitude": number,"p_max_price_mxn_minor"?: number,"p_min_price_mxn_minor"?: number,"p_municipality"?: string,"p_page"?: number,"p_published_from"?: string,"p_published_to"?: string,"p_query"?: string,"p_radius_km": number,"p_sort"?: string,"p_state"?: string,"p_verified_only"?: boolean }; Returns: {
+              "distance_km": number,"listing_id": string,"total_count": number
+            }[]
+                           },
+"set_my_listing_approximate_location":
+{ Args: { "p_latitude": number,"p_listing_id": string,"p_longitude": number }; Returns: undefined
                            },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
