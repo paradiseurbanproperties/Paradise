@@ -83,6 +83,7 @@ FASE 05 — Autenticación, CAPTCHA y perfiles — VERIFICADO LOCALMENTE (2026-1
 - Siguiente fase: Fase 06; estado, auditoría y tarea exacta actualizados en la sección siguiente.
 
 FASE 06 — Verificación de identidad y administración — EN PROGRESO
+- Auditoría y diseño documentados en el commit local `7f887f6` (`docs: define identity verification controls`); aún no hay código de la función.
 - Auditoría exclusivamente local de las tres migraciones: bucket privado `identity-documents`, límite 5 MiB, allowlist JPEG/PNG, políticas Storage SELECT/INSERT solo para carpeta UID del propietario; no hay UPDATE/DELETE ni regla para revisores.
 - El esquema actual no tiene solicitudes, decisiones, auditoría ni datos de verificación. `user_roles` admite `user/admin`, pero no existe bootstrap administrativo y el cliente no puede escribir roles. No se verificó ningún estado remoto.
 - La política de bucket valida la metadata del objeto, no que los bytes correspondan al MIME declarado; el smoke anterior probó PNG sintético y aislamiento de cuentas, no manipulación de bytes.
