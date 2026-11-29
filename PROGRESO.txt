@@ -23,7 +23,7 @@ CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Riesgos pendientes: la política y términos requieren revisión profesional; faltan apelaciones, definición legal de retención/eliminación de reportes y rate limit global por IP. No hay un project_ref aislado; los servicios remotos no se validaron.
 - Cambios remotos: ninguno. MCP Supabase disponible sigue apuntando al proyecto inmobiliario; en esta sesión no se invocaron herramientas remotas. No hubo push, PR, despliegue o cambio de producción.
 - Acción que requiere autorización: proyecto Supabase nuevo si implica costo; cualquier migración/Storage/Auth remotos, push, despliegue, datos reales de identidad o cobros.
-- Commit funcional: `ea5e39e` (`feat(listings): complete policy and draft tools`), local en `rebuild/paradise-circular`, sin push. El commit documental de este cierre está pendiente.
+- Commit funcional: `ea5e39e` (`feat(listings): complete policy and draft tools`), local en `rebuild/paradise-circular`, sin push. Commit documental de cierre: `4daf64b` (`docs(progress): close listings phase seven`), local, sin push.
 - Siguiente tarea exacta: Fase 08 — revisar las categorías activas/categorías jerárquicas, policy de lectura pública, índices y componentes de presentación; después implementar `/publicaciones` y una ficha pública que solo consulten artículos activos y usen paginación/filters con datos reales. No generar resultados de ejemplo ni consultar el Supabase anterior.
 
 INICIO FASE 08 — CATÁLOGO Y BÚSQUEDA (AUDITORÍA LOCAL, 2026-11-29)
