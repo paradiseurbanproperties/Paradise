@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CreateListingForm } from "@/features/listings/create-listing-form";
+import { duplicateListingAction } from "@/features/listings/actions";
 import { canCurrentUserPublishListings, getActiveCategories, getSellerListings } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
 
@@ -55,9 +56,14 @@ export default async function ListingsAccountPage() {
                   <h3>{listing.title}</h3>
                   <p>{formatMxn(listing.price_mxn_minor)}</p>
                 </div>
-                <Link className="button button--secondary button--small" href={`/cuenta/publicaciones/${listing.id}/editar`}>
-                  Administrar
-                </Link>
+                <div className="seller-listing__actions">
+                  <Link className="button button--secondary button--small" href={`/cuenta/publicaciones/${listing.id}/editar`}>
+                    Administrar
+                  </Link>
+                  <form action={duplicateListingAction.bind(null, listing.id)}>
+                    <button className="button button--secondary button--small" type="submit">Duplicar como borrador</button>
+                  </form>
+                </div>
               </li>
             ))}
           </ul>

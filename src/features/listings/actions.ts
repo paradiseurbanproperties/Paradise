@@ -7,6 +7,8 @@ import type { AuthActionState } from "@/features/auth/action-state";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseListingFormData } from "@/features/listings/schemas";
 import { getAdminAal2Context } from "@/features/admin/authorization";
+import { parseListingTransitionFormData } from "@/features/listings/policy-schemas";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 function invalidFields(error: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } }): AuthActionState {
   const fieldErrors = Object.fromEntries(
@@ -45,6 +47,44 @@ export async function createListingAction(
   redirect(`/cuenta/publicaciones/${data.id}/editar?created=1`);
 }
 
+export async function duplicateListingAction(listingId: string, _formData: FormData): Promise<never> {
+  void _formData;
+  const id = z.string().uuid().safeParse(listingId);
+  if (!id.success) redirect("/cuenta/publicaciones?duplicate=unavailable");
+
+  const { supabase, user } = await getSignedInUser();
+  if (!user) redirect("/iniciar-sesion?next=/cuenta/publicaciones");
+
+  const { data: source, error: sourceError } = await supabase
+    .from("listings")
+    .select("category_id, title, description, brand, physical_condition, circularity_type, price_mxn_minor, weight_grams, municipality, state, delivery_options, is_price_negotiable")
+    .eq("id", id.data)
+    .eq("seller_id", user.id)
+    .maybeSingle();
+
+  if (sourceError || !source) redirect("/cuenta/publicaciones?duplicate=unavailable");
+
+  const { data: activeCategory, error: categoryError } = await supabase
+    .from("categories")
+    .select("id")
+    .eq("id", source.category_id)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (categoryError || !activeCategory) redirect("/cuenta/publicaciones?duplicate=category-unavailable");
+
+  const title = Array.from(`Copia de ${source.title}`).slice(0, 100).join("");
+  const { data: duplicate, error: duplicateError } = await supabase
+    .from("listings")
+    .insert({ ...source, title })
+    .select("id")
+    .single();
+
+  if (duplicateError || !duplicate) redirect("/cuenta/publicaciones?duplicate=error");
+
+  revalidatePath("/cuenta/publicaciones");
+  redirect(`/cuenta/publicaciones/${duplicate.id}/editar?duplicated=1`);
+}
+
 export async function updateListingAction(
   listingId: string,
   _previous: AuthActionState,
@@ -80,17 +120,33 @@ export async function transitionListingAction(
   _previous: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = z.object({
-    listingId: z.string().uuid(),
-    action: z.enum(["submit_for_review", "pause", "archive"]),
-  }).safeParse({
-    listingId: formData.get("listingId"),
-    action: formData.get("action"),
-  });
-  if (!parsed.success) return { status: "error", message: "La acción solicitada no es válida." };
+  const parsed = parseListingTransitionFormData(formData);
+  if (!parsed.success) {
+    const requiresAcceptance = parsed.error.issues.some((issue) => issue.path.includes("policyAccepted"));
+    return {
+      status: "error",
+      message: requiresAcceptance
+        ? "Acepta la Política de publicaciones para enviar el artículo a revisión."
+        : "La acción solicitada no es válida.",
+    };
+  }
 
   const { supabase, user } = await getSignedInUser();
   if (!user) return { status: "error", message: "Inicia sesión para administrar la publicación." };
+
+  if (parsed.data.action === "submit_for_review") {
+    let acceptanceError: { code?: string } | null = null;
+    try {
+      const service = createSupabaseServiceClient();
+      const result = await service.rpc("accept_current_listing_policy", { p_user_id: user.id });
+      acceptanceError = result.error;
+    } catch {
+      return { status: "error", message: "No se pudo guardar la aceptación de la política. Inténtalo de nuevo más tarde." };
+    }
+    if (acceptanceError) {
+      return { status: "error", message: "No se pudo guardar la aceptación de la política. Actualiza la página e inténtalo de nuevo." };
+    }
+  }
 
   const { error } = await supabase.rpc("transition_listing", {
     p_listing_id: parsed.data.listingId,

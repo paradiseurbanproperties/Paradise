@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "categories": {
                   Row: {
@@ -44,6 +62,20 @@ isOneToOne: false
       referencedRelation: "listings"
       referencedColumns: ["id"]
     }
+                  ]
+                },"listing_policy_acceptances": {
+                  Row: {
+                    "accepted_at": string,"policy_version": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"policy_version": string,"user_id": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"policy_version"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+
                   ]
                 },"listing_price_history": {
                   Row: {
@@ -299,7 +331,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "begin_verification_document_access":
+            "accept_current_listing_policy":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
+"begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },
 "can_current_user_publish_listings":
@@ -459,7 +494,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+
+          }
+        },"public": {
           Enums: {
 
           }

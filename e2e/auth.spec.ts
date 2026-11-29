@@ -241,6 +241,9 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   expect(firstListingId).toMatch(/^[0-9a-f-]{36}$/i);
   testListingIds.push(firstListingId!);
   await expect(page.getByRole("heading", { name: "Fotografías del artículo" })).toBeVisible();
+  await expect(page.locator(".listing-price-history")).toContainText("Precio inicial");
+  await page.getByText("Vista previa privada de la ficha").click();
+  await expect(page.getByRole("article", { name: "Vista previa del artículo" })).toContainText("Cámara reutilizada de prueba");
 
   const firstPhoto = await sharp({
     create: { width: 96, height: 64, channels: 3, background: { r: 35, g: 75, b: 55 } },
@@ -269,6 +272,24 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByRole("button", { name: "Eliminar foto 1" }).click();
   await expect(page.getByRole("status")).toContainText("Foto eliminada.");
   await expect(page.locator(".listing-image-item")).toHaveCount(0);
+
+  await page.locator("#priceMxn").fill("1325.50");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Cambios guardados." })).toBeVisible();
+  await expect(page.locator(".listing-price-history li")).toHaveCount(2);
+  await expect(page.locator(".listing-price-history")).toContainText("$1,250.00 → $1,325.50");
+
+  await page.goto("/cuenta/publicaciones");
+  const sourceListingCard = page.locator(".seller-listing").filter({ hasText: "Cámara reutilizada de prueba" });
+  await sourceListingCard.getByRole("button", { name: "Duplicar como borrador" }).click();
+  await expect(page).toHaveURL(/\/cuenta\/publicaciones\/[0-9a-f-]+\/editar\?duplicated=1$/);
+  const duplicateListingId = new URL(page.url()).pathname.match(/\/publicaciones\/([0-9a-f-]+)\/editar$/)?.[1];
+  expect(duplicateListingId).toMatch(/^[0-9a-f-]{36}$/i);
+  testListingIds.push(duplicateListingId!);
+  await expect(page.getByText("Se creó una copia como borrador.", { exact: false })).toBeVisible();
+  await expect(page.locator("#title")).toHaveValue("Copia de Cámara reutilizada de prueba");
+  await expect(page.locator("#priceMxn")).toHaveValue("1325.50");
+  await expect(page.getByText("Aún no has añadido fotografías.")).toBeVisible();
 
   const idorListingId = randomUUID();
   const idorResponse = await page.request.post(`/api/cuenta/publicaciones/${idorListingId}/imagenes`, {
@@ -500,15 +521,21 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await sellerPage.locator("#priceMxn").fill("450.00");
       await sellerPage.getByRole("button", { name: "Guardar borrador" }).click();
       await expect(sellerPage).toHaveURL(/\/cuenta\/publicaciones\/[0-9a-f-]+\/editar\?created=1$/);
-      await sellerPage.locator("#listingImage").setInputFiles({ name: "moderation.png", mimeType: "image/png", buffer: firstPhoto });
-      await sellerPage.getByRole("button", { name: "Añadir foto" }).click();
-      await expect(sellerPage.getByRole("status")).toContainText("Foto añadida.");
-      await sellerPage.getByRole("button", { name: "Enviar a revisión" }).click();
-      await expect(sellerPage.getByText("La publicación espera una decisión de moderación.")).toBeVisible();
-
       pendingListingId = new URL(sellerPage.url()).pathname.match(/\/publicaciones\/([0-9a-f-]+)\/editar$/)?.[1];
       expect(pendingListingId).toMatch(/^[0-9a-f-]{36}$/i);
       testListingIds.push(pendingListingId!);
+      await sellerPage.locator("#listingImage").setInputFiles({ name: "moderation.png", mimeType: "image/png", buffer: firstPhoto });
+      await sellerPage.getByRole("button", { name: "Añadir foto" }).click();
+      await expect(sellerPage.getByRole("status")).toContainText("Foto añadida.");
+
+      const policyAcceptance = sellerPage.locator(`#listing-policy-${pendingListingId}`);
+      await expect(policyAcceptance).toHaveAttribute("required", "");
+      await sellerPage.getByRole("button", { name: "Enviar a revisión" }).click();
+      await expect.poll(() => policyAcceptance.evaluate((input) => (input as HTMLInputElement).validity.valueMissing)).toBe(true);
+      await policyAcceptance.check();
+      await expect(sellerPage.getByRole("link", { name: /Política de publicaciones/ })).toHaveAttribute("href", "/politica-de-publicaciones");
+      await sellerPage.getByRole("button", { name: "Enviar a revisión" }).click();
+      await expect(sellerPage.getByText("La publicación espera una decisión de moderación.")).toBeVisible();
     } finally {
       await sellerContext.close();
     }
@@ -522,7 +549,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await expect.poll(() => moderationImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     await listingCard.getByRole("button", { name: "Aprobar y publicar" }).click();
     await expect(page.getByRole("status")).toContainText("La decisión quedó registrada");
-    runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') then raise exception 'listing moderation approval was not persisted'; end if; end $$`);
+    runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') or not exists (select 1 from public.listing_policy_acceptances acceptances join public.profiles profiles on profiles.id = acceptances.user_id where profiles.username = '${reviewUsername}' and acceptances.policy_version = 'listing-policy-2026-11-28-v1') then raise exception 'listing moderation, acceptance or audit record was not persisted'; end if; end $$`);
 
     const reporterFollowupContext = await browser.newContext();
     try {

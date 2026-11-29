@@ -68,3 +68,14 @@ test("las rutas anteriores no se publican en el scaffold circular", async ({ pag
     expect(response?.status(), path).toBe(404);
   }
 });
+
+test("la política de publicaciones es pública, versionada y accesible desde el footer", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Artículos permitidos" }).click();
+  await expect(page).toHaveURL(/\/politica-de-publicaciones$/);
+  await expect(page.getByRole("heading", { name: "Política de publicaciones." })).toBeVisible();
+  await expect(page.locator(".legal-page .eyebrow")).toContainText("listing-policy-2026-11-28-v1");
+  await expect(page.getByRole("heading", { name: "Artículos que no aceptamos" })).toBeVisible();
+  await expect(page.locator(".legal-page ul").first().getByRole("listitem")).toHaveCount(9);
+  await expect(page.getByRole("link", { name: /Red de Alerta Rápida/ })).toHaveAttribute("href", "https://www.alertas.gob.mx/inicio");
+});

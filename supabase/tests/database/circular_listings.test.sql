@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(66);
+select plan(77);
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('70000000-0000-4000-8000-000000000001', 'listing-seller@example.test', pg_catalog.now(), '{"username":"listing_seller","display_name":"Vendedora Uno","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
@@ -103,6 +103,19 @@ select throws_ok($$select public.transition_listing('71000000-0000-4000-8000-000
 set local request.jwt.claim.sub = '70000000-0000-4000-8000-000000000001';
 set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select is(public.can_current_user_publish_listings(), true, 'confirmed verified active seller is eligible');
+select throws_ok($$select public.transition_listing('71000000-0000-4000-8000-000000000005', 'submit_for_review')$$, '42501', null, 'eligible seller cannot bypass the current listing policy acceptance');
+select ok(not has_function_privilege('authenticated', 'public.accept_current_listing_policy(uuid)', 'EXECUTE'), 'authenticated users cannot call the server-only policy acceptance RPC');
+select throws_ok($$insert into public.listing_policy_acceptances (user_id, policy_version) values ('70000000-0000-4000-8000-000000000001', 'listing-policy-2026-11-28-v1')$$, '42501', null, 'seller cannot directly record acceptance of the current policy');
+select throws_ok($$insert into public.listing_policy_acceptances (user_id, policy_version) values ('70000000-0000-4000-8000-000000000001', 'listing-policy-old')$$, '42501', null, 'seller cannot accept a stale policy version');
+select throws_ok($$insert into public.listing_policy_acceptances (user_id, policy_version) values ('70000000-0000-4000-8000-000000000002', 'listing-policy-2026-11-28-v1')$$, '42501', null, 'seller cannot record policy acceptance for another account');
+select throws_ok($$update public.listing_policy_acceptances set accepted_at = pg_catalog.now() where user_id = '70000000-0000-4000-8000-000000000001'$$, '42501', null, 'policy acceptance records cannot be updated');
+select throws_ok($$delete from public.listing_policy_acceptances where user_id = '70000000-0000-4000-8000-000000000001'$$, '42501', null, 'policy acceptance records cannot be deleted through the API');
+select throws_ok($$insert into public.listing_policy_acceptances (user_id, policy_version, accepted_at) values ('70000000-0000-4000-8000-000000000001', 'listing-policy-2026-11-28-v1', '2000-01-01 UTC')$$, '42501', null, 'client cannot set the recorded acceptance timestamp');
+set local role service_role;
+select lives_ok($$select public.accept_current_listing_policy('70000000-0000-4000-8000-000000000001')$$, 'server records acceptance for a confirmed active account');
+set local role authenticated;
+select is((select pg_catalog.count(*) from public.listing_policy_acceptances where user_id = '70000000-0000-4000-8000-000000000001' and policy_version = 'listing-policy-2026-11-28-v1'), 1::bigint, 'policy acceptance is recorded for its version');
+select ok((select accepted_at > '2000-01-01 UTC' from public.listing_policy_acceptances where user_id = '70000000-0000-4000-8000-000000000001' and policy_version = 'listing-policy-2026-11-28-v1'), 'acceptance timestamp is assigned by the database');
 select is(public.transition_listing('71000000-0000-4000-8000-000000000005', 'submit_for_review'), 'pending_review', 'eligible seller can submit a draft for moderation');
 select is((select reason_code from public.listing_status_history where listing_id = '71000000-0000-4000-8000-000000000005' order by changed_at desc, id desc limit 1), 'submitted_for_review', 'submission is captured in status history');
 set local request.jwt.claim.sub = '70000000-0000-4000-8000-000000000003';

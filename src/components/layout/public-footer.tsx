@@ -11,6 +11,7 @@ export function PublicFooter() {
           <Link className="quiet-link" href="/#proyecto">Conoce el proyecto</Link>
           <Link className="quiet-link" href="/terminos">Términos</Link>
           <Link className="quiet-link" href="/privacidad">Privacidad</Link>
+          <Link className="quiet-link" href="/politica-de-publicaciones">Artículos permitidos</Link>
         </nav>
       </div>
     </footer>

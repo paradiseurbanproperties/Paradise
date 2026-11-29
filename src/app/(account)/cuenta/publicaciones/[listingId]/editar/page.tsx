@@ -1,12 +1,17 @@
+/* eslint-disable @next/next/no-img-element -- Private signed Storage URLs are short-lived and bypass the image optimizer. */
+
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { EditListingForm } from "@/features/listings/edit-listing-form";
 import { ListingTransitionForm } from "@/features/listings/listing-transition-form";
 import { ListingImageManager } from "@/features/listings/listing-image-manager";
-import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingImages } from "@/features/listings/repository";
+import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingImages, getSellerListingPriceHistory } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
 
-type EditListingPageProps = { params: Promise<{ listingId: string }> };
+type EditListingPageProps = {
+  params: Promise<{ listingId: string }>;
+  searchParams?: Promise<{ duplicated?: string }>;
+};
 
 export const metadata = { title: "Administrar publicación" };
 
@@ -21,18 +26,48 @@ const statusLabels: Record<string, string> = {
   archived: "Archivada",
 };
 
-export default async function EditListingPage({ params }: EditListingPageProps) {
+const conditionLabels: Record<string, string> = {
+  new: "Nuevo",
+  like_new: "Como nuevo",
+  good: "Buen estado",
+  fair: "Estado aceptable",
+  for_parts: "Para reparar o piezas",
+};
+
+const circularityLabels: Record<string, string> = {
+  reused: "Reutilizado",
+  restored: "Restaurado",
+  refurbished: "Reacondicionado",
+  recycled_material: "Hecho con materiales reciclados",
+  reusable_material: "Material reutilizable",
+};
+
+function formatPriceDate(value: string) {
+  return new Intl.DateTimeFormat("es-MX", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "America/Mexico_City",
+  }).format(new Date(value));
+}
+
+function formatMxn(minorUnits: number) {
+  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(minorUnits / 100);
+}
+
+export default async function EditListingPage({ params, searchParams }: EditListingPageProps) {
   const { listingId } = await params;
+  const query = searchParams ? await searchParams : {};
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(listingId)) notFound();
 
   const identity = await getCurrentIdentity();
   if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/publicaciones/${listingId}/editar`)}`);
 
-  const [listing, categories, canPublish, images] = await Promise.all([
+  const [listing, categories, canPublish, images, priceHistory] = await Promise.all([
     getSellerListing(listingId, identity.userId),
     getActiveCategories(),
     canCurrentUserPublishListings(),
     getSellerListingImages(listingId),
+    getSellerListingPriceHistory(listingId),
   ]);
   if (!listing) notFound();
 
@@ -43,6 +78,9 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
       <Link className="quiet-link" href="/cuenta/publicaciones">← Volver a mis publicaciones</Link>
       <p className="eyebrow">{statusLabels[listing.status] ?? "Publicación"}</p>
       <h1 id="listing-edit-title">Administra tu artículo.</h1>
+      {query.duplicated === "1" ? (
+        <p className="field-hint" role="status">Se creó una copia como borrador. El contenido del artículo se copió; agrega de nuevo las fotos que quieras usar.</p>
+      ) : null}
       {canEdit ? (
         <>
           <p className="auth-card__intro">Los cambios se guardan en el borrador. El estado comercial solo cambia mediante acciones autorizadas.</p>
@@ -54,12 +92,47 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
 
       <ListingImageManager editable={canEdit} images={images} listingId={listing.id} />
 
+      <details className="listing-preview">
+        <summary>Vista previa privada de la ficha</summary>
+        <article aria-label="Vista previa del artículo" className="listing-preview__card">
+          <p className="eyebrow">Vista previa privada</p>
+          {images[0]?.signedUrl ? (
+            <img alt={images[0].altText || `Foto de ${listing.title}`} height={images[0].height} src={images[0].signedUrl} width={images[0].width} />
+          ) : <div aria-hidden="true" className="listing-preview__placeholder">Agrega una foto para completar la vista previa</div>}
+          <p className="field-hint">{categories.find(({ id }) => id === listing.category_id)?.name ?? "Categoría no disponible"}</p>
+          <h2>{listing.title}</h2>
+          <p className="listing-preview__price">{formatMxn(listing.price_mxn_minor)}</p>
+          <p>{conditionLabels[listing.physical_condition] ?? listing.physical_condition} · {circularityLabels[listing.circularity_type] ?? listing.circularity_type}</p>
+          {listing.brand ? <p>Marca: {listing.brand}</p> : null}
+          {listing.municipality || listing.state ? <p>{[listing.municipality, listing.state].filter(Boolean).join(", ")}</p> : null}
+          <p>{listing.description}</p>
+          <p className="field-hint">Esta vista solo es visible para ti. La publicación no está disponible en el catálogo público hasta aprobar la revisión.</p>
+        </article>
+      </details>
+
+      <section aria-labelledby="listing-price-history-title" className="listing-manager__section">
+        <h2 id="listing-price-history-title">Historial de precios</h2>
+        {priceHistory.length ? (
+          <ol className="listing-price-history">
+            {priceHistory.map((entry, index) => (
+              <li key={`${entry.changed_at}-${index}`}>
+                <time dateTime={entry.changed_at}>{formatPriceDate(entry.changed_at)}</time>
+                <span>{entry.previous_price_mxn_minor === null ? "Precio inicial" : "Precio actualizado"}</span>
+                {entry.previous_price_mxn_minor !== null ? (
+                  <p>{formatMxn(entry.previous_price_mxn_minor)} → {formatMxn(entry.new_price_mxn_minor)}</p>
+                ) : <p>{formatMxn(entry.new_price_mxn_minor)}</p>}
+              </li>
+            ))}
+          </ol>
+        ) : <p className="empty-state">Aún no hay cambios de precio.</p>}
+      </section>
+
       <section aria-labelledby="listing-actions-title" className="listing-manager__section">
         <h2 id="listing-actions-title">Estado y acciones</h2>
         {listing.status === "active" ? <ListingTransitionForm action="pause" label="Pausar publicación" listingId={listing.id} /> : null}
         {["draft", "paused", "rejected"].includes(listing.status) ? (
           <>
-            <ListingTransitionForm action="submit_for_review" canPublish={canPublish} label="Enviar a revisión" listingId={listing.id} />
+            <ListingTransitionForm action="submit_for_review" canPublish={canPublish} label={listing.status === "paused" ? "Reactivar y enviar a revisión" : "Enviar a revisión"} listingId={listing.id} />
             <ListingTransitionForm action="archive" label="Archivar borrador" listingId={listing.id} />
           </>
         ) : null}

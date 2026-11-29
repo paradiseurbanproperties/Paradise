@@ -77,6 +77,19 @@ export async function getSellerListingImages(listingId: string) {
   }));
 }
 
+export async function getSellerListingPriceHistory(listingId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("listing_price_history")
+    .select("previous_price_mxn_minor, new_price_mxn_minor, changed_at")
+    .eq("listing_id", listingId)
+    .order("changed_at", { ascending: false })
+    .order("id", { ascending: false });
+
+  if (error) throw new Error("No fue posible cargar el historial de precios.");
+  return data;
+}
+
 export async function canCurrentUserPublishListings() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("can_current_user_publish_listings");
