@@ -21,8 +21,12 @@ export const registrationSchema = z.object({
     .regex(/^[a-z0-9_]{3,30}$/, "Usa de 3 a 30 letras, números o guiones bajos."),
   email,
   password,
+  passwordConfirmation: z.string().min(1, "Confirma tu contraseña."),
   termsAccepted: z.literal("on", "Debes aceptar los términos y el aviso de privacidad."),
   captchaToken,
+}).refine((value) => value.password === value.passwordConfirmation, {
+  path: ["passwordConfirmation"],
+  error: "Las contraseñas no coinciden.",
 });
 
 export const signInSchema = z.object({

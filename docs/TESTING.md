@@ -86,6 +86,14 @@ Comandos existentes:
 - E2E focal `pnpm test:e2e:local e2e/messaging.spec.ts`: PASS 1/1. Dos sesiones comprobaron aviso inicial, marcado leído, aviso nuevo recibido en Realtime, entrega bilateral de mensajes y 404 para tercero.
 - Regresión `pnpm test:e2e:local` posterior a notificaciones: PASS, siete pruebas y una omisión intencional de CAPTCHA Always fail; build Next.js 16.3.0 de 25 rutas. E2E cubre Auth local, mensajes/avisos entre participantes, tercero denegado, axe en portada, catálogo vacío, teclado/viewport móvil, rutas legacy y política pública. Sin servicios remotos.
 
+### Registro con confirmación de contraseña (verificado localmente)
+
+- `registrationSchema` exige `passwordConfirmation` y valida igualdad en servidor antes de invocar `supabase.auth.signUp`; no se manda este segundo campo a Auth ni se persiste. Vitest cubre campo ausente, discrepancia y coincidencia.
+- `pnpm test`: PASS, 16 archivos/62 pruebas; `pnpm lint`: PASS; `pnpm typecheck`: PASS.
+- `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo"`: build Next.js 16.3.0 (25 rutas) PASS; Playwright PASS, 1 test/52.7 s. Recorre registros sintéticos, confirmación por Mailpit, perfil y las altas auxiliares del caso.
+- Dos corridas iniciales detectaron selectores ambiguos/altas auxiliares sin el nuevo campo en el propio test; se ajustaron selectores por rol y se completaron todos los fixtures. La corrida final terminó PASS. Aparecieron avisos conocidos de Next/Supabase sobre `getSession` en logs E2E; no bloquearon la prueba ni se originan en este cambio.
+- Todo fue local y sintético, sin migración o servicio remoto.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

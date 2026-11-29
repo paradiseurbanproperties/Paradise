@@ -37,6 +37,11 @@ export function RegisterForm({ siteKey }: { siteKey: string }) {
           <span className="field-hint">Mínimo 12 caracteres, con mayúscula, minúscula, número y símbolo.</span>
           <FieldError name="password" state={state} />
         </label>
+        <label className="form-field" htmlFor="passwordConfirmation">
+          <span>Confirma tu contraseña</span>
+          <input autoComplete="new-password" id="passwordConfirmation" maxLength={128} minLength={12} name="passwordConfirmation" required type="password" />
+          <FieldError name="passwordConfirmation" state={state} />
+        </label>
         <label className="consent-field" htmlFor="termsAccepted">
           <input id="termsAccepted" name="termsAccepted" required type="checkbox" />
           <span>He leído y acepto los <Link href="/terminos">términos de uso</Link> y el <Link href="/privacidad">aviso de privacidad</Link>.</span>

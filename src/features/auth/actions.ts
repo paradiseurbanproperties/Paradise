@@ -33,7 +33,7 @@ function captchaFailure(code: string | undefined): AuthActionState | null {
 
 export async function registerAction(_previousState: AuthActionState, formData: FormData): Promise<AuthActionState> {
   const parsed = registrationSchema.safeParse(getValues(formData, [
-    "displayName", "username", "email", "password", "termsAccepted", "captchaToken",
+    "displayName", "username", "email", "password", "passwordConfirmation", "termsAccepted", "captchaToken",
   ]));
   if (!parsed.success) return invalidFields(parsed.error);
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 — Confirmación de contraseña en el registro
+
+- El formulario `/registro` ahora solicita «Confirma tu contraseña» y el esquema Zod del servidor rechaza confirmaciones vacías o distintas antes de llamar a Supabase Auth. El valor de confirmación no se manda al proveedor ni se persiste.
+- Se cubrieron igualdad y discrepancia con pruebas unitarias y se actualizaron todos los registros ficticios de Playwright para completar el campo.
+- Validación local: `pnpm test` (16 archivos/62 pruebas), `pnpm lint`, `pnpm typecheck`, build Next.js 16.3.0 y E2E del flujo de registro/confirmación/perfil (1 PASS). La suite E2E emitió avisos preexistentes de `getSession`; no se cambió el manejo de sesiones en este bloque.
+- No requiere migración ni altera Supabase remoto, GitHub o Vercel.
+
 ## 2026-11-29 — Fase 09 iniciada
 
 - Se inició la auditoría de mensajería y Realtime tras verificar localmente la búsqueda por radio de Fase 08.

@@ -6,6 +6,7 @@ const validRegistration = {
   username: "Circular_User",
   email: "  PERSONA@EXAMPLE.TEST ",
   password: "Paradise-Auth-2026!",
+  passwordConfirmation: "Paradise-Auth-2026!",
   termsAccepted: "on",
   captchaToken: "captcha-response",
 };
@@ -22,6 +23,14 @@ describe("schemas de autenticación", () => {
     expect(registrationSchema.safeParse({ ...validRegistration, termsAccepted: undefined }).success).toBe(false);
     expect(registrationSchema.safeParse({ ...validRegistration, captchaToken: "" }).success).toBe(false);
     expect(registrationSchema.safeParse({ ...validRegistration, password: "password123" }).success).toBe(false);
+  });
+
+  it("exige confirmar la contraseña y rechaza valores diferentes", () => {
+    expect(registrationSchema.safeParse({ ...validRegistration, passwordConfirmation: undefined }).success).toBe(false);
+    const mismatch = registrationSchema.safeParse({ ...validRegistration, passwordConfirmation: "Different-Password-2026!" });
+    expect(mismatch.success).toBe(false);
+    if (!mismatch.success) expect(mismatch.error.flatten().fieldErrors.passwordConfirmation).toContain("Las contraseñas no coinciden.");
+    expect(registrationSchema.safeParse(validRegistration).success).toBe(true);
   });
 
   it("valida los datos básicos de acceso y la confirmación de contraseña", () => {

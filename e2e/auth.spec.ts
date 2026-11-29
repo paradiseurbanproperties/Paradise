@@ -162,7 +162,8 @@ test("registro rechaza un token CAPTCHA falso en Supabase Auth", async ({ page }
   await page.getByLabel("Nombre visible").fill("Cuenta CAPTCHA Falsa");
   await page.getByLabel("Nombre de usuario").fill(`captcha_${Date.now()}`);
   await page.getByLabel("Correo electrónico").fill(`captcha-${Date.now()}@example.test`);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
+  await page.getByLabel("Confirma tu contraseña").fill(password);
   await page.getByLabel(/He leído y acepto/).check();
   await page.locator('input[name="captchaToken"]').evaluate((element) => {
     (element as HTMLInputElement).value = "token-invalido-de-prueba";
@@ -186,7 +187,8 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByLabel("Nombre visible").fill(displayName);
   await page.getByLabel("Nombre de usuario").fill(username);
   await page.getByLabel("Correo electrónico").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
+  await page.getByLabel("Confirma tu contraseña").fill(password);
   await page.getByLabel(/He leído y acepto/).check();
   await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
   await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -395,7 +397,8 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByLabel("Nombre visible").fill("Solicitante Local Ficticio");
   await page.getByLabel("Nombre de usuario").fill(reviewUsername);
   await page.getByLabel("Correo electrónico").fill(reviewEmail);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
+  await page.getByLabel("Confirma tu contraseña").fill(password);
   await page.getByLabel(/He leído y acepto/).check();
   await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
   await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -641,7 +644,8 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await reportPage.getByLabel("Nombre visible").fill("Reportante Local Ficticio");
       await reportPage.getByLabel("Nombre de usuario").fill(reportUsername);
       await reportPage.getByLabel("Correo electrónico").fill(reportEmail);
-      await reportPage.getByLabel("Contraseña").fill(password);
+      await reportPage.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
+      await reportPage.getByLabel("Confirma tu contraseña").fill(password);
       await reportPage.getByLabel(/He leído y acepto/).check();
       await expect.poll(async () => reportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
       await reportPage.getByRole("button", { name: "Crear cuenta" }).click();
