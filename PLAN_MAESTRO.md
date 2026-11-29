@@ -150,7 +150,7 @@
 - **Criterios de aceptación:** servidor/base calcula moneda menor entera o decimal exacto; no usa tarjeta real; estados confirmados por backend; bruto, comisión cobrada, ingreso simulado/real, reembolso y neto separados.
 - **Pruebas/evidencia:** pgTAP prueba redondeo half-up exacto, eventos duplicados, idempotencia, reintentos, cambio de tarifa, balance del ledger, compensación/refund y estados autorizados; E2E local prueba pendiente→éxito, entrega, finalización y reembolso previo a entrega.
 - **Riesgos:** confundir simulación con ingreso o presentar custodia/escrow inexistente.
-- **Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE — pgTAP 13 archivos/581 checks; Vitest 18 archivos/78 pruebas; lint/typecheck/build; E2E completo 9 PASS/1 SKIP intencional. Esquema aplicado incrementalmente a Paradise Production y comprobado con MCP de solo lectura; cero datos financieros/Auth de negocio. Sin cobros reales, fixtures remotos, push o deploy. MCP asignó versiones distintas a los prefijos de migración local; contemplarlo antes de una futura operación CLI linked. El commit local de F11 queda pendiente.
+- **Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE — pgTAP 13 archivos/581 checks; Vitest 18 archivos/78 pruebas; lint/typecheck/build; E2E completo 9 PASS/1 SKIP intencional. Esquema aplicado incrementalmente a Paradise Production y comprobado con MCP de solo lectura; cero datos financieros/Auth de negocio. Sin cobros reales, fixtures remotos, push o deploy. MCP asignó versiones distintas a los prefijos de migración local; contemplarlo antes de una futura operación CLI linked. Commit local `8b77bd0`.
 
 ### FASE 12 — Opiniones, reputación e historial comercial
 
@@ -160,7 +160,7 @@
 - **Criterios de aceptación:** solo participantes de transacción completada opinan una vez; promedios no editables; compras verificadas y reglas de edición visibles.
 - **Pruebas/evidencia:** reseña ajena, repetida, propia, transacción inválida, promedio y moderación.
 - **Riesgos:** reseñas manipuladas y divulgación de actividad privada.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO — auditoría local inicial confirma que aún no hay tablas ni flujos de reseñas; `transactions` ya permite `completed` y su historial registra transiciones. El perfil público muestra un marcador provisional. Definir primero la ventana de publicación, política anti-represalia, respuesta, reporte y moderación.
 
 ### FASE 13 — Panel administrativo integral
 
