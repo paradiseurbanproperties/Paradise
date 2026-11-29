@@ -125,12 +125,12 @@
 
 - **Objetivo:** permitir conversaciones seguras asociadas a un producto.
 - **Dependencias:** Fases 05, 07 y 08.
-- **Tareas:** participantes, conversaciones, mensajes, lectura/no leído, ofertas enlazadas, bloqueo/denuncia, Realtime y notificaciones.
-- **Criterios de aceptación:** solo participantes autorizados leen/escriben; admin no puede explorar mensajes indiscriminadamente; abuso limitado y eventos auditados minimizando contenido.
+- **Tareas:** participantes, conversaciones, mensajes, lectura/no leído, bloqueo/denuncia, Realtime y avisos privados por mensaje. La integración de ofertas en el hilo depende de la máquina comercial de Fase 10.
+- **Criterios de aceptación:** solo participantes autorizados leen/escriben; admin no puede explorar mensajes indiscriminadamente; abuso limitado y eventos auditados minimizando contenido; avisos sin texto de mensaje, legibles por su destinatario y con marcado leído controlado.
 - **Pruebas/evidencia:** RLS con tercero, permisos por participante, realtime aislado, rate limit y notificaciones.
 - **Riesgos:** fuga cross-tenant, spam o retención de contenido innecesaria.
 - **Decisión de diseño (2026-11-29):** conversación única por publicación/comprador con seller y título snapshot; dos participantes inmutables; mensajes append-only y escritura exclusivamente por RPC autenticadas con elegibilidad, bloqueo, límite de envío DB e idempotencia; RLS por participante en REST y topic `conversation:<uuid>` privado para Postgres Changes. El administrador no obtiene acceso general. Cursor de lectura/archivo por usuario. Reportes no copian contenido; su revisión queda en fases administrativas posteriores.
-- **Estado:** EN PROGRESO — esquema/RLS/RPC/bandeja VERIFICADOS localmente (tres migraciones, 398 checks pgTAP); DAL, interfaz, suscripción Realtime y E2E de dos sesiones pendientes. La revisión administrativa de reportes y avisos in-app se integrarán en fases administrativas/notificaciones posteriores.
+- **Estado:** VERIFICADO LOCALMENTE — mensajería, avisos, RLS/RPC y bandejas (cuatro migraciones F09, 423 checks pgTAP); E2E focal y regresión completa posterior a avisos PASS 7/SKIP 1 intencional. Build, lint, typecheck y 61 pruebas Vitest pasan. Sin verificación remota. Las ofertas en conversación quedan para Fase 10. Revisión administrativa de reportes se integrará en fase administrativa con acceso justificado.
 
 ### FASE 10 — Ofertas, reservas y transacciones
 

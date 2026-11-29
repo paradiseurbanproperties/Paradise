@@ -2,14 +2,14 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-29 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 09 — Mensajería, Realtime y notificaciones (EN PROGRESO; esquema, RLS, RPC y bandeja verificados en local; DAL/interfaz pendientes).
-- Avance global verificable: 40% (ocho fases funcionales, Fase 01–08; Fase 00 es la auditoría inicial y también está verificada).
-- Objetivo actual: integrar DAL, acciones y UI de mensajería con Realtime; probar conversaciones entre dos sesiones y aislamiento Realtime en navegador local. La capa de datos F09 está verificada únicamente en Supabase local.
-- Rama activa: rebuild/paradise-circular. Fases 00–08 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
+- Fase actual: 10 — Ofertas, reservas y transacciones (PENDIENTE DE INICIO; Fases 00–09 verificadas localmente).
+- Avance global verificable: 47% (nueve fases funcionales de 19, Fase 01–09; Fase 00 es la auditoría inicial y también está verificada).
+- Objetivo actual: al retomar, comenzar auditoría local de publicaciones, precios y conversaciones para definir ofertas, reserva atómica, snapshots e idempotencia antes de migrar.
+- Rama activa: rebuild/paradise-circular. Fases 00–09 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
 - Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 10 archivos/324 aserciones; `pnpm test` PASS, 14 archivos/56 pruebas; `pnpm lint`, `pnpm typecheck` y build Next.js 16.3.0/30 rutas PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye búsqueda geográfica con ubicación sintética, filtro de radio, distancia aproximada y quitar la búsqueda; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; Fase 08 catálogo, búsqueda, ficha, filtros, favoritos y radio opt-in — VERIFICADO localmente; Fase 09 esquema/RLS/RPC/bandeja — VERIFICADO localmente; Fase 09 DAL/UI/Realtime/E2E — EN PROGRESO; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: base de datos y pgTAP F09 guardados localmente en `47e61f2` (`feat(messaging): add private inbox schema`); tipos TS regenerados y limpiados. DAL/UI aún no implementados. Las ramas main/remoto, producción y recursos remotos están intactos; no hubo push, PR o deploy.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; Fase 08 catálogo, búsqueda, ficha, filtros, favoritos y radio opt-in — VERIFICADO localmente; Fase 09 mensajería, Realtime, notificaciones, RLS y pruebas — VERIFICADO localmente; Fase 10 auditoría/diseño de ofertas y transacciones — PENDIENTE; proyecto Supabase circular remoto — PENDIENTE.
+- Estado del cambio F09: el último commit sigue siendo `40ae475` (`docs(progress): start messaging server layer`). La implementación de mensajes/notificaciones está parcialmente preparada en el index de Git, la documentación está sin stage y `src/features/notifications/schemas.ts` figura `AM` porque se corrigió una línea en blanco después del stage. No se creó commit F09. Un intento posterior de `git add` falló con `fatal: Unable to create .../.git/index.lock: Read-only file system`; no se intentó reset ni otra escritura al index. Antes de continuar, revisar el index con `git status`; cuando sea escribible, agregar la corrección de `schemas.ts`, revisar `git diff --cached --check` y crear los commits locales de código y documentación. No hacer push/PR/deploy.
 
 INICIO FASE 09 — MENSAJERÍA Y REALTIME (2026-11-29)
 - Estado antes del bloque: árbol limpio en `rebuild/paradise-circular`; commit documental de Fase 08 `e60d893` y código/documentación de radio guardados en commits previos.
@@ -38,6 +38,36 @@ INICIO DE IMPLEMENTACIÓN DAL/UI F09 — 2026-11-29
 - Punto de partida: commits locales `47e61f2` (esquema/pgTAP F09) y `b272a46` (continuidad); árbol sin cambios de producto fuera de esos checkpoints.
 - Bloque en curso: repositorio server-only bajo RLS, contratos Zod, Server Actions, inbox/detalle de conversación y CTA desde la ficha pública. Realtime empieza después del flujo persistente entre mensajes.
 - Límites: sin credenciales privilegiadas en navegador, sin queries de esquema `private` desde la API, sin acciones remotas; una mutación solo queda implementada cuando el RPC confirma su resultado.
+
+VERIFICACIÓN DEL BLOQUE DAL/UI Y REALTIME F09 — 2026-11-29
+- Funcionalidad implementada: repositorio `server-only` consulta la bandeja por RPC y el detalle con RLS; acciones revalidan sesión, validan Zod y delegan escritura en RPC. Hay inicio de conversación desde una ficha activa, inbox con filtros activa/archivada y no leídos, detalle de participante, carga de mensajes en páginas de 100, envío idempotente, cursor leído, archivo, bloqueo y reporte minimizado.
+- Realtime se conecta en navegador con topic privado `conversation:<uuid>` y Postgres Changes INSERT por conversación; reconexión vuelve a sincronizar por SELECT bajo RLS; se limpia el canal al salir/sign-out. La prueba focal observó mensajes buyer→seller y seller→buyer en dos sesiones separadas y que una tercera sesión recibe HTTP 404 para el hilo.
+- Validación tras el primer bloque UI: E2E focal `pnpm test:e2e:local e2e/messaging.spec.ts` PASS 1/1 (25.4 s; build local PASS). `pnpm lint`, `pnpm typecheck`, `pnpm test` PASS (15 archivos/59 pruebas) y `supabase test db` PASS (11 archivos/398 checks). Todas las operaciones y fixtures fueron en loopback; el helper limpió la publicación y las tres cuentas ficticias. No se usaron identidades reales.
+- Error de comprobación observado: correr `pnpm typecheck` simultáneamente con `pnpm build` hizo que el build limpiara `.next/types` mientras TypeScript leía las rutas y produjo `TS6053`; repetir typecheck secuencial después del build pasó. No se atribuye a los cambios.
+- La interfaz no aplica migración nueva; el E2E completo `pnpm test:e2e:local` compiló Next.js 16.3.0 y terminó 7 PASS/1 SKIP intencional. Cubrió Auth, mensajería privada, portada/axe, catálogo vacío, teclado/móvil, rutas legacy y política pública; no se observaron regresiones. Los fixtures permanecieron locales.
+- Las advertencias repetidas de Auth recomiendan no confiar en el objeto `getSession`/evento en servidor; no hay llamada `getSession()` directa en `src`. Se deja como observación del SDK y no se cambió la sesión sin una ruta de fallo reproducible.
+- Siguiente tarea exacta: inventariar `listings`, `conversations` y restricciones actuales de precio/estado; definir estados/transiciones de oferta y RPC atómica que bloquee la publicación, impida autocompra/doble reserva y guarde snapshots. Añadir pgTAP antes de UI. No consultar ni modificar Supabase remoto.
+
+INICIO IMPLEMENTACIÓN DE AVISOS F09 — 2026-11-29
+- Revisión de código confirmó que no existía tabla o feature reutilizable de notificaciones.
+- Añadida localmente `20261129191502_circular_message_notifications.sql`: un registro por mensaje, remitente/destinatario y tipo mínimo, sin copiar el cuerpo; RLS de lectura propia, RPC invoker de bandeja, RPC de marcado leído limitada a 100 IDs, creación atómica con trigger y topic privado por usuario.
+- La migración se aplicó solo al Postgres local; `supabase test db` pasó 11 archivos/423 checks, incluida idempotencia, aislamiento entre usuarios, admin sin acceso global, grants de solo lectura, ausencia de cuerpo y protección del topic. Tipos generados desde localhost. Nada remoto.
+- El primer E2E de interfaz detectó una aserción de test que buscaba el contador general dentro de una tarjeta individual; la tarjeta y el aviso estaban presentes. Se corrigió el selector y se repetirá la prueba antes de declarar la UI verificada.
+- Estado: base de avisos VERIFICADO localmente; feature UI y E2E de aviso en tiempo real EN PROGRESO. Siguiente paso: DAL/acción/página de notificaciones, badge de no leídos y suscripción privada que refresca datos bajo RLS.
+
+CIERRE FASE 09 — MENSAJERÍA, REALTIME Y NOTIFICACIONES (2026-11-29)
+- Estado: VERIFICADO localmente. Cuatro migraciones F09, 423 checks pgTAP, bandeja/hilo y avisos privados por mensaje. Los avisos no copian cuerpo, tienen RLS de dueño, se marcan por RPC y actualizan por topic privado propio.
+- Validación final: `supabase test db` 11 archivos/423 checks PASS; `supabase db lint --schema public --fail-on error` cero errores y tres avisos `extra` previos de RPCs de imágenes; `pnpm lint`, `pnpm typecheck` y `pnpm test` PASS (16 archivos/61 pruebas); E2E focal PASS 1/1; regresión `pnpm test:e2e:local` PASS 7/SKIP 1 intencional, build Next.js 16.3.0/25 rutas. Fixtures de Auth, publicaciones, mensajes y avisos fueron locales/sintéticos.
+- E2E verificó dos sesiones, mensajes en ambos sentidos, aviso inicial, marcado leído, nuevo aviso en Realtime y 404 para tercero. La regresión incluye Auth, portada/axe, catálogo vacío, teclado/móvil, rutas antiguas y política pública. Sin regresiones observadas.
+- La integración de ofertas dentro del hilo se traslada a Fase 10 porque depende de las reglas de reserva/transacción; todavía no está disponible. No hubo operaciones remotas.
+- Siguiente tarea exacta: auditar modelo comercial activo y diseñar oferta/reserva/transacción atómica, snapshots y estados antes de crear migración local. Ninguna operación remota.
+
+RELEVO SOLICITADO POR EL PROPIETARIO — 2026-11-29
+- El propietario pausó el trabajo para continuar con otra IA. Se detiene la implementación hasta que la reanude.
+- Punto técnico exacto: Fase 09 quedó verificada en localhost, pero sus archivos no se han comprometido. `HEAD` es `40ae475`, rama `rebuild/paradise-circular`; cambios de código están staged salvo el delta unstaged de `src/features/notifications/schemas.ts`; documentación está en el working tree sin stage. No ejecutar `git reset`, `git clean` ni asumir que el commit llegó al repositorio.
+- Evidencia final F09: migración local `20261129191502_circular_message_notifications.sql`, 11 suites/423 checks pgTAP, `db lint public --fail-on error` sin errores (3 avisos `extra` previos de RPCs de imágenes), Vitest 16 archivos/61 pruebas, lint/typecheck PASS, E2E focal PASS 1/1 y regresión local PASS 7/SKIP 1 intencional; build Next.js 16.3.0/25 rutas. Todo fue local y con usuarios/datos sintéticos.
+- Fase 10 no se ha auditado ni implementado. Al reanudar: primero resolver disponibilidad de escritura de `.git/index` y guardar F09 en commits pequeños; después inspeccionar esquema activo de publicaciones/precios/conversaciones y definir oferta/reserva/transacción con restricciones atómicas y pgTAP antes de crear migración/UI.
+- Seguridad/servicios remotos: Supabase MCP sigue conectado al proyecto inmobiliario `fqrzfulabbjvcdusrvhu`; no usarlo para esta reconstrucción. No hay cambios de producción, migraciones remotas, push, PR ni despliegue. Vercel/GitHub no se usaron en F09.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.

@@ -76,12 +76,15 @@ Comandos existentes:
 - La primera corrida pgTAP expuso dos errores del test (metadata Auth inválida y una comprobación privada bajo rol anon); se corrigieron en los fixtures y la corrida final pasó. Typecheck encontró un tipo requerido de `tsvector` no devuelto por el SELECT; el DTO omitió el campo, sin cast de runtime. No hubo fallos pendientes de estas pruebas.
 - Todo verifica solo localhost. No se usaron MCP ni servicios remotos ni documentos reales. No se midió rendimiento con volumen comparable a producción; revisar catálogo/accesibilidad y costos antes de despliegue. Los tres avisos de `db lint public` son previos y pertenecen a RPCs de imágenes.
 
-### Fase 09 — mensajería y bandeja (base local)
+### Fase 09 — mensajería y notificaciones (verificadas localmente)
 
-- `supabase test db`: PASS, 11 archivos/398 checks. `messaging.test.sql` cubre grants y RLS, inicio transaccional, buyer/seller/tercero/admin, auto-contacto, publicación no activa, usuario no verificado, escrituras directas denegadas, idempotencia, cursor/archivo, reportes minimizados, bloqueo, rate limit, preview de inbox recortado y conteos no leídos.
-- Tres migraciones F09 aplicadas incrementalmente solo a PostgreSQL local 17.12: `20261129171434`, `20261129182702` y `20261129184007`. La primera prueba detectó una ambigüedad de parámetro PL/pgSQL; se conservó la migración aplicada y se corrigió forward-only. Otra falla provino del fixture, que se cambió para mantener una sola fila. Las pruebas no consultan el esquema privado; verifican salidas observables RLS/API.
+- `supabase test db`: PASS, 11 archivos/423 checks. Además de grants/RLS, inicio transaccional, buyer/seller/tercero/admin, elegibilidad, idempotencia, bloqueo y rate limit, se comprueba que el trigger emita avisos sin cuerpo, que solo el destinatario los lea, que el marcado sea propio/idempotente y que anon no pueda entrar a topics de avisos.
+- Cuatro migraciones F09 aplicadas incrementalmente solo a PostgreSQL local 17.12: `20261129171434`, `20261129182702`, `20261129184007` y `20261129191502`. Las fallas iniciales de RPC/fixture se corrigieron forward-only, sin reescribir migraciones aplicadas. Las pruebas verifican salidas observables bajo RLS.
 - `supabase db lint --schema public --fail-on error`: cero errores; tres avisos `extra` previos en RPCs de imágenes.
-- No existe aún E2E de dos navegadores para suscripción privada y entrega Realtime; la interfaz tampoco está conectada.
+- E2E focal `pnpm test:e2e:local e2e/messaging.spec.ts`: PASS 1/1 (25.4 s); el helper compila y luego levanta la app con Supabase local/Mailpit. Comprueba inicio desde ficha, inbox seller, entrega de ambos sentidos mediante canales privados y 404 para tercero. Cuentas/publicación son ficticias, sintéticas y se eliminan tras el caso.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest 16 archivos/61 pruebas. El build de Next.js 16.3.0 pasó dentro de `pnpm test:e2e:local e2e/messaging.spec.ts`.
+- E2E focal `pnpm test:e2e:local e2e/messaging.spec.ts`: PASS 1/1. Dos sesiones comprobaron aviso inicial, marcado leído, aviso nuevo recibido en Realtime, entrega bilateral de mensajes y 404 para tercero.
+- Regresión `pnpm test:e2e:local` posterior a notificaciones: PASS, siete pruebas y una omisión intencional de CAPTCHA Always fail; build Next.js 16.3.0 de 25 rutas. E2E cubre Auth local, mensajes/avisos entre participantes, tercero denegado, axe en portada, catálogo vacío, teclado/viewport móvil, rutas legacy y política pública. Sin servicios remotos.
 
 ## Cobertura progresiva
 
