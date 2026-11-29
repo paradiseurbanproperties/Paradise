@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 07 — Productos, categorías y publicaciones (EN PROGRESO).
 - Avance global verificable: 35% (las fases se ponderan por igual; Fase 07 aún no satisface su puerta de salida).
 - Objetivo actual: cerrar Fase 07 con CRUD de publicaciones, sanitización de imágenes por servidor, moderación básica y pruebas E2E; conservar Auth y Storage y no conectar ni modificar el proyecto Supabase anterior.
-- Rama activa: rebuild/paradise-circular. Fases 04–06 verificadas solo localmente. Fase 06 implementada en `6ada4f4`; sin push. Auth quedó en `635e78c`. Commits previos recientes: `4ef59e6`, `5c21167`, `7f887f6`, `9e14f44`, `0c01590`.
+- Rama activa: rebuild/paradise-circular. Fases 04–06 verificadas solo localmente. Fase 07 continúa en progreso; checkpoint inicial en `5d9e896` y documentación en el commit siguiente. Fase 06 implementada en `6ada4f4`; sin push. Auth quedó en `635e78c`. Commits previos recientes: `4ef59e6`, `5c21167`, `7f887f6`, `9e14f44`, `0c01590`.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -191,4 +191,4 @@ COMMIT CORRESPONDIENTE
 - Bundle tras validar la base y Storage: `/tmp/paradise-circular-phase04-storage-2026-11-28.bundle`; `git bundle verify` pasó con historial completo, main, backup, rebuild y origin/main. SHA-256: `4f8288e0a300f8752f7c8efefc280af96e44c73f92de85062adad12878474760`; incluye `0c01590` y el bloque funcional `9e14f44`.
 - Bundle tras el borrador Fase 04: /tmp/paradise-circular-phase04-foundation-2026-11-28.bundle; `git bundle verify` confirmó historial completo y refs main, backup, rebuild y origin/main. SHA-256: 0f6a3a36b6921b1a1b5f266a3f8adb980f3efea18ef083700615868bca5ac702.
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
-- Fase 07 — esquema y CRUD inicial: commit local se registra después de crearlo; no hacer push.
+- Fase 07 — esquema y CRUD inicial: `5d9e896` (`feat(listings): add protected draft management`), local, sin push. El commit de este registro documental se añadirá después de generarse.
