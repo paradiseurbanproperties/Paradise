@@ -331,6 +331,38 @@ isOneToOne: false
       referencedColumns: ["conversation_id","user_id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "actor_id": string,"created_at": string,"id": string,"message_id": string,"notification_type": string,"read_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id": string,"created_at"?: string,"id"?: string,"message_id": string,"notification_type": string,"read_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string,"created_at"?: string,"id"?: string,"message_id"?: string,"notification_type"?: string,"read_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: true
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"municipality": string | null,"updated_at": string,"username": string
@@ -531,6 +563,9 @@ isOneToOne: false
 "can_current_user_join_conversation_topic":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"can_current_user_join_notification_topic":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -564,8 +599,16 @@ isOneToOne: false
               "conversation_id": string,"is_archived": boolean,"latest_message_at": string,"latest_message_id": string,"latest_message_preview": string,"listing_id": string,"listing_title": string,"other_display_name": string,"other_user_id": string,"other_username": string,"unread_count": number
             }[]
                            },
+"list_my_notifications":
+{ Args: { "p_limit"?: number }; Returns: {
+              "actor_display_name": string,"conversation_id": string,"created_at": string,"listing_title": string,"notification_id": string,"notification_type": string,"read_at": string
+            }[]
+                           },
 "mark_conversation_read":
 { Args: { "p_conversation_id": string,"p_message_id": string }; Returns: boolean
+                           },
+"mark_notifications_read":
+{ Args: { "p_notification_ids": (string)[] }; Returns: number
                            },
 "purge_old_verification_metadata":
 { Args: Record<PropertyKey, never>; Returns: Json

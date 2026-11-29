@@ -7,6 +7,8 @@ import { FavoriteControl } from "@/features/favorites/favorite-control";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { getPublicMarketplaceListing } from "@/features/search/repository";
 import { circularityLabels, conditionLabels, formatListingDate, formatMxn } from "@/features/search/presentation";
+import { ListingContact } from "@/features/messaging/listing-contact";
+import { getListingConversationContactState } from "@/features/messaging/repository";
 
 /* eslint-disable @next/next/no-img-element -- Private product images use short-lived Storage URLs; image optimization follows in Phase 17. */
 
@@ -31,8 +33,15 @@ export default async function PublicListingPage({ params, searchParams }: Listin
     searchParams,
   ]);
   if (!listing) notFound();
-  const favoriteIds = identity ? await getFavoriteListingIds(identity.userId, [listing.id]) : new Set<string>();
+  const isOwnListing = identity?.profile.username === listing.seller_username;
+  const [favoriteIds, contactState] = await Promise.all([
+    identity ? getFavoriteListingIds(identity.userId, [listing.id]) : Promise.resolve(new Set<string>()),
+    identity && !isOwnListing
+      ? getListingConversationContactState(listing.id, identity.userId)
+      : Promise.resolve({ canMessage: false, conversationId: null }),
+  ]);
   const favoriteStatus = Array.isArray(rawParams.favorito) ? rawParams.favorito[0] : rawParams.favorito;
+  const conversationStatus = Array.isArray(rawParams.conversacion) ? rawParams.conversacion[0] : rawParams.conversacion;
 
   const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
 
@@ -67,7 +76,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
           <FavoriteControl
             isAuthenticated={Boolean(identity)}
             isFavorite={favoriteIds.has(listing.id)}
-            isOwnListing={identity?.profile.username === listing.seller_username}
+            isOwnListing={isOwnListing}
             listingId={listing.id}
             listingTitle={listing.title}
             returnTo={`/publicaciones/${listing.id}`}
@@ -99,7 +108,15 @@ export default async function PublicListingPage({ params, searchParams }: Listin
             {location ? <p>{location} <span className="field-hint">(zona aproximada)</span></p> : <p>Ubicación aproximada no indicada.</p>}
           </section>
 
-          <p className="listing-detail__availability">Esta publicación está activa. La mensajería y las transacciones se habilitarán cuando esos módulos estén implementados.</p>
+          <ListingContact
+            canMessage={contactState.canMessage}
+            conversationId={contactState.conversationId}
+            feedback={conversationStatus}
+            isAuthenticated={Boolean(identity)}
+            isOwnListing={isOwnListing}
+            listingId={listing.id}
+            listingTitle={listing.title}
+          />
           <Link className="quiet-link listing-detail__report" href={`/publicaciones/${listing.id}/denunciar`}>Denunciar esta publicación</Link>
         </div>
       </article>

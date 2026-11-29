@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
+import { getCurrentIdentity } from "@/features/auth/dal";
+import { canCurrentUserSendMessages, getConversationDetail } from "@/features/messaging/repository";
+import { ConversationThread } from "@/features/messaging/conversation-thread";
+import { reportConversationAction, setConversationArchivedAction, setConversationBlockedAction } from "@/features/messaging/actions";
+import { conversationReportReasonCodes } from "@/features/messaging/schemas";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Conversación",
+  robots: { index: false, follow: false },
+};
+
+const reportLabels: Record<(typeof conversationReportReasonCodes)[number], string> = {
+  spam: "Spam o mensajes repetitivos",
+  harassment: "Acoso o amenazas",
+  scam: "Posible fraude",
+  unsafe_item: "Artículo o intercambio inseguro",
+  privacy: "Exposición de datos personales",
+  other: "Otro motivo",
+};
+
+const messageDate = new Intl.DateTimeFormat("es-MX", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Mexico_City",
+});
+
+export default async function ConversationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ conversationId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ conversationId: rawId }, identity, query] = await Promise.all([params, getCurrentIdentity(), searchParams]);
+  const parsedId = z.string().uuid().safeParse(rawId);
+  if (!parsedId.success) notFound();
+  if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/mensajes/${parsedId.data}`)}`);
+
+  const conversation = await getConversationDetail(parsedId.data);
+  if (!conversation) notFound();
+  const canSend = await canCurrentUserSendMessages(identity.userId);
+  const blockStatus = Array.isArray(query.bloqueo) ? query.bloqueo[0] : query.bloqueo;
+  const reportStatus = Array.isArray(query.reporte) ? query.reporte[0] : query.reporte;
+
+  return (
+    <section aria-labelledby="conversation-title" className="account-card account-card--wide conversation-page">
+      <div className="conversation-page__topline">
+        <Link className="quiet-link" href="/cuenta/mensajes">← Volver a mensajes</Link>
+        <Link className="quiet-link" href={`/publicaciones/${conversation.listingId}`}>Ver artículo</Link>
+      </div>
+      <p className="eyebrow">Artículo</p>
+      <h1 id="conversation-title">{conversation.listingTitle}</h1>
+      <p className="auth-card__intro">Conversación con {conversation.otherParticipant.displayName} (@{conversation.otherParticipant.username}).</p>
+      {blockStatus === "activo" ? <p className="form-feedback" role="status">Bloqueaste a esta persona. No se enviarán nuevos mensajes en esta conversación.</p> : null}
+      {blockStatus === "quitado" ? <p className="form-feedback form-feedback--success" role="status">Quitaste el bloqueo de esta conversación.</p> : null}
+      {blockStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar el bloqueo.</p> : null}
+      {reportStatus === "enviado" ? <p className="form-feedback form-feedback--success" role="status">El reporte quedó registrado para revisión.</p> : null}
+      {reportStatus === "duplicado" ? <p className="form-feedback" role="status">Ya enviaste un reporte abierto sobre esta conversación.</p> : null}
+      {reportStatus === "no-disponible" || reportStatus === "error" || reportStatus === "invalid" ? <p className="field-error" role="alert">No se pudo registrar el reporte. Revisa los campos e inténtalo de nuevo.</p> : null}
+
+      {!canSend ? <p className="privacy-notice">Tu cuenta puede consultar el historial, pero no puede enviar mensajes ahora. Para enviar, se requiere cuenta activa, correo confirmado e identidad aprobada. <Link href="/cuenta/verificacion">Revisa tu verificación</Link>.</p> : null}
+
+      <ConversationThread
+        canSend={canSend && !conversation.isBlockedByCurrentUser}
+        conversationId={conversation.id}
+        currentUserId={conversation.currentUserId}
+        initialMessages={conversation.messages}
+      />
+
+      <div className="conversation-actions">
+        <form action={setConversationBlockedAction}>
+          <input name="conversationId" type="hidden" value={conversation.id} />
+          <input name="blocked" type="hidden" value={String(!conversation.isBlockedByCurrentUser)} />
+          <button className="button button--secondary button--small" type="submit">
+            {conversation.isBlockedByCurrentUser ? "Quitar bloqueo" : `Bloquear a ${conversation.otherParticipant.displayName}`}
+          </button>
+        </form>
+        <form action={setConversationArchivedAction}>
+          <input name="conversationId" type="hidden" value={conversation.id} />
+          <input name="archived" type="hidden" value={String(!conversation.isArchived)} />
+          <button className="button button--secondary button--small" type="submit">{conversation.isArchived ? "Restaurar en bandeja" : "Archivar conversación"}</button>
+        </form>
+      </div>
+
+      <details className="conversation-report">
+        <summary>Reportar a esta persona</summary>
+        <form action={reportConversationAction} className="auth-form">
+          <input name="conversationId" type="hidden" value={conversation.id} />
+          <label className="form-field" htmlFor="report-reason">
+            <span>Motivo</span>
+            <select id="report-reason" name="reasonCode" required>
+              {conversationReportReasonCodes.map((reason) => <option key={reason} value={reason}>{reportLabels[reason]}</option>)}
+            </select>
+          </label>
+          <label className="form-field" htmlFor="report-message">
+            <span>Mensaje relacionado (opcional)</span>
+            <select defaultValue="" id="report-message" name="messageId">
+              <option value="">Sin mensaje concreto</option>
+              {conversation.messages.filter((message) => message.senderId !== conversation.currentUserId).map((message) => (
+                <option key={message.id} value={message.id}>{messageDate.format(new Date(message.createdAt))} · {message.body.slice(0, 60)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="form-field" htmlFor="report-details">
+            <span>Detalles (opcional, hasta 1,000 caracteres)</span>
+            <textarea id="report-details" maxLength={1000} name="details" rows={3} />
+          </label>
+          <button className="button button--secondary" type="submit">Enviar reporte</button>
+        </form>
+        <p className="field-hint">El reporte guarda una referencia al mensaje, no una copia de su contenido. Solo personal autorizado de moderación podrá revisarlo mediante un flujo auditado.</p>
+      </details>
+    </section>
+  );
+}

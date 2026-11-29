@@ -31,6 +31,8 @@ create temporary table messaging_test_state (
   first_message_id uuid,
   second_message_id uuid,
   third_message_id uuid,
+  seller_notification_id uuid,
+  buyer_notification_id uuid,
   report_id uuid
 );
 grant all on messaging_test_state to authenticated;
@@ -38,18 +40,27 @@ grant all on messaging_test_state to authenticated;
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.conversations'::regclass), 'RLS is enabled on conversations');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.conversation_participants'::regclass), 'RLS is enabled on conversation participants');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.messages'::regclass), 'RLS is enabled on messages');
+select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.notifications'::regclass), 'RLS is enabled on notifications');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.user_blocks'::regclass), 'RLS is enabled on user blocks');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'public.conversation_reports'::regclass), 'RLS is enabled on conversation reports');
 select ok(not has_table_privilege('authenticated', 'public.messages', 'INSERT'), 'authenticated clients cannot insert messages directly');
 select ok(not has_table_privilege('authenticated', 'public.messages', 'UPDATE'), 'authenticated clients cannot edit message history');
 select ok(not has_table_privilege('authenticated', 'public.messages', 'DELETE'), 'authenticated clients cannot delete message history');
+select ok(not has_table_privilege('authenticated', 'public.notifications', 'INSERT'), 'authenticated clients cannot create notifications');
+select ok(not has_table_privilege('authenticated', 'public.notifications', 'UPDATE'), 'authenticated clients cannot directly mark notifications read');
+select ok(not has_table_privilege('authenticated', 'public.notifications', 'DELETE'), 'authenticated clients cannot delete notifications');
+select ok(not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'notifications' and column_name = 'body'), 'notifications never copy private message bodies');
 select ok(not has_table_privilege('authenticated', 'public.conversations', 'INSERT'), 'authenticated clients cannot create conversations directly');
 select ok(not has_table_privilege('authenticated', 'private.message_send_limits', 'SELECT'), 'clients cannot inspect private rate-limit state');
 select ok(not has_function_privilege('anon', 'public.start_listing_conversation(uuid,text,uuid)', 'EXECUTE'), 'anonymous visitors cannot start conversations');
 select ok(not has_function_privilege('anon', 'public.send_conversation_message(uuid,text,uuid)', 'EXECUTE'), 'anonymous visitors cannot send messages');
 select ok(not has_function_privilege('anon', 'public.list_my_conversations(integer)', 'EXECUTE'), 'anonymous visitors cannot query the conversation inbox');
+select ok(not has_function_privilege('anon', 'public.list_my_notifications(integer)', 'EXECUTE'), 'anonymous visitors cannot query notifications');
+select ok(not has_function_privilege('anon', 'public.mark_notifications_read(uuid[])', 'EXECUTE'), 'anonymous visitors cannot mark notifications read');
 select ok(exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages'), 'messages are included in the Realtime publication');
+select ok(exists (select 1 from pg_catalog.pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'notifications'), 'notifications are included in the Realtime publication');
 select ok(exists (select 1 from pg_catalog.pg_policies where schemaname = 'realtime' and tablename = 'messages' and policyname = 'Conversation participants may join private realtime topics' and cmd = 'SELECT'), 'private topic joins have a participant-scoped select policy');
+select ok(exists (select 1 from pg_catalog.pg_policies where schemaname = 'realtime' and tablename = 'messages' and policyname = 'Users may join their private notification topic' and cmd = 'SELECT'), 'private notification topics require the owning user');
 select ok(not exists (select 1 from pg_catalog.pg_policies where schemaname = 'realtime' and tablename = 'messages' and cmd = 'INSERT'), 'clients cannot Broadcast arbitrary messages');
 
 set local role authenticated;
@@ -65,6 +76,7 @@ select lives_ok(
 );
 select is((select pg_catalog.count(*) from public.conversations), 1::bigint, 'the conversation is created once');
 select is((select pg_catalog.count(*) from public.messages), 1::bigint, 'the first message persists atomically');
+select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'the sender cannot read the recipient notification');
 select is((select pg_catalog.count(*) from public.conversation_participants), 1::bigint, 'the buyer sees only their own participant row');
 select is((select listing_title_snapshot from public.conversations limit 1), 'Cámara circular', 'conversation stores a product title snapshot');
 select is((select pg_catalog.count(*) from public.list_my_conversations(0)), 1::bigint, 'the inbox clamps a zero page size and returns only the buyer conversation');
@@ -76,6 +88,7 @@ select is(
   'retrying the same initial message is idempotent'
 );
 select is((select pg_catalog.count(*) from public.messages), 1::bigint, 'idempotent start does not duplicate the initial message');
+select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'sender cannot use RLS to inspect the other participant notification');
 reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '96000000-0000-4000-8000-000000000001';
@@ -150,6 +163,14 @@ select is((select pg_catalog.count(*) from public.messages), 2::bigint, 'the sel
 select is((select unread_count from public.list_my_conversations()), 2::bigint, 'seller inbox counts only messages after their read cursor');
 select is((select pg_catalog.char_length(latest_message_preview) from public.list_my_conversations()), 160, 'inbox message previews are truncated to 160 characters');
 select is((select latest_message_preview from public.list_my_conversations()), pg_catalog.repeat('B', 160), 'inbox returns the newest message preview');
+select is((select pg_catalog.count(*) from public.notifications), 2::bigint, 'seller receives one private notification for each buyer message');
+select is((select pg_catalog.count(*) from public.list_my_notifications()), 2::bigint, 'seller notification inbox lists only their messages received');
+select is((select actor_display_name from public.list_my_notifications(1)), 'Compradora Mensajes', 'notification identifies the message sender by public name');
+select is((select listing_title from public.list_my_notifications(1)), 'Cámara circular', 'notification links to the listing snapshot without a body');
+update messaging_test_state set seller_notification_id = (
+  select notifications.id from public.notifications as notifications
+  where notifications.message_id = (select first_message_id from messaging_test_state limit 1)
+);
 select lives_ok(
   $$update messaging_test_state set third_message_id = (
     select message_id from public.send_conversation_message((select conversation_id from messaging_test_state limit 1), 'Sí, la batería está incluida.', '96200000-0000-4000-8000-000000000005')
@@ -165,6 +186,17 @@ set local request.jwt.claims = '{"sub":"96000000-0000-4000-8000-000000000002","r
 select ok((select archived_at is null from public.conversation_participants where conversation_id = (select conversation_id from messaging_test_state limit 1)), 'an incoming message restores an archived conversation');
 select is((select unread_count from public.list_my_conversations()), 1::bigint, 'buyer inbox counts the seller reply as unread');
 select is((select latest_message_preview from public.list_my_conversations()), 'Sí, la batería está incluida.', 'inbox preview updates to the latest reply');
+select is((select pg_catalog.count(*) from public.notifications), 1::bigint, 'buyer can read only the notification about the seller reply');
+select is((select actor_display_name from public.list_my_notifications()), 'Vendedora Mensajes', 'notification exposes the sender public name and no private profile fields');
+update messaging_test_state set buyer_notification_id = (
+  select notifications.id from public.notifications as notifications
+  where notifications.message_id = (select third_message_id from messaging_test_state limit 1)
+);
+select is(public.mark_notifications_read(array[(select seller_notification_id from messaging_test_state limit 1)]), 0, 'a participant cannot mark another user notification as read');
+select is(public.mark_notifications_read(array[(select buyer_notification_id from messaging_test_state limit 1)]), 1, 'a user can mark their own notification as read');
+select ok((select read_at is not null from public.notifications where id = (select buyer_notification_id from messaging_test_state limit 1)), 'read state is persisted for the notification owner');
+select is(public.mark_notifications_read(array[(select buyer_notification_id from messaging_test_state limit 1)]), 0, 'marking a notification read is idempotent');
+select throws_ok($$select public.mark_notifications_read(array[]::uuid[])$$, '22023', null, 'empty notification batches are rejected');
 select lives_ok(
   $$update messaging_test_state set report_id = (
     select public.report_conversation_user((select conversation_id from messaging_test_state limit 1), 'spam', 'El vendedor envió mensajes repetidos.', (select third_message_id from messaging_test_state))
@@ -201,6 +233,8 @@ set local request.jwt.claims = '{"sub":"96000000-0000-4000-8000-000000000003","r
 select is((select pg_catalog.count(*) from public.conversations), 0::bigint, 'an unrelated third user cannot discover conversations');
 select is((select pg_catalog.count(*) from public.messages), 0::bigint, 'an unrelated third user cannot read messages by known conversation ID');
 select is((select pg_catalog.count(*) from public.list_my_conversations()), 0::bigint, 'an unrelated third user receives an empty inbox');
+select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'an unrelated third user cannot discover notifications by known ID');
+select is((select pg_catalog.count(*) from public.list_my_notifications()), 0::bigint, 'an unrelated third user receives an empty notification inbox');
 select throws_ok($$select public.mark_conversation_read((select conversation_id from messaging_test_state limit 1), (select first_message_id from messaging_test_state))$$, '42501', null, 'a third party cannot mark messages read');
 select throws_ok($$select * from public.send_conversation_message((select conversation_id from messaging_test_state limit 1), 'Mensaje no autorizado.', '96200000-0000-4000-8000-000000000007')$$, '42501', null, 'a third party cannot send into another conversation');
 select throws_ok($$select public.report_conversation_user((select conversation_id from messaging_test_state limit 1), 'spam', '', null)$$, '42501', null, 'a third party cannot report a private conversation');
@@ -213,6 +247,7 @@ set local request.jwt.claims = '{"sub":"96000000-0000-4000-8000-000000000004","r
 select is((select pg_catalog.count(*) from public.conversations), 0::bigint, 'admin has no general conversation access');
 select is((select pg_catalog.count(*) from public.messages), 0::bigint, 'admin has no general message access');
 select is((select pg_catalog.count(*) from public.list_my_conversations()), 0::bigint, 'admin has no global inbox access');
+select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'admin has no general notification access');
 select is((select pg_catalog.count(*) from public.conversation_reports), 0::bigint, 'admin has no unscoped report access');
 select throws_ok($$select * from public.send_conversation_message((select conversation_id from messaging_test_state limit 1), 'Mensaje administrativo no autorizado.', '96200000-0000-4000-8000-000000000008')$$, '42501', null, 'admin cannot send as an unlisted participant');
 
