@@ -2,14 +2,14 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-29 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 08 — Marketplace, filtros, búsqueda, favoritos y ubicación (EN PROGRESO).
-- Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 está parcialmente verificada).
-- Objetivo actual: cerrar los criterios de catálogo de Fase 08 con búsqueda por radio solo tras acción/permiso explícito del navegador, coordenadas coarse y sin persistir la ubicación del visitante. Catálogo, ficha, favoritos y rango de fecha están verificados únicamente en Supabase local.
-- Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
-- Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 9 archivos/300 aserciones; `pnpm test` PASS, 13 archivos/49 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye rango de fecha local, guardar, listar y quitar favoritos. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
+- Fase actual: 09 — Mensajería, Realtime y notificaciones (PENDIENTE; siguiente fase).
+- Avance global verificable: 40% (ocho fases funcionales, Fase 01–08; Fase 00 es la auditoría inicial y también está verificada).
+- Objetivo actual: iniciar la auditoría de conversaciones/mensajes de Fase 09 y definir autorización/RLS/casos de abuso antes de migrar. Fase 08 quedó verificada únicamente en Supabase local.
+- Rama activa: rebuild/paradise-circular. Fases 00–08 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
+- Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 10 archivos/324 aserciones; `pnpm test` PASS, 14 archivos/56 pruebas; `pnpm lint`, `pnpm typecheck` y build Next.js 16.3.0/30 rutas PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye búsqueda geográfica con ubicación sintética, filtro de radio, distancia aproximada y quitar la búsqueda; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha, rango de fecha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — EN PROGRESO con geolocalización opt-in, redondeo aproximado y búsqueda efímera; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: catálogo local en `5bee3b3`, favoritos en `2f508b1`, filtro de fecha implementado y validado en `96d8425`, cierre documental en `d9d1ff5`. Todo local, sin push ni cambios remotos. No se eliminó ningún archivo.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; Fase 08 catálogo, búsqueda, ficha, filtros, favoritos y radio opt-in — VERIFICADO localmente; Fase 09 mensajería — PENDIENTE de auditoría/diseño; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: catálogo local `5bee3b3`, favoritos `2f508b1`, fechas `96d8425`; código de radio quedó en `d7dd2ec`, documentación de validación pendiente de commit. Sin push ni otros cambios remotos. No se eliminó ningún archivo en este bloque.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
@@ -88,10 +88,24 @@ INICIO BLOQUE DE BÚSQUEDA POR RADIO — FASE 08 (2026-11-29)
 - Política local para el bloque: la persona visitante pulsa “Buscar cerca”, el navegador solicita permiso y el cliente envía únicamente al servidor una coordenada redondeada a 2 decimales (~1 km); no se incluye en URL, analítica ni persistencia. El servidor vuelve a validar/redondear y responde solo IDs de artículos públicos más distancia entera aproximada.
 - Ubicación de publicación: opcional y seleccionada explícitamente por el vendedor como zona aproximada; persistir con precisión máxima de 2 decimales en tabla no expuesta, accesible al dueño y a funciones SQL restringidas. El valor nunca forma parte del DTO público. Retención limitada al ciclo publicable, con borrado al pausar, rechazar, vender o archivar.
 - Radio acotado a opciones de 1, 5, 10, 25 y 50 km; solo artículos activos con categoría pública vigente. Mantener los filtros municipales existentes y no pedir permisos automáticamente.
-- Auditoría previa: la rama está limpia en `rebuild/paradise-circular`; no hay coordenadas ni PostGIS en el esquema activo. Supabase MCP conectado apunta al proyecto anterior, que no se usará. La pila local estaba detenida al consultar extensiones (`ECONNREFUSED 127.0.0.1:54322`); no hubo escritura ni cambio remoto.
+- Auditoría previa: la rama está limpia en `rebuild/paradise-circular`; no hay coordenadas ni PostGIS en el esquema activo. Supabase MCP conectado apunta al proyecto anterior, que no se usará. La pila local conserva el volumen y los contenedores están activos; PostgreSQL es 17.12 y PostGIS 3.3.7 está disponible, pero aún no instalado. La primera consulta CLI desde el sandbox recibió `ECONNREFUSED`; inspección local de solo lectura vía Podman confirmó disponibilidad. No hubo escritura ni cambio remoto.
 - Dependencias técnicas: confirmar disponibilidad local de PostGIS; revisar las guías instaladas de Next.js Route Handlers y el patrón PostGIS oficial de Supabase. No agregar dependencias de aplicación.
 - Archivos de producto aún no modificados para esta tarea: implementación, migración, pruebas y documentación temática. No se recolectó ubicación real ni se ejecutaron servicios remotos.
-- Próxima acción exacta: iniciar Supabase local sin reset y confirmar PostGIS; después diseñar la migración/RLS/RPC, actualizar el formulario de ubicación aproximada de publicación y el opt-in temporal del catálogo.
+- Próxima acción exacta: generar por CLI la migración PostGIS local, implementar puntos aproximados privados con RLS/RPC e índice GiST y conectar el formulario opt-in del vendedor con la búsqueda temporal del catálogo.
+
+CIERRE FASE 08 — CATÁLOGO Y BÚSQUEDA POR RADIO (2026-11-29)
+- Estado: VERIFICADO en la pila local; las dieciocho migraciones activas no se alteraron retrospectivamente. La nueva migración `20261129081810_listing_approximate_geolocation.sql` se aplicó incrementalmente sin reset a Postgres local y habilitó PostGIS 3.3.7 en `extensions`; ningún destino remoto se enlazó o modificó.
+- Política acordada a partir de los requisitos del proyecto: quien visita pulsa la acción y concede el permiso del navegador; el cliente redondea a dos decimales (~1 km), el servidor valida/redondea otra vez y solo conserva el dato en memoria para esta página. No queda en URL, almacenamiento local, tabla, analytics ni log de aplicación. La búsqueda recibe solo el centro aproximado, uno de cinco radios (1/5/10/25/50 km) y filtros ya validados.
+- La ubicación del artículo también es optativa. El vendedor la guarda explícitamente para una publicación activa; tabla `private.listing_approximate_locations` sin grants de API y con RLS, columna geography generada y GiST. Solo RPCs restringidas dejan al dueño leer/guardar/quitar su zona. Un trigger elimina la zona cuando el artículo sale de `active` o se elimina. El catálogo devuelve ID, distancia entera aproximada y conteo; no devuelve latitud/longitud.
+- La búsqueda usa `ST_DWithin` sobre geography, categoría activa, `status=active`, filtros compatibles y orden allowlist. El repositorio hace una consulta RPC paginada, un fetch en lote para los IDs y una operación de signed URLs agrupada, sin una consulta por publicación. El selector conserva el radio aplicado en el encabezado hasta actualizar resultados.
+- Validación final: `supabase test db` 10 archivos/324 aserciones PASS; `supabase db lint --schema public --fail-on error` PASS sin errores (3 advertencias `extra` preexistentes de RPCs de imágenes); Vitest 14 archivos/56 pruebas PASS; lint/typecheck PASS; build Next 16.3.0/30 rutas PASS; Playwright local 6 PASS/1 SKIP intencional. pgTAP cubre extensión, RLS/grants, GiST, RPCs, no coordenadas en vista/resultado, rangos/filtros, solo dueño, redondeo, borrado por transición. E2E cubre permiso ficticio, zona persistida 19.44/-99.13, búsqueda a menos de 1 km, radio actualizado, URL limpia y borrar la búsqueda.
+- Errores encontrados y resueltos: la primera E2E intentó gestionar la ficha desde el contexto de administración, que era propietario de otra cuenta; se guardó/reutilizó el estado autenticado del vendedor de prueba. Después, selectores `role=status` ambiguos se acotaron y la prueba valida el estado persistido luego de `revalidatePath`. La corrida final completa pasó; las corridas fallidas también ejecutaron su limpieza local.
+- Archivos añadidos: migración, pgTAP, utilidades/test de precisión, Server Actions y componentes de zona/búsqueda. Modificados: editor de publicación, catálogo, repositorios, filtros, tarjeta, tipos DB, estilos y E2E. Sin eliminaciones ni dependencias nuevas.
+- MCP/remotos: PostGIS y pruebas se verificaron contra `127.0.0.1`. Supabase MCP sigue ligado al proyecto inmobiliario anterior y no se invocó en escritura; no hay project_ref aislado. Sin push, PR, cambio de variables o deployment. `.env.local` quedó intacto y no se mostraron valores.
+- Riesgos pendientes: no se verificaron carga/índices con volumen de producción; los tres avisos del linter pertenecen a RPCs previas de imágenes. Los textos legales/retención requieren revisión profesional. No hay limitación global por IP para búsquedas anónimas; evaluar controles de abuso/costo antes del despliegue público.
+- Archivos de documentación actualizados en este checkpoint: PROGRESO, PLAN_MAESTRO, CHANGELOG, API, DATABASE, SECURITY, PRIVACY, TESTING, USER_GUIDE, DECISIONS y `supabase/README.md`.
+- Siguiente tarea exacta: auditar los módulos y las guías locales de Next.js/Supabase Realtime para Fase 09; proponer modelo de conversaciones/participantes/mensajes y política RLS/abuso; escribir una migración local solo después de definir contratos y pruebas de acceso participante/tercero. No consultar ni modificar Supabase remoto.
+- Commit de implementación: `d7dd2ec` (`feat(search): add opt-in radius search`), local en `rebuild/paradise-circular`, sin push. Commit documental: pendiente.
 
 FASES VERIFICADAS
 
@@ -251,9 +265,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Iniciar Supabase local sin reset y verificar si PostGIS está disponible; si no, confirmar el error y detener solamente la parte geoespacial.
-2. Implementar ubicación opcional privada de artículos y una búsqueda efímera por radio con la política registrada arriba; validar privacidad/RLS, límites, rendimiento y uso de permisos.
-3. No avanzar a mensajería (Fase 09) mientras radio, privacidad de coordenadas y pruebas E2E sigan sin verificar; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
+1. Revisar docs de Next.js 16 y Supabase Realtime, `src/features/auth`, permisos de listing y la pila local; definir contratos de conversación y mensajes asociados a publicación.
+2. Diseñar migración de Fase 09 con participantes inmutables, RLS de solo participantes, estados no leído/bloqueo y pgTAP de aislamiento antes del componente Realtime.
+3. Continuar solo en local y conservar intactos el proyecto Supabase antiguo, GitHub, Vercel, producción y la rama remota; no push ni deploy.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -294,3 +308,4 @@ COMMIT CORRESPONDIENTE
 - Checkpoint de inicio filtro fecha Fase 08: `4f9e382` (`docs(progress): start listing date filters`), local, sin push.
 - Fase 08 filtro de fecha: `96d8425` (`feat(search): add publication date filters`), validado con build y E2E local, sin push.
 - Cierre documental de fechas Fase 08: `d9d1ff5` (`docs(progress): verify publication date filters`), local, sin push.
+- Fase 08 radio geográfico: `d7dd2ec` (`feat(search): add opt-in radius search`), local; pgTAP 324, Vitest 56, lint/typecheck/build y E2E local verificados. Sin push.

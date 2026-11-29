@@ -37,7 +37,7 @@
 
 - Favoritos son una relación privada por `(user_id, listing_id)`, no un snapshot del producto. Se derivan dueño/fecha en base, no admiten UPDATE y solo permiten agregar artículos activos de otra cuenta. RLS permite lectura/borrado al dueño.
 - La lista resuelve publicaciones visibles en la vista pública, en lote y con paginación. Si el artículo deja de estar activo, conserva la relación removible pero oculta su título, precio e imágenes.
-- No se recolectarán ni persistirán coordenadas para búsqueda por radio hasta definir el consentimiento, el redondeo/precisión y el periodo de retención. La interfaz conserva filtros de municipio/estado aproximados.
+- Decisión en el checkpoint inicial de favoritos: no recolectar coordenadas hasta definir una interacción autorizada, precisión y retención. Quedó supersedida por la política técnica descrita en “Ubicación aproximada y radio del catálogo Fase 08”.
 - El bloque se probó solo en la pila local. No se aplicó migración al proyecto Supabase anterior ni a otro remoto.
 
 ## 2026-11-29 — Fechas del catálogo Fase 08
@@ -46,6 +46,14 @@
 - La fecha inicial es inclusiva y el final se implementa como inicio exclusivo del día posterior local. Esto evita asumir un offset UTC fijo y respeta cambios históricos de horario en la zona.
 - Un índice parcial `(created_at DESC, id) WHERE status = 'active'` sirve el feed global y el rango de fecha sin indexar estados fuera del catálogo.
 - La migración y la conversión de límites se verificaron solo en Supabase/Node locales.
+
+## 2026-11-29 — Ubicación aproximada y radio del catálogo Fase 08
+
+- Se habilita PostGIS local y se guarda una zona opcional del artículo en esquema privado a dos decimales (~1 km), nunca en la vista pública. GiST acelera `ST_DWithin`; la RPC devuelve ID, distancia entera y conteo, sin latitud/longitud.
+- El dueño registra la zona al pulsar acción explícita desde una publicación activa; puede quitarla. La base la borra al salir el artículo de `active` o al eliminarlo.
+- El visitante pulsa la acción y concede permiso del navegador; la coordenada se redondea en cliente y servidor, no se persiste ni va en URL/analytics/logs de aplicación y solo vive en memoria de la página. El resultado no expone coordenadas.
+- Este comportamiento fue una decisión técnica derivada de los requisitos de ubicación autorizada, aproximación y privacidad; se probó solo con coordenadas sintéticas y Supabase local. El permiso del navegador no equivale a aprobación legal del aviso/retención. Evaluar límites de abuso/costo por IP antes de la publicación pública.
+- La migración `20261129081810_listing_approximate_geolocation.sql` se aplicó solo localmente. No hubo MCP, operación remota, push, PR o deploy.
 
 ## 2026-11-28 — Autenticación local
 

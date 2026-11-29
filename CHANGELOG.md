@@ -4,6 +4,14 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-29
 
+### Fase 08 — Búsqueda geográfica optativa (verificada localmente)
+- Añadida la zona aproximada opcional del vendedor para publicaciones activas. PostGIS usa `private.listing_approximate_locations`, RLS, grants cerrados, RPCs por dueño y GiST; la zona se elimina al pausar, rechazar, vender, archivar o borrar la publicación.
+- El visitante activa la geolocalización con una acción y permiso del navegador. Las coordenadas se redondean antes de enviarse, solo viven en memoria de la página, no se guardan ni aparecen en URL/analytics. La RPC valida filtros/radios y devuelve IDs, distancia entera aproximada y conteo; el DTO no incluye coordenadas.
+- Añadida búsqueda por radio de 1/5/10/25/50 km y combinación con búsqueda/filtros del catálogo. El encabezado conserva el radio realmente aplicado hasta que la persona actualiza resultados.
+- Migración `20261129081810_listing_approximate_geolocation.sql` y tipos TypeScript generados desde Supabase local; aplicada solo en localhost, sin reset, proyecto remoto ni dependencia nueva.
+- Validación final: pgTAP 10 archivos/324 aserciones; Vitest 14 archivos/56 pruebas; lint/typecheck/build (Next 16.3.0, 30 rutas) PASS; Playwright local 6 PASS/1 SKIP intencional. `db lint public` sin errores y conserva 3 advertencias `extra` previas de RPCs de imágenes.
+- No hubo operación MCP, push, PR, cambio remoto o deployment. La retención de identificadores y el costo/abuso de búsqueda pública requieren revisión antes de un despliegue abierto.
+
 ### Fase 08 — Favoritos privados (verificados localmente)
 - Añadida `favorites` con PK compuesta, timestamp por defecto del servidor, índices, RLS por propietario y grants mínimos; solo inserta `listing_id`, solo para publicación activa ajena y sin UPDATE.
 - Añadidas acciones servidor para guardar/quitar, controles en tarjetas y fichas, y `/cuenta/favoritos` privada con paginación de 24, lote de lecturas de catálogo y fila genérica removible para publicaciones ya no activas. No se copia título ni precio a favoritos.

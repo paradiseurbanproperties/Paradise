@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y tres de Fase 08 se aplicaron incrementalmente, sin reset, en Supabase local. Nueve archivos pgTAP pasan 300 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y cuatro de Fase 08 (18 en total) se aplicaron incrementalmente, sin reset, en Supabase local. Diez archivos pgTAP pasan 324 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -28,6 +28,7 @@ erDiagram
     PROFILES ||--o{ LISTINGS : "vende"
     CATEGORIES ||--o{ LISTINGS : "clasifica"
     LISTINGS ||--o{ LISTING_IMAGES : "imágenes"
+    LISTINGS ||--o| LISTING_APPROXIMATE_LOCATIONS : "zona privada optativa"
     LISTINGS ||--o{ LISTING_PRICE_HISTORY : "precios"
     LISTINGS ||--o{ LISTING_STATUS_HISTORY : "estados"
     PROFILES ||--o{ FAVORITES : "guarda"
@@ -67,6 +68,8 @@ erDiagram
 - **Pagos/finanzas:** pagos separados del estado comercial; eventos del proveedor simulado con clave única idempotente. Comisión y neto se calculan en backend usando puntos base enteros (10% = 1,000 bps) y redondeo `numeric` exacto; el snapshot no cambia cuando la regla se modifica.
 - **Impacto:** factores incluyen fuente, método, alcance, vigencia e incertidumbre. Eventos elegibles se vinculan a la transacción una sola vez; reversas son eventos compensatorios, no edición destructiva del ledger.
 - **Auditoría:** eventos sensibles registran actor/acción/recurso/resultado y campos minimizados; nunca documentos, secretos, mensajes completos ni datos de tarjeta.
+
+`listing_approximate_locations` es una relación opcional uno a uno con `listings`; su clave primaria/FK `listing_id` garantiza que cada artículo tenga como máximo una zona guardada y que la eliminación del artículo la elimine en cascada.
 
 ### Entrega por fases
 
@@ -139,11 +142,14 @@ E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, deci
 - La vista incluye únicamente publicaciones `active` y categorías activas. Las fichas consultan la misma vista, así que un UUID ajeno, pausado, reservado, vendido, pendiente o de categoría desactivada no sirve como vía de acceso a una publicación pública.
 - Fotos permanecen en el bucket privado `listing-images`; se firman por 300 segundos desde el servidor y Storage RLS limita la lectura a objetos asociados con publicaciones visibles o del dueño.
 - `20261129064425_public_catalog_search.sql` y `20261129071847_marketplace_favorites.sql` se aplicaron en localhost sin reset. Las pruebas nuevas cubren vista/grants/índice, privacidad, visibilidad, identidad booleana, imagen, FTS anónimo y acceso de favoritos por propietario.
-- Categorías guardan `parent_id`, pero no hay subcategorías iniciales. No existe ubicación geográfica exacta ni PostGIS en este modelo; los filtros por municipio/estado son igualdad exacta sobre datos aproximados y búsqueda por radio se pospone hasta que exista consentimiento y una política de precisión/retención.
+- Categorías guardan `parent_id`, pero no hay subcategorías iniciales. `20261129081810_listing_approximate_geolocation.sql` habilita PostGIS en `extensions` y añade `private.listing_approximate_locations`: latitud/longitud `numeric` a dos decimales (~1 km), geography generada e índice GiST. No se guardan domicilios ni coordenadas de precisión completa.
+- La tabla de ubicación tiene RLS sin policies ni grants directos, incluso para los roles API. `set_my_listing_approximate_location`, `get_my_listing_approximate_location` y `clear_my_listing_approximate_location` son RPCs `SECURITY DEFINER`, `search_path` vacío y ejecución exclusiva para `authenticated`; cada una vuelve a validar propietario y publicación activa. Un trigger elimina la fila al salir la publicación de `active`; el borrado de la publicación también la elimina por FK.
+- `search_marketplace_nearby` valida coordenadas ya redondeadas, radio permitido, filtros, orden y página; `ST_DWithin` usa la columna geography con GiST y solo considera publicaciones activas de categorías activas. Es una RPC pública con grant limitado que devuelve `listing_id`, `distance_km` entero y `total_count`, nunca coordenadas. El servidor consulta la vista pública por lote de IDs y firma imágenes agrupadas, evitando N+1.
+- La ubicación del visitante solo se pide tras pulsar un botón; requiere permiso del navegador, se redondea antes de la Server Action y otra vez en servidor. No se coloca en URL, base de datos, almacenamiento local, analytics ni logs de aplicación; el componente la conserva solo en un `useRef` mientras la página está abierta. Esto describe el comportamiento local del código, no una evaluación legal de consentimiento.
 - `favorites` tiene PK `(user_id, listing_id)`, `user_id`/`created_at` del servidor, índices por propietario/fecha y listing, RLS habilitado y grants mínimos. Authenticated puede leer y borrar solo lo propio; insertar solo `listing_id`; la policy requiere artículo activo de otro vendedor. No hay UPDATE ni lectura anon. No se guardan snapshots de título/precio. Al cambiar el artículo a inactivo la relación sigue disponible para que el dueño la quite; la UI no expone sus datos de publicación.
 - `/cuenta/favoritos` pagina 24 elementos, consulta relaciones propias y resuelve artículos activos en un lote sobre la vista segura. Los registros sin publicación visible se presentan como genéricos removibles. No existe caché de recomendaciones.
 - `20261129074806_marketplace_publication_date_filter.sql` añade `listings_active_created_at_idx (created_at DESC, id) WHERE status = 'active'`. Sirve el feed global ordenado y los rangos de fecha, sin alterar filas ni hacer backfill. `from` usa `created_at >= inicio_local_UTC`; `to` usa `created_at < inicio_del_día_siguiente_UTC`, con límites construidos por la zona horaria configurada en la app.
-- La suite local tras estas migraciones pasó 9 archivos/300 aserciones pgTAP; la migración no se aplicó remotamente.
+- `20261129081810_listing_approximate_geolocation.sql` completa las 18 migraciones activas locales. `supabase test db` pasó 10 archivos/324 aserciones; la prueba geográfica cubre RLS/grants, GiST, resultados sin coordenadas, radios/filtros, acceso del dueño, redondeo y borrado al pausar. No se aplicó remotamente.
 
 ### DDL fundacional en borrador
 
@@ -151,7 +157,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las diecisiete migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 300 aserciones en nueve archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript se regeneraron desde el esquema local tras la última migración con cambios de columnas; la migración de índice no cambió los tipos. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
+Las dieciocho migraciones activas fueron aplicadas al stack local; las suites reúnen 324 aserciones en diez archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript se regeneraron desde el esquema local. `db lint` de `public` no encontró errores; conserva tres advertencias `extra` previas de RPCs de imagen. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
 
 ## Migraciones
 
