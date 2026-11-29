@@ -32,3 +32,9 @@
 - El callback PKCE mantiene el host del site URL configurado al intercambiar el código, preservando cookies host-only. El destino `next` solo acepta rutas internas normalizadas.
 - El perfil público omite correo y datos privados. Editar el perfil usa sesión servidor y RLS; guardar el rol admin desde `user_metadata` no tiene efecto.
 - Se configuró rate limiting nativo de Supabase Auth para signup/sign-in, verificación de tokens, refresh y correo en el entorno local. No es una medición ni configuración de producción; debe revisarse por ambiente antes de operar.
+
+## 2026-11-28 — Diseño de verificación demo (pendiente)
+
+- La revisión de documentos no tendrá policy directa de Storage para el rol admin. El acceso administrativo se realizará en servidor solo tras validar rol confiable y sesión AAL2; se auditará antes de generar URL de lectura con vigencia máxima de 60 segundos.
+- Las decisiones de revisión serán append-only y el revisor no podrá ser el solicitante. La auditoría registra actor, recurso, propósito/resultados y timestamps minimizados, nunca el binario ni la URL firmada.
+- Solo archivos sintéticos claramente marcados; el módulo debe estar apagado fuera de demo. La retención propuesta es borrar binarios al cerrar o en 24 horas y purgar/anonimizar metadata 90 días después. Son decisiones técnicas, sujetas a validación legal y a implementar un mecanismo verificable de purga.

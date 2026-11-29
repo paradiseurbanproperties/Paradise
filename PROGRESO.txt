@@ -80,7 +80,16 @@ FASE 05 — Autenticación, CAPTCHA y perfiles — VERIFICADO LOCALMENTE (2026-1
 - Migraciones: 3 aplicadas en la pila local aislada (fundacional, Storage, Auth); remoto: ninguna.
 - MCP y remoto: Supabase MCP sigue asociado al ref antiguo `fqrzfulabbjvcdusrvhu`, sin creación de proyectos; no se llamó para escribir. GitHub/Vercel MCP no disponibles en esta sesión. Sin push, PR, variables remotas, despliegue ni otros cambios remotos.
 - Riesgos pendientes: CAPTCHA/SMTP de proyecto remoto sin configurar; cuenta real no registrada; MFA/admin aún no existe; privacidad legal por revisar; flujo INE no implementado y ningún documento real debe usarse. La verificación local no demuestra producción.
-- Siguiente tarea exacta: leer skills Supabase/Postgres y docs pertinentes de Storage/RLS; revisar políticas actuales del bucket `identity-documents` y el esquema de perfiles; acordar entidad de solicitud/decisión y retención con datos de demostración ficticios; implementar migración y acceso administrativo de corta duración con autorización/auditoría, y pgTAP contra pila local. No recopilar INE reales ni acceder al proyecto MCP antiguo.
+- Siguiente fase: Fase 06; estado, auditoría y tarea exacta actualizados en la sección siguiente.
+
+FASE 06 — Verificación de identidad y administración — EN PROGRESO
+- Auditoría exclusivamente local de las tres migraciones: bucket privado `identity-documents`, límite 5 MiB, allowlist JPEG/PNG, políticas Storage SELECT/INSERT solo para carpeta UID del propietario; no hay UPDATE/DELETE ni regla para revisores.
+- El esquema actual no tiene solicitudes, decisiones, auditoría ni datos de verificación. `user_roles` admite `user/admin`, pero no existe bootstrap administrativo y el cliente no puede escribir roles. No se verificó ningún estado remoto.
+- La política de bucket valida la metadata del objeto, no que los bytes correspondan al MIME declarado; el smoke anterior probó PNG sintético y aislamiento de cuentas, no manipulación de bytes.
+- Decisión de alcance: pruebas solo con fixtures inequívocamente ficticios; no permitir operación comercial ni comunicar que una revisión visual acredita autenticidad plena. No OCR, biometría, extracción de CURP ni domicilio.
+- Diseño registrado (todavía no implementado): solicitud con un único intento abierto por persona; documentos con object key aleatoria y metadata mínima; decisiones append-only, reviewer distinto al solicitante, auditoría minimizada de acceso, rol admin más AAL2 servidor y URL firmada ≤60 s sin policy directa de Storage al admin. Firma binaria JPEG/PNG y reescritura para retirar metadata.
+- Retención propuesta para demo: borrar binario al cierre o a las 24 h; conservar metadatos/auditoría minimizados 90 días y luego purgar/anonimizar. El mecanismo de purga deberá probarse; los plazos no constituyen política legal aprobada.
+- Siguiente tarea exacta: implementar migración y permisos RLS/RPC; construir uploader demo local con firma binaria real y reescritura de imagen; añadir guardia servidor de rol+AAL2 y handler de acceso firmado con auditoría previa; implementar purga y pruebas pgTAP/HTTP/E2E. No activar fuera de demo ni usar INE real.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.

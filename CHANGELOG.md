@@ -11,6 +11,10 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Validación local con Mailpit y claves dummy: 15 unitarias, 65 aserciones pgTAP, 4 E2E PASS y CAPTCHA inválido 1/1 PASS; lint, typecheck, build de 13 rutas y `db lint public` pasan. No se verificó proyecto remoto ni SMTP real.
 - Helper de CAPTCHA inválido reinicia Auth sin borrar la base; comprueba loopback y oculta las claves CLI. No se agregó dependencia ni se modificó lockfile; no hubo cambios remotos, push ni despliegue.
 
+### Fase 06 — Auditoría inicial
+- Revisadas en local las policies del bucket privado de identidad y las tablas/roles actuales: propietario con SELECT/INSERT por carpeta, límite 5 MiB y MIME JPEG/PNG; no hay solicitudes, decisiones, historial ni auditoría admin, ni validación del contenido binario. Sin consultas remotas.
+- Fase 06 queda en progreso. Diseño propuesto en docs/DATABASE.md, docs/PRIVACY.md y docs/SECURITY.md: solo demo ficticia, rol admin+AAL2 verificado en servidor, revisión append-only, signed URL de 60 s auditada, autoaprobación prohibida y purga de binario/metadata con plazos técnicos. No se implementó el flujo ni se habilitaron operaciones comerciales.
+
 ### Reconstrucción
 - Se creó una rama local independiente y se verificó la recuperación del árbol previo.
 - Se documentó un plan de 20 fases y se archivaron documentos, migraciones y recursos visuales fuera de las rutas activas.

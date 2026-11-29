@@ -97,7 +97,9 @@
 - **Criterios de aceptación:** documentos solo son accesibles al dueño y a revisores autorizados con auditoría; no se guardan CURP/domicilio ni se usa OCR/biometría; cuenta pendiente no opera comercialmente.
 - **Pruebas/evidencia:** archivos inválidos, IDOR, acceso anónimo y entre usuarios, acceso temporal, acciones de revisor y borrado.
 - **Riesgos:** exposición de documentos; representación incorrecta de una revisión visual como autenticidad plena; revisión legal pendiente.
-- **Estado:** PENDIENTE.
+- **Auditoría local:** el bucket privado `identity-documents` acepta MIME JPEG/PNG y hasta 5 MiB; Storage RLS limita metadata SELECT/INSERT a la carpeta del dueño y no admite UPDATE/DELETE. No existe tabla de solicitud, historial de revisión, auditoría, permiso administrativo ni validación del contenido binario. `user_roles` solo permite `user/admin`, sin usuario admin creado. No se consultó el Supabase remoto.
+- **Diseño registrado, aún no implementado:** solicitudes con un intento abierto por usuario; documentos con object key aleatoria y metadata mínima; revisiones append-only y bloqueo `reviewer_id <> applicant_id`; logs minimizados de cada firma; acceso servidor solo con rol admin y AAL2; URL firmada de máximo 60 s, sin policy Storage directa para admin; valida firma binaria y elimina metadata; modo demo bloqueado en Production. Propuesta de retención: binario al cierre o 24 h máximo, metadatos/auditoría 90 días y luego purga/anónimo; falta validar y probar la purga.
+- **Estado:** EN PROGRESO desde 2026-11-28. No se recopilarán documentos reales. El diseño está redactado en docs/DATABASE.md y docs/PRIVACY.md; la migración, el handler, MFA, upload y purga siguen pendientes.
 
 ### FASE 07 — Productos, categorías y publicaciones
 

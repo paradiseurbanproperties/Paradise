@@ -4,6 +4,10 @@
 
 Fases 04 y 05 están verificadas únicamente en la pila local. Tres migraciones crearon el esquema, buckets y bootstrap de Auth; 65 aserciones pgTAP pasaron. Supabase Auth con confirmación de correo, Turnstile dummy, SSR/PKCE, perfiles y controles RLS pasó pruebas locales con Mailpit. No se aplicaron migraciones remotas ni se verificó un SMTP o CAPTCHA de producción. Los buckets `listing-images` e `identity-documents` permanecen privados; la revisión administrativa de identidad aún no existe y queda para Fase 06. El Supabase anterior no es evidencia para esta app ni será modificado.
 
+La auditoría inicial de Fase 06 encontró que las policies actuales de identidad cubren solo lectura/carga del propietario. No hay datos de solicitudes, rol de revisor configurado, acceso admin auditado, validación binaria o flujo que recopile documentos. No habilitar carga administrativa hasta que la migración/endpoint de servidor implemente permisos, MFA/AAL2 y eventos de auditoría probados.
+
+Diseño de Fase 06 pendiente de implementación: revisar rol `admin` de la base y AAL2 en servidor; no otorgar acceso directo de Storage al revisor. La ruta privilegiada deberá emitir URL de hasta 60 segundos solo tras registrar el evento de acceso, y fallar cerrada si no puede auditar. Un revisor no puede aprobar su propia verificación. El modo demo no estará habilitado en Production.
+
 ## Controles requeridos
 
 - Validar entradas y autorización en servidor; no confiar en estados enviados por el navegador.
