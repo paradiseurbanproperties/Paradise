@@ -7,7 +7,11 @@ export function PublicFooter() {
       <div className="container site-footer__inner">
         <SiteBrand />
         <p>Dale una segunda vida. Construye un mejor planeta.</p>
-        <Link className="quiet-link" href="/#proyecto">Conoce el proyecto</Link>
+        <nav aria-label="Información del proyecto" className="footer-links">
+          <Link className="quiet-link" href="/#proyecto">Conoce el proyecto</Link>
+          <Link className="quiet-link" href="/terminos">Términos</Link>
+          <Link className="quiet-link" href="/privacidad">Privacidad</Link>
+        </nav>
       </div>
     </footer>
   );

@@ -3,9 +3,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(21);
 
-insert into auth.users (id, email) values
-  ('20000000-0000-4000-8000-000000000001', 'storage-user-1@example.test'),
-  ('20000000-0000-4000-8000-000000000002', 'storage-user-2@example.test');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('20000000-0000-4000-8000-000000000001', 'storage-user-1@example.test', '{"username":"storage_user_1","display_name":"Storage Uno","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
+  ('20000000-0000-4000-8000-000000000002', 'storage-user-2@example.test', '{"username":"storage_user_2","display_name":"Storage Dos","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}');
 
 insert into storage.objects (bucket_id, name, owner_id, metadata) values
   ('avatars', '20000000-0000-4000-8000-000000000001/current.webp', '20000000-0000-4000-8000-000000000001', '{"mimetype":"image/webp","size":10}'),

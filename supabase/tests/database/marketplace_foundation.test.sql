@@ -3,23 +3,15 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(28);
 
-insert into auth.users (id, email) values
-  ('10000000-0000-4000-8000-000000000001', 'phase04-user-1@example.test'),
-  ('10000000-0000-4000-8000-000000000002', 'phase04-user-2@example.test'),
-  ('10000000-0000-4000-8000-000000000003', 'phase04-user-3@example.test'),
-  ('10000000-0000-4000-8000-000000000004', 'phase04-user-4@example.test');
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('10000000-0000-4000-8000-000000000001', 'phase04-user-1@example.test', '{"username":"test_user_1","display_name":"Usuario Uno","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
+  ('10000000-0000-4000-8000-000000000002', 'phase04-user-2@example.test', '{"username":"test_user_2","display_name":"Usuario Dos","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
+  ('10000000-0000-4000-8000-000000000003', 'phase04-user-3@example.test', '{"username":"test_user_3","display_name":"Usuario Tres","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
+  ('10000000-0000-4000-8000-000000000004', 'phase04-user-4@example.test', '{"username":"test_user_4","display_name":"Usuario Cuatro","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}');
 
-insert into public.profiles (id, username, display_name, created_at, updated_at) values
-  ('10000000-0000-4000-8000-000000000001', 'test_user_1', 'Usuario Uno', pg_catalog.now() - interval '2 days', pg_catalog.now() - interval '1 day'),
-  ('10000000-0000-4000-8000-000000000002', 'test_user_2', 'Usuario Dos', pg_catalog.now() - interval '2 days', pg_catalog.now() - interval '1 day');
-
-insert into public.user_roles (user_id, role) values
-  ('10000000-0000-4000-8000-000000000001', 'user'),
-  ('10000000-0000-4000-8000-000000000002', 'user');
-
-insert into public.user_preferences (user_id, created_at, updated_at) values
-  ('10000000-0000-4000-8000-000000000001', pg_catalog.now() - interval '2 days', pg_catalog.now() - interval '1 day'),
-  ('10000000-0000-4000-8000-000000000002', pg_catalog.now() - interval '2 days', pg_catalog.now() - interval '1 day');
+-- Set old timestamps so updated_at can be asserted within this transaction.
+update public.profiles set created_at = pg_catalog.now() - interval '2 days';
+update public.user_preferences set created_at = pg_catalog.now() - interval '2 days';
 
 select is(
   (select pg_catalog.count(*) from pg_catalog.pg_class c
@@ -40,7 +32,7 @@ select is(
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 
-select is((select pg_catalog.count(*) from public.profiles), 2::bigint,
+select is((select pg_catalog.count(*) from public.profiles), 4::bigint,
   'authenticated users can read public profiles');
 select is((select pg_catalog.count(*) from public.user_roles), 1::bigint,
   'a user can read only their own role assignment');
@@ -67,10 +59,8 @@ select throws_ok(
 );
 
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000003';
-select lives_ok(
-  $$insert into public.profiles (id, username, display_name) values ('10000000-0000-4000-8000-000000000003', 'test_user_3', 'Usuario Tres')$$,
-  'a user can create their own profile'
-);
+select is((select username from public.profiles where id = '10000000-0000-4000-8000-000000000003'), 'test_user_3',
+  'a signup trigger creates the new user profile before client access');
 
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 select is((select pg_catalog.count(*) from public.user_preferences), 1::bigint,
@@ -115,8 +105,8 @@ select lives_ok(
 select is(
   (select pg_catalog.count(*) from public.user_consents
    where user_id = '10000000-0000-4000-8000-000000000001' and accepted_at is not null),
-  1::bigint,
-  'the database assigns the consent timestamp'
+  3::bigint,
+  'signup consents and the database assign consent timestamps'
 );
 select throws_ok(
   $$insert into public.user_consents (user_id, document_type, document_version, accepted_at) values ('10000000-0000-4000-8000-000000000001', 'privacy', 'test-1', pg_catalog.now() - interval '1 year')$$,
@@ -132,10 +122,10 @@ select ok(
 
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
-select is((select pg_catalog.count(*) from public.user_consents), 1::bigint,
+select is((select pg_catalog.count(*) from public.user_consents), 3::bigint,
   'a user can read their own consent history');
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002';
-select is((select pg_catalog.count(*) from public.user_consents), 0::bigint,
+select is((select pg_catalog.count(*) from public.user_consents), 2::bigint,
   'a user cannot read another account consent history');
 
 set local role service_role;

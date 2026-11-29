@@ -14,6 +14,9 @@
 - Usa Next.js App Router, React, TypeScript estricto, Tailwind, Supabase, Zod y pnpm; verifica package.json y pnpm-lock.yaml antes de cambiar versiones.
 - Mantén un monolito modular. La UI compone casos de uso en src/features; validación, autorización y reglas de negocio viven en servidor; repositorios encapsulan acceso a datos.
 - Cada artículo y metadata de imágenes viven en PostgreSQL. Binarios van a Supabase Storage según sus políticas. Documentos privados nunca viven en buckets públicos.
+- El alta de Auth crea perfil, preferencias, rol base `user` y consentimientos versionados mediante trigger DB; nunca derive roles desde metadata del cliente.
+- Auth local usa Turnstile nativo de Supabase Auth y correo de confirmación en Mailpit. Claves dummy son solo para desarrollo/pruebas; antes de desplegar hay que configurar CAPTCHA y SMTP por ambiente.
+- No habilites operaciones comerciales solo porque el usuario inició sesión: exige correo confirmado y, desde la Fase 06, identidad aprobada y cuenta activa.
 - Un usuario puede comprar y vender con la misma cuenta. Rol, estado de verificación y estado de cuenta son conceptos distintos.
 - Antes de escribir código Next.js, lee la guía pertinente en node_modules/next/dist/docs/. Respeta las convenciones de la versión instalada.
 - No instales dependencias si no son necesarias. Conserva un solo gestor y lockfile pnpm.
@@ -37,6 +40,7 @@
 - Nunca hagas migraciones contra producción ni ejecutes pruebas con escritura contra Preview conectado a producción.
 - MCP instalado no significa conectado ni autorizado: inspecciona herramientas, project_ref, permisos y resultados de cada llamada.
 - No afirmes que Vercel, GitHub, Auth, correo, backups o despliegues funcionan sin comprobarlo.
+- `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` solo deben apuntar al endpoint `127.0.0.1` comprobado por el script; no cambies esos controles para aceptar destinos remotos.
 
 ## Documentación y calidad
 

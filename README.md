@@ -6,7 +6,7 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-La reconstrucción está preparando la Fase 04. La portada, los tokens semánticos, las preferencias de tema y los layouts base de Fase 03 están verificados. Aún no ofrece catálogo, autenticación comercial ni transacciones. Consulta PROGRESO.txt para el estado verificado y PLAN_MAESTRO.md para fases, dependencias y criterios.
+La Fase 05 (autenticación, CAPTCHA y perfiles) quedó verificada únicamente en la pila local. Registro con confirmación de correo, login/logout, recuperación de contraseña y perfil público están conectados a Supabase Auth/Postgres local. No hay catálogo ni operaciones comerciales; publicar y operar requerirá la aprobación de identidad de la Fase 06. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
 Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
 
@@ -14,7 +14,7 @@ Las migraciones y documentos anteriores se conservan en archive/real-estate. No 
 
 - Next.js App Router, React y TypeScript estricto.
 - Tailwind CSS, tokens semánticos y preferencia de tema.
-- Supabase PostgreSQL, Auth y Storage para el entorno aislado.
+- Supabase PostgreSQL, Auth y Storage, validados localmente; ningún proyecto remoto nuevo está vinculado.
 - pnpm, Vitest y Playwright.
 
 Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El entorno auditado usa Node 26.13.1 y pnpm 12.19.0.
@@ -23,8 +23,9 @@ Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El ento
 
 1. Instala Node y pnpm compatibles con el repositorio.
 2. Instala dependencias con pnpm install --frozen-lockfile.
-3. No conectes .env.local al proyecto de datos anterior. La aplicación actual no necesita Supabase para renderizar el shell.
-4. Cuando el propietario cree y confirme el proyecto aislado, copia .env.example a .env.local y usa sus valores de desarrollo.
+3. No conectes `.env.local` al proyecto de datos anterior. El registro requiere Supabase local o un proyecto aislado y una clave pública de Turnstile.
+4. Para pruebas integrales, inicia la pila local con el secreto dummy oficial de Turnstile y ejecuta `pnpm test:e2e:local`. `pnpm test:e2e:local:captcha-fail` cambia la configuración CAPTCHA local de Auth y la restaura al terminar; ambos comandos conservan los datos de la base local.
+5. Cuando el propietario cree y confirme el proyecto aislado, configura `.env.local` con sus valores públicos. El secreto CAPTCHA local se mantiene separado en `supabase/.env.example`; nunca lo agregues a Vercel.
 
 Comandos disponibles:
 
@@ -34,8 +35,10 @@ Comandos disponibles:
 - pnpm test
 - pnpm build
 - pnpm test:e2e
+- pnpm test:e2e:local
+- pnpm test:e2e:local:captcha-fail
 
-E2E utiliza un build de producción local. Ejecuta pnpm build antes de pnpm test:e2e.
+`pnpm test:e2e` utiliza un build local. El helper `test:e2e:local` obtiene la clave publicable solo del estado de Supabase local, compila el sitio contra ese endpoint y oculta las claves CLI de su salida. Next.js carga `.env.local` mediante su mecanismo estándar; el helper no lo inspecciona ni modifica y entrega explícitamente las variables públicas de Supabase/Turnstile para que el test apunte a loopback.
 
 ## Estructura
 

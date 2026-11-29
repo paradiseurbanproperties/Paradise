@@ -4,6 +4,13 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-28
 
+### Fase 05 — Autenticación local
+- Implementados registro, confirmación, login/logout, recuperación y cambio de contraseña, perfil público/privado y callback PKCE; sesión actualizada por Next Proxy.
+- Supabase Auth usa CAPTCHA Turnstile nativo y límites de Auth locales; cada token se envía una sola vez.
+- Migración Auth crea perfil, rol base y consentimientos versionados en DB, ignorando el rol en metadata del cliente. El perfil público omite correo; términos y privacidad se identifican como borradores académicos.
+- Validación local con Mailpit y claves dummy: 15 unitarias, 65 aserciones pgTAP, 4 E2E PASS y CAPTCHA inválido 1/1 PASS; lint, typecheck, build de 13 rutas y `db lint public` pasan. No se verificó proyecto remoto ni SMTP real.
+- Helper de CAPTCHA inválido reinicia Auth sin borrar la base; comprueba loopback y oculta las claves CLI. No se agregó dependencia ni se modificó lockfile; no hubo cambios remotos, push ni despliegue.
+
 ### Reconstrucción
 - Se creó una rama local independiente y se verificó la recuperación del árbol previo.
 - Se documentó un plan de 20 fases y se archivaron documentos, migraciones y recursos visuales fuera de las rutas activas.

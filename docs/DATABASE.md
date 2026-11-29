@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las migraciones fundacional y Storage se reconstruyeron y validaron en una pila Supabase local con PostgreSQL 17: `supabase db reset` aplicó el esquema desde cero y `supabase test db` pasó dos archivos/49 aserciones pgTAP. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las migraciones fundacional, Storage y bootstrap de Auth se reconstruyeron y validaron en una pila Supabase local con PostgreSQL 17: `supabase db reset` aplicó el esquema desde cero y `supabase test db` pasó tres archivos/65 aserciones pgTAP. `supabase db lint --schema public --fail-on error` no reportó errores. No hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -105,17 +105,17 @@ Estado local probado: `avatars` es público para lectura; solo el propietario ad
 
 ### DDL fundacional en borrador
 
-La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `user_consents` y `categories`; crea checks e índices de dominio, un trigger de `updated_at`, grants por operación y RLS. Incluye las 13 categorías iniciales como catálogo de producto, no como datos de demostración. No crea roles automáticamente, no confía en metadata editable del usuario y no incluye datos privados de identidad, publicaciones, pagos o archivos. El alta de roles y el ciclo de Auth se definirán en Fase 05.
+La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `user_consents` y `categories`; crea checks e índices de dominio, un trigger de `updated_at`, grants por operación y RLS. Incluye las 13 categorías iniciales como catálogo de producto, no como datos de demostración. No confía en metadata editable del usuario y no incluye datos privados de identidad, publicaciones, pagos o archivos. El tercer archivo, `20261128234302_auth_profiles_and_consents.sql`, añade el trigger `private.handle_auth_user_created()` que crea perfil, rol base `user`, preferencias y dos consentimientos versionados al alta Auth. Valida `username`/`displayName` y exige las versiones actuales de los borradores; ignora cualquier rol que envíe el cliente. La función usa `search_path` vacío y revoca ejecución directa a roles de API.
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las migraciones de esquema y Storage quedan en estado **VERIFICADO en la pila local**. Dos suites pgTAP pasaron 49 aserciones: la fundacional (`marketplace_foundation.test.sql`) cubre grants/RLS de las cinco tablas; `storage_foundation.test.sql` prueba configuración de buckets y políticas por UID sobre metadata. Un smoke test HTTP local adicional verificó uploads y descargas sintéticas, URL firmada propia y denegaciones entre dos cuentas. Los tipos TypeScript se generaron desde el mismo esquema. `supabase db lint --schema public --fail-on error` no encontró errores. El análisis de `storage` reportó patrones con SQL dinámico en funciones gestionadas por Supabase; no forman parte de estas migraciones.
+Las tres migraciones de esquema/Auth/Storage quedan **VERIFICADAS en la pila local**. Las suites `marketplace_foundation.test.sql`, `storage_foundation.test.sql` y `auth_bootstrap.test.sql` pasaron 65 aserciones en total. Un smoke HTTP Storage anterior verificó objetos sintéticos, URL firmada propia y denegaciones entre dos cuentas. `auth_bootstrap.test.sql` prueba campos de perfil, rol base, metadata adversaria, consentimientos y atomicidad. Los tipos TypeScript se generaron desde el mismo esquema. `db lint` del esquema `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones de Supabase, fuera de estas migraciones.
 
 ## Migraciones
 
 El proyecto usará migraciones imperativas versionadas creadas por la CLI con nombres descriptivos; el árbol `supabase/schemas/` no está configurado. Cada cambio será reproducible desde un entorno limpio y no se editarán migraciones ya aplicadas. Las 26 migraciones históricas se conservan fuera de la ruta activa en archive/real-estate/supabase/migrations y no se deben ejecutar para crear el esquema nuevo.
 
-La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podman rootless. En esta máquina se excluyeron `logflare,vector`; Postgres y los servicios de prueba quedaron saludables. `supabase db reset` y las 49 aserciones pgTAP pasaron. Las migraciones no se han aplicado en ningún proyecto remoto; el MCP actual apunta a otro producto y no puede crear proyectos.
+La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podman rootless. En esta máquina se excluyen `logflare,vector`; Postgres y los servicios de prueba quedaron saludables. La última reconstrucción local pasó las 65 aserciones pgTAP. La migración Auth solo se aplicó a la base local; ninguna migración nueva se aplicó remotamente. El MCP actual apunta a otro producto y no puede crear proyectos.
 
 ## Referencias de implementación
 

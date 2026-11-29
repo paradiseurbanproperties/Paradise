@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { signOutAction } from "@/features/auth/actions";
+import { getCurrentIdentity } from "@/features/auth/dal";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "Mi cuenta" };
+
+export default async function AccountPage() {
+  const [identity, supabase] = await Promise.all([
+    getCurrentIdentity(),
+    createSupabaseServerClient(),
+  ]);
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user || !identity) redirect("/iniciar-sesion");
+
+  return (
+    <section aria-labelledby="account-title" className="account-card">
+      <p className="eyebrow">Tu espacio Paradise</p>
+      <h1 id="account-title">Hola, {identity.profile.display_name}.</h1>
+      <p className="auth-card__intro">Tu perfil y seguridad se administran desde aquí. Las operaciones comerciales estarán disponibles cuando se implementen y validen las fases correspondientes.</p>
+      <div className="account-status" aria-label="Estado de cuenta">
+        <div>
+          <span className="status-label">Correo</span>
+          <strong>{user.email_confirmed_at ? "Confirmado" : "Pendiente de confirmar"}</strong>
+        </div>
+        <div>
+          <span className="status-label">Identidad</span>
+          <strong>Verificación aún no disponible</strong>
+        </div>
+      </div>
+      <nav aria-label="Opciones de cuenta" className="account-links">
+        <Link className="account-link" href="/cuenta/perfil"><span>Perfil público</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/seguridad"><span>Seguridad y contraseña</span><span aria-hidden="true">→</span></Link>
+      </nav>
+      <form action={signOutAction}>
+        <button className="button button--secondary" type="submit">Cerrar sesión</button>
+      </form>
+    </section>
+  );
+}

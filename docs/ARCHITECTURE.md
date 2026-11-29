@@ -6,16 +6,18 @@ Paradise se construirá como un monolito modular con Next.js App Router, React, 
 
 ## Estado
 
-Fase 03 establece el shell público y layouts base por audiencia en route groups `(public)`, `(auth)`, `(account)` y `(admin)`. Los tokens semánticos viven en `src/styles/tokens.css`; `data-theme` controla colores y `data-theme-preference` conserva la preferencia del usuario (`system`, `light` o `dark`). La portada explica el propósito y el estado del proyecto; no ofrece catálogo ni operaciones. Lint, typecheck, 5 unitarias, build y 3 E2E pasan; axe no encontró violaciones WCAG seleccionadas en ambos temas.
+Fase 03 establece el shell público y layouts por audiencia en `(public)`, `(auth)`, `(account)` y `(admin)`. Los tokens semánticos viven en `src/styles/tokens.css`; `data-theme` controla colores y `data-theme-preference` conserva `system`, `light` o `dark`.
 
-Catálogo, autenticación, autorización de negocio, operaciones comerciales y paneles siguen pendientes. Los layouts de autenticación, cuenta y administración son marcos vacíos hasta que existan funciones verificadas. No se simulan datos ni acciones.
+Fase 05 añade los flujos Auth en `src/features/auth`: acciones de servidor Zod, persistencia SSR de cookies, Proxy de sesión con `getClaims`, callback PKCE y perfil público/privado limitado. El trigger de base crea perfil, rol base y consentimientos versionados sin leer roles de metadata. Las páginas de cuenta permiten editar el perfil y cambiar contraseña. La identidad comercial sigue bloqueada hasta implementar la verificación de Fase 06. No hay catálogo ni transacciones.
+
+El registro y la recuperación usan CAPTCHA nativo de Supabase Auth; la aplicación envía el token una sola vez a la operación correspondiente. La base Auth, correo y claves usadas se validaron únicamente en Supabase local/Mailpit con claves públicas dummy. Esto no valida la configuración de un proyecto remoto o SMTP de producción.
 
 ## Límites
 
 - UI: src/app y src/components; formularios accesibles con estados explícitos.
 - Presentación: route groups separan el shell público de las áreas de acceso, cuenta y administración sin cambiar las URLs.
 - Identidad visual: componentes consumen tokens semánticos; la paleta se modifica en un único archivo de tokens.
-- Negocio: módulos independientes en src/features.
+- Negocio: módulos independientes en src/features; `features/auth` contiene acciones y esquemas de identidad.
 - Datos: repositorios server-side y migraciones reproducibles.
 - Seguridad: autorización en servidor y RLS como segunda barrera.
 - Integraciones externas: adaptadores en src/lib con secretos exclusivamente server-side.

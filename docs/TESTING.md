@@ -22,6 +22,8 @@ Comandos existentes:
 - pnpm test
 - pnpm build
 - pnpm test:e2e
+- pnpm test:e2e:local
+- pnpm test:e2e:local:captcha-fail
 
 ### Fase 04 — base de datos y autorización
 
@@ -34,6 +36,15 @@ Comandos existentes:
 - Se generó `src/types/database.types.ts` desde Postgres local. `pnpm lint` y `pnpm typecheck` pasaron después de generar los tipos.
 - `supabase db lint --schema public --fail-on error`: sin errores. Al incluir `storage`, el analizador detecta SQL dinámico en tres funciones instaladas por Supabase; esos hallazgos quedan documentados y no se atribuyen a las migraciones Paradise.
 - Esta validación cubre las cinco tablas fundacionales, grants/RLS, policies Storage y rutas de upload/download locales. No valida análisis de MIME por contenido frente a metadatos falsificados, migraciones remotas ni un proyecto aislado de Development.
+
+### Fase 05 — Auth, CAPTCHA y perfiles
+
+- Resultado local del 2026-11-28: `pnpm lint`, `pnpm typecheck`, `pnpm test` (4 archivos/15 pruebas) y build completaron correctamente. El build registró 13 rutas, incluyendo registro, login, recuperación, cuenta, perfil público y callback.
+- `pnpm test:e2e:local`: 4 pasaron y 1 quedó omitida de forma intencional porque el escenario Turnstile Always fail se ejecuta separado.
+- `pnpm test:e2e:local:captcha-fail`: 1 pasó; Supabase local rechazó el token inválido. Ambos escenarios usaron Mailpit y claves dummy oficiales, apuntaron a loopback, filtraron claves CLI y preservaron los datos de la base.
+- `supabase test db`: 3 archivos/65 aserciones pgTAP pasaron desde la base reconstruida localmente. `supabase db lint --schema public --fail-on error` terminó sin errores.
+- Cobertura observada: confirmación de correo, sesión/callback PKCE, perfil privado/público, privacidad del correo, recuperación, actualización de contraseña, logout/login, metadata de rol no confiable, consentimientos versionados y CAPTCHA inválido.
+- Límites: no se probó SMTP/Turnstile remoto, alta con cuenta externa real, MFA/admin, verificación de identidad, lector físico ni notificaciones externas. Los tests no acreditan producción.
 
 ## Cobertura progresiva
 

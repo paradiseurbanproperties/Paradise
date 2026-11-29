@@ -23,4 +23,12 @@
 - `profiles` contendrá solo campos públicos; correo y preferencias privadas se separan. La asignación de `admin` requiere un bootstrap fuera del cliente y auditoría; no se confía en `raw_user_meta_data`.
 - `listing-images` será privado inicialmente, con URLs firmadas cortas para publicaciones visibles; no se expondrán objetos de publicaciones rechazadas por hacer público el bucket.
 - El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.
-- La migración fundacional no crea un trigger de Auth ni otorga al cliente escritura en `user_roles` o `user_consents`. Fase 05 implementará bootstrap controlado del rol `user` y guardado de consentimiento desde servidor después de validar la versión aceptada.
+- El alta Auth usa `private.handle_auth_user_created()` para crear perfil, preferencias, rol base `user` y consentimientos versionados de forma atómica. Ignora rol en metadata de usuario y no habilita por sí sola actividad comercial.
+
+## 2026-11-28 — Autenticación local
+
+- Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.
+- La confirmación de correo está obligatoria. Las pruebas utilizan Supabase local, Mailpit y claves públicas dummy de Turnstile; no representan configuración remota o de producción.
+- El callback PKCE mantiene el host del site URL configurado al intercambiar el código, preservando cookies host-only. El destino `next` solo acepta rutas internas normalizadas.
+- El perfil público omite correo y datos privados. Editar el perfil usa sesión servidor y RLS; guardar el rol admin desde `user_metadata` no tiene efecto.
+- Se configuró rate limiting nativo de Supabase Auth para signup/sign-in, verificación de tokens, refresh y correo en el entorno local. No es una medición ni configuración de producción; debe revisarse por ambiente antes de operar.

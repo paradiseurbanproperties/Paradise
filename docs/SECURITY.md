@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase 04 tiene migraciones locales para perfiles, roles confiables, preferencias, consentimientos, categorías y Storage. `supabase db reset` aplicó ambas migraciones a Postgres local y 49 aserciones pgTAP pasaron; no hay cambios remotos. Los buckets `listing-images` e `identity-documents` son privados; las policies de objeto se limitan a la carpeta UID del usuario. La revisión administrativa de identidades no tiene acceso directo todavía; Fase 06 debe implementarla en servidor con permisos y auditoría. No hay Auth comercial ni flujo real de documentos. Las políticas del Supabase anterior no son evidencia para esta aplicación y no se modificarán.
+Fases 04 y 05 están verificadas únicamente en la pila local. Tres migraciones crearon el esquema, buckets y bootstrap de Auth; 65 aserciones pgTAP pasaron. Supabase Auth con confirmación de correo, Turnstile dummy, SSR/PKCE, perfiles y controles RLS pasó pruebas locales con Mailpit. No se aplicaron migraciones remotas ni se verificó un SMTP o CAPTCHA de producción. Los buckets `listing-images` e `identity-documents` permanecen privados; la revisión administrativa de identidad aún no existe y queda para Fase 06. El Supabase anterior no es evidencia para esta app ni será modificado.
 
 ## Controles requeridos
 
@@ -14,9 +14,13 @@ Fase 04 tiene migraciones locales para perfiles, roles confiables, preferencias,
 - MFA para operaciones administrativas sensibles; separación de permisos y revisiones auditables.
 - Usar CAPTCHA integrado con Auth sin validar dos veces un token de un solo uso.
 - No recopilar identificaciones reales ni datos de pago reales en la fase académica.
+- El trigger `private.handle_auth_user_created()` valida nombre público y versiones de consentimiento, ignora `raw_user_meta_data.role`, crea únicamente el rol `user` y ejecuta con `search_path` fijo y permisos de ejecución revocados a roles de API.
+- La sesión se refresca en `src/proxy.ts` mediante `getClaims`; el callback PKCE mantiene el host del site URL configurado para que el intercambio no pierda cookies. Las rutas privadas también verifican la identidad del lado servidor.
+- Los helpers E2E usan las claves dummy oficiales únicamente contra Supabase local. El script comprueba el endpoint loopback y no hace reset ni elimina datos de la base.
+- La pila local establece límites nativos de Supabase Auth para sign-in/sign-up, verificación de tokens, refresh y envío de correo. Falta revisar/configurar límites por proyecto remoto; no hay rate limiting global por IP para toda la aplicación.
 
 ## Verificación
 
-La migración limita el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; los consentimientos son de solo lectura para el cliente y el servidor de confianza será su único escritor. `accepted_at` queda bajo el valor por defecto de PostgreSQL. El schema `private` no se expone a la API.
+Las migraciones limitan el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; las aceptaciones se insertan dentro del trigger de alta, y `accepted_at` queda bajo el valor por defecto de PostgreSQL. El schema `private` no se expone a la API.
 
-Las 49 pruebas ejercitan roles PostgreSQL, visibilidad de filas y mutaciones cruzadas, configuración de buckets, metadata de objetos y políticas por UID. Un smoke test HTTP local adicional validó uploads, descargas y signed URL de un PNG sintético, con denegación entre cuentas. `db lint` no encontró errores en `public`; el análisis de `storage` señaló patrones dinámicos en funciones instaladas por Supabase, fuera de las migraciones del producto. No se verificó detección de MIME real frente a bytes falsificados, endpoint administrativo auditado ni integración remota. No extrapolar cobertura local a proyectos remotos.
+Las 65 aserciones pgTAP ejercitan grants/RLS de perfiles, roles, preferencias, consentimientos, categorías, bootstrap Auth y Storage. Un smoke test HTTP local anterior validó objetos sintéticos y aislamiento. El E2E Auth cubre confirmación por Mailpit, callback PKCE, perfil público sin correo, recuperación/cambio de contraseña, logout/login y CAPTCHA inválido. `db lint` no encontró errores en `public`. No se verificó flujo remoto, configuración SMTP/CAPTCHA, permisos admin/MFA, verificación de INE ni detección MIME basada en bytes. No extrapolar cobertura local a proyectos remotos.

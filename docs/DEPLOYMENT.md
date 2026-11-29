@@ -14,6 +14,12 @@ No hay herramientas Vercel MCP cargadas en esta sesión. El Vercel CLI sí permi
 - Revisar Site URL y Redirect URLs de Auth por ambiente.
 - No mostrar valores secretos al inspeccionar variables.
 
+## Variables de Auth
+
+- Next.js recibe `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` por ambiente. Son configuración pública del cliente.
+- `SUPABASE_AUTH_CAPTCHA_SECRET` pertenece a la configuración de la CLI Supabase local (`supabase/.env.example`) y no al entorno público de Next.js. El secreto dummy está permitido solo en la pila local de pruebas. Un proyecto remoto requiere su propia configuración Turnstile y correo SMTP; no se han configurado ni verificado.
+- `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` verifican que el API objetivo sea `127.0.0.1:54321`, ocultan las claves generadas por la CLI y conservan el volumen de datos al reiniciar Auth. Next.js carga `.env.local` durante el build como parte de su mecanismo estándar; el helper no lo inspecciona ni modifica, y pasa las variables públicas necesarias explícitamente para que los tests usen la instancia local.
+
 ## Publicación
 
 Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. Cualquier cambio de producción o push requiere autorización específica del propietario.

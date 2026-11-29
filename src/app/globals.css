@@ -387,6 +387,373 @@ select {
   padding: 2rem 1.25rem;
 }
 
+.button {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.button--primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.button--primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.button--secondary {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.button--small {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.button--large {
+  min-height: 3.15rem;
+}
+
+.auth-card,
+.account-card {
+  width: min(100%, 34rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: clamp(1.35rem, 5vw, 2.5rem);
+  box-shadow: 0 1.25rem 3.5rem color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+.account-card {
+  width: min(100%, 48rem);
+  margin: 0 auto;
+}
+
+.auth-card h1,
+.account-card h1,
+.legal-page h1 {
+  margin: 0.5rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 7vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+
+.auth-card .eyebrow,
+.account-card .eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.auth-card__intro {
+  margin: 0 0 1.5rem;
+  color: var(--muted-foreground);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--input);
+  color: var(--foreground);
+  padding: 0.7rem 0.85rem;
+  font-weight: 450;
+}
+
+.form-field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  outline-color: var(--ring);
+  border-color: var(--ring);
+}
+
+.field-hint {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.consent-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.consent-field input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin-block-start: 0.15rem;
+  accent-color: var(--primary);
+}
+
+.auth-card a,
+.account-card a,
+.legal-page a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.17em;
+}
+
+.captcha-field {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 0.75rem;
+}
+
+.captcha-field legend {
+  padding-inline: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.captcha-field .field-hint {
+  margin-block: 0.5rem 0;
+}
+
+.captcha-field iframe {
+  max-width: 100%;
+}
+
+.form-feedback {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.form-feedback--success {
+  border-color: var(--success);
+}
+
+.form-feedback--error {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+.auth-card__footer {
+  margin: 1.4rem 0 0;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.auth-inline-link {
+  margin-block-start: -0.35rem;
+  text-align: end;
+}
+
+.auth-inline-link a,
+.quiet-link {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.account-status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.account-status > div {
+  display: grid;
+  gap: 0.25rem;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 0.9rem;
+}
+
+.status-label {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+
+.account-status strong {
+  font-size: 0.9rem;
+}
+
+.account-links {
+  display: grid;
+  margin-block: 0 1.25rem;
+}
+
+.account-link {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--border);
+}
+
+.profile-form {
+  margin-block-start: 1.75rem;
+}
+
+.public-profile-preview {
+  margin-block: 1.25rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.public-profile {
+  min-height: 65svh;
+  display: grid;
+  place-items: center;
+  padding-block: 3rem;
+}
+
+.profile-card {
+  width: min(100%, 42rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  text-align: center;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+}
+
+.profile-card h1 {
+  margin: 0.5rem 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 7vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.profile-username,
+.profile-location,
+.profile-joined {
+  margin: 0.3rem 0;
+  color: var(--muted-foreground);
+}
+
+.profile-bio {
+  max-width: 34rem;
+  margin: 1.5rem auto;
+  white-space: pre-wrap;
+}
+
+.profile-note {
+  margin: 1.75rem 0 0;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  padding: 0.8rem;
+  font-size: 0.85rem;
+}
+
+.legal-page {
+  max-width: 52rem;
+  min-height: 65svh;
+  padding-block: clamp(2.5rem, 8vw, 6rem);
+}
+
+.legal-page h2 {
+  margin-block: 2rem 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 550;
+}
+
+.legal-page p {
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.legal-draft {
+  border-inline-start: 0.25rem solid var(--warning);
+  background: var(--muted);
+  padding: 0.9rem 1rem;
+  font-weight: 650;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1rem;
+}
+
 .admin-main {
   width: min(calc(100% - 2.5rem), var(--content-width));
   margin: 0 auto;
@@ -499,6 +866,10 @@ select {
   .site-footer__inner {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .account-status {
+    grid-template-columns: 1fr;
   }
 }
 

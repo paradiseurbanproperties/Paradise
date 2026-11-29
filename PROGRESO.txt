@@ -2,10 +2,10 @@ PROYECTO: Paradise — Marketplace de economía circular
 FECHA: 2026-11-28 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 05 — Autenticación, CAPTCHA y perfiles.
-- Avance global verificable: 25% (Fases 00–04 verificadas según evidencias registradas; 5/20 fases con igual ponderación. Fase 04 validada solo en local).
-- Objetivo actual: auditar el shell de Auth actual y los docs Next/Supabase antes de implementar registro, sesión SSR, CAPTCHA y separación de datos públicos/privados.
-- Rama activa: rebuild/paradise-circular. Fase 04 local validada con migraciones, 49 pgTAP, Storage HTTP sintético, tipos y lint. Commits locales recientes: `9e14f44`, `0c01590`, `47c31b0`.
+- Fase actual: 06 — Verificación de identidad y administración de solicitudes.
+- Avance global verificable: 30% (Fases 00–05 verificadas según evidencias registradas; 6/20 fases con igual ponderación. Fases 04 y 05 validadas localmente; no implica conexión remota).
+- Objetivo actual: diseñar un flujo demostrativo de verificación con archivos exclusivamente ficticios, validar Storage/RLS y retención, y construir acceso de revisión específico y auditado sin aceptar documentos reales.
+- Rama activa: rebuild/paradise-circular. Fase 04 local validada con migraciones, 49 pgTAP, Storage HTTP sintético, tipos y lint. Commits locales recientes: `9e14f44`, `0c01590`, `47c31b0`, `675457e`, `cc1ca99`.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -65,6 +65,23 @@ FASE 04 — Esquema PostgreSQL, migraciones, RLS y Storage — VERIFICADO (LOCAL
 - Verificación de conexiones en este turno: GitHub, Vercel y Supabase aparecen disponibles pero `installed:false`; el servidor Supabase actual aún apunta al ref inmobiliario. No se recibió un `project_ref` nuevo ni se hizo cambio remoto.
 - Siguiente acción exacta: leer la documentación vigente de Next.js para Server Actions/cookies y Supabase Auth SSR, inspeccionar `src/lib/supabase` y los route groups; diseñar registro que no active operaciones comerciales sin correo confirmado y verificación aprobada. No añadir bypass CAPTCHA ni usar el proyecto remoto anterior.
 
+FASE 05 — Autenticación, CAPTCHA y perfiles — VERIFICADO LOCALMENTE (2026-11-28)
+- Objetivo cumplido: registro con confirmación obligatoria, login/logout, recuperación/cambio de contraseña, sesión SSR, callback PKCE, perfil público/privado y consentimientos versionados; no habilita catálogo ni acciones comerciales.
+- Implementación: Server Actions con Zod; CAPTCHA nativo de Supabase Auth con envío de token una sola vez; mensajes genéricos contra enumeración; `src/proxy.ts` refresca sesión mediante `getClaims`; callback intercambia PKCE en el mismo host configurado y solo acepta destinos internos seguros.
+- La migración `20261128234302_auth_profiles_and_consents.sql` agrega trigger SECURITY DEFINER de mínimo privilegio que crea perfil, rol base `user`, preferencias y consentimientos. Rechaza metadata inválida y versiones desactualizadas; ignora `role` enviado por el cliente. Aplicada solo a Supabase local.
+- El perfil público no expone correo; edición del perfil usa sesión de servidor/RLS. `/terminos` y `/privacidad` identifican explícitamente que son borradores académicos. El alta no solicita INE, CURP ni domicilio.
+- Config de Supabase local: confirmación de email activa; política de contraseña reforzada; redirects HTTP loopback; Turnstile y límites Auth configurados por variable/CLI. Mailpit local recibió confirmación y recuperación. `.env.local` no se inspeccionó manualmente ni se modificó; Next informó que lo carga automáticamente al compilar. El helper proporciona las variables públicas de prueba requeridas por proceso y no muestra valores.
+- Pruebas: `pnpm lint` PASS; `pnpm typecheck` PASS; `pnpm test` 4 archivos/15 pruebas PASS; `pnpm build` PASS con 13 rutas; `pnpm test:e2e:local` 4 PASS/1 SKIP intencional; `pnpm test:e2e:local:captcha-fail` 1 PASS; `supabase test db` 3 archivos/65 aserciones PASS; `supabase db lint --schema public --fail-on error` PASS sin errores.
+- Errores corregidos: el callback inicialmente cambiaba de 127.0.0.1 a localhost y perdía cookies host-only; se mantuvo origen de `getPublicSiteUrl()` y E2E comprobó el flujo. axe detectó contraste inestable durante transición de tema; se quitaron transiciones de color de fondo. El helper de CAPTCHA fallido tenía `db reset` innecesario; removido para conservar datos locales.
+- Archivos añadidos: `src/features/auth/`, rutas `/registro`, `/iniciar-sesion`, `/recuperar`, `/nueva-contrasena`, `/cuenta`, `/perfil/[username]`, `/auth/callback`, `src/proxy.ts`, `src/lib/security/safe-internal-path.ts`, `supabase/migrations/20261128234302_auth_profiles_and_consents.sql`, `supabase/tests/database/auth_bootstrap.test.sql`, `e2e/auth.spec.ts`, `scripts/test-local-auth-e2e.mjs`, `supabase/.env.example`.
+- Archivos modificados: configuración local Auth, tipos de DB, `package.json`, `.env.example`, `AGENTS.md`, `README.md`, `CHANGELOG.md`, `PLAN_MAESTRO.md`, `PROGRESO.txt`, documentación Auth/DB/seguridad/privacidad/pruebas/despliegue, navegación y estilos.
+- Eliminaciones en este bloque: ninguna. Las eliminaciones históricas de legacy continúan archivadas en `archive/real-estate`.
+- Dependencias añadidas: ninguna. No se modificó lockfile.
+- Migraciones: 3 aplicadas en la pila local aislada (fundacional, Storage, Auth); remoto: ninguna.
+- MCP y remoto: Supabase MCP sigue asociado al ref antiguo `fqrzfulabbjvcdusrvhu`, sin creación de proyectos; no se llamó para escribir. GitHub/Vercel MCP no disponibles en esta sesión. Sin push, PR, variables remotas, despliegue ni otros cambios remotos.
+- Riesgos pendientes: CAPTCHA/SMTP de proyecto remoto sin configurar; cuenta real no registrada; MFA/admin aún no existe; privacidad legal por revisar; flujo INE no implementado y ningún documento real debe usarse. La verificación local no demuestra producción.
+- Siguiente tarea exacta: leer skills Supabase/Postgres y docs pertinentes de Storage/RLS; revisar políticas actuales del bucket `identity-documents` y el esquema de perfiles; acordar entidad de solicitud/decisión y retención con datos de demostración ficticios; implementar migración y acceso administrativo de corta duración con autorización/auditoría, y pgTAP contra pila local. No recopilar INE reales ni acceder al proyecto MCP antiguo.
+
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
 - pnpm typecheck: VERIFICADO, exit code 0.
@@ -95,13 +112,14 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - Supabase: el endpoint MCP sigue activo para el proyecto anterior; la conexión separada de administración aparece disponible pero no instalada. No hay project_ref nuevo.
 - Permisos de conexiones: no se modificaron. La cuenta debe completar la conexión antes de que podamos verificar acceso al repositorio, proyecto Vercel o nuevo Supabase.
 - No se han usado identificaciones reales, pagos reales ni datos de usuario en la reconstrucción.
-- .env.local se dejó intacto y no se imprimieron sus valores; el proxy de sesión se retiró del shell para no iniciar llamadas de Auth al arrancar.
+- `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Añadir el análisis `public` y verificación de tipos generados al workflow local de base de datos.
-2. Tipos locales (`src/types/database.types.ts`), smoke HTTP Storage, lint, typecheck y 49/49 pgTAP: VERIFICADO localmente.
-3. Mantener anotados los hallazgos estáticos de las funciones Storage provistas por Supabase; no modificar dichas funciones.
-4. Ejecutar el workflow en GitHub cuando la conexión esté habilitada; antes de cualquier operación remota, confirmar un project_ref nuevo y aislado, su identidad y versión PostgreSQL.
+1. Leer `AGENTS.md`, `PLAN_MAESTRO.md`, `docs/PRIVACY.md`, `docs/SECURITY.md`, `docs/DATABASE.md`, `docs/TESTING.md` y `supabase/README.md`; consultar las skills Supabase y Postgres antes de tocar esquema o Storage.
+2. Auditar políticas reales del bucket `identity-documents`, tabla de roles, grants y mecanismo de auditoría en las tres migraciones locales; no inferir estado remoto.
+3. Diseñar la solicitud de verificación, revisión inmutable, estados, retención y acceso de corta duración con datos exclusivamente ficticios; mantener documentos privados y sin acceso admin SQL directo.
+4. Implementar migración y flujo administrativo mínimo local, con autorización servidor, auditoría minimizada, acceso temporal y pruebas RLS/IDOR/archivo inválido. Mantener operaciones comerciales bloqueadas.
+5. Validar con reset local, pgTAP, lint, typecheck, unitarias y E2E pertinentes; nunca usar identificaciones reales ni el project_ref `fqrzfulabbjvcdusrvhu`.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -109,6 +127,7 @@ AUTORIZACIÓN REQUERIDA
 - Autorización explícita específica antes de documentos reales de identidad, pagos reales, cambios remotos/producción, reemplazar el deployment existente o hacer push.
 
 COMMIT CORRESPONDIENTE
+- Fase 05: commit local de Auth pendiente de registrar al cerrar este bloque; sin push.
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.

@@ -2,7 +2,9 @@
 
 ## Estado
 
-No hay endpoints de negocio activos en el shell actual. Los Route Handlers se incorporarán dentro de src/app/api conforme se habiliten módulos.
+Todavía no hay una API REST de negocio. La autenticación se realiza mediante Server Actions tipadas en `src/features/auth/actions.ts`; el único Route Handler de esta etapa es `GET /auth/callback`, que intercambia el código PKCE por sesión en servidor y acepta solo una ruta interna segura como destino. No expone datos o secretos.
+
+Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, devuelve mensajes que no enumeran cuentas y el trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. No hay operaciones comerciales disponibles.
 
 ## Convenciones
 

@@ -83,11 +83,11 @@
 
 - **Objetivo:** implementar identidad, sesión, consentimiento y perfil seguro.
 - **Dependencias:** Fase 04.
-- **Tareas:** signup, confirmación, login/logout, recuperación/cambio de contraseña, SSR cookies, CAPTCHA validado en servidor/Auth, rate limit, guardas, roles user/admin y perfil privado/público.
-- **Criterios de aceptación:** errores no enumeran usuarios; solo servidor autoriza roles; correo confirmado y verificación aprobada son requisitos comerciales; consentimiento se versiona; secretos no llegan al navegador.
-- **Pruebas/evidencia:** Auth local/aislado y E2E; CAPTCHA válido/inválido; sesiones, CSRF, escalamiento de permisos y RLS.
-- **Riesgos:** correo externo no configurado, tokens de un solo uso duplicados o rutas abiertas.
-- **Estado:** PENDIENTE.
+- **Tareas:** registro, confirmación, login/logout, recuperación/cambio de contraseña, SSR cookies, CAPTCHA nativo de Auth, guardas, perfil público/privado, bootstrap DB y consentimientos versionados. Implementado localmente.
+- **Criterios de aceptación:** mensajes no enumeran usuarios; roles no dependen de metadata cliente; correo confirmado como requisito Auth; consentimientos validados y guardados atómicamente; correo oculto del perfil público; sesión verificada por servidor; rutas de retorno internas seguras; secretos no llegan al navegador. Verificados en pruebas locales y pgTAP.
+- **Pruebas/evidencia:** lint, typecheck, 15 unitarias, build de 13 rutas, E2E Mailpit/Auth 4/4 escenarios PASS y uno SKIP por ejecución separada; CAPTCHA Always fail 1/1; pgTAP total de proyecto 65/65; `db lint public` sin errores. Detalle en PROGRESO.txt y docs/TESTING.md.
+- **Riesgos:** SMTP y CAPTCHA de proyecto remoto no configurados; no se probó proveedor de correo externo ni MFA/admin. No habilitar operaciones comerciales con esta fase.
+- **Estado:** VERIFICADO localmente el 2026-11-28. La configuración usa Supabase local/Mailpit y claves dummy; ningún cambio remoto. El helper de pruebas preserva los volúmenes y comprueba endpoint loopback.
 
 ### FASE 06 — Verificación INE y administración de solicitudes
 
