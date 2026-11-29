@@ -4,7 +4,7 @@
 
 No hay endpoints REST propios para negocio. La autenticación se realiza mediante Server Actions tipadas en `src/features/auth/actions.ts`; el Route Handler de autenticación es `GET /auth/callback`, que intercambia el código PKCE por sesión en servidor y acepta solo una ruta interna segura como destino. Mensajería usa RPC/RLS local, un DAL `server-only` y Server Actions; la lectura de mensajes en navegador y Postgres Changes pasan por RLS.
 
-Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, devuelve mensajes que no enumeran cuentas y el trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. No hay compra/venta ni pagos.
+Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, valida la confirmación de contraseña sin enviarla a Auth y devuelve mensajes que no enumeran cuentas. El trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. Fase 10 habilita ofertas y transacciones solo hasta `pending_payment`, cancelación previa al pago y cierre externo; pagos y entrega todavía no existen.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
@@ -38,7 +38,7 @@ Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación version
 - `/cuenta/favoritos` es privada y `noindex`. El repositorio consulta solo filas propias, pagina de 24 en 24 y resuelve los artículos activos en lote sobre la vista pública; los que dejaron de estar disponibles se muestran como entrada genérica removible sin conservar título/precio snapshot.
 - `searchNearbyAction` valida con Zod la coordenada, el radio permitido y los filtros existentes. Redondea la ubicación del visitante en servidor y llama `search_marketplace_nearby`; devuelve DTO público, distancia entera aproximada y conteo. La coordenada del visitante solo llega al servidor en el request de Server Action, no va en URL ni se persiste.
 - `saveListingApproximateLocationAction` y `clearListingApproximateLocationAction` requieren sesión SSR y delegan propiedad/estado al RPC SQL; solo permiten cambiar la zona redondeada de una publicación propia activa. Al salir de `active`, el trigger elimina el dato.
-- No hay endpoints REST de negocio ni resultados simulados. La mensajería verificada localmente está habilitada para cuentas elegibles; ofertas y compra aún no. La geolocalización y búsqueda cercana se verificaron únicamente con Supabase local y coordenadas sintéticas; los servicios remotos siguen pendientes.
+- No hay endpoints REST de negocio ni resultados simulados. Mensajería está habilitada localmente para cuentas elegibles. La base de ofertas/reservas existe y está probada en Supabase local; DAL, acciones y experiencia de compra siguen pendientes. La geolocalización y búsqueda cercana también se verificaron solo con Supabase local y coordenadas sintéticas; las integraciones de Vercel siguen pendientes.
 - E2E local verificó catálogo vacío, búsqueda/filtros, ficha anónima, imagen firmada, badge, denuncia y el ciclo autenticado guardar/listar/quitar. pgTAP valida aislamiento RLS, grants mínimos, bloqueo de autopreferencia y artículos no activos. Esto no valida servicios remotos.
 
 ## Fase 09 — Mensajería (base e interfaz principal verificadas localmente)
@@ -66,10 +66,13 @@ Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación version
 
 Los contratos y métodos disponibles se actualizarán cuando se implemente cada fase.
 
-### Fase 10 — contrato de ofertas y transacciones (implementación pendiente)
+### Fase 10 — ofertas, reservas y transacciones (implementadas hasta pre-pago)
 
 - `create_listing_offer(p_conversation_id, p_amount_mxn_minor, p_client_request_id, p_parent_offer_id)` crea una propuesta o contraoferta, valida participantes y devuelve el mismo resultado ante una repetición idempotente. Los importes son centavos enteros; caduca a las 24 horas.
-- `respond_to_listing_offer(p_offer_id, p_action)` admite `accept`, `reject` o `withdraw` según el rol de la persona en esa oferta. `accept` debe crear la transacción y reservar la publicación en la misma operación.
-- `cancel_market_transaction(p_transaction_id)` solo cancela `pending_payment` y repone el artículo en estado elegible.
-- `close_listing_externally(p_listing_id, p_reported_amount_mxn_minor)` permite al vendedor declarar un cierre fuera de Paradise, marcado `externally_closed`, sin pago ni comisión.
-- Todas las RPC son autenticadas y autorizan en PostgreSQL; el cliente no envía identidad, vendedor/comprador, moneda ni estado final. Las tablas tendrán RLS participante y sin escrituras directas.
+- `respond_to_listing_offer(p_offer_id, p_action)` admite `accept`, `reject` o `withdraw` según el rol de la persona en esa oferta. `accept` crea snapshot, transacción `pending_payment`, reserva de publicación e historial en una única operación; rechaza otras ofertas pendientes del artículo con `listing_unavailable`.
+- `cancel_market_transaction(p_transaction_id)` solo cancela `pending_payment` y repone el artículo en estado elegible; devuelve `active` o `paused` según la elegibilidad actual del vendedor.
+- `close_listing_externally(p_listing_id, p_reported_amount_mxn_minor, p_client_request_id)` permite al vendedor declarar un cierre fuera de Paradise, marcado `externally_closed`, sin comprador de Paradise, pago ni comisión; también concluye ofertas pendientes del artículo. No se cuenta como ingreso, comisión cobrada ni venta pagada.
+- Las RPC de escritura son `SECURITY DEFINER` para mantener atómicas las mutaciones que el cliente no puede hacer directamente; restringen EXECUTE a `authenticated`, fijan `search_path=''`, derivan identidad de `auth.uid()` y comprueban participantes, elegibilidad y estado. `anon` y `service_role` no tienen EXECUTE.
+- DAL `server-only`, Server Actions Zod y formularios están en `src/features/offers`; se integran en el hilo de mensajes y la gestión de publicaciones. El aviso de éxito solo dice que la oferta quedó registrada; notificaciones in-app para ofertas aún no existen.
+- Cinco migraciones F10, de `20261129204410` a `20261129215615`, están aplicadas en localhost y en `fqrzfulabbjvcdusrvhu`. pgTAP local: 12 archivos/497 checks PASS. E2E local: carrera de aceptación con dos sesiones, rechazo de duplicidad, cancelación y cierre externo. Suite completa: 8 PASS/1 SKIP intencional.
+- Los estados de pago, reembolso, entrega y finalización pertenecen al alcance pendiente de Fase 11 y posteriores; no hay pagos reales ni simulados todavía.

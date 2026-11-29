@@ -6,6 +6,8 @@ import { canCurrentUserSendMessages, getConversationDetail } from "@/features/me
 import { ConversationThread } from "@/features/messaging/conversation-thread";
 import { reportConversationAction, setConversationArchivedAction, setConversationBlockedAction } from "@/features/messaging/actions";
 import { conversationReportReasonCodes } from "@/features/messaging/schemas";
+import { getConversationCommerce } from "@/features/offers/repository";
+import { OfferPanel } from "@/features/offers/offer-panel";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -40,11 +42,16 @@ export default async function ConversationPage({
   if (!parsedId.success) notFound();
   if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/mensajes/${parsedId.data}`)}`);
 
-  const conversation = await getConversationDetail(parsedId.data);
-  if (!conversation) notFound();
-  const canSend = await canCurrentUserSendMessages(identity.userId);
+  const [conversation, canSend, commerce] = await Promise.all([
+    getConversationDetail(parsedId.data),
+    canCurrentUserSendMessages(identity.userId),
+    getConversationCommerce(parsedId.data, identity.userId),
+  ]);
+  if (!conversation || !commerce) notFound();
   const blockStatus = Array.isArray(query.bloqueo) ? query.bloqueo[0] : query.bloqueo;
   const reportStatus = Array.isArray(query.reporte) ? query.reporte[0] : query.reporte;
+  const offerStatus = Array.isArray(query.oferta) ? query.oferta[0] : query.oferta;
+  const operationStatus = Array.isArray(query.operacion) ? query.operacion[0] : query.operacion;
 
   return (
     <section aria-labelledby="conversation-title" className="account-card account-card--wide conversation-page">
@@ -61,8 +68,26 @@ export default async function ConversationPage({
       {reportStatus === "enviado" ? <p className="form-feedback form-feedback--success" role="status">El reporte quedó registrado para revisión.</p> : null}
       {reportStatus === "duplicado" ? <p className="form-feedback" role="status">Ya enviaste un reporte abierto sobre esta conversación.</p> : null}
       {reportStatus === "no-disponible" || reportStatus === "error" || reportStatus === "invalid" ? <p className="field-error" role="alert">No se pudo registrar el reporte. Revisa los campos e inténtalo de nuevo.</p> : null}
+      {offerStatus === "enviada" ? <p className="form-feedback form-feedback--success" role="status">Tu oferta quedó registrada. La otra persona podrá verla en esta conversación.</p> : null}
+      {offerStatus === "contraoferta" ? <p className="form-feedback form-feedback--success" role="status">Tu contraoferta quedó registrada.</p> : null}
+      {offerStatus === "aceptada" ? <p className="form-feedback form-feedback--success" role="status">La oferta fue aceptada y el artículo quedó reservado. El pago aún no se ha realizado.</p> : null}
+      {offerStatus === "rechazada" ? <p className="form-feedback" role="status">La oferta fue rechazada.</p> : null}
+      {offerStatus === "retirada" ? <p className="form-feedback" role="status">Retiraste tu oferta.</p> : null}
+      {offerStatus === "expirada" ? <p className="form-feedback" role="status">La oferta ya había vencido y no se puede aceptar.</p> : null}
+      {offerStatus === "cerrada" || offerStatus === "pendiente" ? <p className="form-feedback" role="status">La publicación o la oferta cambió. Se cargó su estado actual antes de completar la acción.</p> : null}
+      {offerStatus === "invalida" || offerStatus === "no-disponible" || offerStatus === "error" ? <p className="field-error" role="alert">No se pudo completar la oferta. Revisa la disponibilidad y los permisos de tu cuenta.</p> : null}
+      {operationStatus === "cancelada" ? <p className="form-feedback form-feedback--success" role="status">La operación se canceló antes del pago y el artículo volvió a estar disponible.</p> : null}
+      {operationStatus === "cerrada" ? <p className="form-feedback" role="status">Esta operación ya no está pendiente de pago.</p> : null}
+      {operationStatus === "no-disponible" || operationStatus === "error" || operationStatus === "invalida" ? <p className="field-error" role="alert">No se pudo cancelar la operación.</p> : null}
 
       {!canSend ? <p className="privacy-notice">Tu cuenta puede consultar el historial, pero no puede enviar mensajes ahora. Para enviar, se requiere cuenta activa, correo confirmado e identidad aprobada. <Link href="/cuenta/verificacion">Revisa tu verificación</Link>.</p> : null}
+
+      <OfferPanel
+        canOperate={canSend && !conversation.isBlockedByCurrentUser}
+        commerce={commerce}
+        conversationId={conversation.id}
+        currentUserId={conversation.currentUserId}
+      />
 
       <ConversationThread
         canSend={canSend && !conversation.isBlockedByCurrentUser}

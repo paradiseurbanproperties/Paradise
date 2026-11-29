@@ -363,6 +363,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"offer_status_history": {
+                  Row: {
+                    "actor_id": string | null,"changed_at": string,"id": string,"new_status": string,"offer_id": string,"previous_status": string | null,"reason_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"new_status": string,"offer_id": string,"previous_status"?: string | null,"reason_code": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"new_status"?: string,"offer_id"?: string,"previous_status"?: string | null,"reason_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offer_status_history_offer_id_fkey"
+      columns: ["offer_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"offers": {
+                  Row: {
+                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at": string,"currency": string,"expires_at": string,"from_user_id": string,"id": string,"parent_offer_id": string | null,"responded_at": string | null,"status": string,"to_user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at"?: string,"currency"?: string,"expires_at": string,"from_user_id": string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"status"?: string,"to_user_id": string
+                  }
+                  Update: {
+                    "amount_mxn_minor"?: number,"client_request_id"?: string,"conversation_id"?: string,"created_at"?: string,"currency"?: string,"expires_at"?: string,"from_user_id"?: string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"status"?: string,"to_user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offers_parent_same_conversation_fk"
+      columns: ["parent_offer_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id","conversation_id"]
+    },{
+      foreignKeyName: "offers_recipient_participant_fk"
+      columns: ["conversation_id","to_user_id"]
+isOneToOne: false
+      referencedRelation: "conversation_participants"
+      referencedColumns: ["conversation_id","user_id"]
+    },{
+      foreignKeyName: "offers_sender_participant_fk"
+      columns: ["conversation_id","from_user_id"]
+isOneToOne: false
+      referencedRelation: "conversation_participants"
+      referencedColumns: ["conversation_id","user_id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"municipality": string | null,"updated_at": string,"username": string
@@ -376,6 +428,76 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"transaction_status_history": {
+                  Row: {
+                    "actor_id": string | null,"changed_at": string,"id": string,"new_status": string,"previous_status": string | null,"reason_code": string,"transaction_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"new_status": string,"previous_status"?: string | null,"reason_code": string,"transaction_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"changed_at"?: string,"id"?: string,"new_status"?: string,"previous_status"?: string | null,"reason_code"?: string,"transaction_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transaction_status_history_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"transactions": {
+                  Row: {
+                    "buyer_id": string | null,"channel": string,"client_request_id": string | null,"conversation_id": string | null,"created_at": string,"currency": string,"id": string,"listing_id": string,"listing_price_mxn_minor": number,"listing_snapshot": NonNullable<Json>,"offer_id": string | null,"price_mxn_minor": number,"seller_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_id"?: string | null,"channel": string,"client_request_id"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"listing_id": string,"listing_price_mxn_minor": number,"listing_snapshot": NonNullable<Json>,"offer_id"?: string | null,"price_mxn_minor": number,"seller_id": string,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "buyer_id"?: string | null,"channel"?: string,"client_request_id"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"listing_id"?: string,"listing_price_mxn_minor"?: number,"listing_snapshot"?: NonNullable<Json>,"offer_id"?: string | null,"price_mxn_minor"?: number,"seller_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transactions_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_conversation_listing_fk"
+      columns: ["conversation_id","listing_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id","listing_id"]
+    },{
+      foreignKeyName: "transactions_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_offer_conversation_fk"
+      columns: ["offer_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id","conversation_id"]
+    },{
+      foreignKeyName: "transactions_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"user_blocks": {
                   Row: {
@@ -569,8 +691,17 @@ isOneToOne: false
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"cancel_market_transaction":
+{ Args: { "p_transaction_id": string }; Returns: Json
+                           },
 "clear_my_listing_approximate_location":
 { Args: { "p_listing_id": string }; Returns: undefined
+                           },
+"close_listing_externally":
+{ Args: { "p_client_request_id": string,"p_listing_id": string,"p_reported_amount_mxn_minor": number }; Returns: Json
+                           },
+"create_listing_offer":
+{ Args: { "p_amount_mxn_minor": number,"p_client_request_id": string,"p_conversation_id": string,"p_parent_offer_id"?: string }; Returns: Json
                            },
 "delete_listing_image_metadata":
 { Args: { "p_image_id": string,"p_listing_id": string,"p_seller_id": string }; Returns: string
@@ -621,6 +752,9 @@ isOneToOne: false
                            },
 "report_conversation_user":
 { Args: { "p_conversation_id": string,"p_details"?: string,"p_message_id"?: string,"p_reason_code": string }; Returns: string
+                           },
+"respond_to_listing_offer":
+{ Args: { "p_action": string,"p_offer_id": string }; Returns: Json
                            },
 "review_identity_verification":
 { Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string

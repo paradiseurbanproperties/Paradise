@@ -6,9 +6,9 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 00–09 están verificadas localmente. El esquema remoto tiene las 22 migraciones circulares hasta la mensajería y avisos; la Fase 10 (ofertas, reservas y transacciones) sigue en diseño/implementación. La geolocalización por radio es opt-in y no persiste coordenadas. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 00–10 están verificadas en el alcance documentado; Fase 10 cubre ofertas, reservas, transacciones pendientes de pago, cancelación previa al pago y cierre externo. La base de Paradise Production usa las mismas 27 migraciones aplicadas a localhost hasta `20261129215615`. La geolocalización por radio es opt-in y no persiste coordenadas. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
-Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El Supabase Paradise (`fqrzfulabbjvcdusrvhu`) ya tiene las 22 migraciones circulares locales, sin tablas inmobiliarias y con RLS en sus 23 tablas públicas. Auth muestra 0 usuarios; el Storage antiguo aún conserva 18 objetos privados. Vercel y GitHub no se han cambiado ni desplegado.
+Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El Supabase Paradise (`fqrzfulabbjvcdusrvhu`) tiene las 27 migraciones circulares y RLS en sus 27 tablas públicas. Los recuentos comprobados en local y remoto coinciden: 13 categorías, cero perfiles, publicaciones, mensajes, ofertas, transacciones y notificaciones; no se cargaron usuarios ni datos sintéticos. Auth tiene 0 usuarios. Storage conserva cuatro buckets y 18 objetos privados legacy en `property-images`; no se modificó Storage. Vercel y GitHub no se han cambiado ni desplegado.
 
 ## Stack
 

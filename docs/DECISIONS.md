@@ -78,7 +78,9 @@
 - F10 implementa únicamente la espera de pago y la cancelación antes del pago. La cancelación devuelve la publicación a `active` si el vendedor continúa elegible; si dejó de serlo, queda `paused`. Pagos, entregas y finalización dependerán de F11 y posteriores.
 - El cierre externo es un registro `externally_closed` separado, con precio autodeclarado y sin comprador Paradise, oferta, pago, comisión ni ingreso de plataforma. Actualiza la publicación a `sold`, pero los reportes financieros futuros deben excluirlo.
 - RLS deja lectura a participantes y no concede escrituras directas. Las funciones toman identidad de `auth.uid()`, vuelven a validar email/verificación/cuenta activa y bloqueos; historial de ofertas y transacciones es append-only.
-- Este contrato es el diseño previo a la migración; queda por validar con pgTAP y E2E exclusivamente en la pila local.
+- Migraciones F10 `20261129204410`, `20261129205148`, `20261129210017`, `20261129210256` y `20261129215615` aplicadas incrementalmente a localhost y al Paradise Production autorizado. pgTAP pasó 12 archivos/497 checks; DAL, acciones, interfaz y E2E local cubren el flujo pre-pago y la carrera concurrente entre dos sesiones. Pagos, reembolso, entrega y finalización siguen pendientes de F11 y siguientes.
+- Las tres funciones `SECURITY DEFINER` de mutación fijan `search_path=''`, verifican actor/participación/estado y conceden EXECUTE solo a `authenticated`; no hay escritura directa de cliente. Los avisos del advisor se documentan como riesgo a revisar en cambios futuros, no como permiso público.
+- Los avisos de éxito de envío no prometen notificaciones: la aplicación tiene aviso transaccional para mensajes, pero aún no para ofertas. La otra parte puede ver una oferta al abrir la conversación.
 
 ## 2026-11-29 — Destino Supabase confirmado por el propietario
 

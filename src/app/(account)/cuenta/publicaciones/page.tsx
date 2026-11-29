@@ -4,6 +4,7 @@ import { CreateListingForm } from "@/features/listings/create-listing-form";
 import { duplicateListingAction } from "@/features/listings/actions";
 import { canCurrentUserPublishListings, getActiveCategories, getSellerListings } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
+import { ExternalCloseForm } from "@/features/offers/external-close-form";
 
 export const metadata = { title: "Mis publicaciones" };
 
@@ -22,8 +23,12 @@ function formatMxn(minorUnits: number) {
   return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(minorUnits / 100);
 }
 
-export default async function ListingsAccountPage() {
-  const identity = await getCurrentIdentity();
+export default async function ListingsAccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [identity, query] = await Promise.all([getCurrentIdentity(), searchParams]);
   if (!identity) redirect("/iniciar-sesion?next=/cuenta/publicaciones");
 
   const [categories, listings, canPublish] = await Promise.all([
@@ -31,6 +36,7 @@ export default async function ListingsAccountPage() {
     getSellerListings(identity.userId),
     canCurrentUserPublishListings(),
   ]);
+  const externalStatus = Array.isArray(query.externa) ? query.externa[0] : query.externa;
 
   return (
     <section aria-labelledby="listings-title" className="account-card listing-manager" id="contenido">
@@ -38,6 +44,8 @@ export default async function ListingsAccountPage() {
       <p className="eyebrow">Tu actividad circular</p>
       <h1 id="listings-title">Mis publicaciones.</h1>
       <p className="auth-card__intro">Crea borradores y administra tus artículos. Enviar una publicación a revisión exige correo confirmado, identidad aprobada y cuenta activa.</p>
+      {externalStatus === "registrada" ? <p className="form-feedback form-feedback--success" role="status">Registramos el cierre externo. No se contabiliza como pago, comisión o ingreso de Paradise.</p> : null}
+      {externalStatus && externalStatus !== "registrada" ? <p className="field-error" role="alert">No se pudo registrar la venta externa. Confirma que el artículo siga activo y que el importe sea válido.</p> : null}
 
       <section aria-labelledby="new-listing-title" className="listing-manager__section">
         <h2 id="new-listing-title">Crear un borrador</h2>
@@ -64,6 +72,7 @@ export default async function ListingsAccountPage() {
                     <button className="button button--secondary button--small" type="submit">Duplicar como borrador</button>
                   </form>
                 </div>
+                {listing.status === "active" ? <ExternalCloseForm listingId={listing.id} /> : null}
               </li>
             ))}
           </ul>

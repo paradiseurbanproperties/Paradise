@@ -136,11 +136,11 @@
 
 - **Objetivo:** convertir una oferta aceptada en una reserva y transacción atómicas.
 - **Dependencias:** Fases 07 y 09.
-- **Tareas:** ofertas, contraofertas, expiración, máquina de estados, snapshots del artículo/precio, reserva, historial comercial y entrega.
-- **Criterios de aceptación:** no autocompra; solo una venta del artículo; importe/vendedor/comprador inmutables desde cliente; transiciones válidas autorizadas y cierre externo separado.
-- **Pruebas/evidencia:** transacciones concurrentes de dos compradores, repetición idempotente, transiciones negativas y rollback.
-- **Riesgos:** carrera de ventas, reservas huérfanas o cambio retroactivo del precio histórico.
-- **Estado:** PENDIENTE.
+- **Tareas:** ofertas/contraofertas y expiración materializada, snapshots comerciales, reserva atómica, historial, cancelación antes del pago y cierre externo. Los estados posteriores al pago, entrega y finalización se habilitan con F11.
+- **Criterios de aceptación implementados:** no autocompra; una sola reserva por artículo; importes/vendedor/comprador/moneda/estado determinados por servidor y DB; repetición idempotente; cierre externo separado de pago/comisión; RLS participante y transición autorizada.
+- **Pruebas/evidencia:** 12 archivos pgTAP/497 checks; E2E local de dos sesiones, aceptación concurrente y cancelación/cierre; lint, typecheck, Vitest, build y regresión local. Mismas cinco migraciones aplicadas a Production y listadas por MCP/CLI; índices nuevos verificados remotamente.
+- **Riesgos y pendientes:** la operación queda en `pending_payment`; cobro simulado, reembolso, entrega y finalización no están implementados y no se deben representar como disponibles. No hay notificación in-app para ofertas; la interfaz no afirma enviarla. Vercel no está desplegado.
+- **Estado:** IMPLEMENTADO (esquema, RPC, DAL/UI, alcance pre-pago y cierre externo verificados en local; migraciones aplicadas en Production). El ciclo post-pago continúa en F11 y siguientes.
 
 ### FASE 11 — Pagos simulados y comisiones
 
@@ -235,9 +235,9 @@
 ## Puertas de salida y decisiones pendientes
 
 1. Fase 01 solo cierra con archivo tar, backup de refs, branch rebuild y git bundle final comprobados.
-2. Para la base principal, el propietario eligió el proyecto existente `fqrzfulabbjvcdusrvhu` y autorizó su reemplazo el 2026-11-29. Corte verificado con 22 migraciones; Auth reporta 0 usuarios y Storage conserva 18 objetos en el bucket inmobiliario anterior. Preview y pruebas remotas deben usar un ambiente separado de Production.
+2. Para la base principal, el propietario eligió el proyecto existente `fqrzfulabbjvcdusrvhu` y autorizó su reemplazo el 2026-11-29. El corte y las migraciones incrementales quedaron verificados hasta `20261129215615` (27 migraciones, 27 tablas públicas con RLS); Auth reporta 0 usuarios y Storage conserva 18 objetos legacy. Preview y pruebas remotas deben usar un ambiente separado de Production.
 3. Antes de desplegar previews, crear Supabase aislado para Preview y configurar Vercel sin variables/keys de producción.
-4. Antes de Fase 06, finalizar política de privacidad/retención y usar únicamente documentos de identidad ficticios.
+4. Fase 06 está verificada localmente con documentos ficticios. Antes de aceptar identificaciones reales, finalizar política profesional de privacidad/retención, revisar controles y obtener autorización independiente.
 5. Fase 11 se mantiene simulada hasta autorización independiente para un proveedor y operación real.
 6. El propietario autorizó el reset de Supabase indicado en el punto 2. Push a GitHub, cambios de configuración/despliegue de Vercel y cualquier cobro real requieren autorización propia.
 

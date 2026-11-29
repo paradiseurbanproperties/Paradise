@@ -1,9 +1,17 @@
 # Changelog
 
-## 2026-11-29 — Contrato inicial de Fase 10
+## 2026-11-29 — Fase 10, ofertas, reservas y transacciones
 
-- Documentado el flujo de ofertas y contraofertas, reserva atómica con snapshot, cancelación antes del pago y cierre externo sin ingreso de Paradise.
-- Añadida la decisión de usar el mismo Supabase existente, con el reset remoto ya ejecutado y verificado. La migración de Fase 10 todavía no existe; se implementará y probará solo localmente.
+- Implementadas tablas de ofertas, historiales y transacciones con RLS, grants mínimos, idempotencia, snapshot comercial y restricciones de estado.
+- Añadidas RPC autenticadas para oferta/contraoferta, aceptación y reserva atómica, cancelación previa al pago y cierre externo sin buyer, pago o comisión.
+- Al reservar o cerrar una publicación, un trigger concluye en la misma transacción las otras ofertas pendientes con historial `listing_unavailable` y actor nulo. Corregida la normalización de razones de rechazo y retirada.
+- DAL, validación Zod, Server Actions y UI integran oferta/contraoferta, aceptación y reserva, cancelación anterior al pago y cierre externo; E2E local cubre dos participantes y concurrencia de aceptación.
+- Cinco migraciones incrementales aplicadas a Supabase local y al proyecto Paradise Production `fqrzfulabbjvcdusrvhu`, sin reset ni carga de datos de prueba. pgTAP pasó 12 archivos/497 checks; `migration list` y MCP confirmaron 27 versiones iguales.
+- Local y remoto tienen 27 tablas públicas con RLS y 13 categorías. Los recuentos revisados de perfiles, publicaciones, mensajes, ofertas, transacciones y notificaciones son cero en ambos; Auth remoto tiene cero usuarios. La copia de base aplicada fue el esquema versionado y los datos del seed (categorías), no cuentas/datos locales de prueba.
+- Se agregaron cuatro índices parciales de FK de ofertas/transacciones. Advisor remoto dejó de reportar esas FKs nuevas; quedan 14 FKs anteriores sin índice. Tres advertencias `SECURITY DEFINER` corresponden a RPC autenticadas con `search_path` vacío y grants revisados.
+- Validaciones locales completas de Fase 10: `pnpm lint`, `pnpm typecheck`, `pnpm test` (17 archivos/70 pruebas), build Next.js 16.3.0/25 rutas, Playwright 8 PASS/1 SKIP y pgTAP 12/497. `db lint public --fail-on error` terminó sin errores y mantiene tres advertencias `extra` preexistentes.
+- Una consulta posterior de CLI `db push --dry-run` falló al autenticar `cli_login_postgres`; no se hizo otra escritura. El historial de migraciones MCP/CLI y la consulta de índices comprobaron la aplicación remota.
+- No se tocaron los objetos legacy de Storage, GitHub ni Vercel; no hubo push ni deploy. El mensaje de éxito de oferta se ajustó para no afirmar una notificación inexistente. Los avisos automáticos de ofertas siguen pendientes.
 
 ## 2026-11-29 — Reemplazo del esquema Supabase anterior
 

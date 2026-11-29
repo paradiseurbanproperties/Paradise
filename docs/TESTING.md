@@ -94,6 +94,16 @@ Comandos existentes:
 - Dos corridas iniciales detectaron selectores ambiguos/altas auxiliares sin el nuevo campo en el propio test; se ajustaron selectores por rol y se completaron todos los fixtures. La corrida final terminó PASS. Aparecieron avisos conocidos de Next/Supabase sobre `getSession` en logs E2E; no bloquearon la prueba ni se originan en este cambio.
 - Todo fue local y sintético, sin migración o servicio remoto.
 
+### Fase 10 — ofertas, reservas y transacciones (local + esquema remoto)
+
+- `pnpm dlx supabase@3.4.0 test db`: PASS, 12 archivos/497 checks sobre `127.0.0.1:54322`.
+- Cubre grants/RLS, aislamiento buyer/seller/tercero/admin, usuario no verificado, bloqueo, importes inválidos, idempotencia y colisión de clave, contraoferta, autorización de aceptación/rechazo/retiro, expiración, snapshot inmutable, reserva/cancelación, cierre externo sin comprador Paradise y conclusión auditable de ofertas competidoras.
+- Cinco migraciones F10 se aplicaron en orden a localhost y al ref Paradise Production mediante push incremental (sin reset). La suite de base, migración y tipos remotos se verificaron; el proyecto remoto no se usó para escritura de filas de negocio ni pruebas E2E.
+- Playwright focal de ofertas: 1 PASS; la suite completa `pnpm test:e2e:local`: 8 PASS/1 SKIP intencional. Dos sesiones probaron aceptación concurrente, prevención de reserva duplicada, cancelación y cierre externo. El helper eliminó sus fixtures y los recuentos finales fueron cero.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (17 archivos/70 pruebas), build Next.js 16.3.0/25 rutas, `git diff --check` y `db lint --schema public --fail-on error` pasaron. El linter SQL mantiene tres avisos `extra` preexistentes de RPCs de imágenes.
+- La prueba confirma solo el flujo hasta `pending_payment` y su cancelación, además del cierre externo; no verifica pagos simulados, reembolsos, entrega ni finalización (Fase 11 y siguientes), Vercel ni SMTP/CAPTCHA remotos.
+- La consulta de `db push --dry-run` posterior a la quinta migración falló al autenticar `cli_login_postgres`; no se reintentó con escritura. MCP `list_migrations`, CLI `migration list --remote` y SQL read-only confirmaron las 27 migraciones aplicadas y cuatro índices F10 válidos.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.
