@@ -3,7 +3,7 @@
 ## 2026-11-28 — Rebuild circular
 
 1. **Monolito modular:** mantener Next.js App Router y organizar producto por features; no añadir microservicios sin una necesidad demostrada.
-2. **Base nueva y aislada:** no reutilizar el Supabase conectado anteriormente, que contiene recursos del producto previo. Preservarlo sin escrituras.
+2. **Base remota (decisión reemplazada):** inicialmente se propuso crear un proyecto aislado y preservar el Supabase anterior; el propietario cambió esa decisión el 2026-11-29 y autorizó sustituir el esquema de la misma Paradise Production. El estado aplicado se registra en la decisión de corte más abajo.
 3. **Ramas locales:** conservar el original en backup/paradise-inmobiliaria-2026-11-28 y trabajar en rebuild/paradise-circular.
 4. **Idioma y moneda:** interfaz inicial en español de México y MXN; instantes almacenados consistentemente en UTC.
 5. **Pagos:** proveedor simulado para la etapa académica; sin tarjetas reales ni custodia.
@@ -19,7 +19,7 @@
 ## 2026-11-28 — Base de datos circular
 
 - El diseño usa migraciones imperativas timestamped con Supabase CLI: la carpeta activa parte vacía, y los cambios deben quedar versionados y revisables.
-- No habrá cambios de esquema al ref Supabase anterior. Las pruebas se ejecutarán en una pila local o en un proyecto remoto nuevo y aislado.
+- Las pruebas funcionales y de escritura se ejecutan en la pila local; las migraciones versionadas ya verificadas pueden sincronizarse incrementalmente al ref existente autorizado. Nunca usar Production para E2E, filas de prueba o resets adicionales.
 - `profiles` contendrá solo campos públicos; correo y preferencias privadas se separan. La asignación de `admin` requiere un bootstrap fuera del cliente y auditoría; no se confía en `raw_user_meta_data`.
 - `listing-images` permanece privado. El Route Handler reescribe los uploads como WebP sin metadata y no permite escritura directa del navegador. URLs firmadas de cinco minutos solo se emiten para fotos visibles o, bajo admin+AAL2, para moderación de artículos pendientes; no se publican objetos de publicaciones rechazadas.
 - El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.

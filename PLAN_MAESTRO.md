@@ -150,7 +150,7 @@
 - **Criterios de aceptación:** servidor/base calcula moneda menor entera o decimal exacto; no usa tarjeta real; estados confirmados por backend; bruto, comisión cobrada, ingreso simulado/real, reembolso y neto separados.
 - **Pruebas/evidencia:** redondeo, eventos duplicados, reembolso, cambio de tarifa y conciliación simulada.
 - **Riesgos:** confundir simulación con ingreso o presentar custodia/escrow inexistente.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO — auditoría técnica local concluida. No hay todavía tablas financieras ni migración F11. El diseño en curso exige backend server-only, solo escenarios ficticios, sin tarjetas ni dinero real, y un ledger simulado balanceado con reversas compensatorias.
 
 ### FASE 12 — Opiniones, reputación e historial comercial
 

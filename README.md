@@ -14,7 +14,7 @@ Las migraciones y documentos anteriores se conservan en archive/real-estate. No 
 
 - Next.js App Router, React y TypeScript estricto.
 - Tailwind CSS, tokens semánticos y preferencia de tema.
-- Supabase PostgreSQL, Auth y Storage, validados localmente; el destino de la base principal es el proyecto Paradise existente.
+- Supabase PostgreSQL, Auth y Storage; la pila local se usa para pruebas y el esquema PostgreSQL activo de Production corresponde a Paradise Circular. Auth/SMTP/CAPTCHA y Storage remoto aún no están configurados/verificados para la aplicación nueva.
 - pnpm, Vitest y Playwright.
 
 Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El entorno auditado usa Node 26.13.1 y pnpm 12.19.0.

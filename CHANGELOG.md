@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29 — Inicio de Fase 11 (auditoría y contrato)
+
+- Confirmado en PostgreSQL local que aún no existen tablas financieras y que una transacción solo puede quedar `pending_payment`, `cancelled` o `externally_closed`.
+- Iniciado el diseño de proveedor de simulación server-only, montos en centavos, tasa inicial 10% versionada, snapshot comercial por transacción, eventos idempotentes y ledger simulado append-only con asientos compensatorios.
+- No se creó migración ni se escribieron filas; todavía no hay flujo de pago, devolución ni comisión.
+
 ## 2026-11-29 — Fase 10, ofertas, reservas y transacciones
 
 - Implementadas tablas de ofertas, historiales y transacciones con RLS, grants mínimos, idempotencia, snapshot comercial y restricciones de estado.
