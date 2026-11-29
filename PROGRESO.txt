@@ -34,6 +34,11 @@ INICIO FASE 09 — MENSAJERÍA Y REALTIME (2026-11-29)
 - Decisión de implementación de lectura: la RPC SECURITY INVOKER `list_my_conversations` ya está aplicada y probada en local; entrega una fila segura de inbox por conversación y evita N+1 o descargar historial completo.
 - Siguiente tarea exacta: implementar DAL server-only para listado y detalle (últimos 100 mensajes en orden cronológico), acciones Zod para iniciar/enviar/leído/archivo/bloqueo/reporte y rutas `/cuenta/mensajes` y `/cuenta/mensajes/[conversationId]`; conectar el CTA desde ficha solo a usuarios elegibles y manejar estados pendientes sin simular envío. Después validar UI y canal privado con E2E de dos sesiones. No tocar Supabase remoto.
 
+INICIO DE IMPLEMENTACIÓN DAL/UI F09 — 2026-11-29
+- Punto de partida: commits locales `47e61f2` (esquema/pgTAP F09) y `b272a46` (continuidad); árbol sin cambios de producto fuera de esos checkpoints.
+- Bloque en curso: repositorio server-only bajo RLS, contratos Zod, Server Actions, inbox/detalle de conversación y CTA desde la ficha pública. Realtime empieza después del flujo persistente entre mensajes.
+- Límites: sin credenciales privilegiadas en navegador, sin queries de esquema `private` desde la API, sin acciones remotas; una mutación solo queda implementada cuando el RPC confirma su resultado.
+
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
 - Funcionalidad verificada: borradores CRUD, fotos privadas saneadas a WebP, reorder/delete, archivo, duplicar como borrador (copia campos; no copia fotos), preview privada, historial inicial y cambios de precio, moderación AAL2, denuncias privadas y aceptación versionada de política actual.
