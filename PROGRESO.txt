@@ -4,11 +4,11 @@ FECHA: 2026-11-29 (America/Mexico_City)
 ESTADO GENERAL
 - Fase actual: 08 — Marketplace, filtros, búsqueda, favoritos y ubicación (EN PROGRESO).
 - Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 está parcialmente verificada).
-- Objetivo actual: cerrar los criterios de catálogo de Fase 08 sin recolectar ubicación exacta no consentida. Catálogo, ficha, favoritos y rango de fecha están verificados únicamente en Supabase local. El radio queda pendiente de decisión de privacidad.
+- Objetivo actual: cerrar los criterios de catálogo de Fase 08 con búsqueda por radio solo tras acción/permiso explícito del navegador, coordenadas coarse y sin persistir la ubicación del visitante. Catálogo, ficha, favoritos y rango de fecha están verificados únicamente en Supabase local.
 - Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
 - Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 9 archivos/300 aserciones; `pnpm test` PASS, 13 archivos/49 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye rango de fecha local, guardar, listar y quitar favoritos. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha, rango de fecha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — BLOQUEADO hasta definir consentimiento, precisión y retención; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha, rango de fecha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — EN PROGRESO con geolocalización opt-in, redondeo aproximado y búsqueda efímera; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
 - Estado del cambio: catálogo local en `5bee3b3`, favoritos en `2f508b1`, filtro de fecha implementado y validado en `96d8425`, cierre documental en `d9d1ff5`. Todo local, sin push ni cambios remotos. No se eliminó ningún archivo.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
@@ -82,6 +82,16 @@ CIERRE BLOQUE DE FECHA DE PUBLICACIÓN — FASE 08 (2026-11-29)
 - Pendiente de Fase 08: búsqueda por radio. Se mantiene BLOQUEADA hasta respuesta sobre consentimiento explícito, precisión aproximada y retención; filtros manuales de municipio/estado permanecen disponibles.
 - Remoto/MCP: ninguno usado; Supabase anterior intacto; sin GitHub/Vercel, push, PR o deploy.
 - Próxima tarea exacta: acordar si se implementa búsqueda por radio y bajo qué consentimiento, precisión y retención. Hasta esa decisión, conservar filtros manuales de municipio/estado y no iniciar Fase 09.
+
+INICIO BLOQUE DE BÚSQUEDA POR RADIO — FASE 08 (2026-11-29)
+- Estado: EN PROGRESO. La especificación ya pide productos cercanos con ubicación autorizada, distancia aproximada y coordenadas privadas; se adopta una interacción opt-in del navegador y no guardar la ubicación de búsqueda.
+- Política local para el bloque: la persona visitante pulsa “Buscar cerca”, el navegador solicita permiso y el cliente envía únicamente al servidor una coordenada redondeada a 2 decimales (~1 km); no se incluye en URL, analítica ni persistencia. El servidor vuelve a validar/redondear y responde solo IDs de artículos públicos más distancia entera aproximada.
+- Ubicación de publicación: opcional y seleccionada explícitamente por el vendedor como zona aproximada; persistir con precisión máxima de 2 decimales en tabla no expuesta, accesible al dueño y a funciones SQL restringidas. El valor nunca forma parte del DTO público. Retención limitada al ciclo publicable, con borrado al pausar, rechazar, vender o archivar.
+- Radio acotado a opciones de 1, 5, 10, 25 y 50 km; solo artículos activos con categoría pública vigente. Mantener los filtros municipales existentes y no pedir permisos automáticamente.
+- Auditoría previa: la rama está limpia en `rebuild/paradise-circular`; no hay coordenadas ni PostGIS en el esquema activo. Supabase MCP conectado apunta al proyecto anterior, que no se usará. La pila local estaba detenida al consultar extensiones (`ECONNREFUSED 127.0.0.1:54322`); no hubo escritura ni cambio remoto.
+- Dependencias técnicas: confirmar disponibilidad local de PostGIS; revisar las guías instaladas de Next.js Route Handlers y el patrón PostGIS oficial de Supabase. No agregar dependencias de aplicación.
+- Archivos de producto aún no modificados para esta tarea: implementación, migración, pruebas y documentación temática. No se recolectó ubicación real ni se ejecutaron servicios remotos.
+- Próxima acción exacta: iniciar Supabase local sin reset y confirmar PostGIS; después diseñar la migración/RLS/RPC, actualizar el formulario de ubicación aproximada de publicación y el opt-in temporal del catálogo.
 
 FASES VERIFICADAS
 
@@ -241,8 +251,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar consentimiento explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
-2. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
+1. Iniciar Supabase local sin reset y verificar si PostGIS está disponible; si no, confirmar el error y detener solamente la parte geoespacial.
+2. Implementar ubicación opcional privada de artículos y una búsqueda efímera por radio con la política registrada arriba; validar privacidad/RLS, límites, rendimiento y uso de permisos.
+3. No avanzar a mensajería (Fase 09) mientras radio, privacidad de coordenadas y pruebas E2E sigan sin verificar; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
