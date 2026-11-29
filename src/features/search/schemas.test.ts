@@ -14,6 +14,8 @@ describe("parseMarketplaceFilters", () => {
         sort: "price_asc",
         municipality: "",
         state: "",
+        publishedFrom: undefined,
+        publishedTo: undefined,
         page: 2,
       },
     });
@@ -27,6 +29,14 @@ describe("parseMarketplaceFilters", () => {
 
   it("rejects inverted price ranges instead of issuing a misleading query", () => {
     expect(parseMarketplaceFilters({ min: "500", max: "499" }).invalid).toBe(true);
+  });
+
+  it("accepts ISO publication-date bounds and rejects reversed or impossible dates", () => {
+    const parsed = parseMarketplaceFilters({ from: "2026-01-02", to: "2026-03-04" });
+    expect(parsed.invalid).toBe(false);
+    expect(parsed.filters).toMatchObject({ publishedFrom: "2026-01-02", publishedTo: "2026-03-04" });
+    expect(parseMarketplaceFilters({ from: "2026-03-04", to: "2026-01-02" }).invalid).toBe(true);
+    expect(parseMarketplaceFilters({ from: "2026-02-30" }).invalid).toBe(true);
   });
 
   it("uses only the first occurrence of repeated query parameters", () => {

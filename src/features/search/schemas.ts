@@ -14,6 +14,8 @@ const filterSchema = z.object({
   sort: z.enum(["newest", "price_asc", "price_desc"]),
   municipality: z.string().trim().max(120),
   state: z.string().trim().max(120),
+  from: z.union([z.literal(""), z.iso.date()]),
+  to: z.union([z.literal(""), z.iso.date()]),
   page: z.string().regex(/^[1-9]\d{0,2}$/).refine((value) => Number(value) <= 100),
 }).superRefine((filters, context) => {
   const min = parsePrice(filters.min);
@@ -26,6 +28,9 @@ const filterSchema = z.object({
   }
   if (min !== undefined && max !== undefined && min > max) {
     context.addIssue({ code: "custom", path: ["max"], message: "El precio máximo debe ser igual o mayor al mínimo." });
+  }
+  if (filters.from && filters.to && filters.from > filters.to) {
+    context.addIssue({ code: "custom", path: ["to"], message: "La fecha final debe ser igual o posterior a la inicial." });
   }
 });
 
@@ -40,6 +45,8 @@ export type MarketplaceFilters = {
   sort: "newest" | "price_asc" | "price_desc";
   municipality: string;
   state: string;
+  publishedFrom?: string;
+  publishedTo?: string;
   page: number;
 };
 
@@ -71,6 +78,8 @@ export function parseMarketplaceFilters(params: MarketplaceSearchParams): {
     sort: first(params.sort) || "newest",
     municipality: first(params.municipality),
     state: first(params.state),
+    from: first(params.from),
+    to: first(params.to),
     page: first(params.page) || "1",
   });
 
@@ -100,6 +109,8 @@ export function parseMarketplaceFilters(params: MarketplaceSearchParams): {
       sort: parsed.data.sort,
       municipality: parsed.data.municipality,
       state: parsed.data.state,
+      publishedFrom: parsed.data.from || undefined,
+      publishedTo: parsed.data.to || undefined,
       page: Number(parsed.data.page),
     },
     invalid: false,

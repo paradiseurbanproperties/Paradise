@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Database } from "@/types/database.types";
 import type { MarketplaceFilters } from "@/features/search/schemas";
+import { mexicoCityDateStartUtc, mexicoCityDayAfterStartUtc } from "@/features/search/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_listings"]["Row"], "search_document">;
@@ -37,6 +38,8 @@ export async function searchMarketplaceListings(filters: MarketplaceFilters) {
   if (filters.verifiedOnly) query = query.eq("seller_verified", true);
   if (filters.municipality) query = query.eq("municipality", filters.municipality);
   if (filters.state) query = query.eq("state", filters.state);
+  if (filters.publishedFrom) query = query.gte("created_at", mexicoCityDateStartUtc(filters.publishedFrom));
+  if (filters.publishedTo) query = query.lt("created_at", mexicoCityDayAfterStartUtc(filters.publishedTo));
 
   if (filters.sort === "price_asc") query = query.order("price_mxn_minor", { ascending: true });
   else if (filters.sort === "price_desc") query = query.order("price_mxn_minor", { ascending: false });

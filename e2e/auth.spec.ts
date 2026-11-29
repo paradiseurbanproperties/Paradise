@@ -567,6 +567,27 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       expect(filteredResponse?.status()).toBe(200);
       await expect(marketplacePage.locator(".marketplace-card").filter({ hasText: "Lámpara circular en moderación" })).toBeVisible();
 
+      const mexicoToday = await marketplacePage.evaluate(() => {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Mexico_City",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).formatToParts(new Date());
+        const part = (type: "year" | "month" | "day") => parts.find((item) => item.type === type)?.value ?? "";
+        return `${part("year")}-${part("month")}-${part("day")}`;
+      });
+      const publicationDateResponse = await marketplacePage.goto(`/publicaciones?from=${mexicoToday}&to=${mexicoToday}`);
+      expect(publicationDateResponse?.status()).toBe(200);
+      await expect(marketplacePage.locator(".marketplace-card").filter({ hasText: "Lámpara circular en moderación" })).toBeVisible();
+      await expect(marketplacePage.getByLabel("Publicado desde")).toHaveValue(mexicoToday);
+      await expect(marketplacePage.getByLabel("Publicado hasta")).toHaveValue(mexicoToday);
+
+      const futureDateResponse = await marketplacePage.goto("/publicaciones?from=2999-12-31");
+      expect(futureDateResponse?.status()).toBe(200);
+      await expect(marketplacePage.getByRole("heading", { name: "No encontramos artículos con esos filtros." })).toBeVisible();
+      await marketplacePage.goto(`/publicaciones?min=450&max=450&condition=good&circularity=reused&verified=1&sort=price_asc`);
+
       await marketplacePage.getByRole("heading", { name: "Lámpara circular en moderación" }).getByRole("link").click();
       await expect(marketplacePage).toHaveURL(new RegExp(`/publicaciones/${pendingListingId}$`));
       await expect(marketplacePage.getByRole("heading", { level: 1, name: "Lámpara circular en moderación" })).toBeVisible();

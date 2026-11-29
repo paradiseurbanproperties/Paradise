@@ -31,6 +31,8 @@ function pageHref(filters: MarketplaceFilters, page: number) {
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   if (filters.municipality) params.set("municipality", filters.municipality);
   if (filters.state) params.set("state", filters.state);
+  if (filters.publishedFrom) params.set("from", filters.publishedFrom);
+  if (filters.publishedTo) params.set("to", filters.publishedTo);
   params.set("page", String(page));
   return `/publicaciones?${params.toString()}`;
 }
@@ -101,6 +103,14 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           <label className="form-field" htmlFor="catalog-state">
             <span>Estado</span>
             <input id="catalog-state" maxLength={120} name="state" defaultValue={parsed.filters.state} />
+          </label>
+          <label className="form-field" htmlFor="catalog-published-from">
+            <span>Publicado desde</span>
+            <input id="catalog-published-from" name="from" type="date" defaultValue={parsed.filters.publishedFrom ?? ""} />
+          </label>
+          <label className="form-field" htmlFor="catalog-published-to">
+            <span>Publicado hasta</span>
+            <input id="catalog-published-to" name="to" type="date" defaultValue={parsed.filters.publishedTo ?? ""} />
           </label>
           <label className="form-field" htmlFor="catalog-sort">
             <span>Ordenar</span>

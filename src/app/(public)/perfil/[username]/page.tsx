@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { getPublicProfileByUsername } from "@/features/auth/dal";
 
 type ProfilePageProps = { params: Promise<{ username: string }> };
@@ -21,7 +22,7 @@ export default async function PublicProfilePage({ params }: ProfilePageProps) {
 
   const joined = new Intl.DateTimeFormat("es-MX", {
     dateStyle: "long",
-    timeZone: "America/Mexico_City",
+    timeZone: platformTimeZone,
   }).format(new Date(profile.created_at));
 
   return (

@@ -1,3 +1,5 @@
+import { platformTimeZone } from "@/config/locale";
+
 export const conditionLabels: Record<string, string> = {
   new: "Nuevo",
   like_new: "Como nuevo",
@@ -21,6 +23,6 @@ export function formatMxn(minorUnits: number) {
 export function formatListingDate(value: string) {
   return new Intl.DateTimeFormat("es-MX", {
     dateStyle: "long",
-    timeZone: "America/Mexico_City",
+    timeZone: platformTimeZone,
   }).format(new Date(value));
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { DemoUploadForm } from "@/features/verification/demo-upload-form";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
 import { getCurrentIdentity } from "@/features/auth/dal";
@@ -50,7 +51,7 @@ export default async function VerificationDemoPage() {
           <h2>Solicitud más reciente</h2>
           <p><strong>Estado:</strong> {latest.status.replaceAll("_", " ")}</p>
           <p><strong>Tipo:</strong> {latest.is_demo ? "Demostración ficticia" : "No disponible"}</p>
-          <p><strong>Enviada:</strong> {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(latest.created_at))}</p>
+          <p><strong>Enviada:</strong> {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(latest.created_at))}</p>
         </div>
       )}
       <div className="verification-fixture">

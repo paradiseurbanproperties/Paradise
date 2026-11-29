@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { EditListingForm } from "@/features/listings/edit-listing-form";
 import { ListingTransitionForm } from "@/features/listings/listing-transition-form";
 import { ListingImageManager } from "@/features/listings/listing-image-manager";
@@ -46,7 +47,7 @@ function formatPriceDate(value: string) {
   return new Intl.DateTimeFormat("es-MX", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "America/Mexico_City",
+    timeZone: platformTimeZone,
   }).format(new Date(value));
 }
 

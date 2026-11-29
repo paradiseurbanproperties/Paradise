@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { FavoriteControl } from "@/features/favorites/favorite-control";
 import { favoritePageSize, getMyFavorites } from "@/features/favorites/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
@@ -66,7 +67,7 @@ export default async function FavoritesPage({
             <article className="favorite-unavailable" key={favorite.listingId}>
               <p className="eyebrow">Ya no disponible</p>
               <h2>Esta publicación ya no está activa.</h2>
-              <p>La guardaste el {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(favorite.createdAt))}. Puedes quitarla de tus favoritos.</p>
+              <p>La guardaste el {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: platformTimeZone }).format(new Date(favorite.createdAt))}. Puedes quitarla de tus favoritos.</p>
               <FavoriteControl
                 isAuthenticated
                 isFavorite

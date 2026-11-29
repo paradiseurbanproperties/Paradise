@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { listingReportReasons, listingReportResolutions } from "@/features/listings/report-schemas";
 import { getMyListingReports } from "@/features/listings/report-repository";
 
@@ -47,7 +48,7 @@ export default async function MyListingReportsPage({
             </div>
             <p>{report.details || "Sin detalles adicionales."}</p>
             {report.resolution_code ? <p className="field-hint">Resolución: {listingReportResolutions[report.resolution_code as keyof typeof listingReportResolutions] ?? "Revisada"}</p> : null}
-            <p className="field-hint">Enviado {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }).format(new Date(report.created_at))}</p>
+            <p className="field-hint">Enviado {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: platformTimeZone }).format(new Date(report.created_at))}</p>
           </li>
         ))}
       </ol>

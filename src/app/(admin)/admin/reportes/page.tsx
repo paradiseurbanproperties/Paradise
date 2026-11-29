@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { reviewListingReportAction } from "@/features/listings/report-actions";
 import { listingReportReasons, listingReportResolutions } from "@/features/listings/report-schemas";
 import { getOpenListingReportsForModeration } from "@/features/listings/report-repository";
@@ -41,7 +42,7 @@ export default async function ListingReportsAdminPage({
             <dl className="listing-report-facts">
               <div><dt>Reportó</dt><dd>{report.reporterName}{report.reporterUsername ? ` · @${report.reporterUsername}` : ""}</dd></div>
               <div><dt>Motivo</dt><dd>{listingReportReasons[report.reasonCode as keyof typeof listingReportReasons] ?? "Otro motivo"}</dd></div>
-              <div><dt>Fecha</dt><dd>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(report.createdAt))}</dd></div>
+              <div><dt>Fecha</dt><dd>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(report.createdAt))}</dd></div>
             </dl>
             <p className="listing-report-details">{report.details || "El reportante no agregó detalles."}</p>
             {report.images.length ? (

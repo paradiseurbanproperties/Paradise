@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { reviewIdentityVerificationAction } from "@/features/verification/actions";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
 import { getAdminAal2Context } from "@/features/admin/authorization";
@@ -54,7 +55,7 @@ export default async function VerificationQueuePage({
                 <p className="eyebrow">Solicitud ficticia</p>
                 <h2>{profile?.display_name ?? "Perfil disponible"}</h2>
                 {profile?.username && <p className="field-hint">@{profile.username}</p>}
-                <p className="field-hint">Recibida: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(request.created_at))}</p>
+                <p className="field-hint">Recibida: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(request.created_at))}</p>
               </div>
               {/* La ruta autenticada sirve solo JPEG saneados y no permite caché. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}

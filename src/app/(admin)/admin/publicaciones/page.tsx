@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { platformTimeZone } from "@/config/locale";
 import { moderateListingAction } from "@/features/listings/actions";
 import { getPendingListingsForModeration } from "@/features/listings/moderation-repository";
 
@@ -56,7 +57,7 @@ export default async function ListingModerationPage({
                 <p className="eyebrow">{listing.categoryName}</p>
                 <h2>{listing.title}</h2>
                 <p className="field-hint">Vendedor: {listing.sellerName}{listing.sellerUsername ? ` · @${listing.sellerUsername}` : ""}</p>
-                <p className="field-hint">Enviada: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(listing.createdAt))}</p>
+                <p className="field-hint">Enviada: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(listing.createdAt))}</p>
               </div>
               <p className="listing-review-price">{new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(listing.priceMxnMinor / 100)}</p>
             </header>
