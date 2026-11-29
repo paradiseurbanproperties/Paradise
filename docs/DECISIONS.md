@@ -40,6 +40,13 @@
 - No se recolectarán ni persistirán coordenadas para búsqueda por radio hasta definir el consentimiento, el redondeo/precisión y el periodo de retención. La interfaz conserva filtros de municipio/estado aproximados.
 - El bloque se probó solo en la pila local. No se aplicó migración al proyecto Supabase anterior ni a otro remoto.
 
+## 2026-11-29 — Fechas del catálogo Fase 08
+
+- Los filtros `from`/`to` describen días calendario de la zona de plataforma, centralizada inicialmente como `America/Mexico_City`; la persistencia permanece en `timestamptz` UTC.
+- La fecha inicial es inclusiva y el final se implementa como inicio exclusivo del día posterior local. Esto evita asumir un offset UTC fijo y respeta cambios históricos de horario en la zona.
+- Un índice parcial `(created_at DESC, id) WHERE status = 'active'` sirve el feed global y el rango de fecha sin indexar estados fuera del catálogo.
+- La migración y la conversión de límites se verificaron solo en Supabase/Node locales.
+
 ## 2026-11-28 — Autenticación local
 
 - Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.

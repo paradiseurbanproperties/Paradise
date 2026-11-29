@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y dos de Fase 08 se aplicaron incrementalmente, sin reset, en Supabase local. Ocho archivos pgTAP pasan 296 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y tres de Fase 08 se aplicaron incrementalmente, sin reset, en Supabase local. Nueve archivos pgTAP pasan 300 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -142,7 +142,8 @@ E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, deci
 - Categorías guardan `parent_id`, pero no hay subcategorías iniciales. No existe ubicación geográfica exacta ni PostGIS en este modelo; los filtros por municipio/estado son igualdad exacta sobre datos aproximados y búsqueda por radio se pospone hasta que exista consentimiento y una política de precisión/retención.
 - `favorites` tiene PK `(user_id, listing_id)`, `user_id`/`created_at` del servidor, índices por propietario/fecha y listing, RLS habilitado y grants mínimos. Authenticated puede leer y borrar solo lo propio; insertar solo `listing_id`; la policy requiere artículo activo de otro vendedor. No hay UPDATE ni lectura anon. No se guardan snapshots de título/precio. Al cambiar el artículo a inactivo la relación sigue disponible para que el dueño la quite; la UI no expone sus datos de publicación.
 - `/cuenta/favoritos` pagina 24 elementos, consulta relaciones propias y resuelve artículos activos en un lote sobre la vista segura. Los registros sin publicación visible se presentan como genéricos removibles. No existe caché de recomendaciones.
-- La suite local tras estas migraciones pasó 8 archivos/296 aserciones pgTAP; la migración no se aplicó remotamente.
+- `20261129074806_marketplace_publication_date_filter.sql` añade `listings_active_created_at_idx (created_at DESC, id) WHERE status = 'active'`. Sirve el feed global ordenado y los rangos de fecha, sin alterar filas ni hacer backfill. `from` usa `created_at >= inicio_local_UTC`; `to` usa `created_at < inicio_del_día_siguiente_UTC`, con límites construidos por la zona horaria configurada en la app.
+- La suite local tras estas migraciones pasó 9 archivos/300 aserciones pgTAP; la migración no se aplicó remotamente.
 
 ### DDL fundacional en borrador
 
@@ -150,7 +151,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las dieciséis migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 296 aserciones en ocho archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron regenerados desde el esquema local tras la última migración. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
+Las diecisiete migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 300 aserciones en nueve archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript se regeneraron desde el esquema local tras la última migración con cambios de columnas; la migración de índice no cambió los tipos. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
 
 ## Migraciones
 

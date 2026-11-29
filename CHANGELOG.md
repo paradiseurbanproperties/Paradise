@@ -11,6 +11,12 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - Migración `20261129071847_marketplace_favorites.sql` aplicada únicamente al Supabase local. Validación: pgTAP 8 archivos/296 aserciones; Vitest 12 archivos/44 pruebas; lint, typecheck, build y E2E local 6 PASS/1 SKIP. `db lint public` sin errores y con tres advertencias `extra` previas de RPCs de imágenes.
 - Radio geográfico sigue pendiente de consentimiento y política de precisión/retención. Sin operación MCP, cambio remoto, push o despliegue.
 
+### Fase 08 — Filtro por fecha de publicación (verificado localmente)
+- Añadidos filtros inclusivos `from`/`to` para la fecha de publicación; la consulta convierte el día calendario `America/Mexico_City` a límites UTC semiabiertos. La zona horaria de presentación se centraliza en `src/config/locale.ts`.
+- Añadido el índice parcial `listings_active_created_at_idx` para el feed global activo y los rangos por `created_at`; sin backfill ni modificación de filas existentes.
+- Migración `20261129074806_marketplace_publication_date_filter.sql` aplicada solo a Supabase local. Validación: pgTAP 9 archivos/300 aserciones, Vitest 13 archivos/49 pruebas, lint/typecheck, build y E2E local 6 PASS/1 SKIP. La prueba autentificada confirma el día local completo y una fecha futura vacía.
+- No hubo operación MCP, migración remota, push o despliegue. Búsqueda por radio continúa pendiente de política de privacidad.
+
 ### Fase 08 — Catálogo y búsqueda (primer bloque verificado localmente)
 - Añadida búsqueda PostgreSQL de texto completo en español con columna generada ponderada e índice GIN parcial para artículos activos.
 - Añadida la vista `marketplace_listings` con `security_invoker`, mínimo de datos públicos y señal booleana de verificación; RLS y Storage mantienen su alcance.

@@ -4,12 +4,12 @@ FECHA: 2026-11-29 (America/Mexico_City)
 ESTADO GENERAL
 - Fase actual: 08 — Marketplace, filtros, búsqueda, favoritos y ubicación (EN PROGRESO).
 - Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 está parcialmente verificada).
-- Objetivo actual: cerrar los criterios de catálogo de Fase 08 sin recolectar ubicación exacta no consentida. La auditoría detectó que falta el rango de fecha de publicación; catálogo/ficha/favoritos están verificados únicamente en Supabase local. El radio queda pendiente de decisión de privacidad.
+- Objetivo actual: cerrar los criterios de catálogo de Fase 08 sin recolectar ubicación exacta no consentida. Catálogo, ficha, favoritos y rango de fecha están verificados únicamente en Supabase local. El radio queda pendiente de decisión de privacidad.
 - Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
-- Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 8 archivos/296 aserciones; `pnpm test` PASS, 12 archivos/44 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye guardar, listar y quitar favoritos desde una cuenta sintética. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
+- Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 9 archivos/300 aserciones; `pnpm test` PASS, 13 archivos/49 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye rango de fecha local, guardar, listar y quitar favoritos. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — BLOQUEADO hasta definir consentimiento, precisión y retención; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: catálogo local en `5bee3b3`, checkpoint documental en `4fc1c20`, favoritos implementados/verificados en `2f508b1` y cierre documental en `7e46b49`; todo local, sin push. No se eliminó ningún archivo.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha, rango de fecha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — BLOQUEADO hasta definir consentimiento, precisión y retención; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: catálogo local en `5bee3b3`, favoritos en `2f508b1`, filtro de fecha implementado y validado en `96d8425`; documentación de cierre en preparación. Todo local, sin push ni cambios remotos. No se eliminó ningún archivo.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
@@ -73,6 +73,15 @@ INICIO BLOQUE DE FECHA DE PUBLICACIÓN — FASE 08 (2026-11-29)
 - Diseño previsto: parámetros ISO `from`/`to`, comparación inclusiva por fecha calendario en Ciudad de México mediante límites timestamptz (`>= inicio`, `< inicio del día siguiente`), persistidos/consultados en UTC; conservar filtros al paginar. Rechazar fechas imposibles y rango invertido.
 - No se ha creado la migración, editado el esquema ni cambiado código para esta tarea. Sin operación remota.
 - Siguiente acción exacta: comprobar el flujo de migraciones de CLI, crear migración versionada local solo si el índice aporta al query, añadir parser/UI/consulta y pruebas de fecha/límite, validar localmente y actualizar documentación.
+
+CIERRE BLOQUE DE FECHA DE PUBLICACIÓN — FASE 08 (2026-11-29)
+- Estado: VERIFICADO localmente. Migración `20261129074806_marketplace_publication_date_filter.sql` aplicada incrementalmente a Postgres local sin reset; ningún cambio remoto. El índice parcial cubre `created_at DESC, id` de publicaciones activas; pgTAP confirma que existe, está listo/válido y corresponde al predicado activo.
+- UI/consulta: el catálogo acepta fechas ISO `from`/`to`; Zod rechaza fechas imposibles y rango invertido. El filtro inicial incluye el día local; el final usa el inicio del día siguiente como límite exclusivo. Ambos límites consideran `America/Mexico_City` y se envían como timestamps UTC. La zona de presentación central quedó en `src/config/locale.ts`.
+- Archivos nuevos: migración, pgTAP de índice, `src/config/locale.ts`, utilidades y pruebas de fecha. Modificados: parser/repositorio y UI catálogo, formatos de fecha, E2E, documentación. Sin eliminaciones.
+- Validación: pgTAP PASS, 9 archivos/300 aserciones; db lint PASS sin errores, 3 advertencias `extra` anteriores; Vitest PASS 13 archivos/49 pruebas; lint/typecheck PASS; build y E2E local PASS, 6/6 y 1 SKIP. E2E incluye hoy local, rango futuro vacío y el ciclo de favoritos.
+- Pendiente de Fase 08: búsqueda por radio. Se mantiene BLOQUEADA hasta respuesta sobre consentimiento explícito, precisión aproximada y retención; filtros manuales de municipio/estado permanecen disponibles.
+- Remoto/MCP: ninguno usado; Supabase anterior intacto; sin GitHub/Vercel, push, PR o deploy.
+- Próxima tarea exacta: crear un commit local separado para documentación y registrar su hash; después decidir el alcance de radio antes de cerrar Fase 08 o pasar a Fase 09.
 
 FASES VERIFICADAS
 
@@ -232,8 +241,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar permiso explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
-2. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
+1. Crear un commit local separado para la documentación de cierre y registrar su hash.
+2. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar consentimiento explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
+3. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -271,3 +281,5 @@ COMMIT CORRESPONDIENTE
 - Fase 08 catálogo inicial: `5bee3b3` (`feat(search): add public catalog and Spanish search`), local, sin push; docs de validación preparados para un commit separado.
 - Fase 08 favoritos privados: `2f508b1` (`feat(favorites): add private paginated favorites`) y cierre documental `7e46b49` (`docs(progress): verify local favorites milestone`), ambos locales, sin push.
 - Fase 08 cierre documental favoritos: `7e46b49` (`docs(progress): verify local favorites milestone`), local, sin push.
+- Checkpoint de inicio filtro fecha Fase 08: `4f9e382` (`docs(progress): start listing date filters`), local, sin push.
+- Fase 08 filtro de fecha: `96d8425` (`feat(search): add publication date filters`), validado con build y E2E local, sin push.
