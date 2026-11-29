@@ -9,9 +9,10 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 - El bucket `listing-images` sigue privado. El cliente no puede subir objetos ni modificar metadata directamente; el Route Handler valida propiedad/estado, decodifica JPEG/PNG/WebP y los reescribe como WebP sin metadata.
 - Implementados formularios y Server Actions de cuenta para crear/editar borradores, enviar a revisión, pausar y archivar. Publicar requiere correo confirmado, verificación aprobada y cuenta activa; aprobación propia está prohibida.
 - Implementados carga, vista previa temporal, reordenamiento y borrado compensatorio de hasta diez fotos, además de la cola `/admin/publicaciones` con MFA AAL2 y motivo de rechazo.
-- Cinco migraciones de Fase 07, incluidas `20261129035501` y `20261129041152`, se aplicaron incrementalmente solo a Supabase local.
-- Validación local del bloque: pgTAP 5 archivos/180 aserciones; Vitest 8 archivos/30 pruebas; lint/typecheck/build PASS (23 rutas); E2E 4 PASS y 1 SKIP intencional; `db lint` sin errores con tres advertencias `extra` por variables usadas para bloqueos `FOR UPDATE`.
-- Pendiente: denuncias y su flujo probado, completar los criterios restantes de Fase 07 y revisar evidencia. Sin cambios remotos, push ni despliegue.
+- Añadidas denuncias privadas de publicaciones activas: una abierta por persona/publicación, RLS para reportante y moderación AAL2, eventos append-only, formulario `/publicaciones/{listingId}/denunciar`, vista personal `/cuenta/reportes` y cola `/admin/reportes`. Se impide reportar la propia publicación y revisar casos con conflicto del administrador.
+- Seis migraciones de Fase 07, incluidas `20261129035501`, `20261129041152` y `20261129051323`, están aplicadas incrementalmente solo en Supabase local.
+- Validación local más reciente: pgTAP 6 archivos/234 aserciones; Vitest 9 archivos/34 pruebas; lint/typecheck PASS; build PASS con 25 rutas; E2E 4 PASS y 1 SKIP intencional, incluyendo envío, duplicidad, privacidad del vendedor y resolución/auditoría. `db lint` sin errores con tres advertencias `extra` por variables usadas para bloqueos `FOR UPDATE`.
+- Pendiente: revisar todos los criterios de Fase 07, políticas de artículos prohibidos, historial/precio y evidencia restante. Fase 07 sigue abierta. Sin cambios remotos, push ni despliegue.
 
 ### Fase 06 — Verificación local completada
 - Añadidas solicitudes de verificación demo, metadata privada, decisiones append-only, auditoría minimizada de acceso, RPCs restringidos y purga con plazos técnicos; migraciones `20261129011735`, `20261129014122` y `20261129015503` aplicadas solo a Supabase local sin reset.

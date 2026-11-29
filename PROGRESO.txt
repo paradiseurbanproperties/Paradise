@@ -4,10 +4,12 @@ FECHA: 2026-11-28 (America/Mexico_City)
 ESTADO GENERAL
 - Fase actual: 07 — Productos, categorías y publicaciones (EN PROGRESO).
 - Avance global verificable: 35% (las fases se ponderan por igual; Fase 07 aún no satisface su puerta de salida).
-- Objetivo actual: completar Fase 07. CRUD de borradores, saneamiento WebP, Storage privado, reordenamiento/borrado de fotos y cola AAL2 de moderación están implementados; faltan denuncias de publicaciones, su flujo probado y revisar la puerta completa de fase.
-- Rama activa: rebuild/paradise-circular. Fases 00–06 verificadas localmente. Fase 07 sigue EN PROGRESO; fotos y moderación están implementadas en el árbol local. El proyecto Supabase anterior sigue intacto; no push ni deploy.
-- Última verificación local: Vitest 8 archivos/30 pruebas; pgTAP 5 suites/180 aserciones; lint/typecheck PASS; build Next 16.3.0 con 23 rutas; E2E completo 4 PASS/1 SKIP intencional y E2E dirigido de Auth/publicación/moderación tras extraer el repositorio 1 PASS. `db lint public` terminó sin errores y listó tres advertencias `extra` por variables usadas para bloquear filas. Ninguna validación de este bloque es remota.
+- Objetivo actual: auditar los criterios restantes de Fase 07. CRUD, fotos saneadas/privadas, moderación AAL2 y el flujo de denuncias están implementados y probados en la pila local.
+- Rama activa: rebuild/paradise-circular. Fases 00–06 verificadas localmente. Fase 07 sigue EN PROGRESO. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
+- Última verificación local (2026-11-28): `supabase test db` PASS, 6 archivos/234 aserciones; `pnpm test` PASS, 9 archivos/34 pruebas; `pnpm lint` y `pnpm typecheck` PASS; build PASS con 25 rutas; `pnpm test:e2e:local` PASS, 4 PASS/1 SKIP intencional. E2E cubre envío/duplicado de denuncia, aislamiento del vendedor, decisión AAL2 y auditoría local. `db lint public` terminó sin errores y conserva tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
+- ESTADO DE TAREAS: reporte y moderación de publicaciones — VERIFICADO en local; generación de tipos desde el esquema — VERIFICADO en local; lint/tipos/unitarias/build/E2E/pgTAP — VERIFICADO en local; criterios restantes de publicaciones — EN PROGRESO; proyecto Supabase circular aislado y comprobaciones externas — PENDIENTE; retención legal de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: bloque funcional committed localmente como `65178e5`; checkpoint documental actualizado y pendiente de su commit local. No hay archivos eliminados en este bloque.
 
 FASES VERIFICADAS
 
@@ -112,7 +114,7 @@ INICIO FASE 07 — MODELO DE PUBLICACIONES (2026-11-28)
 - Riesgos: no existe todavía proyecto Supabase aislado; no se ha comprobado autorización de publicación en un entorno remoto; la policy actual de Storage debe reemplazarse solo en la migración local versionada.
 - Siguiente tarea exacta: crear una migración timestamped nueva con la CLI 3.4.0, definir constraints/RLS/grants y policies Storage para publicaciones/metadata/historial, añadir pgTAP de aislamiento, transiciones y visibilidad; aplicar solo incrementalmente a Supabase local, sin `db reset`.
 
-CHECKPOINT FASE 07 — FOTOS Y MODERACIÓN (2026-11-28)
+CHECKPOINT FASE 07 — FOTOS Y MODERACIÓN, ANTES DEL FLUJO DE REPORTES (2026-11-28)
 - Estado: EN PROGRESO; la puerta de fase sigue cerrada. Rama `rebuild/paradise-circular`.
 - Completado en aplicación: CRUD de borradores; endpoint `POST/PATCH/DELETE /api/cuenta/publicaciones/{listingId}/imagenes`; formato JPEG/PNG/WebP detectado por decodificación Sharp y reescrito a WebP sin metadata; máx. entrada/salida 4 MiB, 2000×2000 y diez fotos por publicación; UI de vista previa, orden y borrado. El multipart aplica un máximo propio de 4 MiB + 64 KiB. No se verificó el límite o deployment remoto de Vercel.
 - Seguridad/Storage: bucket `listing-images` privado, WebP hasta 4 MiB y sin escritura directa desde clientes. El handler valida origen, sesión, propietario y estado editable antes de subir; la metadata solo se crea vía RPC service-role. Borrado usa compensación ante fallos; fotos se sirven con URL firmada de cinco minutos. No hay fotos reales ni datos de identidad en esta fase.
@@ -123,8 +125,15 @@ CHECKPOINT FASE 07 — FOTOS Y MODERACIÓN (2026-11-28)
 - Fallos corregidos durante pruebas: expectativas de conteo pgTAP se acotaron a fixtures cuando había datos E2E anteriores; la foto propia pausada se probó por ruta exacta. Las pruebas E2E limpian usuarios sintéticos, publicaciones y Storage solo en loopback; al final se verificó que quedaran cero cuentas y publicaciones `auth-/review-*@example.test`.
 - Archivos añadidos/modificados: `src/features/listings/image-constants.ts`, `image-validation.ts`, sus pruebas, `listing-image-manager.tsx`, `moderation-repository.ts`, API de imágenes y página admin; acciones, repositorios, páginas de cuenta, layout admin, estilos, tipos DB, E2E y suite pgTAP. README, plan, changelog y guías de dominio reflejan el alcance local.
 - MCP/servicios externos: no se llamó al MCP Supabase, que continúa asociado al proyecto inmobiliario antiguo. No hay GitHub/Vercel MCP conectado. Ningún cambio remoto, push, PR, variable ni deployment.
-- Riesgos/pedientes: faltan denuncias de publicaciones y su moderación; catálogo público pertenece a Fase 08; no hay proyecto Supabase nuevo aislado para validar los servicios reales. El endpoint de fotos aún no se ha verificado en Vercel remoto.
-- Siguiente tarea exacta: revisar diff y documentación, guardar la implementación en commit local sin push y registrar sus hashes. Después diseñar denuncias de publicaciones y su revisión/moderación; mantener Fase 07 abierta hasta verificar todos sus criterios.
+- En ese checkpoint, antes del bloque siguiente, faltaban denuncias de publicaciones; el catálogo público pertenece a Fase 08; no había proyecto Supabase nuevo aislado para validar los servicios reales. El endpoint de fotos aún no se ha verificado en Vercel remoto.
+- Código y documentación guardados localmente: `e2545b6` (`feat(listings): add secure images and moderation`) y `a266bc3` (`docs(progress): record listing photo moderation`). Sin push.
+- Implementación de denuncias: `20261129051323_listing_reports.sql` aplicada incrementalmente solo a Supabase local; `listing_reports` y `listing_report_events` con RLS, índice de un caso abierto por reportante/publicación y RPCs `submit_listing_report`/`review_listing_report`. `/publicaciones/{listingId}/denunciar`, `/cuenta/reportes`, `/admin/reportes`, Server Actions, repositorios y tipos TypeScript generados localmente.
+- Seguridad del flujo: reportar requiere cuenta activa y publicación activa ajena; el vendedor no lee identidad ni detalles; solo admin+AAL2 revisa casos sin conflicto propio. Una infracción confirmada retira la publicación; las decisiones append-only registran actor/estado/código. El E2E verificó envío, duplicidad, privacidad del vendedor, resolución “no violation” y dos eventos persistidos.
+- Validación observada: `supabase test db` 6 archivos/234 aserciones PASS; `pnpm test` 9 archivos/34 PASS; `pnpm lint`, `pnpm typecheck` y build Next 16.3.0/25 rutas PASS; `pnpm test:e2e:local` 4 PASS/1 SKIP intencional. Un E2E inicial falló por etiqueta ambigua; el segundo alcanzó timeout con el selector accesible; cambiar a `#reportReason` permitió que el suite completo pasara. `git diff --check` sin errores.
+- Archivos nuevos para reportes: migración y suite pgTAP; módulo `src/features/listings/report-*`; formulario público y páginas de cuenta/admin; prueba Vitest; estilos y navegación; tipos generados; ampliación `e2e/auth.spec.ts`. Documentación temática actualizada. No hay archivos borrados en este bloque.
+- MCP/servicios externos: las pruebas y migraciones usaron solo 127.0.0.1. Ningún proyecto Supabase remoto, Vercel o GitHub fue modificado; MCP Supabase sigue asociado al producto anterior. Ninguna verificación remota, push, PR o deployment.
+- Riesgos/pendientes: revisar la política explícita de artículos prohibidos, archivo, integridad e historial de precios y los demás criterios de Fase 07. Enlazar la acción de denunciar desde el catálogo corresponde a Fase 08. Retención legal/eliminación de detalles de reportes y rate limit global por IP siguen pendientes. No hay proyecto Supabase nuevo aislado para validar servicios externos.
+- Siguiente tarea exacta: comparar cada criterio restante de Fase 07 contra código/migraciones/pruebas, comenzar por política de productos prohibidos y consistencia de historial/archivo; completar las brechas verificables en local y decidir la puerta de fase antes de iniciar Fase 08.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -159,10 +168,10 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Cerrar el bloque actual con prueba E2E dirigida tras el refactor de consulta admin, revisión del diff y commits locales separados de código y documentación.
-2. Diseñar el reporte de publicaciones: modelo de datos, roles, restricciones de duplicidad/abuso, RLS, auditoría y política de estados; crear migración únicamente contra Supabase local.
-3. Implementar creación y revisión de denuncias con permisos servidor/RLS, estados y pruebas unitarias, pgTAP y E2E. No consultar/escribir el proyecto Supabase anterior.
-4. Revisar los criterios restantes de Fase 07 (archivo, políticas de producto, precio/historial, integridad/transiciones y documentación); mantener sin catálogo público hasta Fase 08.
+1. Generar tipos TS de denuncias desde Supabase local; implementar Server Action validada y página para denunciar únicamente publicaciones visibles ajenas.
+2. Añadir `/cuenta/reportes` para que cada persona revise sus propios casos y `/admin/reportes` para administración AAL2 sin autocompromiso.
+3. Probar creación, duplicidad, privacidad de vendedor, suspensión, conflicto admin, resolución, retirada y auditoría con Vitest/pgTAP/E2E de pila local.
+4. Revisar criterios restantes de Fase 07 (política de artículos, archivo, precio/historial, integridad y documentación) antes de iniciar Fase 08.
 5. No modificar GitHub, Vercel, producción ni usar datos reales sin autorización específica.
 
 AUTORIZACIÓN REQUERIDA
@@ -173,6 +182,9 @@ AUTORIZACIÓN REQUERIDA
 COMMIT CORRESPONDIENTE
 - Fase 05: `635e78c` (`feat(auth): implement local signup and profiles`), local, sin push.
 - Fase 06: `6ada4f4` (`feat(verification): add fictitious identity review flow`), local, sin push.
+- Fase 07, bloque de fotos/moderación: `e2545b6` (código) y `a266bc3` (documentación), local, sin push.
+- Fase 07, migración y UI de denuncias: implementación y validación local completadas en `65178e5`; checkpoint documental pendiente.
+- Commit del flujo local de denuncias: `65178e5` (`feat(listings): add private reporting workflow`), rama `rebuild/paradise-circular`, sin push. Incluye migración, RLS/pgTAP, rutas, acciones, tipos y E2E.
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.

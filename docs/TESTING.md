@@ -59,12 +59,13 @@ Comandos existentes:
 
 ### Fase 07 — Publicaciones (en progreso)
 
-- `supabase test db`: cinco archivos/180 aserciones pgTAP PASS. Incluye RPC de registrar/reordenar/borrar metadata, guardas por estado, acceso Storage público/propietario/admin AAL2 y motivos de rechazo.
+- `supabase test db`: seis archivos/234 aserciones pgTAP PASS. Incluye publicación y fotos, privacidad y duplicidad de reportes, cuenta suspendida, conflicto admin, retirada, resolución y eventos append-only.
 - `supabase db lint --schema public --fail-on error`: exit 0, sin errores; tres advertencias `extra` identifican `v_listing` como variable no leída directamente en RPCs que bloquean filas con `FOR UPDATE`.
-- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó 8 archivos/30 pruebas.
-- `pnpm build`: PASS; Next.js 16.3.0 enumeró 23 rutas, incluidas fotos y moderación.
-- `pnpm test:e2e:local`: PASS, 4 y 1 SKIP intencional. El flujo Auth probó foto sintética subida como MIME distinto, preview, orden, borrado, IDOR, moderación de identidad ficticia y aprobación de una publicación con imagen Storage firmada. Las cuentas y objetos ficticios se eliminaron del stack loopback.
-- La puerta de Fase 07 sigue cerrada hasta implementar denuncias y completar los criterios pendientes. No se hicieron pruebas ni cambios remotos.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó nueve archivos/34 pruebas.
+- `pnpm build`: PASS dentro de `pnpm test:e2e:local`; Next.js 16.3.0 enumeró 25 rutas, incluidas foto, moderación y reportes.
+- `pnpm test:e2e:local`: PASS, 4 PASS y 1 SKIP intencional. El flujo Auth probó foto sintética con MIME declarado distinto, preview, orden, borrado, IDOR, verificación ficticia, MFA, moderación con imagen Storage, envío y duplicidad de denuncia, privacidad para el vendedor, resolución AAL2 y registro local de auditoría. Las cuentas, reportes y publicaciones sintéticas se eliminaron del stack loopback.
+- Un primer recorrido falló por selector Playwright ambiguo; al fijarlo por ID, el intento siguiente excedió el timeout en el selector accesible del motivo. El selector estable `#reportReason` corrigió el bloqueo y el suite completo pasó. No se hicieron pruebas ni cambios remotos.
+- La puerta de Fase 07 sigue cerrada hasta revisar los criterios restantes, incluidas políticas de artículos prohibidos, archivo e historial/precio. La retención de texto de reportes requiere revisión legal.
 
 ## Cobertura progresiva
 

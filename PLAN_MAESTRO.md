@@ -109,7 +109,7 @@
 - **Criterios de aceptación:** validación servidor, propiedad y permisos; límites de publicación/imagen; reservado/vendido coordinado con transacción; no contar cierres externos como pagos Paradise.
 - **Pruebas/evidencia:** CRUD, archivo, imágenes, historial, moderación, políticas de artículos prohibidos y propiedad ajena.
 - **Riesgos:** archivos maliciosos, objetos huérfanos, cambios históricos inconsistentes.
-- **Estado:** EN PROGRESO (2026-11-28). CRUD de borradores, carga WebP saneada, Storage privado, orden/borrado, revisión admin+AAL2 y su recorrido E2E están implementados. Validación local actual: pgTAP 180/180; Vitest 30; lint/typecheck/build 23 rutas pasan; E2E 4 PASS/1 SKIP intencional. `db lint` sin errores y con tres advertencias `extra` sobre variables de bloqueo. Faltan denuncias y su moderación, revisión de todos los criterios y cierre documental. Ninguna verificación remota ni cambio remoto.
+- **Estado:** EN PROGRESO (2026-11-28). CRUD de borradores, carga WebP saneada, Storage privado, orden/borrado, revisión admin+AAL2 y flujo privado de denuncias/resolución están implementados y probados en la pila local. Validación local actual: pgTAP 234/234 en seis archivos; Vitest 34 pruebas en nueve archivos; lint/typecheck/build (25 rutas) pasan; E2E 4 PASS/1 SKIP intencional incluye denuncia, duplicidad, aislamiento del vendedor, resolución y auditoría. `db lint` sin errores y con tres advertencias `extra` por variables utilizadas en bloqueos `FOR UPDATE`. Falta auditar políticas de artículos prohibidos, archivo, precios/historial y los demás criterios antes de cerrar. No hay verificación ni cambios remotos.
 
 ### FASE 08 — Marketplace, filtros, búsqueda, favoritos y ubicación
 

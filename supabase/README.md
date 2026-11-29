@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las migraciones fundacionales y de Auth/Storage pasaron pruebas sobre Postgres local. Las tres migraciones de Fase 06 y cinco de Fase 07 se aplicaron incrementalmente, sin reset. Cinco suites pasan 180 aserciones pgTAP. `db lint public` no reporta errores de esquema y señala tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Fase 07 sigue incompleta: CRUD de fotos y moderación básica están probados localmente; faltan denuncias y criterios pendientes. No se aplicaron cambios remotos. `supabase/config.jsonc` no vincula un proyecto remoto.
+Las migraciones fundacionales y de Auth/Storage pasaron pruebas sobre Postgres local. Las tres migraciones de Fase 06 y seis de Fase 07 se aplicaron incrementalmente, sin reset. Seis archivos de pgTAP pasan 234 aserciones. `db lint public` no reporta errores de esquema y señala tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Fase 07 sigue incompleta: CRUD de fotos, moderación y flujo de reportes están probados localmente; quedan criterios de publicación por revisar. No se aplicaron cambios remotos. `supabase/config.jsonc` no vincula un proyecto remoto.
 
 El proyecto Supabase previamente conectado pertenece a la aplicación anterior y contiene datos y objetos. No ejecutar allí migraciones, seeds, pruebas de escritura ni operaciones de Storage.
 
