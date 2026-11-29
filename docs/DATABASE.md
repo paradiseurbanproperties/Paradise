@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y la primera de Fase 08 se aplicaron incrementalmente, sin reset, en Supabase local. Siete archivos pgTAP pasan 270 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06, ocho de Fase 07 y dos de Fase 08 se aplicaron incrementalmente, sin reset, en Supabase local. Ocho archivos pgTAP pasan 296 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -132,15 +132,17 @@ E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, deci
 - La revisión de reportes se probó en local: un usuario activo crea un reporte de publicación activa ajena; RLS separa reportante, vendedor y moderación AAL2; un administrador con conflicto propio no consulta ni resuelve el caso; la decisión registra evento y puede retirar la publicación. No existe rate limit global por IP y la retención legal de detalles está pendiente.
 - Fase 07 se verificó localmente el 2026-11-29. La reserva/venta queda deliberadamente para Fase 10; el catálogo y enlace directo a reportes quedan para Fase 08. No hubo aplicación remota.
 
-### Modelo de Fase 08 — catálogo público inicial (verificado localmente)
+### Modelo de Fase 08 — catálogo y favoritos (verificados localmente)
 
 - `listings.search_document` es una columna generada almacenada que pondera el título y la descripción con configuración española. `listings_active_search_document_idx` es GIN parcial, por lo que los borradores, rechazos y estados no disponibles no entran al índice del feed.
 - `marketplace_listings` es una vista `security_invoker`: anon/authenticated conservan RLS en publicaciones, categorías, perfiles e imágenes. La vista omite ID del vendedor, correo, estado interno, coordenadas y rutas de documentos; solo añade una señal `seller_verified` booleana derivada por una función `SECURITY DEFINER` con `search_path` vacío y ejecución restringida.
 - La vista incluye únicamente publicaciones `active` y categorías activas. Las fichas consultan la misma vista, así que un UUID ajeno, pausado, reservado, vendido, pendiente o de categoría desactivada no sirve como vía de acceso a una publicación pública.
 - Fotos permanecen en el bucket privado `listing-images`; se firman por 300 segundos desde el servidor y Storage RLS limita la lectura a objetos asociados con publicaciones visibles o del dueño.
-- `20261129064425_public_catalog_search.sql` se aplicó en localhost sin reset. Las 25 nuevas aserciones pgTAP cubren vista/grants/índice, privacidad, visibilidad de estados, identidad booleana, imagen y FTS anon; la suite total pasó 7 archivos/270 aserciones.
+- `20261129064425_public_catalog_search.sql` y `20261129071847_marketplace_favorites.sql` se aplicaron en localhost sin reset. Las pruebas nuevas cubren vista/grants/índice, privacidad, visibilidad, identidad booleana, imagen, FTS anónimo y acceso de favoritos por propietario.
 - Categorías guardan `parent_id`, pero no hay subcategorías iniciales. No existe ubicación geográfica exacta ni PostGIS en este modelo; los filtros por municipio/estado son igualdad exacta sobre datos aproximados y búsqueda por radio se pospone hasta que exista consentimiento y una política de precisión/retención.
-- Favoritos y caché de recomendaciones todavía no forman parte del esquema; se implementarán como un bloque separado de Fase 08.
+- `favorites` tiene PK `(user_id, listing_id)`, `user_id`/`created_at` del servidor, índices por propietario/fecha y listing, RLS habilitado y grants mínimos. Authenticated puede leer y borrar solo lo propio; insertar solo `listing_id`; la policy requiere artículo activo de otro vendedor. No hay UPDATE ni lectura anon. No se guardan snapshots de título/precio. Al cambiar el artículo a inactivo la relación sigue disponible para que el dueño la quite; la UI no expone sus datos de publicación.
+- `/cuenta/favoritos` pagina 24 elementos, consulta relaciones propias y resuelve artículos activos en un lote sobre la vista segura. Los registros sin publicación visible se presentan como genéricos removibles. No existe caché de recomendaciones.
+- La suite local tras estas migraciones pasó 8 archivos/296 aserciones pgTAP; la migración no se aplicó remotamente.
 
 ### DDL fundacional en borrador
 
@@ -148,7 +150,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las quince migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 270 aserciones en siete archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron regenerados desde el esquema local tras la última migración. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
+Las dieciséis migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 296 aserciones en ocho archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron regenerados desde el esquema local tras la última migración. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
 
 ## Migraciones
 

@@ -28,13 +28,15 @@ Las denuncias se envían mediante la Server Action `createListingReportAction` d
 
 Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación versionada, historial, RPC de imágenes y acceso a Storage; Vitest cubre esquemas/sanitización. Playwright probó alta y duplicación de borrador, preview privado, precio inicial/cambio, aceptación y registro de política, upload con MIME declarado falso, signed preview admin, reorder, borrado, IDOR, moderación y denuncias. El resultado no valida servicios remotos.
 
-## Fase 08 — Catálogo público (primer bloque verificado localmente)
+## Fase 08 — Catálogo y favoritos (verificados localmente)
 
 - `GET /publicaciones`: Server Component que valida búsqueda, categoría, rango MXN, condición, circularidad, identidad verificada, municipio/estado, orden y página. PostgREST recibe filtros tipados y una consulta PostgreSQL de texto completo en español; la paginación usa 24 filas.
 - `GET /publicaciones/{listingId}`: ficha resuelta solo desde la vista de publicaciones activas con categoría vigente. Publica municipio/estado como zona aproximada y no incluye correo, ID de vendedor, coordenadas ni datos de identidad. El enlace de denuncia usa el flujo de Fase 07.
 - El repositorio server-only consulta `marketplace_listings` con `security_invoker`, por lo que las policies RLS subyacentes siguen vigentes. Fotos privadas reciben URLs firmadas por cinco minutos; no se hace público el bucket.
-- No hay endpoints REST de negocio ni resultados simulados. Mensajes, ofertas y compra no están habilitados; favoritos y ubicación por radio siguen pendientes.
-- E2E local verificó catálogo vacío, búsqueda con una publicación local aprobada, filtros combinados, ficha anónima, imagen firmada, badge y denuncia. Esto no valida servicios remotos.
+- `addFavoriteAction` y `removeFavoriteAction` reciben UUID y ruta interna en FormData, validan la sesión en servidor y escriben con el cliente SSR. La tabla/RLS acepta solo filas de la cuenta actual y publicaciones activas ajenas; agregar es idempotente y quitar no falla si la fila ya no existe. La ruta de retorno permite únicamente catálogo, ficha y `/cuenta/favoritos`, sin open redirect.
+- `/cuenta/favoritos` es privada y `noindex`. El repositorio consulta solo filas propias, pagina de 24 en 24 y resuelve los artículos activos en lote sobre la vista pública; los que dejaron de estar disponibles se muestran como entrada genérica removible sin conservar título/precio snapshot.
+- No hay endpoints REST de negocio ni resultados simulados. Mensajes, ofertas y compra no están habilitados. La búsqueda por radio se pospone hasta definir consentimiento, precisión y retención de ubicación.
+- E2E local verificó catálogo vacío, búsqueda/filtros, ficha anónima, imagen firmada, badge, denuncia y el ciclo autenticado guardar/listar/quitar. pgTAP valida aislamiento RLS, grants mínimos, bloqueo de autopreferencia y artículos no activos. Esto no valida servicios remotos.
 
 ## Convenciones
 

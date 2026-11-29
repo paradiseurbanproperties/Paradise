@@ -33,6 +33,13 @@
 - Las fotos permanecen en el bucket privado y se sirven con enlaces firmados de cinco minutos. El municipio/estado existente se trata como aproximación; radio geográfico queda pendiente de datos autorizados, consentimiento y política de precisión/retención.
 - El primer catálogo verificado fue local únicamente. No se usaron MCP, Supabase remoto, GitHub, Vercel, push o deployment.
 
+## 2026-11-29 — Favoritos y ubicación Fase 08
+
+- Favoritos son una relación privada por `(user_id, listing_id)`, no un snapshot del producto. Se derivan dueño/fecha en base, no admiten UPDATE y solo permiten agregar artículos activos de otra cuenta. RLS permite lectura/borrado al dueño.
+- La lista resuelve publicaciones visibles en la vista pública, en lote y con paginación. Si el artículo deja de estar activo, conserva la relación removible pero oculta su título, precio e imágenes.
+- No se recolectarán ni persistirán coordenadas para búsqueda por radio hasta definir el consentimiento, el redondeo/precisión y el periodo de retención. La interfaz conserva filtros de municipio/estado aproximados.
+- El bloque se probó solo en la pila local. No se aplicó migración al proyecto Supabase anterior ni a otro remoto.
+
 ## 2026-11-28 — Autenticación local
 
 - Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.

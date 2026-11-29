@@ -67,14 +67,14 @@ Comandos existentes:
 - Un intento E2E inicial encontró dos elementos con `role=status` en el test de copia, no un fallo de producto; el selector pasó a apuntar al mensaje específico y la corrida completa pasó. No hubo operaciones remotas.
 - Fase 07 quedó verificada en local. No demuestra despliegue ni esquema remoto. Reserva/venta espera la máquina transaccional de Fase 10; catálogo y enlace de denuncia desde ficha esperan Fase 08. Retención legal de reportes/apelaciones sigue pendiente.
 
-### Fase 08 — Catálogo público inicial (verificado localmente)
+### Fase 08 — Catálogo y favoritos (verificados localmente)
 
-- `supabase test db`: PASS, siete archivos/270 aserciones pgTAP; 25 cubren vista `security_invoker`, grants de solo lectura, índice GIN parcial, campo generado, visibilidad de artículos/categorías, badge verificado, RLS de fotos y ausencia de datos de contacto/estado interno.
+- `supabase test db`: PASS, ocho archivos/296 aserciones pgTAP; incluye vista `security_invoker`, grants mínimos, búsqueda y privacidad del catálogo, y 26 aserciones de favoritos para dueño, tercero, autopreferencia, artículos inactivos, duplicidad, grants y eliminación.
 - `supabase db lint --schema public --fail-on error`: PASS, sin errores; quedan tres advertencias `extra` preexistentes en RPCs de imágenes que bloquean con `FOR UPDATE`.
-- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest tiene once archivos/42 pruebas.
-- `pnpm test:e2e:local`: PASS, seis pruebas y un SKIP intencional. Build Next.js 16.3.0 pasó. E2E desde contexto anónimo buscó una publicación local aprobada, combinó filtros, cargó su URL firmada y abrió ficha/enlace de denuncia; otra prueba comprobó resultados vacíos sin fixtures de catálogo.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest tiene doce archivos/44 pruebas.
+- `pnpm test:e2e:local`: PASS, seis pruebas y un SKIP intencional. Build Next.js 16.3.0 pasó e incluye `/cuenta/favoritos`. E2E comprueba catálogo anónimo, filtros y el flujo autenticado de guardar una publicación, verla en la lista privada y quitarla; la ruta de cuenta usa fixtures Auth sintéticos y la pila Supabase local.
 - La primera corrida pgTAP expuso dos errores del test (metadata Auth inválida y una comprobación privada bajo rol anon); se corrigieron en los fixtures y la corrida final pasó. Typecheck encontró un tipo requerido de `tsvector` no devuelto por el SELECT; el DTO omitió el campo, sin cast de runtime. No hubo fallos pendientes de estas pruebas.
-- Esto verifica solo localhost. Favoritos, ubicación por radio, rendimiento y revisión completa de accesibilidad de catálogo/ficha continúan en Fase 08; no se usaron MCP ni servicios remotos.
+- Esto verifica solo localhost. La búsqueda por radio, rendimiento y revisión completa de accesibilidad de catálogo/ficha siguen en Fase 08; no se usaron MCP ni servicios remotos. `db lint public` volvió a terminar sin errores y conserva tres advertencias `extra` preexistentes de RPCs de imágenes.
 
 ## Cobertura progresiva
 

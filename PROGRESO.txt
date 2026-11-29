@@ -3,13 +3,13 @@ FECHA: 2026-11-29 (America/Mexico_City)
 
 ESTADO GENERAL
 - Fase actual: 08 — Marketplace, filtros, búsqueda, favoritos y ubicación (EN PROGRESO).
-- Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 acaba de comenzar).
-- Objetivo actual: completar Fase 08 con favoritos y las tareas de ubicación que sean justificables sin exponer domicilios. El primer bloque de catálogo/búsqueda/ficha ya está verificado únicamente en Supabase local.
+- Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 está parcialmente verificada).
+- Objetivo actual: cerrar Fase 08 sin recolectar ubicación exacta no consentida. Catálogo, búsqueda, ficha y favoritos están verificados únicamente en Supabase local; el radio queda pendiente de decisión de privacidad.
 - Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
-- Última verificación local Fase 07 (2026-11-29): `supabase test db` PASS, 6 archivos/245 aserciones; `pnpm test` PASS, 10 archivos/38 pruebas; `pnpm lint` y `pnpm typecheck` PASS; build PASS con 27 rutas; `pnpm test:e2e:local` PASS, 5 PASS/1 SKIP intencional. E2E incluyó política/aceptación, duplicación, preview privada, precio inicial/cambio, fotos, moderación y denuncias. `db lint public` terminó sin errores y conserva tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Ninguna validación es remota.
+- Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 8 archivos/296 aserciones; `pnpm test` PASS, 12 archivos/44 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye guardar, listar y quitar favoritos desde una cuenta sintética. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha inicial Fase 08 — VERIFICADO localmente; favoritos Fase 08 — EN PROGRESO; proximidad geográfica Fase 08 — BLOQUEADA POR FALTA DE UBICACIÓN CONSENTIDA; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: catálogo comprometido localmente en `5bee3b3` y checkpoint documental en `4fc1c20`; favoritos aún sin cambios de código. No se eliminó ningún archivo.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — BLOQUEADO hasta definir consentimiento, precisión y retención; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: catálogo local en `5bee3b3`, checkpoint documental en `4fc1c20` y favoritos implementados/verificados en el commit local `2f508b1`; cierre documental pendiente de commit. No se eliminó ningún archivo.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
@@ -24,7 +24,7 @@ CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Cambios remotos: ninguno. MCP Supabase disponible sigue apuntando al proyecto inmobiliario; en esta sesión no se invocaron herramientas remotas. No hubo push, PR, despliegue o cambio de producción.
 - Acción que requiere autorización: proyecto Supabase nuevo si implica costo; cualquier migración/Storage/Auth remotos, push, despliegue, datos reales de identidad o cobros.
 - Commit funcional: `ea5e39e` (`feat(listings): complete policy and draft tools`), local en `rebuild/paradise-circular`, sin push. Commit documental de cierre: `4daf64b` (`docs(progress): close listings phase seven`), local, sin push.
-- Siguiente tarea exacta: implementar favoritos del usuario en Fase 08 con tabla/RLS/índice, Server Actions idempotentes y ruta `/cuenta/favoritos`; ocultar artículos no activos sin borrar historial. No ofrecer radio geográfico: faltan ubicación consentida y política de precisión/retención.
+- Siguiente tarea exacta: guardar en commits locales el bloque verificado de favoritos y su documentación; después obtener una decisión de producto/privacidad sobre búsqueda por radio (consentimiento explícito, coordenadas aproximadas y retención). Mantener municipio/estado manual mientras no exista esa decisión.
 
 INICIO FASE 08 — CATÁLOGO Y BÚSQUEDA (AUDITORÍA LOCAL, 2026-11-29)
 - Estado: EN PROGRESO; auditoría de repositorio/esquema iniciada. Sin migraciones ni escrituras durante este inventario.
@@ -49,12 +49,22 @@ INICIO FASE 08 — CATÁLOGO Y BÚSQUEDA (AUDITORÍA LOCAL, 2026-11-29)
 - Siguiente bloque: crear la feature de favoritos con migración independiente, acceso propio por RLS, acciones server-side idempotentes, estados accesibles en catálogo/ficha y `/cuenta/favoritos`. Mantener geolocalización por radio pendiente hasta disponer de ubicación consentida y política de privacidad.
 
 INICIO BLOQUE DE FAVORITOS — FASE 08 (2026-11-29)
-- Estado: EN PROGRESO; auditoría local terminada, sin DDL de favoritos ni datos escritos para este bloque.
+- Estado al iniciar: EN PROGRESO; auditoría local terminada, sin DDL de favoritos ni datos escritos para este bloque.
 - No existe tabla, ruta ni feature de favoritos. `/cuenta` usa una navegación plana; Server Actions existentes validan sesión en servidor y los repositorios usan el cliente SSR, patrón que se conserva.
 - Diseño: tabla `favorites` con PK compuesta usuario/artículo, timestamp del servidor, índice por usuario/fecha y por listing para lista/cascada; RLS de SELECT/DELETE propios y INSERT propio solo para artículos activos de otro vendedor. No se concede UPDATE. Quitar de favoritos será idempotente; agregar manejará repetición sin crear duplicados.
 - El listado de favoritos consultará primero las filas propias y después la vista pública activa en lote; artículo pausado/rechazado/vendido desaparecerá de datos de ficha, pero permanecerá como tarjeta genérica que la persona puede quitar. No se almacenará un snapshot innecesario de títulos/precios.
 - Geolocalización por radio: BLOQUEADA/POSTERGADA. La base no tiene coordenadas ni consentimiento de ubicación y la propuesta no justifica recolección nueva. El catálogo ya admite filtro manual por municipio/estado aproximados.
-- Próxima acción exacta: crear migración por CLI, pgTAP de isolation/duplicate/own-listing/non-active/retention, repository/actions y controles de favorito en catálogo/ficha; después la ruta `/cuenta/favoritos` y E2E local con cuenta autenticada sintética.
+- Próxima acción exacta al iniciar el bloque: crear migración por CLI, pgTAP de aislamiento/duplicidad/propiedad/estado, repositorio/acciones, controles en catálogo/ficha y ruta de cuenta; después probar con cuenta autenticada sintética. Este paso quedó completado en el cierre siguiente.
+
+CIERRE BLOQUE DE FAVORITOS — FASE 08 (2026-11-29)
+- Estado: VERIFICADO localmente. `20261129071847_marketplace_favorites.sql` aplicada incrementalmente a Supabase local sin reset; no fue aplicada a ningún proyecto remoto. Tipos TS regenerados desde la base local.
+- Diseño implementado: PK `(user_id, listing_id)`, defaults de usuario/fecha en DB, índices por cuenta/fecha y listing, RLS y grants mínimos. INSERT solo puede enviar `listing_id`; no hay UPDATE; se impide agregar publicación propia o no activa. SELECT/DELETE solo muestran o quitan filas propias. Los artículos que pierden visibilidad permanecen removibles sin exponer snapshot del artículo.
+- UI: controles en tarjetas y ficha, retorno interno validado, acción add idempotente ante duplicidad, eliminación idempotente y página privada `/cuenta/favoritos` con paginación de 24, fila genérica para inactivos y enlace desde `/cuenta`.
+- Archivos nuevos: migración, pgTAP `favorites.test.sql`, `src/features/favorites/*`, ruta `/cuenta/favoritos`. Modificados: tipos DB, repositorio y tarjetas de catálogo, rutas pública/ficha y cuenta, estilos, E2E autenticado. Sin eliminaciones.
+- Validación observada: pgTAP PASS, 8 archivos/296 aserciones; `db lint --schema public --fail-on error` exit 0, sin errores y 3 advertencias `extra` previas de RPCs de imagen; Vitest PASS, 12 archivos/44 pruebas; lint/typecheck PASS; build PASS; E2E local PASS, 6/6 y 1 SKIP intencional. E2E guarda un artículo, lo ve en la lista privada y lo quita. Todos los datos son sintéticos/locales.
+- Riesgos/pendientes: radio geográfico requiere consentimiento de ubicación, coordenadas aproximadas autorizadas y política de precisión/retención. Los filtros actuales usan municipio/estado aproximados. No se hizo análisis remoto ni evaluación legal.
+- Estado MCP/remoto: ninguno usado para este bloque; no hubo cambio de Supabase remoto, GitHub, Vercel, push, PR ni deployment. La base anterior permanece intacta.
+- Próxima tarea exacta: guardar este cierre documental en un commit local; después solicitar una decisión de política de ubicación antes de implementar búsqueda por radio o continuar hacia una fase dependiente.
 
 FASES VERIFICADAS
 
@@ -214,11 +224,9 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Completar la auditoría de Fase 08: categorías activas/jerárquicas, políticas de lectura pública, índices y campos disponibles; no inventar datos ni estados de producto.
-2. Diseñar la consulta paginada sobre publicaciones `active`, combinando búsqueda, categoría, rango de precio, condición, circularidad, vendedor verificado y ordenamiento; usar índices existentes o una migración justificada.
-3. Implementar `/publicaciones` y fichas públicas con datos reales, enlaces de denuncia y visibilidad de ubicación aproximada; mantener borradores, revisión y fotos no públicas fuera del catálogo.
-4. Añadir pruebas de filtros combinados, resultados vacíos, paginación, IDOR, privacidad geográfica y E2E con publicaciones sintéticas locales; lint, tipos y build.
-5. No modificar GitHub, Vercel, Supabase remoto, producción ni usar datos reales sin autorización específica.
+1. Crear un commit local para este cierre documental y registrar su hash.
+2. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar permiso explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
+3. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -254,3 +262,4 @@ COMMIT CORRESPONDIENTE
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
 - Fase 07 — esquema y CRUD inicial: `5d9e896` (`feat(listings): add protected draft management`), local, sin push. El checkpoint está registrado en `0c24d3f` (`docs(progress): record phase seven checkpoint`), local, sin push.
 - Fase 08 catálogo inicial: `5bee3b3` (`feat(search): add public catalog and Spanish search`), local, sin push; docs de validación preparados para un commit separado.
+- Fase 08 favoritos privados: `2f508b1` (`feat(favorites): add private paginated favorites`), local, sin push. La documentación de cierre se está registrando por separado.

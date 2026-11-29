@@ -8,6 +8,8 @@ Las páginas `/terminos` y `/privacidad` son borradores académicos que indican 
 
 - Minimizar datos y separar perfil público de información privada.
 - No exponer correo, domicilio exacto, documentos ni información financiera en perfiles públicos.
+- Los favoritos son privados por cuenta: no aparecen en perfiles, catálogo público, conteos de reputación ni analítica compartida. La relación no duplica título, precio, vendedor o imágenes del artículo.
+- No habilitar búsqueda por radio hasta acordar permiso explícito, precisión aproximada, uso y retención de coordenadas del artículo y del visitante. Por ahora solo se filtra por municipio/estado aproximados ya informados en el perfil/publicación.
 - El correo vive en Supabase Auth y no se copia al perfil público. `/perfil/[username]` expone solo nombre de usuario, nombre público, biografía, municipio y fecha de creación.
 - Consentimientos se guardan en filas separadas y versionadas en la transacción de alta. Los valores actuales identifican los documentos como borradores académicos.
 - La aceptación de la Política de publicaciones se registra aparte en `listing_policy_acceptances` por usuario y versión, con fecha del servidor. La UI requiere la casilla y la Server Action llama una RPC no accesible a usuarios autenticados; el cliente solo puede consultar sus propias aceptaciones. No hay escritura, actualización ni borrado desde el navegador. La regla de conservación y los derechos sobre estos registros siguen sujetos a revisión legal.

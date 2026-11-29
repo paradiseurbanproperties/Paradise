@@ -4,6 +4,13 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-29
 
+### Fase 08 — Favoritos privados (verificados localmente)
+- Añadida `favorites` con PK compuesta, timestamp por defecto del servidor, índices, RLS por propietario y grants mínimos; solo inserta `listing_id`, solo para publicación activa ajena y sin UPDATE.
+- Añadidas acciones servidor para guardar/quitar, controles en tarjetas y fichas, y `/cuenta/favoritos` privada con paginación de 24, lote de lecturas de catálogo y fila genérica removible para publicaciones ya no activas. No se copia título ni precio a favoritos.
+- Añadida cobertura pgTAP de aislamiento y reglas de acceso, prueba de rutas de retorno y E2E autenticado guardar/listar/quitar.
+- Migración `20261129071847_marketplace_favorites.sql` aplicada únicamente al Supabase local. Validación: pgTAP 8 archivos/296 aserciones; Vitest 12 archivos/44 pruebas; lint, typecheck, build y E2E local 6 PASS/1 SKIP. `db lint public` sin errores y con tres advertencias `extra` previas de RPCs de imágenes.
+- Radio geográfico sigue pendiente de consentimiento y política de precisión/retención. Sin operación MCP, cambio remoto, push o despliegue.
+
 ### Fase 08 — Catálogo y búsqueda (primer bloque verificado localmente)
 - Añadida búsqueda PostgreSQL de texto completo en español con columna generada ponderada e índice GIN parcial para artículos activos.
 - Añadida la vista `marketplace_listings` con `security_invoker`, mínimo de datos públicos y señal booleana de verificación; RLS y Storage mantienen su alcance.

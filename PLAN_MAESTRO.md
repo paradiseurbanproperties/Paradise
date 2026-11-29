@@ -119,7 +119,7 @@
 - **Criterios de aceptación:** no simular catálogo cuando esté vacío; coordenadas privadas no se exponen; filtros combinables y URLs comprensibles; queries usan índices y no tienen N+1.
 - **Pruebas/evidencia:** integración de filtros/búsqueda, paginación, privacidad de ubicación, rendimiento de consultas y E2E.
 - **Riesgos:** fuga de domicilio exacto y resultados fabricados por fixtures en producción.
-- **Estado:** EN PROGRESO. Catálogo real inicial verificado localmente el 2026-11-29: `/publicaciones`, ficha activa, FTS español GIN, filtros tipados y paginación 24, ubicación municipal aproximada, vista `security_invoker`, imagen con URL firmada y link a denuncia. pgTAP total 7 archivos/270 aserciones; Vitest 11 archivos/42 pruebas; lint/typecheck/build y E2E local 6 PASS/1 SKIP pasan. No hay datos de demostración en producción ni verificación remota. Favoritos quedan pendientes; el radio geográfico se posterga por falta de coordenadas autorizadas y política de precisión.
+- **Estado:** EN PROGRESO. Catálogo, búsqueda española indexada, filtros, ficha y favoritos privados con lista paginada están verificados localmente el 2026-11-29. Ocho archivos pgTAP/296 aserciones; Vitest 12 archivos/44 pruebas; lint, typecheck, build y E2E local 6 PASS/1 SKIP. RLS impide ver o cambiar favoritos de otra cuenta; no admite favoritos propios ni publicaciones inactivas. Búsqueda por radio continúa pendiente porque faltan consentimiento de ubicación, coordenadas autorizadas y política de precisión/retención; los filtros actuales siguen usando municipio/estado aproximados. No hay verificación remota, push o deploy.
 
 ### FASE 09 — Mensajería, Realtime y notificaciones
 
