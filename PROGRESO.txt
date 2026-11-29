@@ -5,7 +5,7 @@ ESTADO GENERAL
 - Fase actual: 06 — Verificación de identidad y administración de solicitudes.
 - Avance global verificable: 30% (Fases 00–05 verificadas según evidencias registradas; 6/20 fases con igual ponderación. Fases 04 y 05 validadas localmente; no implica conexión remota).
 - Objetivo actual: diseñar un flujo demostrativo de verificación con archivos exclusivamente ficticios, validar Storage/RLS y retención, y construir acceso de revisión específico y auditado sin aceptar documentos reales.
-- Rama activa: rebuild/paradise-circular. Fase 04 local validada con migraciones, 49 pgTAP, Storage HTTP sintético, tipos y lint. Commits locales recientes: `9e14f44`, `0c01590`, `47c31b0`, `675457e`, `cc1ca99`.
+- Rama activa: rebuild/paradise-circular. Fases 04–05 validadas solo localmente. Auth registrada en el commit local `635e78c`; sin push. Commits previos recientes: `9e14f44`, `0c01590`, `47c31b0`, `675457e`, `cc1ca99`.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 
 FASES VERIFICADAS
@@ -127,7 +127,7 @@ AUTORIZACIÓN REQUERIDA
 - Autorización explícita específica antes de documentos reales de identidad, pagos reales, cambios remotos/producción, reemplazar el deployment existente o hacer push.
 
 COMMIT CORRESPONDIENTE
-- Fase 05: commit local de Auth pendiente de registrar al cerrar este bloque; sin push.
+- Fase 05: `635e78c` (`feat(auth): implement local signup and profiles`), local, sin push.
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.
 - Cierre documental Fase 02: e92ca67.
