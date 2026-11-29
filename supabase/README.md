@@ -2,19 +2,19 @@
 
 ## Estado
 
-Las migraciones fundacionales y Auth/Storage, tres de Fase 06, ocho de Fase 07, cuatro de Fase 08 y cuatro de Fase 09 (22 activas en total) se aplicaron incrementalmente a Postgres local sin reset. Once archivos pgTAP pasan 423 checks. Fases 07–09 están verificadas localmente. F08 usa PostGIS 3.3.7; F09 incluye conversaciones, mensajes append-only, inbox privado, notificaciones sin cuerpo, RLS, rate limit, reportes y topics privados. E2E focal y regresión completa posterior a notificaciones pasaron (7 PASS/1 SKIP intencional). `db lint public --fail-on error` encontró cero errores y tres avisos `extra` previos en RPCs de imágenes. Ninguna migración remota fue aplicada. `supabase/config.jsonc` no vincula un proyecto remoto; el MCP disponible apunta al proyecto anterior.
+Las migraciones fundacionales y Auth/Storage, tres de Fase 06, ocho de Fase 07, cuatro de Fase 08 y cuatro de Fase 09 (22 activas en total) se aplicaron incrementalmente a Postgres local sin reset. Once archivos pgTAP pasan 423 checks. Fases 07–09 están verificadas localmente. F08 usa PostGIS 3.3.7; F09 incluye conversaciones, mensajes append-only, inbox privado, notificaciones sin cuerpo, RLS, rate limit, reportes y topics privados. E2E focal y regresión completa posterior a notificaciones pasaron (7 PASS/1 SKIP intencional). `db lint public --fail-on error` encontró cero errores y tres avisos `extra` previos en RPCs de imágenes. El 2026-11-29 el reset remoto aplicó las 22 migraciones al proyecto confirmado. `supabase/config.jsonc` sigue apuntando al stack local `paradise-circular`.
 
-El proyecto Supabase previamente conectado pertenece a la aplicación anterior y contiene datos y objetos. No ejecutar allí migraciones, seeds, pruebas de escritura ni operaciones de Storage.
+El proyecto `fqrzfulabbjvcdusrvhu` es el mismo Supabase que usaba la app inmobiliaria. El reset remoto fue verificado: 23 tablas públicas, todas con RLS, sin tablas inmobiliarias, 13 categorías, `auth.users` en 0 y cuatro buckets con 18 objetos todavía en `property-images`. No ejecutar pruebas con escritura en Production. Development y Preview deben permanecer aislados.
 
 La CLI de Supabase no está instalada como dependencia del proyecto ni en PATH. `supabase 3.4.0` se ejecuta temporalmente con `pnpm dlx`; no se añadió dependencia. Podman rootless está disponible y la pila inicia excluyendo `logflare,vector` por la limitación del socket Docker en este entorno. No se necesita instalar `psql` en el host: CLI ejecuta la suite pgTAP contra el Postgres local.
 
-## Preparar el entorno aislado
+## Ambientes
 
-El propietario debe crear un proyecto separado en Supabase Dashboard, seleccionar organización, región y plan, configurar una contraseña fuerte y facilitar el project_ref para vincular el MCP. Después se documentará la separación Development, Preview y Production. No compartir contraseñas ni tokens en el chat o en Git.
+La base principal usa el ref existente confirmado por el propietario. Mantén la pila local como ambiente de desarrollo. Preview requiere un proyecto o rama aislada con credenciales separadas; no compartir contraseñas ni tokens en el chat o en Git.
 
 ## Reglas
 
-- Crear migraciones nuevas y reproducibles con CLI; aplicar únicamente en una pila local o al project_ref aislado confirmado.
+- Crear migraciones nuevas y reproducibles con CLI; aplicar por defecto localmente. El reset remoto ya autorizado solo se dirige al ref `fqrzfulabbjvcdusrvhu`; cualquier otra escritura remota requiere autorización específica.
 - No copiar migraciones del archivo histórico a la ruta activa. Se conservan en archive/real-estate/supabase/migrations.
 - Activar RLS en tablas expuestas y policies específicas por operación y propietario.
 - Mantener documentos de identidad en Storage privado; para pruebas solo usar archivos ficticios.

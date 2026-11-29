@@ -6,15 +6,15 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 05–07 (autenticación, perfil, verificación ficticia y publicaciones con moderación) están verificadas únicamente en la pila local. La Fase 08 ya incluye `/publicaciones`, búsqueda española indexada, filtros combinables por rango de publicación, ficha real y favoritos privados con paginación; todo se probó contra Supabase local. La proximidad por radio sigue pospuesta porque aún no hay una política acordada de consentimiento, precisión y retención para coordenadas. Ninguna prueba local acredita un servicio remoto. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 00–09 están verificadas localmente. El esquema remoto tiene las 22 migraciones circulares hasta la mensajería y avisos; la Fase 10 (ofertas, reservas y transacciones) sigue en diseño/implementación. La geolocalización por radio es opt-in y no persiste coordenadas. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
-Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
+Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El Supabase Paradise (`fqrzfulabbjvcdusrvhu`) ya tiene las 22 migraciones circulares locales, sin tablas inmobiliarias y con RLS en sus 23 tablas públicas. Auth muestra 0 usuarios; el Storage antiguo aún conserva 18 objetos privados. Vercel y GitHub no se han cambiado ni desplegado.
 
 ## Stack
 
 - Next.js App Router, React y TypeScript estricto.
 - Tailwind CSS, tokens semánticos y preferencia de tema.
-- Supabase PostgreSQL, Auth y Storage, validados localmente; ningún proyecto remoto nuevo está vinculado.
+- Supabase PostgreSQL, Auth y Storage, validados localmente; el destino de la base principal es el proyecto Paradise existente.
 - pnpm, Vitest y Playwright.
 
 Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El entorno auditado usa Node 26.13.1 y pnpm 12.19.0.
@@ -23,9 +23,9 @@ Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El ento
 
 1. Instala Node y pnpm compatibles con el repositorio.
 2. Instala dependencias con pnpm install --frozen-lockfile.
-3. No conectes `.env.local` al proyecto de datos anterior. El registro requiere Supabase local o un proyecto aislado y una clave pública de Turnstile.
+3. No conectes `.env.local` a Production. El registro local requiere la pila Supabase loopback y una clave pública de Turnstile de prueba.
 4. Para pruebas integrales, inicia la pila local con el secreto dummy oficial de Turnstile y ejecuta `pnpm test:e2e:local`. `pnpm test:e2e:local:captcha-fail` cambia la configuración CAPTCHA local de Auth y la restaura al terminar; ambos comandos conservan los datos de la base local.
-5. Cuando el propietario cree y confirme el proyecto aislado, configura `.env.local` con sus valores públicos. El secreto CAPTCHA local se mantiene separado en `supabase/.env.example`; nunca lo agregues a Vercel.
+5. `.env.local` debe permanecer apuntando a localhost. Production y Preview requieren variables y CAPTCHA/SMTP configurados por ambiente; nunca agregues secretos a Git o variables `NEXT_PUBLIC_`.
 
 Comandos disponibles:
 
@@ -46,13 +46,13 @@ Comandos disponibles:
 - src/features: módulos de negocio, que se incorporan por fase.
 - src/components: componentes compartidos.
 - src/lib: integraciones y seguridad.
-- supabase/migrations: solo migraciones nuevas, reproducibles y para la base aislada.
+- supabase/migrations: migraciones nuevas y reproducibles aplicadas localmente antes de cualquier cambio remoto autorizado.
 - docs: arquitectura, operación, seguridad, privacidad y guías.
 - archive/real-estate: documentación y migraciones históricas, fuera de las rutas activas.
 
 ## Seguridad y operación
 
-Usa solamente datos ficticios. No incluyas documentos reales de identidad ni información financiera. Las comisiones parten de una regla de diseño del 10%, pero no hay cobros reales. No publiques ni cambies producción sin autorización expresa. La revisión legal de las políticas está pendiente antes de operar comercialmente.
+Usa solamente datos ficticios. No incluyas documentos reales de identidad ni información financiera. Las comisiones parten de una regla de diseño del 10%, pero no hay cobros reales. El reset puntual de Supabase fue autorizado; el despliegue de Vercel y el push a GitHub siguen sin autorización. La revisión legal de las políticas está pendiente antes de operar comercialmente.
 
 ## Contribución
 

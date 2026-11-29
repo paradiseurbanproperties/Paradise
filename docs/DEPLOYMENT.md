@@ -1,16 +1,16 @@
 # Despliegue
 
-## Estado verificado el 2026-11-28
+## Estado verificado el 2026-11-29
 
-El proyecto Vercel existente está conectado al repositorio original y despliega la rama main. La consulta de solo lectura mostró un deployment Ready del sitio anterior. Esta reconstrucción local no ha sido desplegada y no se modificó configuración remota.
+El 2026-11-29 se ejecutó y verificó el reset de los esquemas de aplicación del Supabase `fqrzfulabbjvcdusrvhu` con las 22 migraciones locales hasta `20261129191502`. Ya no existen sus tablas inmobiliarias; el conteo de usuarios Auth es 0. Storage conserva el bucket privado antiguo `property-images` con 18 objetos. El corte puede dejar inoperante el sitio inmobiliario que todavía dependa de esas tablas.
 
-La comprobación actual muestra los conectores GitHub y Vercel sin conexión en esta cuenta. Vercel CLI sí permitió lectura; la autenticación de `gh` no es válida. Las herramientas MCP de Supabase están disponibles, pero apuntan al ref anterior y tienen operaciones de escritura, por lo que no se usaron para modificarlo. No se hizo push.
+El proyecto Vercel `paradise` sigue siendo el despliegue del sitio anterior; no se ha cambiado ni desplegado la reconstrucción. El reset de Supabase no configura Vercel, Auth CAPTCHA, SMTP ni URL de redirects. No se ha hecho push a GitHub.
 
 ## Separación pendiente
 
-- Development debe usar un Supabase aislado.
-- Preview debe usar un Supabase separado, sin credenciales de escritura de Production.
-- Production no se sustituye hasta validar Fase 18 y recibir autorización expresa.
+- Development y Preview deben usar bases separadas de Production; previews no tendrán escritura en Production.
+- La base principal de Paradise usa el ref existente confirmado por el propietario. El permiso de reset no autoriza un despliegue de Vercel.
+- Antes de publicar la app, completar las fases de validación, configurar Auth/SMTP/CAPTCHA por ambiente y comprobar el rollback.
 - Revisar Site URL y Redirect URLs de Auth por ambiente.
 - No mostrar valores secretos al inspeccionar variables.
 

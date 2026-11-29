@@ -65,3 +65,11 @@ Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación version
 - Probar cada handler con casos válidos, inválidos y no autorizados.
 
 Los contratos y métodos disponibles se actualizarán cuando se implemente cada fase.
+
+### Fase 10 — contrato de ofertas y transacciones (implementación pendiente)
+
+- `create_listing_offer(p_conversation_id, p_amount_mxn_minor, p_client_request_id, p_parent_offer_id)` crea una propuesta o contraoferta, valida participantes y devuelve el mismo resultado ante una repetición idempotente. Los importes son centavos enteros; caduca a las 24 horas.
+- `respond_to_listing_offer(p_offer_id, p_action)` admite `accept`, `reject` o `withdraw` según el rol de la persona en esa oferta. `accept` debe crear la transacción y reservar la publicación en la misma operación.
+- `cancel_market_transaction(p_transaction_id)` solo cancela `pending_payment` y repone el artículo en estado elegible.
+- `close_listing_externally(p_listing_id, p_reported_amount_mxn_minor)` permite al vendedor declarar un cierre fuera de Paradise, marcado `externally_closed`, sin pago ni comisión.
+- Todas las RPC son autenticadas y autorizan en PostgreSQL; el cliente no envía identidad, vendedor/comprador, moneda ni estado final. Las tablas tendrán RLS participante y sin escrituras directas.

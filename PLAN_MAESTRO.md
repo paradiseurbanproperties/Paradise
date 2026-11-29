@@ -225,21 +225,21 @@
 ### FASE 19 — Despliegue autorizado, documentación final y entrega
 
 - **Objetivo:** publicar solo después de validación y autorización expresa del propietario.
-- **Dependencias:** Fase 18 VERIFICADA, proyecto Supabase aislado y variables separadas por ambiente.
+- **Dependencias:** Fase 18 VERIFICADA y variables separadas por ambiente. El propietario autorizó el 2026-11-29 un corte puntual de la base de producción actual; esto no habilita el despliegue de Vercel.
 - **Tareas:** revisar CI, permisos de GitHub, proyecto Vercel correcto, preview aislado, Auth URLs, secretos, rollback y observabilidad; obtener aprobación antes de sustituir producción o hacer push; entregar guías operativas y estado de pendientes.
 - **Criterios de aceptación:** preview comprobada y sin acceso de escritura a producción; deployment Ready verificado por MCP/CLI; rutas críticas comprobadas; plan de rollback probado; changelog y guías actualizados.
 - **Pruebas/evidencia:** logs de deployment, smoke checks, estado de Auth y configuración por ambiente sin revelar secretos.
 - **Riesgos:** despliegue al proyecto inmobiliario, exposición de secretos o costos no autorizados.
-- **Estado:** PENDIENTE. Producción no autorizada para sustitución.
+- **Estado:** PENDIENTE. La sustitución del esquema Supabase actual se autorizó como operación independiente; la app alojada en Vercel y la rama de GitHub no se han cambiado.
 
 ## Puertas de salida y decisiones pendientes
 
 1. Fase 01 solo cierra con archivo tar, backup de refs, branch rebuild y git bundle final comprobados.
-2. Antes de aplicar migraciones o integrar Auth/Storage en un servicio remoto, el propietario debe crear un proyecto Supabase aislado, confirmar organización/plan/región y compartir el project_ref de forma segura; reconfigurar el MCP. Mantener fqrzfulabbjvcdusrvhu intacto.
+2. Para la base principal, el propietario eligió el proyecto existente `fqrzfulabbjvcdusrvhu` y autorizó su reemplazo el 2026-11-29. Corte verificado con 22 migraciones; Auth reporta 0 usuarios y Storage conserva 18 objetos en el bucket inmobiliario anterior. Preview y pruebas remotas deben usar un ambiente separado de Production.
 3. Antes de desplegar previews, crear Supabase aislado para Preview y configurar Vercel sin variables/keys de producción.
 4. Antes de Fase 06, finalizar política de privacidad/retención y usar únicamente documentos de identidad ficticios.
 5. Fase 11 se mantiene simulada hasta autorización independiente para un proveedor y operación real.
-6. Fase 19 requiere autorización explícita para push y cambio de producción, aunque el propietario contribuya al repositorio.
+6. El propietario autorizó el reset de Supabase indicado en el punto 2. Push a GitHub, cambios de configuración/despliegue de Vercel y cualquier cobro real requieren autorización propia.
 
 ## Referencias de continuidad
 

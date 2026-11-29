@@ -30,4 +30,4 @@ Fase 09 añade `src/features/messaging` y `src/features/notifications`: schemas 
 
 ## Decisiones
 
-Se conserva el monolito, pnpm y el App Router. La aplicación nueva utilizará un proyecto Supabase aislado. El detalle está en docs/DECISIONS.md y PROGRESO.txt.
+Se conserva el monolito, pnpm y el App Router. El propietario eligió el proyecto Supabase Paradise existente para la base principal; Development y Preview deben quedar separados de Production. El detalle está en docs/DECISIONS.md y PROGRESO.txt.

@@ -11,6 +11,7 @@ node_modules/
 # Local environment and secrets
 .env*
 !.env.example
+.paradise-recovery/
 
 # Logs and operating system files
 npm-debug.log*

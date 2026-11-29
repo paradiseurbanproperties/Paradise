@@ -23,7 +23,8 @@
 
 ## Seguridad, privacidad y finanzas
 
-- No uses el Supabase conectado anteriormente para el esquema nuevo. Solo trabaja con el project_ref aislado que el propietario confirme y que aparezca vinculado en la sesión.
+- El propietario confirmó y completó el 2026-11-29 un reset único del esquema de aplicación del Supabase existente `fqrzfulabbjvcdusrvhu`, aplicando las migraciones locales hasta `20261129191502`. No repitas un reset remoto ni lo extiendas a otros recursos; no autoriza despliegue de Vercel, push a GitHub, pagos reales ni cambios no relacionados.
+- En el corte del 2026-11-29, el esquema circular quedó aplicado y el conteo remoto de `auth.users` pasó de 7 a 0; confirma siempre el estado observado, no infieras el comportamiento de otros resets. Storage conservó `property-images` con 18 objetos. No borres estos objetos/buckets mediante SQL directo.
 - Nunca expongas service_role ni secretos en el navegador, NEXT_PUBLIC, logs, tests, documentación o commits.
 - El flujo de verificación de Fase 06 solo puede procesar `public/demo/verificacion-ficticia.png` por SHA-256 exacto. El modo demo requiere backend loopback y flag explícito; se apaga en `PARADISE_DEPLOYMENT_ENV=production` y en Vercel. No agregar uploads reales sin autorización independiente y revisión de privacidad.
 - `identity-documents` no tiene policy Storage cliente para lectura/carga. Usa únicamente los handlers server-only de verificación, que validan rol admin+AAL2, auditan el acceso y responden `no-store`.
@@ -41,7 +42,7 @@
 - La rama de trabajo local es rebuild/paradise-circular; la versión previa está en backup/paradise-inmobiliaria-2026-11-28 y en el archivo local descrito en PROGRESO.txt.
 - No uses git reset --hard, git clean destructivo ni force push. No sobrescribas cambios locales ajenos.
 - No hagas push, cambies producción, elimines recursos remotos ni generes costos sin autorización explícita específica.
-- Nunca hagas migraciones contra producción ni ejecutes pruebas con escritura contra Preview conectado a producción.
+- La única escritura de producción autorizada ahora es el reset de base descrito arriba, contra el ref exacto `fqrzfulabbjvcdusrvhu`; antes de ejecutarlo registra el respaldo local y vuelve a comprobar el destino. Nunca ejecutes pruebas con escritura contra Preview conectado a producción.
 - MCP instalado no significa conectado ni autorizado: inspecciona herramientas, project_ref, permisos y resultados de cada llamada.
 - No afirmes que Vercel, GitHub, Auth, correo, backups o despliegues funcionan sin comprobarlo.
 - `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` solo deben apuntar al endpoint `127.0.0.1` comprobado por el script; no cambies esos controles para aceptar destinos remotos.

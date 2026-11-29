@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-29 — Contrato inicial de Fase 10
+
+- Documentado el flujo de ofertas y contraofertas, reserva atómica con snapshot, cancelación antes del pago y cierre externo sin ingreso de Paradise.
+- Añadida la decisión de usar el mismo Supabase existente, con el reset remoto ya ejecutado y verificado. La migración de Fase 10 todavía no existe; se implementará y probará solo localmente.
+
+## 2026-11-29 — Reemplazo del esquema Supabase anterior
+
+- Por instrucción expresa del propietario, se ejecutó `pnpm dlx supabase@3.4.0 db reset --remote=fqrzfulabbjvcdusrvhu --yes` sobre el proyecto Paradise Production. Se aplicaron desde cero las 22 migraciones circulares hasta `20261129191502` y el seed configurado.
+- Verificación MCP posterior: 23 tablas públicas, todas con RLS; cero tablas inmobiliarias; 13 categorías; 0 usuarios Auth (antes 7). No se copiaron filas de pruebas locales.
+- Supabase Storage conserva cuatro buckets y 18 objetos en el bucket privado antiguo `property-images`; no se modificó su contenido. El proyecto Vercel y GitHub no se modificaron ni desplegaron.
+- No había backup físico ni PITR habilitado. Se guardaron localmente exports de esquema y estado público en `.paradise-recovery/2026-11-29-supabase-cutover/`; el export remoto contiene solo esquema, no datos.
+- Asesores remotos: sin hallazgos de health; avisos de permisos de funciones y rendimiento quedan registrados en `docs/SECURITY.md` y `PROGRESO.txt` para revisión antes de tráfico real.
+
 ## 2026-11-29 — Confirmación de contraseña en el registro
 
 - El formulario `/registro` ahora solicita «Confirma tu contraseña» y el esquema Zod del servidor rechaza confirmaciones vacías o distintas antes de llamar a Supabase Auth. El valor de confirmación no se manda al proveedor ni se persiste.

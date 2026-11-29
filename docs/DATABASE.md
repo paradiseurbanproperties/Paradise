@@ -99,6 +99,20 @@ Este orden evita crear tablas sin casos de uso. Cada fase añadirá sus polític
 - `payment_events.provider_event_id` es único; duplicados son idempotentes. No existe columna para PAN/CVV/tarjeta real.
 - `environmental_impact_events` usa factor/version y unique keys por transacción/indicador, con reversas compensatorias para no contar dos veces ni borrar el historial.
 
+### Fase 10 — ofertas, reserva y transacciones
+
+Diseño cerrado antes de la migración local (2026-11-29):
+
+- `offers` representa cada propuesta en una conversación. `parent_offer_id` enlaza contraofertas; al insertar una respuesta hija la oferta pendiente anterior pasa a `countered`. Un índice parcial limita a una oferta `pending` por conversación. Cada solicitud tiene UUID de idempotencia único por remitente y vence a las 24 horas; las RPC materializan la expiración sin depender de un job.
+- La oferta guarda importe en centavos MXN, emisor, destinatario, vencimiento y estado. Ambos participantes pueden proponer; solo el destinatario puede aceptar/rechazar y solo el emisor retirar. La identidad comercial del comprador permanece en la conversación.
+- `transactions` conserva canal `internal|external`, publicación, conversación/oferta aceptada si corresponde, comprador opcional, vendedor, precio acordado, precio de lista snapshot, snapshot de categoría y artículo, moneda y estado. El snapshot se construye desde filas autoritativas y su núcleo comercial no se puede actualizar.
+- Una aceptación toma lock de `listings` antes de `offers`. La misma transacción SQL actualiza oferta, inserta `transactions(status='pending_payment')`, registra historial y pasa `listings.status` de `active` a `reserved`. Un índice parcial único evita más de una operación abierta del mismo artículo.
+- En F10 solo se permite cancelar `pending_payment`; ambas partes pueden solicitarlo. El artículo vuelve a `active` si el vendedor sigue habilitado; de lo contrario pasa a `paused`. Los estados de pago, entrega y finalización esperan la integración simulada de F11.
+- El cierre fuera de Paradise produce un registro terminal `externally_closed`, con el precio autodeclarado, sin buyer/offer/conversation y sin entidad de pago o comisión. No debe sumarse a volumen pagado, ingreso, comisión cobrada o impacto verificado.
+- RLS permite SELECT solo a participantes respectivos; `anon` y `authenticated` carecen de INSERT/UPDATE/DELETE directo. RPC de escritura revalidan sesión, email confirmado, verificación aprobada, cuenta activa, publicación activa y ausencia de bloqueo. Historiales no admiten update/delete.
+
+Pruebas requeridas antes de aceptar el esquema: aislamiento de vendedor/comprador/tercero/admin; elegibilidad, autocompra y bloqueo; oferta/contraoferta, rechazo/retirada/expiración; idempotencia y colisión de key; aceptación atómica y snapshot; dos compradores en un artículo; cancelación/reapertura; transiciones inválidas; cierre externo sin pago/ingreso; grants, RLS e historiales append-only. El paralelismo real se probará además con dos sesiones HTTP/E2E, no se inferirá solo de una prueba SQL secuencial.
+
 ### Tipos, índices y autorización
 
 - PK/FK UUID; timestamps `timestamptz` en UTC; estados como `text` más `CHECK` para cambios evolutivos; `text` limitado en servidor y con checks de dominio cuando corresponda; dinero `bigint` en centavos o `numeric` exacto.
@@ -177,6 +191,10 @@ La pila local se ejecuta con Supabase CLI 3.4.0 temporal vía `pnpm dlx` y Podma
 - [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Control de acceso de Storage](https://supabase.com/docs/guides/storage/security/access-control)
 
-## Bloqueo externo
+## Destino remoto y corte de esquema
 
-Antes de crear esquema remoto, el propietario debe proporcionar un project_ref de un proyecto Supabase nuevo y aislado. No conectar Development, Preview y Production a la misma base con escritura.
+El propietario confirmó el 2026-11-29 que Paradise Circular utilizará el proyecto Supabase existente `fqrzfulabbjvcdusrvhu` (Production) y autorizó un único reset. Se ejecutó `pnpm dlx supabase@3.4.0 db reset --remote=fqrzfulabbjvcdusrvhu --yes`, que descartó los esquemas de aplicación anteriores y aplicó las migraciones activas y `supabase/seed.sql`.
+
+Antes del corte se verificó que el ref responde como `Paradise`, que las 22 migraciones locales hasta `20261129191502` están aplicadas en localhost y que el `db push --dry-run` dirigido al mismo ref enumera exactamente esas 22 migraciones. El inventario remoto previo registró 26 tablas públicas inmobiliarias, 7 usuarios Auth, un bucket privado `property-images` con 18 objetos, PostgreSQL 17.12 y ningún backup físico disponible (PITR desactivado). Se generaron dumps de esquema locales; no se exportaron los datos personales remotos porque el propietario acepta perderlos.
+
+El reset remoto quedó VERIFICADO el 2026-11-29: 22 migraciones hasta `20261129191502`, 23 tablas públicas con RLS, cero tablas inmobiliarias y 13 categorías. No se copiaron filas de prueba locales ni datos de usuarios/publicaciones; el seed no contiene cuentas ficticias. El conteo `auth.users` pasó de 7 a 0 en la comprobación posterior. Storage conservó cuatro buckets y 18 objetos en `property-images`; no se hizo limpieza de archivos. No ejecutar pruebas de producto con escritura en Production. Preview y Development deben permanecer aislados.

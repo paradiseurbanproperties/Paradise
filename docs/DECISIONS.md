@@ -70,6 +70,23 @@
 - No se añade un endpoint privilegiado ni se descargan historiales completos para mostrar el inbox. El detalle de conversación consultará mensajes por página bajo RLS.
 - Migración `20261129184007_circular_messaging_inbox.sql` y pruebas pgTAP aplicadas solo localmente. `supabase test db` pasó 11 archivos/398 checks; no hubo cambios remotos.
 
+## 2026-11-29 — Contrato de ofertas y reservas Fase 10
+
+- Cada propuesta es una fila `offers`; una contraoferta crea otra fila ligada a la propuesta anterior y la cambia a `countered`. Hay como máximo una oferta `pending` por conversación. La vigencia inicial es de 24 horas; las RPC de oferta/decisión materializan `expired` al operar, sin depender de Cron.
+- Ambos participantes pueden proponer; solo quien recibe una oferta puede aceptarla o rechazarla y solo quien la envía puede retirarla. Una contraoferta aceptada conserva como comprador a `conversations.buyer_id`, aunque el vendedor haya iniciado la contraoferta.
+- La aceptación toma locks en orden publicación → oferta y, dentro de la misma transacción, acepta la oferta, captura snapshot desde PostgreSQL, crea la operación `pending_payment` y cambia la publicación activa a `reserved`. Un índice parcial impide más de una transacción abierta por publicación; repetir una petición idempotente devuelve el resultado previo.
+- F10 implementa únicamente la espera de pago y la cancelación antes del pago. La cancelación devuelve la publicación a `active` si el vendedor continúa elegible; si dejó de serlo, queda `paused`. Pagos, entregas y finalización dependerán de F11 y posteriores.
+- El cierre externo es un registro `externally_closed` separado, con precio autodeclarado y sin comprador Paradise, oferta, pago, comisión ni ingreso de plataforma. Actualiza la publicación a `sold`, pero los reportes financieros futuros deben excluirlo.
+- RLS deja lectura a participantes y no concede escrituras directas. Las funciones toman identidad de `auth.uid()`, vuelven a validar email/verificación/cuenta activa y bloqueos; historial de ofertas y transacciones es append-only.
+- Este contrato es el diseño previo a la migración; queda por validar con pgTAP y E2E exclusivamente en la pila local.
+
+## 2026-11-29 — Destino Supabase confirmado por el propietario
+
+- Se reemplaza la decisión inicial de crear un proyecto aislado para la base principal: Paradise Circular usará el mismo proyecto Supabase `fqrzfulabbjvcdusrvhu` que utilizaba la aplicación inmobiliaria.
+- El propietario autorizó un reset único de los esquemas de usuario y la aplicación de las migraciones locales existentes. Se confirmó que el corte destruye los datos de la app anterior y que no hay backup físico/PITR remoto disponible.
+- Después del reset remoto se observó `auth.users` en 0 (antes eran 7). Storage conservó cuatro buckets, incluido `property-images` privado con 18 objetos; no se realizó una operación separada sobre Storage.
+- La app de Vercel puede dejar de funcionar tras el corte hasta que se valide y publique la nueva aplicación. Development y Preview deben seguir aislados de Production.
+
 ## 2026-11-28 — Autenticación local
 
 - Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.
