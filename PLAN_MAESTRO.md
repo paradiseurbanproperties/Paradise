@@ -129,7 +129,8 @@
 - **Criterios de aceptación:** solo participantes autorizados leen/escriben; admin no puede explorar mensajes indiscriminadamente; abuso limitado y eventos auditados minimizando contenido.
 - **Pruebas/evidencia:** RLS con tercero, permisos por participante, realtime aislado, rate limit y notificaciones.
 - **Riesgos:** fuga cross-tenant, spam o retención de contenido innecesaria.
-- **Estado:** PENDIENTE.
+- **Decisión de diseño (2026-11-29):** conversación única por publicación/comprador con seller y título snapshot; dos participantes inmutables; mensajes append-only y escritura exclusivamente por RPC autenticadas con elegibilidad, bloqueo, límite de envío DB e idempotencia; RLS por participante en REST y topic `conversation:<uuid>` privado para Postgres Changes. El administrador no obtiene acceso general. Cursor de lectura/archivo por usuario. Reportes no copian contenido; su revisión queda en fases administrativas posteriores.
+- **Estado:** EN PROGRESO — esquema/RLS/RPC/bandeja VERIFICADOS localmente (tres migraciones, 398 checks pgTAP); DAL, interfaz, suscripción Realtime y E2E de dos sesiones pendientes. La revisión administrativa de reportes y avisos in-app se integrarán en fases administrativas/notificaciones posteriores.
 
 ### FASE 10 — Ofertas, reservas y transacciones
 

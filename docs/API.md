@@ -2,9 +2,9 @@
 
 ## Estado
 
-Todavía no hay una API REST de negocio. La autenticación se realiza mediante Server Actions tipadas en `src/features/auth/actions.ts`; el único Route Handler de esta etapa es `GET /auth/callback`, que intercambia el código PKCE por sesión en servidor y acepta solo una ruta interna segura como destino. No expone datos o secretos.
+No hay endpoints REST propios para negocio. La autenticación se realiza mediante Server Actions tipadas en `src/features/auth/actions.ts`; el único Route Handler de esta etapa es `GET /auth/callback`, que intercambia el código PKCE por sesión en servidor y acepta solo una ruta interna segura como destino. La base local de F09 añade RPC de mensajería con sesión/RLS, mientras repositorios, Server Actions y UI aún están pendientes.
 
-Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, devuelve mensajes que no enumeran cuentas y el trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. No hay operaciones comerciales disponibles.
+Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, devuelve mensajes que no enumeran cuentas y el trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. No hay compra/venta ni pagos.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
@@ -40,6 +40,15 @@ Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación version
 - `saveListingApproximateLocationAction` y `clearListingApproximateLocationAction` requieren sesión SSR y delegan propiedad/estado al RPC SQL; solo permiten cambiar la zona redondeada de una publicación propia activa. Al salir de `active`, el trigger elimina el dato.
 - No hay endpoints REST de negocio ni resultados simulados. Mensajes, ofertas y compra no están habilitados. La geolocalización y búsqueda cercana se verificaron únicamente con Supabase local y coordenadas sintéticas; los servicios remotos siguen pendientes.
 - E2E local verificó catálogo vacío, búsqueda/filtros, ficha anónima, imagen firmada, badge, denuncia y el ciclo autenticado guardar/listar/quitar. pgTAP valida aislamiento RLS, grants mínimos, bloqueo de autopreferencia y artículos no activos. Esto no valida servicios remotos.
+
+## Fase 09 — Mensajería (esquema verificado localmente; UI pendiente)
+
+- `start_listing_conversation(p_listing_id, p_body, p_client_message_id)` crea conversación, participantes y mensaje inicial en una RPC transaccional. Exige comprador y vendedor activos, email confirmado, verificación aprobada, publicación activa ajena y bloqueo ausente. UUID idempotente de remitente evita duplicación.
+- `send_conversation_message(p_conversation_id, p_body, p_client_message_id)` permite envío por participante elegible, valida texto de hasta 2,000 caracteres, bloqueos y cupo de 20 por usuario/ventana fija de 60 segundos. El resultado expone `rate_limited`; no se devuelve el cuerpo vía RPC.
+- `mark_conversation_read`, `set_conversation_archived`, `set_conversation_blocked` y `report_conversation_user` vuelven a verificar membership. Reportes guardan un código/detalle limitado y una referencia opcional a mensaje; no duplican el body. Admin no tiene policy general para conversaciones, mensajes ni reportes.
+- `list_my_conversations(p_limit)` es una RPC `SECURITY INVOKER` de lectura que aplica RLS y devuelve una fila por conversación propia, con datos públicos mínimos del otro participante, preview de máximo 160 caracteres, cursor no leído y archivo privado; limita página a 1–100.
+- Postgres Changes queda configurado en el esquema local para `public.messages` y topic privado `conversation:<uuid>`; no hay escritura cliente en `realtime.messages`. El código de suscripción browser y la prueba E2E de entrega aún no se implementaron.
+- Migraciones: `20261129171434_circular_messaging.sql`, `20261129182702_circular_messaging_rpc_fix.sql` y `20261129184007_circular_messaging_inbox.sql`. `supabase test db`: PASS 11 archivos/398 checks en Postgres 17.12 local. `db lint public --fail-on error`: cero errores, tres avisos `extra` preexistentes en RPCs de imagen. Sin cambios remotos.
 
 ## Convenciones
 

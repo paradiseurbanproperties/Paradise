@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Fase 09 iniciada
+
+- Se inició la auditoría de mensajería y Realtime tras verificar localmente la búsqueda por radio de Fase 08.
+- Confirmado que la app activa aún no contiene conversaciones ni mensajes, y que Realtime está habilitado en la configuración local. Ninguna migración, integración o conexión remota fue modificada en este bloque.
+- El contrato de datos y acceso quedó definido: mensajes canónicos en PostgreSQL, canales privados y RLS, mutaciones por RPC, idempotencia, rate limit, bloqueo y reportes minimizados.
+- La primera migración de esquema se aplicó localmente. pgTAP detectó una ambigüedad PL/pgSQL en el RPC de inicio; se conservará la migración aplicada y se corregirá mediante una migración nueva.
+- Se añadió la migración correctiva `20261129182702_circular_messaging_rpc_fix.sql`; la segunda corrida ya ejecuta el RPC, pero la suite F09 detectó un estado de fixture con filas duplicadas y un caso de self-contact mal autenticado. La suite completa sigue pendiente.
+- La capa de datos F09 quedó verificada en PostgreSQL 17.12 local: tres migraciones y pgTAP 11 archivos/398 checks PASS. Incluye `list_my_conversations` SECURITY INVOKER con preview truncado, contador de no leídos y límite de 1–100. `db lint public --fail-on error` encontró cero errores y mantiene tres avisos `extra` previos en RPCs de imágenes. La interfaz y E2E de entrega Realtime siguen pendientes.
+
 Los cambios del marketplace se registran por fase. El historial de la plataforma anterior se preserva en archive/real-estate/CHANGELOG.md y en la rama de respaldo.
 
 ## [Unreleased] — 2026-11-29

@@ -55,6 +55,21 @@
 - Este comportamiento fue una decisión técnica derivada de los requisitos de ubicación autorizada, aproximación y privacidad; se probó solo con coordenadas sintéticas y Supabase local. El permiso del navegador no equivale a aprobación legal del aviso/retención. Evaluar límites de abuso/costo por IP antes de la publicación pública.
 - La migración `20261129081810_listing_approximate_geolocation.sql` se aplicó solo localmente. No hubo MCP, operación remota, push, PR o deploy.
 
+## 2026-11-29 — Contrato inicial de mensajería Fase 09
+
+- La conversación se identifica por publicación y comprador, liga al vendedor dueño con una FK compuesta y conserva el título como snapshot. Sus dos participantes son filas de solo lectura desde la API; se crean en la misma transacción de inicio.
+- Los mensajes son registros append-only, legibles únicamente por miembros de una conversación activa y enviables solo mediante RPC con `auth.uid()`, cuenta comercial elegible, idempotencia y cupo atómico. Cada persona controla su cursor de lectura y archivo; bloquear detiene envíos entre ambas cuentas sin borrar el historial.
+- Se usa Postgres Changes privado sobre la tabla ya persistida, con RLS propia de topic y RLS de filas. No se emiten Broadcast con texto libre ni se inserta desde el cliente en `realtime.messages`. Supabase documenta que la autorización de canales privados se calcula al unirse y se cachea por la conexión; por eso los mensajes conservan otra policy de fila y la sesión del cliente limpia el canal en logout.
+- Reportar guarda una referencia a mensaje/usuario y un motivo codificado, sin duplicar el cuerpo. No se crea policy general para administradores; la revisión de evidencia necesitará una operación justificada, MFA y auditoría en la fase administrativa.
+- Documentación oficial consultada: [Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization), [Subscribing to Database Changes](https://supabase.com/docs/guides/realtime/subscribing-to-database-changes), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security). El changelog de noviembre de 2026 indica que el esquema `realtime` está bloqueado contra DDL personalizado, aunque las policies en `realtime.messages` siguen permitidas; la implementación no añadirá objetos a ese esquema.
+- Estado del contrato: el esquema, RLS/RPC, bandeja y pruebas pgTAP están verificados solo en la pila local. DAL, interfaz y pruebas de entrega entre sesiones siguen pendientes.
+
+## 2026-11-29 — Lectura eficiente de la bandeja Fase 09
+
+- La bandeja se obtiene con `list_my_conversations(p_limit)` `SECURITY INVOKER` y conserva RLS de lectura del usuario. Devuelve una fila por conversación, datos públicos mínimos del otro participante, preview de hasta 160 caracteres, mensajes entrantes posteriores al cursor propio y estado de archivo; limita el resultado a 1–100 filas.
+- No se añade un endpoint privilegiado ni se descargan historiales completos para mostrar el inbox. El detalle de conversación consultará mensajes por página bajo RLS.
+- Migración `20261129184007_circular_messaging_inbox.sql` y pruebas pgTAP aplicadas solo localmente. `supabase test db` pasó 11 archivos/398 checks; no hubo cambios remotos.
+
 ## 2026-11-28 — Autenticación local
 
 - Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.

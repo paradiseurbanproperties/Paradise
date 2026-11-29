@@ -76,6 +76,13 @@ Comandos existentes:
 - La primera corrida pgTAP expuso dos errores del test (metadata Auth inválida y una comprobación privada bajo rol anon); se corrigieron en los fixtures y la corrida final pasó. Typecheck encontró un tipo requerido de `tsvector` no devuelto por el SELECT; el DTO omitió el campo, sin cast de runtime. No hubo fallos pendientes de estas pruebas.
 - Todo verifica solo localhost. No se usaron MCP ni servicios remotos ni documentos reales. No se midió rendimiento con volumen comparable a producción; revisar catálogo/accesibilidad y costos antes de despliegue. Los tres avisos de `db lint public` son previos y pertenecen a RPCs de imágenes.
 
+### Fase 09 — mensajería y bandeja (base local)
+
+- `supabase test db`: PASS, 11 archivos/398 checks. `messaging.test.sql` cubre grants y RLS, inicio transaccional, buyer/seller/tercero/admin, auto-contacto, publicación no activa, usuario no verificado, escrituras directas denegadas, idempotencia, cursor/archivo, reportes minimizados, bloqueo, rate limit, preview de inbox recortado y conteos no leídos.
+- Tres migraciones F09 aplicadas incrementalmente solo a PostgreSQL local 17.12: `20261129171434`, `20261129182702` y `20261129184007`. La primera prueba detectó una ambigüedad de parámetro PL/pgSQL; se conservó la migración aplicada y se corrigió forward-only. Otra falla provino del fixture, que se cambió para mantener una sola fila. Las pruebas no consultan el esquema privado; verifican salidas observables RLS/API.
+- `supabase db lint --schema public --fail-on error`: cero errores; tres avisos `extra` previos en RPCs de imágenes.
+- No existe aún E2E de dos navegadores para suscripción privada y entrega Realtime; la interfaz tampoco está conectada.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

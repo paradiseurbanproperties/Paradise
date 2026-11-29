@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "categories": {
                   Row: {
@@ -41,6 +23,96 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "categories"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"conversation_participants": {
+                  Row: {
+                    "archived_at": string | null,"conversation_id": string,"created_at": string,"last_read_message_at": string | null,"last_read_message_id": string | null,"participant_role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"conversation_id": string,"created_at"?: string,"last_read_message_at"?: string | null,"last_read_message_id"?: string | null,"participant_role": string,"user_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"conversation_id"?: string,"created_at"?: string,"last_read_message_at"?: string | null,"last_read_message_id"?: string | null,"participant_role"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversation_participants_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_participants_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversation_reports": {
+                  Row: {
+                    "conversation_id": string,"created_at": string,"details": string,"id": string,"reason_code": string,"reported_message_id": string | null,"reported_user_id": string,"reporter_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id": string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code": string,"reported_message_id"?: string | null,"reported_user_id": string,"reporter_id": string,"status"?: string
+                  }
+                  Update: {
+                    "conversation_id"?: string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code"?: string,"reported_message_id"?: string | null,"reported_user_id"?: string,"reporter_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversation_reports_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_reports_reported_message_id_fkey"
+      columns: ["reported_message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_reports_reported_user_id_fkey"
+      columns: ["reported_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversation_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "buyer_id": string,"created_at": string,"id": string,"last_message_at": string | null,"listing_id": string,"listing_title_snapshot": string,"seller_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_id": string,"created_at"?: string,"id"?: string,"last_message_at"?: string | null,"listing_id": string,"listing_title_snapshot": string,"seller_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "buyer_id"?: string,"created_at"?: string,"id"?: string,"last_message_at"?: string | null,"listing_id"?: string,"listing_title_snapshot"?: string,"seller_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conversations_listing_seller_fk"
+      columns: ["listing_id","seller_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id","seller_id"]
     }
                   ]
                 },"favorites": {
@@ -239,6 +311,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"messages": {
+                  Row: {
+                    "body": string,"client_message_id": string,"conversation_id": string,"created_at": string,"id": string,"sender_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"client_message_id": string,"conversation_id": string,"created_at"?: string,"id"?: string,"sender_id": string
+                  }
+                  Update: {
+                    "body"?: string,"client_message_id"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"sender_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_participant_fk"
+      columns: ["conversation_id","sender_id"]
+isOneToOne: false
+      referencedRelation: "conversation_participants"
+      referencedColumns: ["conversation_id","user_id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"municipality": string | null,"updated_at": string,"username": string
@@ -252,6 +344,32 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"user_blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"user_consents": {
                   Row: {
@@ -407,6 +525,12 @@ isOneToOne: false
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },
+"can_current_user_access_conversation":
+{ Args: { "p_conversation_id": string }; Returns: boolean
+                           },
+"can_current_user_join_conversation_topic":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -435,6 +559,14 @@ isOneToOne: false
               "document_id": string,"object_path": string,"request_id": string
             }[]
                            },
+"list_my_conversations":
+{ Args: { "p_limit"?: number }; Returns: {
+              "conversation_id": string,"is_archived": boolean,"latest_message_at": string,"latest_message_id": string,"latest_message_preview": string,"listing_id": string,"listing_title": string,"other_display_name": string,"other_user_id": string,"other_username": string,"unread_count": number
+            }[]
+                           },
+"mark_conversation_read":
+{ Args: { "p_conversation_id": string,"p_message_id": string }; Returns: boolean
+                           },
 "purge_old_verification_metadata":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -443,6 +575,9 @@ isOneToOne: false
                            },
 "reorder_listing_images":
 { Args: { "p_image_ids": (string)[],"p_listing_id": string,"p_seller_id": string }; Returns: undefined
+                           },
+"report_conversation_user":
+{ Args: { "p_conversation_id": string,"p_details"?: string,"p_message_id"?: string,"p_reason_code": string }; Returns: string
                            },
 "review_identity_verification":
 { Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string
@@ -455,8 +590,24 @@ isOneToOne: false
               "distance_km": number,"listing_id": string,"total_count": number
             }[]
                            },
+"send_conversation_message":
+{ Args: { "p_body": string,"p_client_message_id": string,"p_conversation_id": string }; Returns: {
+              "message_id": string,"rate_limited": boolean,"sent_at": string
+            }[]
+                           },
+"set_conversation_archived":
+{ Args: { "p_archived": boolean,"p_conversation_id": string }; Returns: boolean
+                           },
+"set_conversation_blocked":
+{ Args: { "p_blocked": boolean,"p_conversation_id": string }; Returns: boolean
+                           },
 "set_my_listing_approximate_location":
 { Args: { "p_latitude": number,"p_listing_id": string,"p_longitude": number }; Returns: undefined
+                           },
+"start_listing_conversation":
+{ Args: { "p_body": string,"p_client_message_id": string,"p_listing_id": string }; Returns: {
+              "conversation_id": string,"message_id": string,"rate_limited": boolean,"sent_at": string
+            }[]
                            },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
@@ -583,11 +734,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-
-          }
-        },"public": {
+  "public": {
           Enums: {
 
           }
