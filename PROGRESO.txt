@@ -105,7 +105,7 @@ CIERRE FASE 08 — CATÁLOGO Y BÚSQUEDA POR RADIO (2026-11-29)
 - Riesgos pendientes: no se verificaron carga/índices con volumen de producción; los tres avisos del linter pertenecen a RPCs previas de imágenes. Los textos legales/retención requieren revisión profesional. No hay limitación global por IP para búsquedas anónimas; evaluar controles de abuso/costo antes del despliegue público.
 - Archivos de documentación actualizados en este checkpoint: PROGRESO, PLAN_MAESTRO, CHANGELOG, API, DATABASE, SECURITY, PRIVACY, TESTING, USER_GUIDE, DECISIONS y `supabase/README.md`.
 - Siguiente tarea exacta: auditar los módulos y las guías locales de Next.js/Supabase Realtime para Fase 09; proponer modelo de conversaciones/participantes/mensajes y política RLS/abuso; escribir una migración local solo después de definir contratos y pruebas de acceso participante/tercero. No consultar ni modificar Supabase remoto.
-- Commit de implementación: `d7dd2ec` (`feat(search): add opt-in radius search`), local en `rebuild/paradise-circular`, sin push. Commit documental: pendiente.
+- Commit de implementación: `d7dd2ec` (`feat(search): add opt-in radius search`); documentación de cierre: `552bca5` (`docs(progress): verify opt-in radius search`). Ambos son locales en `rebuild/paradise-circular`, sin push.
 
 FASES VERIFICADAS
 
@@ -309,3 +309,4 @@ COMMIT CORRESPONDIENTE
 - Fase 08 filtro de fecha: `96d8425` (`feat(search): add publication date filters`), validado con build y E2E local, sin push.
 - Cierre documental de fechas Fase 08: `d9d1ff5` (`docs(progress): verify publication date filters`), local, sin push.
 - Fase 08 radio geográfico: `d7dd2ec` (`feat(search): add opt-in radius search`), local; pgTAP 324, Vitest 56, lint/typecheck/build y E2E local verificados. Sin push.
+- Cierre documental Fase 08 radio: `552bca5` (`docs(progress): verify opt-in radius search`), local, sin push.
