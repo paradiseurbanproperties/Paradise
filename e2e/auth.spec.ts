@@ -607,6 +607,18 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await reportPage.goto(reportVerificationUrl!);
       await expect(reportPage).toHaveURL(/\/cuenta$/);
 
+      await reportPage.goto(`/publicaciones/${pendingListingId}`);
+      await reportPage.getByRole("button", { name: "Guardar Lámpara circular en moderación en favoritos" }).click();
+      await expect(reportPage).toHaveURL(new RegExp(`/publicaciones/${pendingListingId}\\?favorito=added$`));
+      await expect(reportPage.getByRole("status")).toContainText("se agregó a tus favoritos");
+      await reportPage.goto("/cuenta/favoritos");
+      await expect(reportPage.getByRole("heading", { level: 1, name: "Mis favoritos." })).toBeVisible();
+      await expect(reportPage.getByRole("heading", { name: "Lámpara circular en moderación" })).toBeVisible();
+      await reportPage.getByRole("button", { name: "Quitar Lámpara circular en moderación de favoritos" }).click();
+      await expect(reportPage).toHaveURL(/\/cuenta\/favoritos\?favorito=removed$/);
+      await expect(reportPage.getByRole("status")).toContainText("se quitó de tus favoritos");
+      await expect(reportPage.getByText("Aún no guardas artículos.")).toBeVisible();
+
       await reportPage.goto(`/publicaciones/${pendingListingId}/denunciar`);
       await expect(reportPage.getByRole("heading", { name: "Denunciar publicación." })).toBeVisible();
       await expect(reportPage.getByText("El vendedor no verá quién envió el reporte", { exact: false })).toBeVisible();

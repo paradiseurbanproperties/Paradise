@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getActiveCategories } from "@/features/listings/repository";
+import { getCurrentIdentity } from "@/features/auth/dal";
+import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
 import { searchMarketplaceListings } from "@/features/search/repository";
 import { parseMarketplaceFilters, type MarketplaceFilters, type MarketplaceSearchParams } from "@/features/search/schemas";
@@ -34,13 +36,20 @@ function pageHref(filters: MarketplaceFilters, page: number) {
 }
 
 export default async function MarketplacePage({ searchParams }: MarketplacePageProps) {
-  const parsed = parseMarketplaceFilters(await searchParams);
-  const [categories, result] = await Promise.all([
+  const rawParams = await searchParams;
+  const parsed = parseMarketplaceFilters(rawParams);
+  const [categories, result, identity] = await Promise.all([
     getActiveCategories(),
     searchMarketplaceListings(parsed.filters),
+    getCurrentIdentity(),
   ]);
+  const favoriteIds = identity
+    ? await getFavoriteListingIds(identity.userId, result.listings.map(({ id }) => id))
+    : new Set<string>();
   const pageCount = Math.max(1, Math.ceil(result.totalCount / result.pageSize));
   const outOfRange = parsed.filters.page > pageCount && result.totalCount > 0;
+  const currentPage = pageHref(parsed.filters, parsed.filters.page);
+  const favoriteStatus = Array.isArray(rawParams.favorito) ? rawParams.favorito[0] : rawParams.favorito;
 
   return (
     <main className="catalog-page container" id="contenido">
@@ -113,6 +122,10 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
       </form>
 
       {parsed.invalid ? <p className="field-error" role="alert">Algunos filtros no son válidos. Se muestran los valores predeterminados.</p> : null}
+      {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
+      {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
+      {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
+      {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
 
       <section aria-labelledby="catalog-results-title" className="catalog-results">
         <div className="catalog-results__heading">
@@ -125,7 +138,16 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
 
         {result.listings.length ? (
           <div className="marketplace-grid">
-            {result.listings.map((listing) => <MarketplaceListingCard key={listing.id} listing={listing} />)}
+            {result.listings.map((listing) => (
+              <MarketplaceListingCard
+                isAuthenticated={Boolean(identity)}
+                isFavorite={favoriteIds.has(listing.id)}
+                isOwnListing={identity?.profile.username === listing.seller_username}
+                key={listing.id}
+                listing={listing}
+                returnTo={currentPage}
+              />
+            ))}
           </div>
         ) : (
           <div className="empty-state">

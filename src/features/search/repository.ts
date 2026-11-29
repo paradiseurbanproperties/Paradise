@@ -6,9 +6,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_listings"]["Row"], "search_document">;
 
+export const marketplaceListingSelect = "id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height" as const;
+
 const pageSize = 24;
 
-async function signListingImages(rows: MarketplaceListing[]) {
+export async function signListingImages(rows: MarketplaceListing[]) {
   const paths = rows.flatMap((row) => row.primary_image_path ? [row.primary_image_path] : []);
   if (!paths.length) return new Map<string, string>();
 
@@ -22,7 +24,7 @@ export async function searchMarketplaceListings(filters: MarketplaceFilters) {
   const supabase = await createSupabaseServerClient();
   let query = supabase
     .from("marketplace_listings")
-    .select("id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height", { count: "exact" });
+    .select(marketplaceListingSelect, { count: "exact" });
 
   if (filters.query) {
     query = query.textSearch("search_document", filters.query, { config: "spanish", type: "websearch" });
@@ -61,7 +63,7 @@ export async function getPublicMarketplaceListing(listingId: string) {
   const supabase = await createSupabaseServerClient();
   const { data: listing, error: listingError } = await supabase
     .from("marketplace_listings")
-    .select("id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified")
+    .select(marketplaceListingSelect)
     .eq("id", listingId)
     .maybeSingle();
 

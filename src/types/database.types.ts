@@ -2,6 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
+
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -20,8 +21,7 @@ export type Database = {
           CompositeTypes: {
             [_ in never]: never
           }
-        },
-  "public": {
+        },"public": {
           Tables: {
             "categories": {
                   Row: {
@@ -40,6 +40,38 @@ export type Database = {
       columns: ["parent_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"favorites": {
+                  Row: {
+                    "created_at": string,"listing_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"listing_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"listing_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "favorites_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorites_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorites_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -539,8 +571,7 @@ export const Constants = {
           Enums: {
 
           }
-        },
-  "public": {
+        },"public": {
           Enums: {
 
           }

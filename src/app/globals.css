@@ -452,6 +452,10 @@ select {
   margin: 0 auto;
 }
 
+.account-card--wide {
+  width: min(100%, 76rem);
+}
+
 .auth-card h1,
 .account-card h1,
 .legal-page h1 {
@@ -1604,6 +1608,76 @@ select {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 1.1rem;
+}
+
+.favorites-grid {
+  margin-block: 1.5rem;
+}
+
+.favorite-control {
+  margin: 0;
+}
+
+.favorite-login-link {
+  width: fit-content;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.favorite-unavailable {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--muted);
+  padding: 1.25rem;
+}
+
+.favorite-unavailable > * {
+  margin: 0;
+}
+
+.favorite-unavailable h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 550;
+}
+
+.favorite-unavailable > p:not(.eyebrow) {
+  color: var(--muted-foreground);
+}
+
+.favorites-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.favorites-empty p {
+  margin: 0;
+}
+
+.favorites-back {
+  display: inline-block;
+  margin-block-start: 1.5rem;
+}
+
+.favorites-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.favorites-pagination > span {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
 }
 
 .marketplace-card {

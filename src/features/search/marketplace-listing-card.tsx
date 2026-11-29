@@ -1,11 +1,16 @@
 import Link from "next/link";
+import { FavoriteControl } from "@/features/favorites/favorite-control";
 import type { MarketplaceListing } from "@/features/search/repository";
 import { circularityLabels, conditionLabels, formatMxn } from "@/features/search/presentation";
 
 /* eslint-disable @next/next/no-img-element -- These private product files are served with short-lived signed URLs. */
 
-export function MarketplaceListingCard({ listing }: {
+export function MarketplaceListingCard({ listing, isAuthenticated, isFavorite, isOwnListing, returnTo }: {
   listing: MarketplaceListing & { imageUrl: string | null };
+  isAuthenticated: boolean;
+  isFavorite: boolean;
+  isOwnListing: boolean;
+  returnTo: string;
 }) {
   const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
 
@@ -26,6 +31,14 @@ export function MarketplaceListingCard({ listing }: {
           <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
           {listing.seller_verified ? <span className="verified-badge">Identidad verificada</span> : null}
         </p>
+        <FavoriteControl
+          isAuthenticated={isAuthenticated}
+          isFavorite={isFavorite}
+          isOwnListing={isOwnListing}
+          listingId={listing.id}
+          listingTitle={listing.title}
+          returnTo={returnTo}
+        />
       </div>
     </article>
   );

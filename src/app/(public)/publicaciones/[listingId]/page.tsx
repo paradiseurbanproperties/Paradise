@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { getCurrentIdentity } from "@/features/auth/dal";
+import { FavoriteControl } from "@/features/favorites/favorite-control";
+import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { getPublicMarketplaceListing } from "@/features/search/repository";
 import { circularityLabels, conditionLabels, formatListingDate, formatMxn } from "@/features/search/presentation";
 
@@ -12,15 +15,24 @@ export const metadata: Metadata = {
   description: "Consulta los detalles de un artículo disponible en Paradise.",
 };
 
-type ListingPageProps = { params: Promise<{ listingId: string }> };
+type ListingPageProps = {
+  params: Promise<{ listingId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export default async function PublicListingPage({ params }: ListingPageProps) {
+export default async function PublicListingPage({ params, searchParams }: ListingPageProps) {
   const { listingId } = await params;
   const parsedId = z.string().uuid().safeParse(listingId);
   if (!parsedId.success) notFound();
 
-  const listing = await getPublicMarketplaceListing(parsedId.data);
+  const [listing, identity, rawParams] = await Promise.all([
+    getPublicMarketplaceListing(parsedId.data),
+    getCurrentIdentity(),
+    searchParams,
+  ]);
   if (!listing) notFound();
+  const favoriteIds = identity ? await getFavoriteListingIds(identity.userId, [listing.id]) : new Set<string>();
+  const favoriteStatus = Array.isArray(rawParams.favorito) ? rawParams.favorito[0] : rawParams.favorito;
 
   const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
 
@@ -48,6 +60,18 @@ export default async function PublicListingPage({ params }: ListingPageProps) {
           <h1>{listing.title}</h1>
           <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
           {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
+          {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
+          {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
+          {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
+          {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
+          <FavoriteControl
+            isAuthenticated={Boolean(identity)}
+            isFavorite={favoriteIds.has(listing.id)}
+            isOwnListing={identity?.profile.username === listing.seller_username}
+            listingId={listing.id}
+            listingTitle={listing.title}
+            returnTo={`/publicaciones/${listing.id}`}
+          />
 
           <section aria-labelledby="listing-description-title" className="listing-detail__section">
             <h2 id="listing-description-title">Descripción</h2>
