@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { EditListingForm } from "@/features/listings/edit-listing-form";
 import { ListingTransitionForm } from "@/features/listings/listing-transition-form";
-import { canCurrentUserPublishListings, getActiveCategories, getSellerListing } from "@/features/listings/repository";
+import { ListingImageManager } from "@/features/listings/listing-image-manager";
+import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingImages } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
 
 type EditListingPageProps = { params: Promise<{ listingId: string }> };
@@ -27,10 +28,11 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
   const identity = await getCurrentIdentity();
   if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/publicaciones/${listingId}/editar`)}`);
 
-  const [listing, categories, canPublish] = await Promise.all([
+  const [listing, categories, canPublish, images] = await Promise.all([
     getSellerListing(listingId, identity.userId),
     getActiveCategories(),
     canCurrentUserPublishListings(),
+    getSellerListingImages(listingId),
   ]);
   if (!listing) notFound();
 
@@ -49,6 +51,8 @@ export default async function EditListingPage({ params }: EditListingPageProps) 
       ) : (
         <p className="auth-card__intro">Este artículo no admite cambios mientras está {statusLabels[listing.status]?.toLocaleLowerCase("es-MX") ?? "en su estado actual"}.</p>
       )}
+
+      <ListingImageManager editable={canEdit} images={images} listingId={listing.id} />
 
       <section aria-labelledby="listing-actions-title" className="listing-manager__section">
         <h2 id="listing-actions-title">Estado y acciones</h2>

@@ -40,7 +40,7 @@ export default async function ListingsAccountPage() {
 
       <section aria-labelledby="new-listing-title" className="listing-manager__section">
         <h2 id="new-listing-title">Crear un borrador</h2>
-        <p className="field-hint">Las fotos seguras y el reordenamiento se habilitarán en el siguiente bloque de esta fase. Por ahora puedes guardar los datos del artículo.</p>
+        <p className="field-hint">Guarda un borrador y agrega fotos. Las imágenes se validan y transforman en el servidor; la publicación requiere verificación de identidad aprobada.</p>
         <CreateListingForm categories={categories} />
       </section>
 

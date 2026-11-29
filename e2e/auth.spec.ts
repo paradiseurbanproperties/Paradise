@@ -1,8 +1,19 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import sharp from "sharp";
 
 const password = "Paradise-Auth-2026!";
+
+function safeLocalDiagnostic(value: string) {
+  return value
+    .replace(/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi, "[email]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[uuid]")
+    .replace(/\beyJ[a-zA-Z0-9._-]+/g, "[token]")
+    .replace(/[\r\n]+/g, " ")
+    .slice(0, 260);
+}
 
 function totpCode(secret: string, now = Date.now()) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -42,7 +53,9 @@ function runLocalSql(statement: string) {
     timeout: 20_000,
   });
   if (result.error || result.status !== 0) {
-    throw new Error("Falló una preparación SQL local; la salida de Supabase se mantiene oculta.");
+    const output = `${result.stderr ?? ""}\n${result.stdout ?? ""}`;
+    const diagnostics = output.split(/\r?\n/).filter((line) => /\b(ERROR|FATAL|SQLSTATE|error:)\b/i.test(line)).slice(-3).join(" ");
+    throw new Error(`Falló una preparación SQL local: ${safeLocalDiagnostic(diagnostics || output.slice(-500))}`);
   }
 }
 
@@ -62,6 +75,73 @@ function localAuditFinalizerPermission(action: "grant" | "revoke") {
   runLocalSql(`${action} execute on function public.finish_verification_document_access(uuid, text, integer) ${direction} service_role`);
 }
 
+async function cleanupLocalTestData(emails: string[], listingIds: string[]) {
+  const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (apiUrl !== "http://127.0.0.1:54321" || !serviceRoleKey) {
+    throw new Error("La limpieza E2E solo admite Supabase local en loopback.");
+  }
+
+  const localService = createClient(apiUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: users, error: userError } = await localService.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (userError) throw new Error("No se pudieron consultar las cuentas E2E para limpiarlas.");
+  const emailSet = new Set(emails.map((email) => email.toLowerCase()));
+  const generatedTestEmail = /^(auth|review)-\d+@example\.test$/;
+  for (const user of users.users) {
+    const localEmail = user.email?.toLowerCase();
+    if (!localEmail || (!emailSet.has(localEmail) && !generatedTestEmail.test(localEmail))) continue;
+
+    const { data: ownedListings, error: listingsError } = await localService
+      .from("listings")
+      .select("id")
+      .eq("seller_id", user.id);
+    if (listingsError) throw new Error("No se pudieron consultar las publicaciones sintéticas para limpiar.");
+    const validListingIds = [...new Set([...listingIds, ...(ownedListings ?? []).map(({ id }) => id)])]
+      .filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+
+    if (validListingIds.length) {
+      const { data: images, error: imageError } = await localService
+        .from("listing_images")
+        .select("storage_path")
+        .in("listing_id", validListingIds);
+      if (imageError) throw new Error("No se pudieron consultar las fotos sintéticas para limpiar Storage.");
+      const paths = (images ?? []).map(({ storage_path }) => storage_path);
+      if (paths.length) {
+        const { error: removalError } = await localService.storage.from("listing-images").remove(paths);
+        if (removalError) throw new Error("No se pudieron borrar las fotos sintéticas de Storage local.");
+      }
+      const { error: listingDeleteError } = await localService.from("listings").delete().in("id", validListingIds);
+      if (listingDeleteError) throw new Error("No se pudieron borrar las publicaciones sintéticas locales.");
+    }
+
+    const { data: documents, error: documentsError } = await localService
+      .from("verification_documents")
+      .select("object_path")
+      .eq("user_id", user.id);
+    if (documentsError) throw new Error("No se pudieron consultar los documentos ficticios para limpiar.");
+    const documentPaths = (documents ?? []).map(({ object_path }) => object_path);
+    if (documentPaths.length) {
+      const { error: removalError } = await localService.storage.from("identity-documents").remove(documentPaths);
+      if (removalError) throw new Error("No se pudieron borrar los documentos ficticios de Storage local.");
+    }
+
+    const { error: deleteError } = await localService.auth.admin.deleteUser(user.id);
+    if (deleteError) {
+      const diagnostic = safeLocalDiagnostic(deleteError.message);
+      console.error(`[local Auth cleanup] ${deleteError.status ?? "?"}/${deleteError.code ?? "unknown"}: ${diagnostic}`);
+      if (!generatedTestEmail.test(localEmail)) throw new Error("La limpieza encontró una cuenta fuera del patrón sintético E2E.");
+      runLocalSql(`delete from auth.users where email = '${localEmail}'`);
+    }
+  }
+
+  const { data: remainingUsers, error: remainingError } = await localService.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (remainingError || remainingUsers.users.some((user) => user.email && generatedTestEmail.test(user.email.toLowerCase()))) {
+    throw new Error("Quedaron cuentas sintéticas después de la limpieza E2E local.");
+  }
+}
+
 test("registro rechaza un token CAPTCHA falso en Supabase Auth", async ({ page }) => {
   test.skip(process.env.LOCAL_TURNSTILE_MODE !== "fail", "requiere el secreto oficial de prueba Turnstile Always fail");
   await page.goto("/registro");
@@ -77,11 +157,13 @@ test("registro rechaza un token CAPTCHA falso en Supabase Auth", async ({ page }
   await expect(page.locator(".form-feedback--error")).toContainText("No se pudo validar la verificación antiabuso", { timeout: 20_000 });
 });
 
-test("registro, confirmación por correo y perfil privado/público funcionan localmente", async ({ page, request }) => {
-  test.setTimeout(90_000);
+test("registro, confirmación por correo y perfil privado/público funcionan localmente", async ({ page, request, browser }) => {
+  test.setTimeout(180_000);
   const email = `auth-${Date.now()}@example.test`;
   const username = `paradise_${Date.now().toString().slice(-8)}`;
   const displayName = "Cuenta Paradise Local";
+  const testListingIds: string[] = [];
+  let pendingListingId: string | undefined;
 
   await page.goto("/registro");
   await page.getByLabel("Nombre visible").fill(displayName);
@@ -129,6 +211,55 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(displayName);
   await expect(page.getByText("Coyoacán", { exact: true })).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toHaveCount(0);
+
+  await page.goto("/cuenta/publicaciones");
+  await page.getByLabel("Categoría").selectOption({ label: "Tecnología" });
+  await page.getByLabel("Título").fill("Cámara reutilizada de prueba");
+  await page.getByLabel("Descripción").fill("Cámara funcional para probar fotos y borradores en el entorno local.");
+  await page.getByLabel("Estado físico").selectOption("good");
+  await page.getByLabel("Tipo de circularidad").selectOption("reused");
+  await page.locator("#priceMxn").fill("1250.00");
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await expect(page).toHaveURL(/\/cuenta\/publicaciones\/[0-9a-f-]+\/editar\?created=1$/);
+  const firstListingId = new URL(page.url()).pathname.match(/\/publicaciones\/([0-9a-f-]+)\/editar$/)?.[1];
+  expect(firstListingId).toMatch(/^[0-9a-f-]{36}$/i);
+  testListingIds.push(firstListingId!);
+  await expect(page.getByRole("heading", { name: "Fotografías del artículo" })).toBeVisible();
+
+  const firstPhoto = await sharp({
+    create: { width: 96, height: 64, channels: 3, background: { r: 35, g: 75, b: 55 } },
+  }).png().toBuffer();
+  const secondPhoto = await sharp({
+    create: { width: 80, height: 80, channels: 3, background: { r: 120, g: 168, b: 134 } },
+  }).png().toBuffer();
+  await page.locator("#listingImage").setInputFiles({ name: "circular-1.jpg", mimeType: "image/jpeg", buffer: firstPhoto });
+  await page.getByLabel("Texto alternativo (opcional)").fill("Primera foto");
+  await page.getByRole("button", { name: "Añadir foto" }).click();
+  await expect(page.getByRole("status")).toContainText("Foto añadida.");
+  await expect(page.locator(".listing-image-item")).toHaveCount(1);
+
+  await page.locator("#listingImage").setInputFiles({ name: "circular-2.png", mimeType: "image/png", buffer: secondPhoto });
+  await page.getByLabel("Texto alternativo (opcional)").fill("Segunda foto");
+  await page.getByRole("button", { name: "Añadir foto" }).click();
+  await expect(page.getByRole("status")).toContainText("Foto añadida.");
+  await expect(page.locator(".listing-image-item")).toHaveCount(2);
+  await page.getByRole("button", { name: "Mover foto 2 arriba" }).click();
+  await expect(page.locator(".listing-image-item__details").first()).toContainText("Segunda foto");
+
+  await page.getByRole("button", { name: "Eliminar foto 1" }).click();
+  await expect(page.getByRole("status")).toContainText("Foto eliminada.");
+  await expect(page.locator(".listing-image-item")).toHaveCount(1);
+  await expect(page.locator(".listing-image-item__details").first()).toContainText("Primera foto");
+  await page.getByRole("button", { name: "Eliminar foto 1" }).click();
+  await expect(page.getByRole("status")).toContainText("Foto eliminada.");
+  await expect(page.locator(".listing-image-item")).toHaveCount(0);
+
+  const idorListingId = randomUUID();
+  const idorResponse = await page.request.post(`/api/cuenta/publicaciones/${idorListingId}/imagenes`, {
+    headers: { Origin: "http://127.0.0.1:3200" },
+    multipart: { image: { name: "synthetic.png", mimeType: "image/png", buffer: firstPhoto }, altText: "" },
+  });
+  expect(idorResponse.status()).toBe(404);
 
   await page.goto("/cuenta/verificacion");
   await page.locator("#verification-document").setInputFiles({
@@ -333,8 +464,59 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await requestCard.getByRole("button", { name: "Guardar decisión" }).click();
     await expect(page.getByRole("status")).toContainText("La decisión quedó registrada y el archivo se eliminó.");
     runLocalSql(`do $$ declare v_reviewer uuid; begin select id into v_reviewer from public.profiles where username = '${username}'; if not exists (select 1 from public.verification_requests where id = '${requestId}' and status = 'approved') or not exists (select 1 from public.verification_reviews where request_id = '${requestId}' and reviewer_id = v_reviewer and decision = 'approved') or exists (select 1 from public.verification_documents where request_id = '${requestId}') or not exists (select 1 from public.verification_document_access_events where request_id = '${requestId}' and event_type = 'purged') then raise exception 'local review or immediate Storage cleanup was incomplete'; end if; end $$`);
+
+    const sellerContext = await browser.newContext();
+    try {
+      const sellerPage = await sellerContext.newPage();
+      await sellerPage.goto("/iniciar-sesion");
+      await sellerPage.getByLabel("Correo electrónico").fill(reviewEmail);
+      await sellerPage.getByLabel("Contraseña").fill(password);
+      await expect.poll(async () => sellerPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await sellerPage.getByRole("button", { name: "Iniciar sesión" }).click();
+      await expect(sellerPage).toHaveURL(/\/cuenta$/);
+
+      await sellerPage.goto("/cuenta/publicaciones");
+      await sellerPage.getByLabel("Categoría").selectOption({ label: "Tecnología" });
+      await sellerPage.getByLabel("Título").fill("Lámpara circular en moderación");
+      await sellerPage.getByLabel("Descripción").fill("Lámpara funcional para verificar moderación y acceso temporal a su fotografía.");
+      await sellerPage.getByLabel("Estado físico").selectOption("good");
+      await sellerPage.getByLabel("Tipo de circularidad").selectOption("reused");
+      await sellerPage.locator("#priceMxn").fill("450.00");
+      await sellerPage.getByRole("button", { name: "Guardar borrador" }).click();
+      await expect(sellerPage).toHaveURL(/\/cuenta\/publicaciones\/[0-9a-f-]+\/editar\?created=1$/);
+      await sellerPage.locator("#listingImage").setInputFiles({ name: "moderation.png", mimeType: "image/png", buffer: firstPhoto });
+      await sellerPage.getByRole("button", { name: "Añadir foto" }).click();
+      await expect(sellerPage.getByRole("status")).toContainText("Foto añadida.");
+      await sellerPage.getByRole("button", { name: "Enviar a revisión" }).click();
+      await expect(sellerPage.getByText("La publicación espera una decisión de moderación.")).toBeVisible();
+
+      pendingListingId = new URL(sellerPage.url()).pathname.match(/\/publicaciones\/([0-9a-f-]+)\/editar$/)?.[1];
+      expect(pendingListingId).toMatch(/^[0-9a-f-]{36}$/i);
+      testListingIds.push(pendingListingId!);
+    } finally {
+      await sellerContext.close();
+    }
+
+    await page.goto("/admin/publicaciones");
+    const listingCard = page.locator(".listing-review-card").filter({ hasText: "Lámpara circular en moderación" });
+    await expect(listingCard).toHaveCount(1);
+    await expect(listingCard).toBeVisible();
+    const moderationImage = listingCard.locator(".listing-review-images img");
+    await expect(moderationImage).toBeVisible();
+    await expect.poll(() => moderationImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await listingCard.getByRole("button", { name: "Aprobar y publicar" }).click();
+    await expect(page.getByRole("status")).toContainText("La decisión quedó registrada");
+    runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') then raise exception 'listing moderation approval was not persisted'; end if; end $$`);
   } finally {
-    if (auditFinalizerRevoked) localAuditFinalizerPermission("grant");
-    localTestAdminSql(username, "revoke");
+    try {
+      if (auditFinalizerRevoked) localAuditFinalizerPermission("grant");
+      localTestAdminSql(username, "revoke");
+    } finally {
+      try {
+        await cleanupLocalTestData([email, reviewEmail], testListingIds);
+      } catch (error) {
+        console.error(`[local E2E cleanup] ${error instanceof Error ? error.message : "falló"}`);
+      }
+    }
   }
 });

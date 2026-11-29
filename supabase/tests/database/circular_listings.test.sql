@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(66);
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('70000000-0000-4000-8000-000000000001', 'listing-seller@example.test', pg_catalog.now(), '{"username":"listing_seller","display_name":"Vendedora Uno","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
@@ -26,11 +26,16 @@ insert into public.listings (
 
 insert into storage.objects (bucket_id, name, owner_id, metadata) values
   ('listing-images', '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000001/72000000-0000-4000-8000-000000000001.webp', '70000000-0000-4000-8000-000000000001', '{"mimetype":"image/webp","size":1024}'),
-  ('listing-images', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp', '70000000-0000-4000-8000-000000000002', '{"mimetype":"image/webp","size":1024}');
+  ('listing-images', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp', '70000000-0000-4000-8000-000000000002', '{"mimetype":"image/webp","size":1024}'),
+  ('listing-images', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000003.webp', '70000000-0000-4000-8000-000000000002', '{"mimetype":"image/webp","size":1024}'),
+  ('listing-images', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000004.webp', '70000000-0000-4000-8000-000000000002', '{"mimetype":"image/webp","size":1024}'),
+  ('listing-images', '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000002/72000000-0000-4000-8000-000000000005.webp', '70000000-0000-4000-8000-000000000001', '{"mimetype":"image/webp","size":1024}');
 
 insert into public.listing_images (id, listing_id, storage_path, position, byte_size, width, height) values
   ('73000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000001', '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000001/72000000-0000-4000-8000-000000000001.webp', 0, 1024, 1200, 900),
-  ('73000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000004', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp', 0, 1024, 900, 1200);
+  ('73000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000004', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp', 0, 1024, 900, 1200),
+  ('73000000-0000-4000-8000-000000000003', '71000000-0000-4000-8000-000000000004', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000003.webp', 1, 1024, 900, 1200),
+  ('73000000-0000-4000-8000-000000000005', '71000000-0000-4000-8000-000000000002', '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000002/72000000-0000-4000-8000-000000000005.webp', 0, 1024, 1200, 800);
 
 select is((select pg_catalog.count(*) from pg_catalog.pg_class where relname in ('listings', 'listing_images', 'listing_price_history', 'listing_status_history') and relrowsecurity), 4::bigint, 'RLS is enabled on all public listing tables');
 select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'private.account_controls'::regclass), 'private account controls also use RLS');
@@ -39,8 +44,8 @@ select is((select file_size_limit from storage.buckets where id = 'listing-image
 select is((select allowed_mime_types from storage.buckets where id = 'listing-images'), array['image/webp']::text[], 'listing image bucket accepts only re-encoded WebP');
 select is((select public from storage.buckets where id = 'listing-images'), false, 'listing image bucket remains private');
 select ok(not exists (select 1 from pg_catalog.pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'Users manage own listing image staging files'), 'direct owner-scoped staging write policy was removed');
-select is((select pg_catalog.count(*) from public.listing_price_history), 5::bigint, 'each listing creation captures an initial price');
-select is((select pg_catalog.count(*) from public.listing_status_history), 5::bigint, 'each listing creation captures its initial status');
+select is((select pg_catalog.count(*) from public.listing_price_history where listing_id between '71000000-0000-4000-8000-000000000001'::uuid and '71000000-0000-4000-8000-000000000005'::uuid), 5::bigint, 'each fixture listing creation captures an initial price');
+select is((select pg_catalog.count(*) from public.listing_status_history where listing_id between '71000000-0000-4000-8000-000000000001'::uuid and '71000000-0000-4000-8000-000000000005'::uuid), 5::bigint, 'each fixture listing creation captures its initial status');
 select is((select pg_catalog.count(*) from private.account_controls where user_id in (
   '70000000-0000-4000-8000-000000000001',
   '70000000-0000-4000-8000-000000000002',
@@ -59,8 +64,8 @@ set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 select is(public.can_current_user_publish_listings(), false, 'unverified user is not eligible to submit a listing');
 select is((select pg_catalog.count(*) from public.listings), 2::bigint, 'seller sees public listings and their own drafts');
-select is((select pg_catalog.count(*) from public.listing_images), 2::bigint, 'seller sees public and own draft image metadata');
-select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 2::bigint, 'seller can fetch own draft image and public listing image');
+select is((select pg_catalog.count(*) from public.listing_images), 3::bigint, 'seller sees both images on their draft and the public listing image');
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 4::bigint, 'seller can fetch own draft paths and the public listing image');
 select lives_ok($$insert into public.listings (category_id, title, description, physical_condition, circularity_type, price_mxn_minor) values ((select id from public.categories where slug = 'libros'), 'Borrador nuevo', 'Descripción suficientemente larga para crear un borrador válido.', 'good', 'reused', 1200)$$, 'seller can create a draft without setting its owner');
 select is((select seller_id from public.listings where title = 'Borrador nuevo'), '70000000-0000-4000-8000-000000000002'::uuid, 'draft owner is taken from the authenticated session');
 select lives_ok($$update public.listings set price_mxn_minor = 4000 where id = '71000000-0000-4000-8000-000000000004'$$, 'seller can edit the price of their draft');
@@ -75,15 +80,21 @@ select throws_ok($$insert into public.listing_images (listing_id, storage_path, 
 select throws_ok($$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('listing-images', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000003.webp', '70000000-0000-4000-8000-000000000002', '{"mimetype":"image/webp","size":500}')$$, '42501', null, 'seller cannot upload unvalidated object bytes directly');
 select throws_ok($$delete from storage.objects where bucket_id = 'listing-images' and name = '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp'$$, '42501', 'Direct deletion from storage tables is not allowed. Use the Storage API instead.', 'Storage protects its object records from direct SQL deletion');
 select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images' and name = '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp'), 1::bigint, 'seller cannot delete an image through direct Storage access');
+select ok(not has_function_privilege('authenticated', 'public.register_listing_image(uuid,uuid,uuid,text,text,integer,integer,integer)', 'EXECUTE'), 'authenticated users cannot call the privileged image registration RPC');
+select ok(not has_function_privilege('authenticated', 'public.reorder_listing_images(uuid,uuid,uuid[])', 'EXECUTE'), 'authenticated users cannot call the privileged image reorder RPC');
+select ok(not has_function_privilege('authenticated', 'public.delete_listing_image_metadata(uuid,uuid,uuid)', 'EXECUTE'), 'authenticated users cannot call the privileged image deletion RPC');
+select throws_ok($$select public.register_listing_image('70000000-0000-4000-8000-000000000002', '71000000-0000-4000-8000-000000000004', '72000000-0000-4000-8000-000000000004', '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000004.webp', 'Cuarta imagen', 1024, 640, 480)$$, '42501', null, 'authenticated seller cannot use the service-only image registration RPC');
 select is(public.transition_listing((select id from public.listings where title = 'Borrador nuevo'), 'archive'), 'archived', 'seller can archive their own draft');
 select is((select reason_code from public.listing_status_history where listing_id = (select id from public.listings where title = 'Borrador nuevo') order by changed_at desc, id desc limit 1), 'seller_archived', 'archive transition records its reason');
 select throws_ok($$select public.transition_listing('71000000-0000-4000-8000-000000000004', 'submit_for_review')$$, '42501', null, 'unverified seller cannot submit a draft for review');
 
 set local request.jwt.claim.sub = '70000000-0000-4000-8000-000000000003';
 set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 1::bigint, 'AAL1 admin cannot read images from pending listings');
 select throws_ok($$select public.transition_listing('71000000-0000-4000-8000-000000000002', 'approve')$$, '42501', null, 'admin at AAL1 cannot moderate a listing');
 
 set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 2::bigint, 'AAL2 admin can read the pending listing image for moderation');
 select is(public.transition_listing('71000000-0000-4000-8000-000000000002', 'approve'), 'active', 'admin at AAL2 can approve an eligible seller listing');
 select is((select status from public.listings where id = '71000000-0000-4000-8000-000000000002'), 'active', 'approved listing state persists after the transition');
 select is((select reason_code from public.listing_status_history where listing_id = '71000000-0000-4000-8000-000000000002' order by changed_at desc, id desc limit 1), 'moderation_approved', 'moderation approval is captured in status history');
@@ -94,10 +105,39 @@ set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000001","r
 select is(public.can_current_user_publish_listings(), true, 'confirmed verified active seller is eligible');
 select is(public.transition_listing('71000000-0000-4000-8000-000000000005', 'submit_for_review'), 'pending_review', 'eligible seller can submit a draft for moderation');
 select is((select reason_code from public.listing_status_history where listing_id = '71000000-0000-4000-8000-000000000005' order by changed_at desc, id desc limit 1), 'submitted_for_review', 'submission is captured in status history');
+set local request.jwt.claim.sub = '70000000-0000-4000-8000-000000000003';
+set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
+select is(public.transition_listing('71000000-0000-4000-8000-000000000005', 'reject', 'image_policy'), 'rejected', 'admin can reject another seller listing with a policy reason');
+select is((select reason_code from public.listing_status_history where listing_id = '71000000-0000-4000-8000-000000000005' order by changed_at desc, id desc limit 1), 'image_policy', 'moderation rejection reason is captured in status history');
+set local request.jwt.claim.sub = '70000000-0000-4000-8000-000000000001';
+set local request.jwt.claims = '{"sub":"70000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select is(public.transition_listing('71000000-0000-4000-8000-000000000001', 'pause'), 'paused', 'seller can pause their active listing');
 select is((select reason_code from public.listing_status_history where listing_id = '71000000-0000-4000-8000-000000000001' order by changed_at desc, id desc limit 1), 'seller_paused', 'pause is captured in status history');
-select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 1::bigint, 'owner can still fetch an image when their listing is paused');
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images' and name = '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000001/72000000-0000-4000-8000-000000000001.webp'), 1::bigint, 'owner can still fetch an image when their listing is paused');
 select throws_ok($$select public.transition_listing('71000000-0000-4000-8000-000000000004', 'pause')$$, '42501', null, 'seller cannot transition a listing they do not own');
+
+set local role service_role;
+select is(public.register_listing_image(
+  '70000000-0000-4000-8000-000000000002',
+  '71000000-0000-4000-8000-000000000004',
+  '72000000-0000-4000-8000-000000000004',
+  '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000004.webp',
+  'Tercera imagen', 1024, 640, 480
+), 2::smallint, 'server can atomically register a photo in the next free position');
+select lives_ok($$select public.reorder_listing_images(
+  '70000000-0000-4000-8000-000000000002',
+  '71000000-0000-4000-8000-000000000004',
+  array['72000000-0000-4000-8000-000000000004', '73000000-0000-4000-8000-000000000003', '73000000-0000-4000-8000-000000000002']::uuid[]
+)$$, 'server can reorder all owned draft images in one transaction');
+select is((select position from public.listing_images where id = '72000000-0000-4000-8000-000000000004'), 0::smallint, 'reordered image receives the requested first position');
+select is(public.delete_listing_image_metadata(
+  '70000000-0000-4000-8000-000000000002',
+  '71000000-0000-4000-8000-000000000004',
+  '73000000-0000-4000-8000-000000000002'
+), '70000000-0000-4000-8000-000000000002/71000000-0000-4000-8000-000000000004/72000000-0000-4000-8000-000000000002.webp', 'server deletion returns the exact storage object path for cleanup');
+select is((select pg_catalog.count(*) from public.listing_images where id = '73000000-0000-4000-8000-000000000002'), 0::bigint, 'server deletion removes the selected image metadata');
+set local role authenticated;
+select throws_ok($$select public.register_listing_image('70000000-0000-4000-8000-000000000001', '71000000-0000-4000-8000-000000000002', '72000000-0000-4000-8000-000000000005', '70000000-0000-4000-8000-000000000001/71000000-0000-4000-8000-000000000002/72000000-0000-4000-8000-000000000005.webp', 'No se debe añadir', 1024, 640, 480)$$, '42501', null, 'server RPC refuses image registration after listing became active');
 
 set local role service_role;
 update private.account_controls set account_status = 'suspended' where user_id = '70000000-0000-4000-8000-000000000001';
@@ -114,8 +154,8 @@ set local request.jwt.claim.sub = '';
 set local request.jwt.claim.role = 'anon';
 set local request.jwt.claims = '{"role":"anon"}';
 select is((select pg_catalog.count(*) from public.listings), 1::bigint, 'public feed excludes paused, draft, and pending listings');
-select is((select pg_catalog.count(*) from public.listing_images), 0::bigint, 'public image metadata disappears when a listing is paused');
-select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 0::bigint, 'public Storage access ends when a listing is paused');
+select is((select pg_catalog.count(*) from public.listing_images), 1::bigint, 'public metadata remains only for the other active listing after a pause');
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 1::bigint, 'public Storage access remains only for the other active listing after a pause');
 
 select * from finish();
 rollback;

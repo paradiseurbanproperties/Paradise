@@ -41,6 +41,42 @@ export async function getSellerListing(listingId: string, sellerId: string): Pro
   return data;
 }
 
+export async function getSellerListingImages(listingId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data: images, error } = await supabase
+    .from("listing_images")
+    .select("id, storage_path, alt_text, position, width, height")
+    .eq("listing_id", listingId)
+    .order("position", { ascending: true });
+
+  if (error) throw new Error("No fue posible cargar las fotos de la publicación.");
+  if (!images.length) return [];
+
+  const { data: signedUrls, error: signingError } = await supabase.storage
+    .from("listing-images")
+    .createSignedUrls(images.map(({ storage_path }) => storage_path), 300);
+  if (signingError || !signedUrls) {
+    return images.map((image) => ({
+      id: image.id,
+      altText: image.alt_text,
+      position: image.position,
+      width: image.width,
+      height: image.height,
+      signedUrl: null,
+    }));
+  }
+
+  const signedUrlByPath = new Map(signedUrls.map(({ path, signedUrl }) => [path, signedUrl]));
+  return images.map((image) => ({
+    id: image.id,
+    altText: image.alt_text,
+    position: image.position,
+    width: image.width,
+    height: image.height,
+    signedUrl: signedUrlByPath.get(image.storage_path) ?? null,
+  }));
+}
+
 export async function canCurrentUserPublishListings() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("can_current_user_publish_listings");

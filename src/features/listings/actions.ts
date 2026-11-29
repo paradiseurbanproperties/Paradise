@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { AuthActionState } from "@/features/auth/action-state";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseListingFormData } from "@/features/listings/schemas";
+import { getAdminAal2Context } from "@/features/admin/authorization";
 
 function invalidFields(error: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } }): AuthActionState {
   const fieldErrors = Object.fromEntries(
@@ -105,4 +106,37 @@ export async function transitionListingAction(
   revalidatePath("/cuenta/publicaciones");
   revalidatePath(`/cuenta/publicaciones/${parsed.data.listingId}/editar`);
   return { status: "success", message: "Estado actualizado." };
+}
+
+export async function moderateListingAction(formData: FormData): Promise<never> {
+  const parsed = z.object({
+    listingId: z.string().uuid(),
+    action: z.enum(["approve", "reject"]),
+    reasonCode: z.enum(["prohibited_item", "incomplete_listing", "image_policy", "other"]).optional(),
+  }).superRefine((value, context) => {
+    if (value.action === "reject" && !value.reasonCode) {
+      context.addIssue({ code: "custom", path: ["reasonCode"], message: "Selecciona el motivo de rechazo." });
+    }
+  }).safeParse({
+    listingId: formData.get("listingId"),
+    action: formData.get("action"),
+    reasonCode: formData.get("reasonCode") || undefined,
+  });
+
+  if (!parsed.success) redirect("/admin/publicaciones?review=invalid");
+
+  const { supabase, user, isAdmin, isAal2 } = await getAdminAal2Context();
+  if (!user || !isAdmin || !isAal2) redirect("/admin/publicaciones?review=unauthorized");
+
+  const { error } = await supabase.rpc("transition_listing", {
+    p_listing_id: parsed.data.listingId,
+    p_action: parsed.data.action,
+    p_reason_code: parsed.data.action === "reject" ? parsed.data.reasonCode : undefined,
+  });
+
+  if (error) redirect("/admin/publicaciones?review=error");
+
+  revalidatePath("/admin/publicaciones");
+  revalidatePath("/cuenta/publicaciones");
+  redirect("/admin/publicaciones?review=saved");
 }

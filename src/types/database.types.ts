@@ -265,6 +265,9 @@ isOneToOne: false
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"delete_listing_image_metadata":
+{ Args: { "p_image_id": string,"p_listing_id": string,"p_seller_id": string }; Returns: string
+                           },
 "finish_verification_document_access":
 { Args: { "p_attempt_id": string,"p_byte_count": number,"p_event_type": string }; Returns: boolean
                            },
@@ -278,6 +281,12 @@ isOneToOne: false
                            },
 "purge_old_verification_metadata":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"register_listing_image":
+{ Args: { "p_alt_text": string,"p_byte_size": number,"p_height": number,"p_image_id": string,"p_listing_id": string,"p_seller_id": string,"p_storage_path": string,"p_width": number }; Returns: number
+                           },
+"reorder_listing_images":
+{ Args: { "p_image_ids": (string)[],"p_listing_id": string,"p_seller_id": string }; Returns: undefined
                            },
 "review_identity_verification":
 { Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string
