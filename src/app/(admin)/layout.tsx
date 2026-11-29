@@ -1,14 +1,22 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SiteBrand } from "@/components/layout/site-brand";
+import { getAdminAal2Context } from "@/features/admin/authorization";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const context = await getAdminAal2Context();
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/verificaciones");
+  if (!context.isAdmin) redirect("/");
+  if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
+
   return (
     <div className="private-shell">
       <header className="private-header">
         <SiteBrand />
         <div className="site-header__actions">
           <p className="private-header__label">Administración</p>
+          <Link className="quiet-link" href="/admin/verificaciones">Revisión</Link>
           <Link className="quiet-link" href="/">Volver al inicio</Link>
         </div>
       </header>

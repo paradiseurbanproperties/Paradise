@@ -646,6 +646,128 @@ select {
   margin-block: 0 1.25rem;
 }
 
+.security-section {
+  margin-block-start: 2rem;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1.5rem;
+}
+
+.security-section h2,
+.verification-history h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+
+.mfa-panel,
+.verification-history,
+.privacy-notice,
+.empty-state {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 1rem;
+}
+
+.mfa-qr {
+  display: block;
+  width: min(100%, 16rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: white;
+  padding: 0.5rem;
+}
+
+.mfa-secret {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  padding: 0.75rem;
+}
+
+.status-pill {
+  width: fit-content;
+  border-radius: 99rem;
+  background: var(--success);
+  color: var(--background);
+  padding: 0.4rem 0.75rem;
+  font-weight: 700;
+}
+
+.privacy-notice {
+  margin-block: 1.25rem;
+  border-inline-start: 0.25rem solid var(--warning);
+}
+
+.privacy-notice p {
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+}
+
+.verification-history {
+  margin-block: 1rem;
+}
+
+.verification-history p {
+  margin-block: 0.35rem;
+}
+
+.verification-fixture {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.verification-fixture img,
+.verification-preview {
+  display: block;
+  width: min(100%, 40rem);
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.verification-queue {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 1.5rem;
+}
+
+.verification-card {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.verification-card h2,
+.admin-verifications h1 {
+  margin: 0.35rem 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.verification-review-form select {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--input);
+  padding: 0.65rem 0.8rem;
+}
+
+.empty-state {
+  color: var(--muted-foreground);
+}
+
 .account-link {
   display: flex;
   min-height: 3.5rem;

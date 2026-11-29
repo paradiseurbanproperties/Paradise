@@ -83,7 +83,13 @@ export async function signInAction(_previousState: AuthActionState, formData: Fo
       status: "error",
       message: "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.",
     };
-    destination = getSafeInternalPath(parsed.data.next);
+    const safeDestination = getSafeInternalPath(parsed.data.next);
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    destination = !assuranceError
+      && assurance.currentLevel === "aal1"
+      && assurance.nextLevel === "aal2"
+      ? `/iniciar-sesion/mfa?next=${encodeURIComponent(safeDestination)}`
+      : safeDestination;
   } catch {
     return { status: "error", message: "El inicio de sesión no está disponible en este momento." };
   }

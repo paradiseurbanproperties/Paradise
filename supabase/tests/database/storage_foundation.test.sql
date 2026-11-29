@@ -25,8 +25,8 @@ select is((select file_size_limit from storage.buckets where id = 'avatars'), 20
   'avatar uploads are limited to 2 MiB');
 select is((select file_size_limit from storage.buckets where id = 'listing-images'), 8388608::bigint,
   'listing image uploads are limited to 8 MiB');
-select is((select file_size_limit from storage.buckets where id = 'identity-documents'), 5242880::bigint,
-  'identity document uploads are limited to 5 MiB');
+select is((select file_size_limit from storage.buckets where id = 'identity-documents'), 4194304::bigint,
+  'identity document uploads are limited to 4 MiB');
 select is((select allowed_mime_types from storage.buckets where id = 'avatars'),
   array['image/jpeg', 'image/png', 'image/webp']::text[],
   'avatars accept only supported image MIME types');
@@ -40,16 +40,16 @@ select ok(exists (
   where schemaname = 'storage' and tablename = 'objects'
     and policyname = 'Users manage own listing image staging files' and cmd = 'ALL'
 ), 'listing image staging operations are scoped by owner policy');
-select ok(exists (
+select ok(not exists (
   select 1 from pg_catalog.pg_policies
   where schemaname = 'storage' and tablename = 'objects'
     and policyname = 'Users read own identity documents' and cmd = 'SELECT'
-), 'identity document reads are owner-scoped');
-select ok(exists (
+), 'identity document reads are handled by the audited server proxy');
+select ok(not exists (
   select 1 from pg_catalog.pg_policies
   where schemaname = 'storage' and tablename = 'objects'
     and policyname = 'Users upload own identity documents' and cmd = 'INSERT'
-), 'identity document uploads are owner-scoped');
+), 'identity document uploads use the validated server handler');
 select ok(not exists (
   select 1 from pg_catalog.pg_policies
   where schemaname = 'storage' and tablename = 'objects'
@@ -64,8 +64,8 @@ select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'av
   'a user can list only their own avatar metadata');
 select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'listing-images'), 1::bigint,
   'a user can read only their own listing image metadata');
-select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'identity-documents'), 1::bigint,
-  'a user can read only their own identity document metadata');
+select is((select pg_catalog.count(*) from storage.objects where bucket_id = 'identity-documents'), 0::bigint,
+  'a user cannot read identity document metadata through Storage');
 select lives_ok(
   $$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('avatars', '20000000-0000-4000-8000-000000000001/new.webp', '20000000-0000-4000-8000-000000000001', '{"mimetype":"image/webp","size":10}')$$,
   'a user can add avatar metadata in their own folder'
@@ -84,9 +84,10 @@ select throws_ok(
   '42501', null,
   'a user cannot add listing image metadata in another folder'
 );
-select lives_ok(
+select throws_ok(
   $$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('identity-documents', '20000000-0000-4000-8000-000000000001/new.png', '20000000-0000-4000-8000-000000000001', '{"mimetype":"image/png","size":10}')$$,
-  'a user can add identity document metadata in their own folder'
+  '42501', null,
+  'a user cannot upload identity document metadata directly'
 );
 select throws_ok(
   $$insert into storage.objects (bucket_id, name, owner_id, metadata) values ('identity-documents', '20000000-0000-4000-8000-000000000002/forbidden.png', '20000000-0000-4000-8000-000000000001', '{"mimetype":"image/png","size":10}')$$,

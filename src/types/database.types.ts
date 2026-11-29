@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "categories": {
                   Row: {
@@ -99,13 +81,121 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"verification_document_access_events": {
+                  Row: {
+                    "actor_id": string | null,"attempt_id": string | null,"byte_count": number | null,"created_at": string,"document_id": string | null,"event_type": string,"id": string,"reason_code": string | null,"request_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"attempt_id"?: string | null,"byte_count"?: number | null,"created_at"?: string,"document_id"?: string | null,"event_type": string,"id"?: string,"reason_code"?: string | null,"request_id"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"attempt_id"?: string | null,"byte_count"?: number | null,"created_at"?: string,"document_id"?: string | null,"event_type"?: string,"id"?: string,"reason_code"?: string | null,"request_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verification_document_access_events_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "verification_document_access_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_document_access_events_document_id_fkey"
+      columns: ["document_id"]
+isOneToOne: false
+      referencedRelation: "verification_documents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "verification_document_access_events_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "verification_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"verification_documents": {
+                  Row: {
+                    "byte_size": number,"content_type": string,"created_at": string,"id": string,"object_path": string,"request_id": string,"retention_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "byte_size": number,"content_type": string,"created_at"?: string,"id"?: string,"object_path": string,"request_id": string,"retention_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "byte_size"?: number,"content_type"?: string,"created_at"?: string,"id"?: string,"object_path"?: string,"request_id"?: string,"retention_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verification_documents_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: true
+      referencedRelation: "verification_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"verification_requests": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"id": string,"is_demo": boolean,"request_expires_at": string,"reviewed_at": string | null,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"request_expires_at"?: string,"reviewed_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"request_expires_at"?: string,"reviewed_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"verification_reviews": {
+                  Row: {
+                    "applicant_id": string,"created_at": string,"decision": string,"id": string,"reason_code": string,"request_id": string,"reviewer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applicant_id": string,"created_at"?: string,"decision": string,"id"?: string,"reason_code": string,"request_id": string,"reviewer_id": string
+                  }
+                  Update: {
+                    "applicant_id"?: string,"created_at"?: string,"decision"?: string,"id"?: string,"reason_code"?: string,"request_id"?: string,"reviewer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "verification_reviews_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "verification_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "begin_verification_document_access":
+{ Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
+                           },
+"finish_verification_document_access":
+{ Args: { "p_attempt_id": string,"p_byte_count": number,"p_event_type": string }; Returns: boolean
+                           },
+"finish_verification_document_purge":
+{ Args: { "p_document_id": string }; Returns: boolean
+                           },
+"list_expired_verification_documents":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "document_id": string,"object_path": string,"request_id": string
+            }[]
+                           },
+"purge_old_verification_metadata":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"review_identity_verification":
+{ Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string
+                           },
+"submit_identity_verification":
+{ Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
+                           }
           }
           Enums: {
             [_ in never]: never
@@ -222,11 +312,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

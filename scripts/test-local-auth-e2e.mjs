@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
 const baseUrl = "http://127.0.0.1:3200";
@@ -40,7 +41,11 @@ function getLocalValues() {
       return [[match[1], value]];
     }),
   );
-  if (values.API_URL !== "http://127.0.0.1:54321" || typeof values.PUBLISHABLE_KEY !== "string") {
+  if (
+    values.API_URL !== "http://127.0.0.1:54321"
+    || typeof values.PUBLISHABLE_KEY !== "string"
+    || typeof values.SERVICE_ROLE_KEY !== "string"
+  ) {
     throw new Error("La salida no confirma el endpoint Supabase local esperado.");
   }
   return values;
@@ -53,6 +58,10 @@ function runBuildAndE2E(values) {
     NEXT_PUBLIC_SUPABASE_URL: values.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: values.PUBLISHABLE_KEY,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+    SUPABASE_SERVICE_ROLE_KEY: values.SERVICE_ROLE_KEY,
+    PARADISE_IDENTITY_DEMO_ENABLED: "true",
+    PARADISE_DEPLOYMENT_ENV: "development",
+    CRON_SECRET: randomBytes(32).toString("hex"),
     LOCAL_MAILPIT_URL: values.MAILPIT_URL,
     LOCAL_TURNSTILE_MODE: failureMode ? "fail" : "pass",
   };
@@ -74,6 +83,10 @@ try {
     process.stdout.write("Preparando el escenario local Turnstile Always fail; la base de datos se conserva.\n");
     runCli(["stop"]);
     runCli(["start", "--exclude", "logflare,vector"], failSecret);
+  } else {
+    process.stdout.write("Preparando Auth local con Turnstile Always pass; la base de datos se conserva.\n");
+    runCli(["stop"]);
+    runCli(["start", "--exclude", "logflare,vector"], passSecret);
   }
 
   const values = getLocalValues();
