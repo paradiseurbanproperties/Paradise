@@ -65,6 +65,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"listing_report_events": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"event_type": string,"id": string,"new_status": string,"previous_status": string | null,"report_id": string,"resolution_code": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_type": string,"id"?: string,"new_status": string,"previous_status"?: string | null,"report_id": string,"resolution_code"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_type"?: string,"id"?: string,"new_status"?: string,"previous_status"?: string | null,"report_id"?: string,"resolution_code"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_report_events_report_id_fkey"
+      columns: ["report_id"]
+isOneToOne: false
+      referencedRelation: "listing_reports"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listing_reports": {
+                  Row: {
+                    "created_at": string,"details": string,"id": string,"listing_id": string | null,"listing_seller_id": string | null,"listing_title_snapshot": string,"reason_code": string,"reporter_id": string | null,"resolution_code": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"listing_id"?: string | null,"listing_seller_id"?: string | null,"listing_title_snapshot": string,"reason_code": string,"reporter_id"?: string | null,"resolution_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"listing_id"?: string | null,"listing_seller_id"?: string | null,"listing_title_snapshot"?: string,"reason_code"?: string,"reporter_id"?: string | null,"resolution_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_reports_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"listing_status_history": {
                   Row: {
                     "actor_id": string | null,"changed_at": string,"id": string,"listing_id": string,"new_status": string,"previous_status": string | null,"reason_code": string
@@ -291,8 +331,14 @@ isOneToOne: false
 "review_identity_verification":
 { Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string
                            },
+"review_listing_report":
+{ Args: { "p_report_id": string,"p_resolution_code": string }; Returns: string
+                           },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
+                           },
+"submit_listing_report":
+{ Args: { "p_details"?: string,"p_listing_id": string,"p_reason_code": string }; Returns: string
                            },
 "transition_listing":
 { Args: { "p_action": string,"p_listing_id": string,"p_reason_code"?: string }; Returns: string

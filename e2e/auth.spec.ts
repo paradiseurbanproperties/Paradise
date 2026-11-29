@@ -88,7 +88,7 @@ async function cleanupLocalTestData(emails: string[], listingIds: string[]) {
   const { data: users, error: userError } = await localService.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (userError) throw new Error("No se pudieron consultar las cuentas E2E para limpiarlas.");
   const emailSet = new Set(emails.map((email) => email.toLowerCase()));
-  const generatedTestEmail = /^(auth|review)-\d+@example\.test$/;
+  const generatedTestEmail = /^(auth|review|report)-\d+@example\.test$/;
   for (const user of users.users) {
     const localEmail = user.email?.toLowerCase();
     if (!localEmail || (!emailSet.has(localEmail) && !generatedTestEmail.test(localEmail))) continue;
@@ -100,6 +100,20 @@ async function cleanupLocalTestData(emails: string[], listingIds: string[]) {
     if (listingsError) throw new Error("No se pudieron consultar las publicaciones sintéticas para limpiar.");
     const validListingIds = [...new Set([...listingIds, ...(ownedListings ?? []).map(({ id }) => id)])]
       .filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+
+    const { error: ownReportsError } = await localService
+      .from("listing_reports")
+      .delete()
+      .eq("reporter_id", user.id);
+    if (ownReportsError) throw new Error("No se pudieron limpiar las denuncias sintéticas del reportante.");
+
+    if (validListingIds.length) {
+      const { error: listingReportsError } = await localService
+        .from("listing_reports")
+        .delete()
+        .in("listing_id", validListingIds);
+      if (listingReportsError) throw new Error("No se pudieron limpiar las denuncias de publicaciones sintéticas.");
+    }
 
     if (validListingIds.length) {
       const { data: images, error: imageError } = await localService
@@ -158,9 +172,11 @@ test("registro rechaza un token CAPTCHA falso en Supabase Auth", async ({ page }
 });
 
 test("registro, confirmación por correo y perfil privado/público funcionan localmente", async ({ page, request, browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const email = `auth-${Date.now()}@example.test`;
+  const reportEmail = `report-${Date.now()}@example.test`;
   const username = `paradise_${Date.now().toString().slice(-8)}`;
+  const reportUsername = `report_${Date.now().toString().slice(-8)}`;
   const displayName = "Cuenta Paradise Local";
   const testListingIds: string[] = [];
   let pendingListingId: string | undefined;
@@ -507,13 +523,105 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await listingCard.getByRole("button", { name: "Aprobar y publicar" }).click();
     await expect(page.getByRole("status")).toContainText("La decisión quedó registrada");
     runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') then raise exception 'listing moderation approval was not persisted'; end if; end $$`);
+
+    const reporterFollowupContext = await browser.newContext();
+    try {
+      const reportPage = await reporterFollowupContext.newPage();
+      await reportPage.goto("/registro");
+      await reportPage.getByLabel("Nombre visible").fill("Reportante Local Ficticio");
+      await reportPage.getByLabel("Nombre de usuario").fill(reportUsername);
+      await reportPage.getByLabel("Correo electrónico").fill(reportEmail);
+      await reportPage.getByLabel("Contraseña").fill(password);
+      await reportPage.getByLabel(/He leído y acepto/).check();
+      await expect.poll(async () => reportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await reportPage.getByRole("button", { name: "Crear cuenta" }).click();
+      await expect(reportPage.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
+
+      let reportMessageId = "";
+      await expect.poll(async () => {
+        const response = await request.get(`${mailpit}/api/v1/messages?limit=30`);
+        if (!response.ok()) return "";
+        const payload = await response.json() as { messages?: Array<{ ID: string; To?: Array<{ Address?: string }> }> };
+        reportMessageId = payload.messages?.find((item) => item.To?.some((recipient) => recipient.Address?.toLowerCase() === reportEmail))?.ID ?? "";
+        return reportMessageId;
+      }, { timeout: 15_000 }).not.toBe("");
+      const reportMailResponse = await request.get(`${mailpit}/api/v1/message/${encodeURIComponent(reportMessageId)}`);
+      expect(reportMailResponse.ok()).toBeTruthy();
+      const reportMail = await reportMailResponse.json() as { HTML?: string; Text?: string };
+      const reportMailContent = `${reportMail.HTML ?? ""}\n${reportMail.Text ?? ""}`.replaceAll("&amp;", "&");
+      const reportVerificationUrl = reportMailContent.match(/https?:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>]+/)?.[0];
+      expect(reportVerificationUrl, "Mailpit debe contener la confirmación del reportante local").toBeTruthy();
+      await reportPage.goto(reportVerificationUrl!);
+      await expect(reportPage).toHaveURL(/\/cuenta$/);
+
+      await reportPage.goto(`/publicaciones/${pendingListingId}/denunciar`);
+      await expect(reportPage.getByRole("heading", { name: "Denunciar publicación." })).toBeVisible();
+      await expect(reportPage.getByText("El vendedor no verá quién envió el reporte", { exact: false })).toBeVisible();
+      await reportPage.locator("#reportReason").selectOption("unsafe_item");
+      await reportPage.getByLabel(/Detalles/).fill("La instalación eléctrica parece dañada y podría causar una descarga.");
+      await reportPage.getByRole("button", { name: "Enviar denuncia" }).click();
+      await expect(reportPage).toHaveURL(/\/cuenta\/reportes\?report=submitted$/);
+      await expect(reportPage.getByRole("heading", { name: "Lámpara circular en moderación" })).toBeVisible();
+      await expect(reportPage.getByText("Artículo potencialmente inseguro", { exact: true })).toBeVisible();
+      await expect(reportPage.getByText("En revisión", { exact: true })).toBeVisible();
+
+      await reportPage.goto(`/publicaciones/${pendingListingId}/denunciar`);
+      await reportPage.locator("#reportReason").selectOption("unsafe_item");
+      await reportPage.getByLabel(/Detalles/).fill("La instalación eléctrica parece dañada y podría causar una descarga.");
+      await reportPage.getByRole("button", { name: "Enviar denuncia" }).click();
+      await expect(reportPage).toHaveURL(/\/cuenta\/reportes\?report=duplicate$/);
+      await expect(reportPage.getByRole("status")).toContainText("Ya tienes un reporte abierto");
+    } finally {
+      await reporterFollowupContext.close();
+    }
+
+    const sellerReportContext = await browser.newContext();
+    try {
+      const sellerReportPage = await sellerReportContext.newPage();
+      await sellerReportPage.goto("/iniciar-sesion");
+      await sellerReportPage.getByLabel("Correo electrónico").fill(reviewEmail);
+      await sellerReportPage.getByLabel("Contraseña").fill(password);
+      await expect.poll(async () => sellerReportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await sellerReportPage.getByRole("button", { name: "Iniciar sesión" }).click();
+      await expect(sellerReportPage).toHaveURL(/\/cuenta$/);
+      await sellerReportPage.goto("/cuenta/reportes");
+      await expect(sellerReportPage.getByText("Aún no has enviado reportes de publicaciones.")).toBeVisible();
+      await expect(sellerReportPage.getByText("La instalación eléctrica parece dañada", { exact: false })).toHaveCount(0);
+    } finally {
+      await sellerReportContext.close();
+    }
+
+    await page.goto("/admin/reportes");
+    const reportCard = page.locator(".listing-report-card--admin").filter({ hasText: "Lámpara circular en moderación" });
+    await expect(reportCard).toBeVisible();
+    await expect(reportCard.getByText("La instalación eléctrica parece dañada", { exact: false })).toBeVisible();
+    await reportCard.getByRole("button", { name: "Cerrar reporte" }).click();
+    await expect(page.getByRole("status")).toContainText("La decisión quedó guardada");
+
+    const reportContext = await browser.newContext();
+    try {
+      const reportPage = await reportContext.newPage();
+      await reportPage.goto("/iniciar-sesion");
+      await reportPage.getByLabel("Correo electrónico").fill(reportEmail);
+      await reportPage.getByLabel("Contraseña").fill(password);
+      await expect.poll(async () => reportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await reportPage.getByRole("button", { name: "Iniciar sesión" }).click();
+      await expect(reportPage).toHaveURL(/\/cuenta$/);
+      await reportPage.goto("/cuenta/reportes");
+      await expect(reportPage.getByText("Cerrado sin retirar la publicación", { exact: true })).toBeVisible();
+      await expect(reportPage.getByText("No se encontró una infracción", { exact: false })).toBeVisible();
+    } finally {
+      await reportContext.close();
+    }
+
+    runLocalSql(`do $$ declare v_report_id uuid; begin select reports.id into v_report_id from public.listing_reports reports join public.profiles reporter on reporter.id = reports.reporter_id where reporter.username = '${reportUsername}' and reports.listing_id = '${pendingListingId}'; if v_report_id is null or not exists (select 1 from public.listing_reports where id = v_report_id and status = 'dismissed' and resolution_code = 'no_violation') or (select count(*) from public.listing_report_events where report_id = v_report_id) <> 2 then raise exception 'local report resolution or audit trail was not persisted'; end if; end $$`);
   } finally {
     try {
       if (auditFinalizerRevoked) localAuditFinalizerPermission("grant");
       localTestAdminSql(username, "revoke");
     } finally {
       try {
-        await cleanupLocalTestData([email, reviewEmail], testListingIds);
+        await cleanupLocalTestData([email, reviewEmail, reportEmail], testListingIds);
       } catch (error) {
         console.error(`[local E2E cleanup] ${error instanceof Error ? error.message : "falló"}`);
       }

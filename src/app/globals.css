@@ -849,6 +849,138 @@ select {
   min-width: min(100%, 15rem);
 }
 
+.listing-report-form-card,
+.admin-listing-reports {
+  display: grid;
+  gap: 1rem;
+}
+
+.listing-report-form-card > h1,
+.admin-listing-reports > h1 {
+  margin: 0;
+}
+
+.listing-report-target {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 1rem;
+}
+
+.listing-report-target h2,
+.listing-report-target p {
+  margin: 0;
+}
+
+.listing-report-target p {
+  margin-block-start: 0.4rem;
+  color: var(--muted-foreground);
+}
+
+.listing-report-form-card .auth-form {
+  margin-block: 0;
+}
+
+.listing-report-list,
+.listing-report-queue {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listing-report-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.listing-report-card > p {
+  white-space: pre-wrap;
+}
+
+.listing-report-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.listing-report-card__heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+}
+
+.listing-report-card__heading p {
+  margin-block: 0.4rem 0;
+}
+
+.listing-report-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.listing-report-facts div {
+  min-width: min(100%, 10rem);
+}
+
+.listing-report-facts dt {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.listing-report-facts dd {
+  margin: 0.2rem 0 0;
+}
+
+.listing-report-details {
+  border-inline-start: 3px solid var(--accent);
+  background: var(--muted);
+  padding: 0.75rem 1rem;
+  white-space: pre-wrap;
+}
+
+.report-status {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.report-status--action_taken {
+  color: var(--primary);
+}
+
+.listing-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+}
+
+.listing-report-actions form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.listing-report-actions .form-field {
+  min-width: min(100%, 16rem);
+}
+
 .listing-image-manager h2 {
   margin: 0 0 0.75rem;
   font-family: var(--font-display);

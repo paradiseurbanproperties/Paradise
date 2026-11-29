@@ -32,6 +32,7 @@ export default async function AccountPage() {
       <nav aria-label="Opciones de cuenta" className="account-links">
         <Link className="account-link" href="/cuenta/perfil"><span>Perfil público</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/publicaciones"><span>Mis publicaciones</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/reportes"><span>Mis reportes</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/verificacion"><span>Verificación de demostración</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/seguridad"><span>Seguridad y contraseña</span><span aria-hidden="true">→</span></Link>
       </nav>
