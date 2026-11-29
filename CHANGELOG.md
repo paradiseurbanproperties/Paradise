@@ -2,17 +2,19 @@
 
 Los cambios del marketplace se registran por fase. El historial de la plataforma anterior se preserva en archive/real-estate/CHANGELOG.md y en la rama de respaldo.
 
-## [Unreleased] — 2026-11-28
+## [Unreleased] — 2026-11-29
 
-### Fase 07 — Fotos y moderación básica (en progreso)
+### Fase 07 — Publicaciones (verificada en local)
 - Añadidas las tablas `listings`, `listing_images`, `listing_price_history`, `listing_status_history` y controles privados del estado de cuenta; RLS limita lectura, edición y transición por usuario, estado y admin+AAL2.
 - El bucket `listing-images` sigue privado. El cliente no puede subir objetos ni modificar metadata directamente; el Route Handler valida propiedad/estado, decodifica JPEG/PNG/WebP y los reescribe como WebP sin metadata.
 - Implementados formularios y Server Actions de cuenta para crear/editar borradores, enviar a revisión, pausar y archivar. Publicar requiere correo confirmado, verificación aprobada y cuenta activa; aprobación propia está prohibida.
 - Implementados carga, vista previa temporal, reordenamiento y borrado compensatorio de hasta diez fotos, además de la cola `/admin/publicaciones` con MFA AAL2 y motivo de rechazo.
 - Añadidas denuncias privadas de publicaciones activas: una abierta por persona/publicación, RLS para reportante y moderación AAL2, eventos append-only, formulario `/publicaciones/{listingId}/denunciar`, vista personal `/cuenta/reportes` y cola `/admin/reportes`. Se impide reportar la propia publicación y revisar casos con conflicto del administrador.
-- Seis migraciones de Fase 07, incluidas `20261129035501`, `20261129041152` y `20261129051323`, están aplicadas incrementalmente solo en Supabase local.
-- Validación local más reciente: pgTAP 6 archivos/234 aserciones; Vitest 9 archivos/34 pruebas; lint/typecheck PASS; build PASS con 25 rutas; E2E 4 PASS y 1 SKIP intencional, incluyendo envío, duplicidad, privacidad del vendedor y resolución/auditoría. `db lint` sin errores con tres advertencias `extra` por variables usadas para bloqueos `FOR UPDATE`.
-- Pendiente: revisar todos los criterios de Fase 07, políticas de artículos prohibidos, historial/precio y evidencia restante. Fase 07 sigue abierta. Sin cambios remotos, push ni despliegue.
+- Añadida la Política de publicaciones v1 y su página pública. Enviar un borrador exige una casilla explícita; la aceptación versionada se registra por una RPC solo de servidor y el trigger de PostgreSQL impide omitirla. Usuarios autenticados no pueden insertar ni alterar el registro.
+- Añadida la acción segura «Duplicar como borrador», con comprobación de propietario/categoría activa. Copia los campos del artículo y deja las fotos para volverlas a cargar; el editor añade vista previa privada e historial de precios.
+- Ocho migraciones de Fase 07 están aplicadas incrementalmente solo en Supabase local; 14 migraciones activas del marketplace en total. Sin reset ni operación remota.
+- Fase 07 verificada localmente: `supabase test db` 6 archivos/245 aserciones; Vitest 10 archivos/38 pruebas; lint/typecheck PASS; build PASS con 27 rutas; E2E 5 PASS/1 SKIP intencional. E2E recorre copia, vista previa, historial de precio, política, fotos, moderación y denuncias. `db lint` sin errores y con tres advertencias `extra` previas por variables de bloqueo `FOR UPDATE`.
+- La revisión legal de la política, apelaciones, retención/eliminación de reportes, acceso a un Supabase circular aislado y validación remota siguen pendientes. Ningún cambio remoto, push ni despliegue.
 
 ### Fase 06 — Verificación local completada
 - Añadidas solicitudes de verificación demo, metadata privada, decisiones append-only, auditoría minimizada de acceso, RPCs restringidos y purga con plazos técnicos; migraciones `20261129011735`, `20261129014122` y `20261129015503` aplicadas solo a Supabase local sin reset.

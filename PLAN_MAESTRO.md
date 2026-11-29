@@ -106,10 +106,10 @@
 - **Objetivo:** permitir que usuarios autorizados creen y administren artículos circulares.
 - **Dependencias:** Fases 04 y 05; verificación para publicar según regla final.
 - **Tareas:** categorías, publicaciones, estados comercial/físico separados, borrador, CRUD, imágenes privadas con lectura autorizada, reordenamiento, precio e historial, moderación, denuncias y archivo.
-- **Criterios de aceptación:** validación servidor, propiedad y permisos; límites de publicación/imagen; reservado/vendido coordinado con transacción; no contar cierres externos como pagos Paradise.
-- **Pruebas/evidencia:** CRUD, archivo, imágenes, historial, moderación, políticas de artículos prohibidos y propiedad ajena.
-- **Riesgos:** archivos maliciosos, objetos huérfanos, cambios históricos inconsistentes.
-- **Estado:** EN PROGRESO (2026-11-28). CRUD de borradores, carga WebP saneada, Storage privado, orden/borrado, revisión admin+AAL2 y flujo privado de denuncias/resolución están implementados y probados en la pila local. Validación local actual: pgTAP 234/234 en seis archivos; Vitest 34 pruebas en nueve archivos; lint/typecheck/build (25 rutas) pasan; E2E 4 PASS/1 SKIP intencional incluye denuncia, duplicidad, aislamiento del vendedor, resolución y auditoría. `db lint` sin errores y con tres advertencias `extra` por variables utilizadas en bloqueos `FOR UPDATE`. Falta auditar políticas de artículos prohibidos, archivo, precios/historial y los demás criterios antes de cerrar. No hay verificación ni cambios remotos.
+- **Criterios de aceptación:** validación servidor, propiedad y permisos; límites de publicación/imagen; política actual aceptada antes de moderación; reserva/venta solo desde las transacciones de Fase 10; cierres externos no contabilizados como pagos Paradise.
+- **Pruebas/evidencia:** CRUD, duplicación, archivo, imágenes, preview privado, historial, moderación, política de artículos prohibidos y propiedad ajena. pgTAP, E2E y build locales.
+- **Riesgos:** archivos maliciosos, objetos huérfanos, cambios históricos inconsistentes, apelaciones/retención y revisión legal pendiente.
+- **Estado:** VERIFICADO LOCALMENTE (2026-11-29). CRUD, duplicar como borrador, archivo, imágenes WebP saneadas, preview privada, historial de precio, política versionada, RLS, Storage, moderación admin+AAL2 y denuncias probados en la pila local. `supabase test db` 6 archivos/245 aserciones; Vitest 10 archivos/38 pruebas; lint/typecheck/build con 27 rutas pasan; E2E 5 PASS/1 SKIP intencional. `db lint public` sin errores y con tres advertencias `extra` existentes en RPCs de imagen. No se aplicó al proyecto remoto y la política requiere revisión profesional. Reserva/venta espera Fase 10; catálogo y acceso a reportes desde ficha esperan Fase 08.
 
 ### FASE 08 — Marketplace, filtros, búsqueda, favoritos y ubicación
 

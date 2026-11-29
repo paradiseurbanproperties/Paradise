@@ -47,3 +47,11 @@
 - La metadata y el orden solo cambian mediante RPC restringidas al servidor. Si la metadata no se puede completar tras cargar un objeto, el handler intenta compensar borrando el objeto; el flujo E2E cubre upload, reorder y delete en loopback.
 - La revisión de fotos pendientes requiere admin+AAL2 y URL firmada temporal. La cola usa repositorio server-only y excluye publicaciones del administrador; la RPC también prohíbe auto-moderación.
 - Estas rutas se probaron solo con la pila local. El límite local no acredita límites ni configuración de Vercel; no se realizó deployment.
+
+## 2026-11-29 — Política de publicaciones y catálogo de fase 07
+
+- La política inicial de artículos prohibidos es conservadora y propia de la plataforma. Sus referencias oficiales y límites están en `docs/LISTING_POLICY.md`; requiere revisión profesional antes de operar comercialmente, y no sustituye asesoría legal.
+- Cada envío a moderación requiere aceptar `listing-policy-2026-11-28-v1`. La casilla se valida en Server Action, una RPC con ejecución únicamente para `service_role` registra el consentimiento y el trigger SQL es la última barrera. No se permite INSERT directo desde el cliente.
+- «Duplicar como borrador» crea una publicación nueva para la persona dueña de la fuente y copia sus campos comerciales; no copia imágenes, por lo que se vuelven a cargar y revisar. Los artículos nunca se cambian a reservado/vendido fuera del flujo transaccional futuro.
+- La preview y el historial de precios son privados del dueño. El catálogo público, búsqueda y enlace de denuncia desde la ficha pertenecen a Fase 08.
+- Fase 07 se verificó solo en Supabase local con datos sintéticos. No hubo proyecto remoto nuevo, migración remota, push ni deployment.

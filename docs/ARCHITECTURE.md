@@ -12,7 +12,9 @@ Fase 05 añade los flujos Auth en `src/features/auth`: acciones de servidor Zod,
 
 El registro y la recuperación usan CAPTCHA nativo de Supabase Auth; la aplicación envía el token una sola vez a la operación correspondiente. La base Auth, correo y claves usadas se validaron únicamente en Supabase local/Mailpit con claves públicas dummy. Esto no valida la configuración de un proyecto remoto o SMTP de producción.
 
-Fase 07 incorpora `src/features/listings`: esquemas Zod, Server Actions, repositorios server-only, procesamiento de imágenes y formularios del área de cuenta. El Route Handler de fotos valida origen, sesión, propiedad y estado editable; Sharp decodifica y reescribe JPEG/PNG/WebP como WebP sin metadata antes de Storage. La página de moderación compone un DTO del repositorio; administradores AAL2 reciben URLs firmadas por cinco minutos y la Server Action vuelve a comprobar el permiso en la RPC. El cliente no escribe directamente en Storage ni en metadata de imagen.
+Fase 07 incorpora `src/features/listings`: esquemas Zod, Server Actions, repositorios server-only, procesamiento de imágenes y formularios del área de cuenta. El Route Handler de fotos valida origen, sesión, propiedad y estado editable; Sharp decodifica y reescribe JPEG/PNG/WebP como WebP sin metadata antes de Storage. La página de moderación compone un DTO del repositorio; administradores AAL2 reciben URLs firmadas por cinco minutos y la Server Action vuelve a comprobar el permiso en la RPC. La política versionada se registra mediante una Server Action y una RPC de privilegio mínimo; un trigger impide enviar a revisión sin la aceptación vigente. El dueño puede duplicar un artículo como borrador, ver su preview privada y consultar el historial de precio. El cliente no escribe directamente en Storage, metadata de imagen o aceptaciones.
+
+Fase 07 quedó verificada únicamente en Supabase local. Fase 08 comienza el catálogo público, búsqueda y filtros sobre datos reales; aún no hay ruta de catálogo.
 
 ## Límites
 

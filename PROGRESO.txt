@@ -1,15 +1,40 @@
 PROYECTO: Paradise — Marketplace de economía circular
-FECHA: 2026-11-28 (America/Mexico_City)
+FECHA: 2026-11-29 (America/Mexico_City)
 
 ESTADO GENERAL
-- Fase actual: 07 — Productos, categorías y publicaciones (EN PROGRESO).
-- Avance global verificable: 35% (las fases se ponderan por igual; Fase 07 aún no satisface su puerta de salida).
-- Objetivo actual: auditar los criterios restantes de Fase 07. CRUD, fotos saneadas/privadas, moderación AAL2 y el flujo de denuncias están implementados y probados en la pila local.
-- Rama activa: rebuild/paradise-circular. Fases 00–06 verificadas localmente. Fase 07 sigue EN PROGRESO. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
-- Última verificación local (2026-11-28): `supabase test db` PASS, 6 archivos/234 aserciones; `pnpm test` PASS, 9 archivos/34 pruebas; `pnpm lint` y `pnpm typecheck` PASS; build PASS con 25 rutas; `pnpm test:e2e:local` PASS, 4 PASS/1 SKIP intencional. E2E cubre envío/duplicado de denuncia, aislamiento del vendedor, decisión AAL2 y auditoría local. `db lint public` terminó sin errores y conserva tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Ninguna validación es remota.
+- Fase actual: 08 — Marketplace, filtros, búsqueda, favoritos y ubicación (EN PROGRESO).
+- Avance global verificable: 35% (siete de veinte fases verificadas; la Fase 08 acaba de comenzar).
+- Objetivo actual: auditar las categorías, RLS, índices y rutas antes de implementar catálogo/búsqueda con datos reales. Fase 07 quedó verificada únicamente en la pila local.
+- Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
+- Última verificación local Fase 07 (2026-11-29): `supabase test db` PASS, 6 archivos/245 aserciones; `pnpm test` PASS, 10 archivos/38 pruebas; `pnpm lint` y `pnpm typecheck` PASS; build PASS con 27 rutas; `pnpm test:e2e:local` PASS, 5 PASS/1 SKIP intencional. E2E incluyó política/aceptación, duplicación, preview privada, precio inicial/cambio, fotos, moderación y denuncias. `db lint public` terminó sin errores y conserva tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: reporte y moderación de publicaciones — VERIFICADO en local; generación de tipos desde el esquema — VERIFICADO en local; lint/tipos/unitarias/build/E2E/pgTAP — VERIFICADO en local; criterios restantes de publicaciones — EN PROGRESO; proyecto Supabase circular aislado y comprobaciones externas — PENDIENTE; retención legal de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: bloque funcional committed localmente como `65178e5`; checkpoint documental actualizado y pendiente de su commit local. No hay archivos eliminados en este bloque.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; catálogo y búsqueda Fase 08 — EN PROGRESO (auditoría); proyecto Supabase circular aislado y comprobaciones externas — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: los cambios de código y documentación de este checkpoint todavía no están comprometidos; se crearán commits locales separados. No se eliminó ningún archivo en este bloque.
+
+CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
+- Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
+- Funcionalidad verificada: borradores CRUD, fotos privadas saneadas a WebP, reorder/delete, archivo, duplicar como borrador (copia campos; no copia fotos), preview privada, historial inicial y cambios de precio, moderación AAL2, denuncias privadas y aceptación versionada de política actual.
+- Migraciones nuevas: `20261129055541_listing_policy_acceptance.sql` y `20261129061102_listing_policy_server_acceptance.sql`, aplicadas incrementalmente solo a Supabase local sin reset. Hay 14 migraciones activas totales (3 fundacionales/Auth/Storage, 3 F06, 8 F07). Tipos TS regenerados desde Postgres local.
+- Seguridad de consentimiento: usuario no puede insertar/editar/borrar aceptación; Server Action valida sesión y checkbox, usa RPC service-role exclusiva de servidor, DB genera timestamp y trigger requiere versión actual antes de enviar a revisión.
+- Validación observada: `supabase test db` PASS — 6 archivos/245 aserciones; `supabase db lint --schema public --fail-on error` PASS sin errores, 3 advertencias `extra` existentes en RPCs de imágenes; `pnpm lint` PASS; `pnpm typecheck` PASS; `pnpm test` PASS — 10 archivos/38 pruebas; build dentro de E2E PASS — 27 rutas; `pnpm test:e2e:local` PASS — 5 PASS/1 SKIP intencional. Datos Auth, Storage y publicaciones fueron sintéticos y locales.
+- Errores y soluciones: la primera pgTAP tras el cambio detectó que el test quería leer la tabla bajo `service_role`; se movió esa lectura a `authenticated` y pasó el aislamiento. La primera generación de tipos falló dentro del sandbox porque Podman no podía inspeccionar la pila por permisos de `/run/user/1000/libpod`; se repitió con permiso local elevado, sin remoto, y generó los tipos. Un E2E seleccionó dos roles `status`; se ajustó al mensaje de copia y el flujo completo pasó.
+- Archivos de producto nuevos: página/policy schemas y tests, `docs/LISTING_POLICY.md`, dos migraciones y nueva Server Action de copia. Modificados: acción de publicaciones, dashboard/editor de cuenta, repositorio e historial de precio, preview privada, estilos, E2E y tipos DB. No hubo eliminaciones.
+- Documentación actualizada: README, AGENTS (en el relevo previo), PLAN_MAESTRO, CHANGELOG, PROGRESO, API, ARCHITECTURE, DATABASE, SECURITY, PRIVACY, TESTING, ADMIN_GUIDE, USER_GUIDE, DECISIONS y `supabase/README.md`.
+- Riesgos pendientes: la política y términos requieren revisión profesional; faltan apelaciones, definición legal de retención/eliminación de reportes y rate limit global por IP. No hay un project_ref aislado; los servicios remotos no se validaron.
+- Cambios remotos: ninguno. MCP Supabase disponible sigue apuntando al proyecto inmobiliario; en esta sesión no se invocaron herramientas remotas. No hubo push, PR, despliegue o cambio de producción.
+- Acción que requiere autorización: proyecto Supabase nuevo si implica costo; cualquier migración/Storage/Auth remotos, push, despliegue, datos reales de identidad o cobros.
+- Commit funcional: `ea5e39e` (`feat(listings): complete policy and draft tools`), local en `rebuild/paradise-circular`, sin push. El commit documental de este cierre está pendiente.
+- Siguiente tarea exacta: Fase 08 — revisar las categorías activas/categorías jerárquicas, policy de lectura pública, índices y componentes de presentación; después implementar `/publicaciones` y una ficha pública que solo consulten artículos activos y usen paginación/filters con datos reales. No generar resultados de ejemplo ni consultar el Supabase anterior.
+
+INICIO FASE 08 — CATÁLOGO Y BÚSQUEDA (AUDITORÍA LOCAL, 2026-11-29)
+- Estado: EN PROGRESO; auditoría de repositorio/esquema iniciada. Sin migraciones ni escrituras durante este inventario.
+- Categorías: tabla normalizada admite jerarquía (`parent_id`) y solo filas `is_active` son legibles por anon/authenticated. La migración semilla declara 13 categorías raíz activas; no hay subcategorías precargadas.
+- Publicación: policy pública deja leer `active`, `reserved` y `sold`; dueño lee sus propios estados y admin+AAL2 los pendientes. Catálogo deberá decidir mostrar solo `active` en resultados, y detalle puede representar reservas/ventas con estado, según diseño F08. Fotos tienen la misma visibilidad, con bucket `listing-images` privado y acceso controlado por Storage policy.
+- Índices existentes: seller/created, active/category/created, active/category/price/created y cola pending_review. No hay índice de búsqueda de texto ni PostGIS/columnas coordenadas; los artículos guardan municipio y estado aproximados. No se deben ofrecer filtros por radio sin ubicación autorizada y un diseño que no revele domicilios.
+- Vendedor: `profiles` es legible públicamente y contiene nombre, username, bio, avatar y municipio; no correo. El indicador de identidad aprobada se deriva de `private.user_is_eligible_to_publish`, que no es accesible a anon; F08 debe exponer solo una señal verificada segura para publicaciones públicas, sin datos de estado de cuenta ni email.
+- Rutas: no existe `/publicaciones` catálogo ni detalle público; existe únicamente la ruta de denuncia del artículo, aislada hasta que se integre desde la ficha.
+- Limitaciones y decisiones pendientes: elegir búsqueda PostgreSQL indexada y filtros sin interpolar sintaxis PostgREST no confiable; definir sort/paginación y una vista/función pública de mínimo dato; no simular productos cuando el catálogo esté vacío. Evaluar si ubicación aproximada basta para F08 o si geolocalización se pospone.
+- No se consultó Postgres remoto ni MCP en esta auditoría. Siguiente: definir contrato de búsqueda paginada y safe DTO público, crear pruebas de RLS/índice y recién después agregar la ruta con datos reales.
 
 FASES VERIFICADAS
 
@@ -133,7 +158,8 @@ CHECKPOINT FASE 07 — FOTOS Y MODERACIÓN, ANTES DEL FLUJO DE REPORTES (2026-11
 - Archivos nuevos para reportes: migración y suite pgTAP; módulo `src/features/listings/report-*`; formulario público y páginas de cuenta/admin; prueba Vitest; estilos y navegación; tipos generados; ampliación `e2e/auth.spec.ts`. Documentación temática actualizada. No hay archivos borrados en este bloque.
 - MCP/servicios externos: las pruebas y migraciones usaron solo 127.0.0.1. Ningún proyecto Supabase remoto, Vercel o GitHub fue modificado; MCP Supabase sigue asociado al producto anterior. Ninguna verificación remota, push, PR o deployment.
 - Riesgos/pendientes: revisar la política explícita de artículos prohibidos, archivo, integridad e historial de precios y los demás criterios de Fase 07. Enlazar la acción de denunciar desde el catálogo corresponde a Fase 08. Retención legal/eliminación de detalles de reportes y rate limit global por IP siguen pendientes. No hay proyecto Supabase nuevo aislado para validar servicios externos.
-- Siguiente tarea exacta: comparar cada criterio restante de Fase 07 contra código/migraciones/pruebas, comenzar por política de productos prohibidos y consistencia de historial/archivo; completar las brechas verificables en local y decidir la puerta de fase antes de iniciar Fase 08.
+- Tarea en ejecución: cerrar los criterios funcionales de Fase 07. La política v1, su aceptación validada por Server Action y una RPC de servidor ya están implementadas localmente; la auditoría adicional encontró que faltaba duplicar como borrador y que historial de precio/vista previa aún no se mostraban al propietario. Se implementa duplicación protegida y se completa esa superficie privada.
+- Siguiente tarea exacta: agregar preview privado e historial de precio visible para el dueño, probar duplicación, cambios de precio, aceptación de política y rutas de moderación en la pila local; actualizar documentos temáticos y registrar resultados antes del commit local.
 
 VALIDACIÓN FASE 02 — SHELL INICIAL (2026-11-28)
 - pnpm lint: VERIFICADO, exit code 0 en corrida secuencial.
@@ -155,7 +181,7 @@ ARCHIVOS Y MIGRACIONES
 - Nuevos: PLAN_MAESTRO.md; archive/real-estate/ con documentación y 26 migraciones históricas; favicon circular; shell de portada; seis nuevas guías; otras modificaciones reemplazan documentos antiguos por las versiones circulares.
 - Modificados: AGENTS.md, README.md, CHANGELOG.md, PROGRESO.txt, package.json, pnpm-lock.yaml, .env.example, next.config.ts, layout/globals/tokens, E2E, utilidades SSR y supabase/README.md.
 - Retirados del árbol activo: 13 módulos feature, rutas y APIs antiguas, componentes acoplados, 26 migraciones y recursos de vivienda. Las migraciones/documentos se conservan en archivo y rama de respaldo.
-- Migraciones fundacionales Fase 04: `20261128214552_marketplace_foundation.sql`, `20261128230036_storage_foundation.sql` y `20261128234302_auth_profiles_and_consents.sql`; Fase 06: `20261129011735`, `20261129014122`, `20261129015503`; Fase 07: `20261129030422`, `20261129032421`, `20261129032747`, `20261129035501`, `20261129041152`. Las once migraciones activas se aplicaron solo a la pila local; ninguna migración remota fue aplicada. Las 26 migraciones inmobiliarias siguen en `archive/real-estate/supabase/migrations`.
+- Migraciones fundacionales Fase 04: `20261128214552_marketplace_foundation.sql`, `20261128230036_storage_foundation.sql` y `20261128234302_auth_profiles_and_consents.sql`; Fase 06: `20261129011735`, `20261129014122`, `20261129015503`; Fase 07: `20261129030422`, `20261129032421`, `20261129032747`, `20261129035501`, `20261129041152`, `20261129051323`, `20261129055541`, `20261129061102`. Las catorce migraciones activas se aplicaron solo a la pila local; ninguna migración remota fue aplicada. Las 26 migraciones inmobiliarias siguen en `archive/real-estate/supabase/migrations`.
 
 MCP, CAMBIOS REMOTOS Y RIESGOS
 - Supabase: ningún cambio remoto. El proyecto conectado tiene datos anteriores y no se debe usar para pruebas, seeds ni migraciones nuevas.
@@ -168,11 +194,11 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Generar tipos TS de denuncias desde Supabase local; implementar Server Action validada y página para denunciar únicamente publicaciones visibles ajenas.
-2. Añadir `/cuenta/reportes` para que cada persona revise sus propios casos y `/admin/reportes` para administración AAL2 sin autocompromiso.
-3. Probar creación, duplicidad, privacidad de vendedor, suspensión, conflicto admin, resolución, retirada y auditoría con Vitest/pgTAP/E2E de pila local.
-4. Revisar criterios restantes de Fase 07 (política de artículos, archivo, precio/historial, integridad y documentación) antes de iniciar Fase 08.
-5. No modificar GitHub, Vercel, producción ni usar datos reales sin autorización específica.
+1. Completar la auditoría de Fase 08: categorías activas/jerárquicas, políticas de lectura pública, índices y campos disponibles; no inventar datos ni estados de producto.
+2. Diseñar la consulta paginada sobre publicaciones `active`, combinando búsqueda, categoría, rango de precio, condición, circularidad, vendedor verificado y ordenamiento; usar índices existentes o una migración justificada.
+3. Implementar `/publicaciones` y fichas públicas con datos reales, enlaces de denuncia y visibilidad de ubicación aproximada; mantener borradores, revisión y fotos no públicas fuera del catálogo.
+4. Añadir pruebas de filtros combinados, resultados vacíos, paginación, IDOR, privacidad geográfica y E2E con publicaciones sintéticas locales; lint, tipos y build.
+5. No modificar GitHub, Vercel, Supabase remoto, producción ni usar datos reales sin autorización específica.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -184,6 +210,7 @@ COMMIT CORRESPONDIENTE
 - Fase 06: `6ada4f4` (`feat(verification): add fictitious identity review flow`), local, sin push.
 - Fase 07, bloque de fotos/moderación: `e2545b6` (código) y `a266bc3` (documentación), local, sin push.
 - Fase 07, migración y UI de denuncias: implementación y validación local completadas en `65178e5`; checkpoint documental pendiente.
+- Fase 07 — política, consentimiento, duplicación, preview privada e historial de precio: validado localmente en este checkpoint; commits de código y documentación pendientes de crear, sin push.
 - Commit del flujo local de denuncias: `65178e5` (`feat(listings): add private reporting workflow`), rama `rebuild/paradise-circular`, sin push. Incluye migración, RLS/pgTAP, rutas, acciones, tipos y E2E.
 - Respaldo: 2dc0e07; plan: dd0755b; registro de auditoría: 11c5d47; archivo histórico: 7a3f48b; verificación del archivo: 83c675a.
 - Commit Fase 02: d4df80b2902fa6dcaad288926cc9201c21d9371f.

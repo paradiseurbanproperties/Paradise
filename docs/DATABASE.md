@@ -2,7 +2,7 @@
 
 ## Estado
 
-Las tres migraciones fundacionales/Auth/Storage originales se reconstruyeron localmente. Las tres migraciones de Fase 06 y tres migraciones aditivas de Fase 07 se aplicaron incrementalmente, sin reset; cinco suites pgTAP pasan 166 aserciones y `db lint public` no encontró errores. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
+Las tres migraciones fundacionales/Auth/Storage, tres de Fase 06 y ocho de Fase 07 se aplicaron incrementalmente, sin reset, en Supabase local. Seis archivos pgTAP pasan 245 aserciones; `db lint public` no encontró errores y conserva tres advertencias `extra` previas en RPCs de imágenes. Los resultados cubren solo el stack local; no hay cambios remotos. El proyecto MCP disponible apunta al producto anterior y no es destino válido.
 
 ## Diseño por fases
 
@@ -117,19 +117,20 @@ Estado tras Fase 06, VERIFICADO EN LA BASE LOCAL: migraciones `20261129011735_id
 
 E2E HTTP local verificó la cola, proxy, auditoría positiva y fail-closed, decisión y eliminación por Storage API y Cron. El proyecto remoto anterior no se consultó ni modificó para esta fase; no se admite operación con documentos reales.
 
-### Modelo de Fase 07 (implementado y probado en local; fase incompleta)
+### Modelo de Fase 07 (verificado localmente)
 
 - `listings` conserva vendedor, categoría, campos del artículo, precio en centavos enteros MXN, condición física, tipo de circularidad, entrega y estado comercial separado. Checks limitan textos, precio, peso, moneda y opciones de entrega; los índices sirven ownership, catálogo por categoría/precio y cola de moderación.
 - `listing_images` conserva ruta aleatoria bajo `uid/listing_id/image_id.webp`, alt text, posición, tamaño y dimensiones; hay máximo de diez posiciones por restricción. Binarios no se guardan en PostgreSQL.
 - `listing_price_history` y `listing_status_history` se llenan con triggers y no tienen grants de escritura para el cliente. Guardan actor y reloj de cambio; se usan valores de reloj de pared para ordenar eventos dentro de una transacción.
 - `listing_reports` conserva la referencia nullable a la publicación y a sus participantes, el título snapshot, el motivo, los detalles, el estado y la resolución. Un índice parcial permite solo un caso abierto por reportante/publicación. `listing_report_events` registra el envío y cada decisión append-only; su borrado ocurre en cascada con el reporte para permitir la limpieza local de pruebas.
+- `listing_policy_acceptances` conserva una fila por persona y versión de la política, con `accepted_at` generado por PostgreSQL. El cliente no tiene `INSERT`, `UPDATE` ni `DELETE`; una Server Action valida la casilla y llama `accept_current_listing_policy`, RPC SECURITY DEFINER de ejecución exclusiva para `service_role`, que exige una cuenta activa y correo confirmado. `private.require_listing_policy_acceptance()` bloquea la transición a `pending_review` si falta la versión actual `listing-policy-2026-11-28-v1`.
 - `private.account_controls` mantiene estado de cuenta no modificable desde la API. La RPC de elegibilidad exige cuenta activa, email confirmado y solicitud de verificación más reciente aprobada. `transition_listing` bloquea la fila, revisa ownership, admin+AAL2, impide auto-moderación y restringe transiciones a la máquina definida.
-- Las migraciones `20261129030422`, `20261129032421` y `20261129032747` crean el modelo y sus políticas; `20261129035501_listing_image_reordering.sql` añade reordenamiento transaccional y RPC de metadata; `20261129041152_listing_moderation_storage_access.sql` permite leer objetos pendientes solo a admin+AAL2; `20261129051323_listing_reports.sql` añade el modelo/RLS de denuncias y las RPCs restringidas de envío y resolución.
+- Las migraciones `20261129030422`, `20261129032421`, `20261129032747`, `20261129035501_listing_image_reordering.sql`, `20261129041152_listing_moderation_storage_access.sql` y `20261129051323_listing_reports.sql` crean el modelo, el orden de imágenes, lectura admin+AAL2 de pendientes y el flujo de denuncias. `20261129055541_listing_policy_acceptance.sql` añade consentimiento versionado y trigger; `20261129061102_listing_policy_server_acceptance.sql` elimina la escritura directa y limita la RPC al servidor.
 - `listing-images` es privado y permite lectura pública únicamente si una publicación está visible; el propietario puede leer sus propias fotos. Un admin AAL2 puede leer fotos en revisión para moderar. No hay grants directos de escritura desde clientes.
-- `supabase test db` pasó 6 archivos/234 aserciones. Cubren RLS, ownership, historial, transiciones, rechazo con motivo, AAL1/AAL2, no autoaprobación, visibilidad, RPC server-only para fotos y privacidad/flujo de reportes. `db lint --schema public --fail-on error` terminó sin errores; reportó tres advertencias `extra` por variables usadas para bloquear filas en los RPC de imágenes.
+- `supabase test db` pasó 6 archivos/245 aserciones. Cubren RLS, ownership, historial, transiciones, aceptación vigente/no falsificable, rechazo con motivo, AAL1/AAL2, no autoaprobación, visibilidad, RPC server-only para fotos y privacidad/flujo de reportes. `db lint --schema public --fail-on error` terminó sin errores; reportó tres advertencias `extra` por variables usadas para bloquear filas en los RPC de imágenes.
 - Upload, orden y borrado se probaron por HTTP E2E local con PNG sintético, MIME declarado falsamente, Storage y metadata real; también se verificaron IDOR y vista firmada en cola de moderación. El frontend nunca recibe el `service_role`.
 - La revisión de reportes se probó en local: un usuario activo crea un reporte de publicación activa ajena; RLS separa reportante, vendedor y moderación AAL2; un administrador con conflicto propio no consulta ni resuelve el caso; la decisión registra evento y puede retirar la publicación. No existe rate limit global por IP y la retención legal de detalles está pendiente.
-- Fase 07 sigue incompleta: faltan criterios del plan por revisar. No hubo aplicación remota.
+- Fase 07 se verificó localmente el 2026-11-29. La reserva/venta queda deliberadamente para Fase 10; el catálogo y enlace directo a reportes quedan para Fase 08. No hubo aplicación remota.
 
 ### DDL fundacional en borrador
 
@@ -137,7 +138,7 @@ La primera migración incorpora `profiles`, `user_roles`, `user_preferences`, `u
 
 Perfiles contienen únicamente nombre visible, username, biografía, clave de objeto de avatar y municipio aproximado; no guardan correo, dirección exacta, insignias ni contadores editables. Consentimientos son append-only: el cliente solo puede leer los propios y el servidor de confianza será el único escritor; `accepted_at` usa el reloj de PostgreSQL. Preferencias solo son visibles para su propietario. Las categorías activas son legibles públicamente; no hay permisos de escritura para clientes.
 
-Las doce migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 234 aserciones en seis archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron generados desde el esquema local. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
+Las catorce migraciones activas fueron aplicadas al stack local; las suites actuales reúnen 245 aserciones en seis archivos. El smoke HTTP Storage previo cubrió objetos sintéticos y aislamiento de cuentas. Los tipos TypeScript fueron regenerados desde el esquema local tras la última migración. `db lint` de `public` no encontró errores. El análisis de `storage` reportó patrones dinámicos en funciones instaladas por Supabase, fuera de estas migraciones.
 
 ## Migraciones
 

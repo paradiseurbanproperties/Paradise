@@ -57,15 +57,15 @@ Comandos existentes:
 - El mismo E2E revoca temporalmente el grant del RPC de finalización para simular un fallo de auditoría: el proxy responde 503 sin bytes ni caché y el grant se restaura en `finally`. Comprueba también `GET /api/internal/purge-verifications`: 401 sin secreto, y 200 con el secreto efímero, objeto real eliminado, metadata y evento de purga coherentes.
 - Los permisos HTTP AAL1 y no-admin también se comprueban en pgTAP; no se creó un administrador persistente. Nunca usar `db reset` en el volumen del propietario ni documentos reales. Estas pruebas solo acreditan Supabase local, no un proyecto remoto.
 
-### Fase 07 — Publicaciones (en progreso)
+### Fase 07 — Publicaciones (verificada localmente)
 
-- `supabase test db`: seis archivos/234 aserciones pgTAP PASS. Incluye publicación y fotos, privacidad y duplicidad de reportes, cuenta suspendida, conflicto admin, retirada, resolución y eventos append-only.
+- `supabase test db`: seis archivos/245 aserciones pgTAP PASS. Incluye publicación y fotos, privacidad/duplicidad de reportes, cuenta suspendida, conflicto admin, retirada, resolución/auditoría y aceptación versionada sin INSERT de cliente.
 - `supabase db lint --schema public --fail-on error`: exit 0, sin errores; tres advertencias `extra` identifican `v_listing` como variable no leída directamente en RPCs que bloquean filas con `FOR UPDATE`.
-- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó nueve archivos/34 pruebas.
-- `pnpm build`: PASS dentro de `pnpm test:e2e:local`; Next.js 16.3.0 enumeró 25 rutas, incluidas foto, moderación y reportes.
-- `pnpm test:e2e:local`: PASS, 4 PASS y 1 SKIP intencional. El flujo Auth probó foto sintética con MIME declarado distinto, preview, orden, borrado, IDOR, verificación ficticia, MFA, moderación con imagen Storage, envío y duplicidad de denuncia, privacidad para el vendedor, resolución AAL2 y registro local de auditoría. Las cuentas, reportes y publicaciones sintéticas se eliminaron del stack loopback.
-- Un primer recorrido falló por selector Playwright ambiguo; al fijarlo por ID, el intento siguiente excedió el timeout en el selector accesible del motivo. El selector estable `#reportReason` corrigió el bloqueo y el suite completo pasó. No se hicieron pruebas ni cambios remotos.
-- La puerta de Fase 07 sigue cerrada hasta revisar los criterios restantes, incluidas políticas de artículos prohibidos, archivo e historial/precio. La retención de texto de reportes requiere revisión legal.
+- `pnpm lint`, `pnpm typecheck` y `pnpm test`: PASS; Vitest informó diez archivos/38 pruebas.
+- `pnpm build`: PASS dentro de `pnpm test:e2e:local`; Next.js 16.3.0 enumeró 27 rutas, incluidas política, moderación y reportes.
+- `pnpm test:e2e:local`: PASS, 5 PASS y 1 SKIP intencional. El recorrido verificó alta Auth, aceptación de política, borrador y duplicación sin fotos, preview privada, precio inicial/cambio, carga y reordenamiento de WebP, IDOR, verificación ficticia, MFA, moderación, reportes y auditoría. Los fixtures se limpiaron al finalizar.
+- Un intento E2E inicial encontró dos elementos con `role=status` en el test de copia, no un fallo de producto; el selector pasó a apuntar al mensaje específico y la corrida completa pasó. No hubo operaciones remotas.
+- Fase 07 quedó verificada en local. No demuestra despliegue ni esquema remoto. Reserva/venta espera la máquina transaccional de Fase 10; catálogo y enlace de denuncia desde ficha esperan Fase 08. Retención legal de reportes/apelaciones sigue pendiente.
 
 ## Cobertura progresiva
 
