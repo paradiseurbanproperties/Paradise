@@ -9,7 +9,7 @@ ESTADO GENERAL
 - Último bloque verificado Fase 08 (2026-11-29): `supabase test db` PASS, 8 archivos/296 aserciones; `pnpm test` PASS, 12 archivos/44 pruebas; `pnpm lint`, `pnpm typecheck` y build PASS; `pnpm test:e2e:local` PASS, 6 PASS/1 SKIP intencional. E2E incluye guardar, listar y quitar favoritos desde una cuenta sintética. `db lint public` terminó sin errores y conserva tres advertencias `extra` previas en RPCs de imagen. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
 - ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha y favoritos Fase 08 — VERIFICADO localmente; radio geográfico Fase 08 — BLOQUEADO hasta definir consentimiento, precisión y retención; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: catálogo local en `5bee3b3`, checkpoint documental en `4fc1c20` y favoritos implementados/verificados en el commit local `2f508b1`; cierre documental pendiente de commit. No se eliminó ningún archivo.
+- Estado del cambio: catálogo local en `5bee3b3`, checkpoint documental en `4fc1c20`, favoritos implementados/verificados en `2f508b1` y cierre documental en `7e46b49`; todo local, sin push. No se eliminó ningún archivo.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
@@ -64,7 +64,7 @@ CIERRE BLOQUE DE FAVORITOS — FASE 08 (2026-11-29)
 - Validación observada: pgTAP PASS, 8 archivos/296 aserciones; `db lint --schema public --fail-on error` exit 0, sin errores y 3 advertencias `extra` previas de RPCs de imagen; Vitest PASS, 12 archivos/44 pruebas; lint/typecheck PASS; build PASS; E2E local PASS, 6/6 y 1 SKIP intencional. E2E guarda un artículo, lo ve en la lista privada y lo quita. Todos los datos son sintéticos/locales.
 - Riesgos/pendientes: radio geográfico requiere consentimiento de ubicación, coordenadas aproximadas autorizadas y política de precisión/retención. Los filtros actuales usan municipio/estado aproximados. No se hizo análisis remoto ni evaluación legal.
 - Estado MCP/remoto: ninguno usado para este bloque; no hubo cambio de Supabase remoto, GitHub, Vercel, push, PR ni deployment. La base anterior permanece intacta.
-- Próxima tarea exacta: guardar este cierre documental en un commit local; después solicitar una decisión de política de ubicación antes de implementar búsqueda por radio o continuar hacia una fase dependiente.
+- Próxima tarea exacta: solicitar una decisión sobre política de ubicación antes de implementar búsqueda por radio o continuar hacia una fase dependiente.
 
 FASES VERIFICADAS
 
@@ -224,9 +224,8 @@ MCP, CAMBIOS REMOTOS Y RIESGOS
 - `.env.local` se dejó intacto y no se imprimieron sus valores. Fase 05 añade `src/proxy.ts`; las pruebas locales construyen su entorno desde variables de proceso y no leen `.env.local`.
 
 SIGUIENTE TAREA EXACTA
-1. Crear un commit local para este cierre documental y registrar su hash.
-2. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar permiso explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
-3. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
+1. Definir con el propietario si Fase 08 tendrá búsqueda por radio. Antes de implementar, acordar permiso explícito, coordenadas aproximadas y retención. Mientras tanto permanecen filtros manuales por municipio/estado.
+2. No avanzar a mensajería (Fase 09) mientras la puerta geográfica requerida siga sin decisión; no modificar GitHub, Vercel, Supabase remoto, producción ni hacer push.
 
 AUTORIZACIÓN REQUERIDA
 - Ninguna para tareas locales reversibles en la rama rebuild.
@@ -262,4 +261,5 @@ COMMIT CORRESPONDIENTE
 - Bundle checkpoint posterior a Fase 03: /tmp/paradise-circular-phase03-2026-11-28.bundle; generado y verificado con main, backup y rebuild.
 - Fase 07 — esquema y CRUD inicial: `5d9e896` (`feat(listings): add protected draft management`), local, sin push. El checkpoint está registrado en `0c24d3f` (`docs(progress): record phase seven checkpoint`), local, sin push.
 - Fase 08 catálogo inicial: `5bee3b3` (`feat(search): add public catalog and Spanish search`), local, sin push; docs de validación preparados para un commit separado.
-- Fase 08 favoritos privados: `2f508b1` (`feat(favorites): add private paginated favorites`), local, sin push. La documentación de cierre se está registrando por separado.
+- Fase 08 favoritos privados: `2f508b1` (`feat(favorites): add private paginated favorites`) y cierre documental `7e46b49` (`docs(progress): verify local favorites milestone`), ambos locales, sin push.
+- Fase 08 cierre documental favoritos: `7e46b49` (`docs(progress): verify local favorites milestone`), local, sin push.
