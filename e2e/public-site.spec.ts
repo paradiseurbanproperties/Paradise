@@ -15,7 +15,8 @@ test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", asy
   await expect(page.locator("html")).toHaveAttribute("lang", "es-MX");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dale una segunda vida.");
   await expect(page.locator(".hero__description")).toContainText("Construye un mejor planeta.");
-  await expect(page.getByText("El catálogo y las operaciones aún no están disponibles.")).toBeVisible();
+  await expect(page.getByRole("search")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explorar todo el catálogo" })).toHaveAttribute("href", "/publicaciones");
 
   const theme = page.getByLabel("Preferencia de apariencia");
   await expect(theme).toHaveValue("system");
@@ -45,6 +46,17 @@ test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", asy
   await theme.selectOption("dark");
   const darkViolations = await audit();
   expect(darkViolations, JSON.stringify(darkViolations, null, 2)).toEqual([]);
+});
+
+test("el catálogo público acepta búsquedas y muestra un vacío real sin datos de ejemplo", async ({ page }) => {
+  const query = `sinresultados${Date.now()}`;
+  const response = await page.goto(`/publicaciones?q=${query}`);
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Artículos con una segunda vida.");
+  await expect(page.getByLabel("Buscar", { exact: true })).toHaveValue(query);
+  await expect(page.getByRole("heading", { name: "No encontramos artículos con esos filtros." })).toBeVisible();
+  await expect(page.locator(".marketplace-card")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Explorar artículos" })).toHaveAttribute("href", "/publicaciones");
 });
 
 test("la portada permite saltar al contenido y cabe en viewport móvil", async ({ page }) => {

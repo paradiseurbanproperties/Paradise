@@ -2,7 +2,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-
   "graphql_public": {
           Tables: {
             [_ in never]: never
@@ -21,7 +20,8 @@ export type Database = {
           CompositeTypes: {
             [_ in never]: never
           }
-        },"public": {
+        },
+  "public": {
           Tables: {
             "categories": {
                   Row: {
@@ -61,6 +61,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "listings"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_images_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
+      referencedColumns: ["id"]
     }
                   ]
                 },"listing_policy_acceptances": {
@@ -94,6 +100,12 @@ isOneToOne: false
       columns: ["listing_id"]
 isOneToOne: false
       referencedRelation: "listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_price_history_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
       referencedColumns: ["id"]
     }
                   ]
@@ -135,6 +147,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "listings"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_reports_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
+      referencedColumns: ["id"]
     }
                   ]
                 },"listing_status_history": {
@@ -155,18 +173,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "listings"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_status_history_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "marketplace_listings"
+      referencedColumns: ["id"]
     }
                   ]
                 },"listings": {
                   Row: {
-                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null
+                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"search_document": unknown,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand"?: string | null,"category_id": string,"circularity_type": string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description": string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition": string,"price_mxn_minor": number,"seller_id"?: string,"state"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"weight_grams"?: number | null
+                    "brand"?: string | null,"category_id": string,"circularity_type": string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description": string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition": string,"price_mxn_minor": number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"weight_grams"?: number | null
                   }
                   Update: {
-                    "brand"?: string | null,"category_id"?: string,"circularity_type"?: string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description"?: string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition"?: string,"price_mxn_minor"?: number,"seller_id"?: string,"state"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"weight_grams"?: number | null
+                    "brand"?: string | null,"category_id"?: string,"circularity_type"?: string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description"?: string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition"?: string,"price_mxn_minor"?: number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"weight_grams"?: number | null
                   }
                   Relationships: [
                     {
@@ -328,7 +352,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "marketplace_listings": {
+                  Row: {
+                    "brand": string | null,"category_id": string,"category_name": string,"category_slug": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"primary_image_alt": string | null,"primary_image_height": number | null,"primary_image_path": string | null,"primary_image_width": number | null,"search_document": unknown,"seller_avatar_path": string | null,"seller_display_name": string,"seller_username": string,"seller_verified": boolean | null,"state": string | null,"title": string,"updated_at": string,"weight_grams": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "listings_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "accept_current_listing_policy":
@@ -348,6 +386,9 @@ isOneToOne: false
                            },
 "finish_verification_document_purge":
 { Args: { "p_document_id": string }; Returns: boolean
+                           },
+"is_public_listing_seller_verified":
+{ Args: { "p_listing_id": string }; Returns: boolean
                            },
 "list_expired_verification_documents":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -498,7 +539,8 @@ export const Constants = {
           Enums: {
 
           }
-        },"public": {
+        },
+  "public": {
           Enums: {
 
           }

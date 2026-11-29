@@ -1,0 +1,32 @@
+import Link from "next/link";
+import type { MarketplaceListing } from "@/features/search/repository";
+import { circularityLabels, conditionLabels, formatMxn } from "@/features/search/presentation";
+
+/* eslint-disable @next/next/no-img-element -- These private product files are served with short-lived signed URLs. */
+
+export function MarketplaceListingCard({ listing }: {
+  listing: MarketplaceListing & { imageUrl: string | null };
+}) {
+  const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
+
+  return (
+    <article className="marketplace-card">
+      <Link aria-label={`Ver ${listing.title}`} className="marketplace-card__image" href={`/publicaciones/${listing.id}`}>
+        {listing.imageUrl ? (
+          <img alt={listing.primary_image_alt || `Fotografía de ${listing.title}`} height={listing.primary_image_height ?? 900} src={listing.imageUrl} width={listing.primary_image_width ?? 1200} />
+        ) : <span>Fotografía no disponible</span>}
+      </Link>
+      <div className="marketplace-card__body">
+        <Link className="marketplace-card__category" href={`/publicaciones?category=${listing.category_id}`}>{listing.category_name}</Link>
+        <h2><Link href={`/publicaciones/${listing.id}`}>{listing.title}</Link></h2>
+        <p className="marketplace-card__price">{formatMxn(listing.price_mxn_minor)}</p>
+        <p className="marketplace-card__condition">{conditionLabels[listing.physical_condition] ?? listing.physical_condition} · {circularityLabels[listing.circularity_type] ?? listing.circularity_type}</p>
+        {location ? <p className="marketplace-card__location">{location}</p> : null}
+        <p className="marketplace-card__seller">
+          <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
+          {listing.seller_verified ? <span className="verified-badge">Identidad verificada</span> : null}
+        </p>
+      </div>
+    </article>
+  );
+}

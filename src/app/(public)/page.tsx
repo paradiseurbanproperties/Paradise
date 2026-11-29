@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <main className="site-main" id="contenido">
@@ -6,12 +8,17 @@ export default function HomePage() {
           <p className="eyebrow"><span aria-hidden="true" className="eyebrow__dot" /> Marketplace de economía circular</p>
           <h1 id="home-title">Dale una segunda vida.</h1>
           <p className="hero__description">
-            Construye un mejor planeta. Paradise se está transformando en un espacio para comprar,
-            vender, reutilizar, restaurar y reciclar artículos.
+            Construye un mejor planeta. Encuentra artículos reutilizados, restaurados y recuperados
+            para que sigan siendo útiles.
           </p>
-          <p className="hero__note">
-            Estamos preparando la plataforma. El catálogo y las operaciones aún no están disponibles.
-          </p>
+          <form action="/publicaciones" className="hero-search" method="get" role="search">
+            <label className="form-field" htmlFor="home-search">
+              <span>¿Qué te gustaría encontrar?</span>
+              <input autoComplete="off" id="home-search" maxLength={100} name="q" placeholder="Busca muebles, libros, herramientas…" />
+            </label>
+            <button className="button button--primary" type="submit">Buscar artículos</button>
+          </form>
+          <Link className="hero__browse-link" href="/publicaciones">Explorar todo el catálogo <span aria-hidden="true">→</span></Link>
         </div>
       </section>
 
@@ -20,7 +27,7 @@ export default function HomePage() {
           <div className="section-heading">
             <p className="eyebrow">Una idea sencilla</p>
             <h2 id="principios-title">Los objetos merecen más de una historia.</h2>
-            <p>El marketplace se diseñará alrededor de prácticas que extienden la vida útil de las cosas.</p>
+            <p>El marketplace reúne artículos publicados por la comunidad y promueve prácticas que extienden su vida útil.</p>
           </div>
           <div className="principles-grid">
             <article className="principle-card">
@@ -49,8 +56,8 @@ export default function HomePage() {
               <p className="eyebrow">Construcción por etapas</p>
               <h2 id="project-title">Primero, una base confiable.</h2>
               <p>
-                Estamos reconstruyendo Paradise desde su arquitectura, seguridad y experiencia de uso.
-                Las publicaciones, cuentas y operaciones se incorporarán cuando estén implementadas y verificadas.
+                Las publicaciones visibles se consultan desde el catálogo real. Las funciones de compra y venta
+                se habilitarán después de construir y verificar sus flujos transaccionales.
               </p>
             </div>
             <span aria-label="Desarrollo en progreso" className="project-note__stamp">En<br />proceso</span>

@@ -551,6 +551,32 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await expect(page.getByRole("status")).toContainText("La decisión quedó registrada");
     runLocalSql(`do $$ begin if not exists (select 1 from public.listings where id = '${pendingListingId}' and status = 'active') or not exists (select 1 from public.listing_status_history where listing_id = '${pendingListingId}' and reason_code = 'moderation_approved') or not exists (select 1 from public.listing_policy_acceptances acceptances join public.profiles profiles on profiles.id = acceptances.user_id where profiles.username = '${reviewUsername}' and acceptances.policy_version = 'listing-policy-2026-11-28-v1') then raise exception 'listing moderation, acceptance or audit record was not persisted'; end if; end $$`);
 
+    const anonymousMarketplaceContext = await browser.newContext();
+    try {
+      const marketplacePage = await anonymousMarketplaceContext.newPage();
+      const catalogResponse = await marketplacePage.goto(`/publicaciones?q=${encodeURIComponent("Lámpara circular")}`);
+      expect(catalogResponse?.status()).toBe(200);
+      const marketplaceCard = marketplacePage.locator(".marketplace-card").filter({ hasText: "Lámpara circular en moderación" });
+      await expect(marketplaceCard).toBeVisible();
+      await expect(marketplaceCard.getByText("Identidad verificada", { exact: true })).toBeVisible();
+      const publicProductImage = marketplaceCard.locator("img");
+      await expect(publicProductImage).toBeVisible();
+      await expect.poll(() => publicProductImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+
+      const filteredResponse = await marketplacePage.goto("/publicaciones?min=450&max=450&condition=good&circularity=reused&verified=1&sort=price_asc");
+      expect(filteredResponse?.status()).toBe(200);
+      await expect(marketplacePage.locator(".marketplace-card").filter({ hasText: "Lámpara circular en moderación" })).toBeVisible();
+
+      await marketplacePage.getByRole("heading", { name: "Lámpara circular en moderación" }).getByRole("link").click();
+      await expect(marketplacePage).toHaveURL(new RegExp(`/publicaciones/${pendingListingId}$`));
+      await expect(marketplacePage.getByRole("heading", { level: 1, name: "Lámpara circular en moderación" })).toBeVisible();
+      await expect(marketplacePage.getByRole("heading", { name: "Descripción" })).toBeVisible();
+      await expect(marketplacePage.getByRole("link", { name: "Denunciar esta publicación" })).toHaveAttribute("href", `/publicaciones/${pendingListingId}/denunciar`);
+      await expect(marketplacePage.locator(".listing-gallery img")).toHaveCount(1);
+    } finally {
+      await anonymousMarketplaceContext.close();
+    }
+
     const reporterFollowupContext = await browser.newContext();
     try {
       const reportPage = await reporterFollowupContext.newPage();

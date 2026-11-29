@@ -1,0 +1,87 @@
+import "server-only";
+
+import type { Database } from "@/types/database.types";
+import type { MarketplaceFilters } from "@/features/search/schemas";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_listings"]["Row"], "search_document">;
+
+const pageSize = 24;
+
+async function signListingImages(rows: MarketplaceListing[]) {
+  const paths = rows.flatMap((row) => row.primary_image_path ? [row.primary_image_path] : []);
+  if (!paths.length) return new Map<string, string>();
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from("listing-images").createSignedUrls(paths, 300);
+  if (error || !data) return new Map<string, string>();
+  return new Map(data.flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
+}
+
+export async function searchMarketplaceListings(filters: MarketplaceFilters) {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("marketplace_listings")
+    .select("id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height", { count: "exact" });
+
+  if (filters.query) {
+    query = query.textSearch("search_document", filters.query, { config: "spanish", type: "websearch" });
+  }
+  if (filters.categoryId) query = query.eq("category_id", filters.categoryId);
+  if (filters.minPriceMinor !== undefined) query = query.gte("price_mxn_minor", filters.minPriceMinor);
+  if (filters.maxPriceMinor !== undefined) query = query.lte("price_mxn_minor", filters.maxPriceMinor);
+  if (filters.condition) query = query.eq("physical_condition", filters.condition);
+  if (filters.circularity) query = query.eq("circularity_type", filters.circularity);
+  if (filters.verifiedOnly) query = query.eq("seller_verified", true);
+  if (filters.municipality) query = query.eq("municipality", filters.municipality);
+  if (filters.state) query = query.eq("state", filters.state);
+
+  if (filters.sort === "price_asc") query = query.order("price_mxn_minor", { ascending: true });
+  else if (filters.sort === "price_desc") query = query.order("price_mxn_minor", { ascending: false });
+  else query = query.order("created_at", { ascending: false });
+
+  query = query.order("id", { ascending: true });
+
+  const offset = (filters.page - 1) * pageSize;
+  const { data, error, count } = await query.range(offset, offset + pageSize - 1);
+  if (error || !data) throw new Error("No fue posible cargar el catálogo.");
+
+  const signedUrls = await signListingImages(data);
+  return {
+    listings: data.map((listing) => ({
+      ...listing,
+      imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+    })),
+    totalCount: count ?? 0,
+    pageSize,
+  };
+}
+
+export async function getPublicMarketplaceListing(listingId: string) {
+  const supabase = await createSupabaseServerClient();
+  const { data: listing, error: listingError } = await supabase
+    .from("marketplace_listings")
+    .select("id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified")
+    .eq("id", listingId)
+    .maybeSingle();
+
+  if (listingError) throw new Error("No fue posible cargar el artículo.");
+  if (!listing) return null;
+
+  const { data: images, error: imagesError } = await supabase
+    .from("listing_images")
+    .select("id, storage_path, alt_text, position, width, height")
+    .eq("listing_id", listingId)
+    .order("position", { ascending: true });
+  if (imagesError || !images) throw new Error("No fue posible cargar las fotografías del artículo.");
+
+  const signed = images.length
+    ? await supabase.storage.from("listing-images").createSignedUrls(images.map((image) => image.storage_path), 300)
+    : { data: [], error: null };
+  const urls = new Map((signed.data ?? []).flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
+
+  return {
+    ...listing,
+    images: images.map((image) => ({ ...image, signedUrl: urls.get(image.storage_path) ?? null })),
+  };
+}
