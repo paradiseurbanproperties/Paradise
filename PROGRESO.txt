@@ -8,8 +8,8 @@ ESTADO GENERAL
 - Rama activa: rebuild/paradise-circular. Fases 00–07 verificadas localmente. La base inmobiliaria remota sigue intacta; no hubo push, PR ni deploy.
 - Última verificación local Fase 07 (2026-11-29): `supabase test db` PASS, 6 archivos/245 aserciones; `pnpm test` PASS, 10 archivos/38 pruebas; `pnpm lint` y `pnpm typecheck` PASS; build PASS con 27 rutas; `pnpm test:e2e:local` PASS, 5 PASS/1 SKIP intencional. E2E incluyó política/aceptación, duplicación, preview privada, precio inicial/cambio, fotos, moderación y denuncias. `db lint public` terminó sin errores y conserva tres advertencias `extra` por variables usadas en bloqueos `FOR UPDATE`. Ninguna validación es remota.
 - Rama de respaldo: backup/paradise-inmobiliaria-2026-11-28, commit 2dc0e07. main y origin/main siguen en cfefb360a36f023cdc081b16702f1eb42fd5a2ec.
-- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha inicial Fase 08 — VERIFICADO localmente; favoritos y geolocalización Fase 08 — PENDIENTE/DECISIÓN; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
-- Estado del cambio: código del catálogo comprometido localmente en `5bee3b3`; documentación de cierre pendiente de commit. No se eliminó ningún archivo.
+- ESTADO DE TAREAS: Fase 07 publicaciones — VERIFICADO localmente; auditoría Fase 08 — VERIFICADO; catálogo/búsqueda/ficha inicial Fase 08 — VERIFICADO localmente; favoritos Fase 08 — EN PROGRESO; proximidad geográfica Fase 08 — BLOQUEADA POR FALTA DE UBICACIÓN CONSENTIDA; proyecto Supabase circular remoto — PENDIENTE; retención legal/apelaciones de reportes y rate limit global por IP — PENDIENTE.
+- Estado del cambio: catálogo comprometido localmente en `5bee3b3` y checkpoint documental en `4fc1c20`; favoritos aún sin cambios de código. No se eliminó ningún archivo.
 
 CIERRE FASE 07 — PUBLICACIONES (2026-11-29)
 - Estado: VERIFICADO en la pila Supabase local; Fase 08 inicia después de esta puerta. El catálogo público y el link a reportes desde ficha son parte de Fase 08; reserva/venta queda prohibida fuera del flujo transaccional futuro de Fase 10.
@@ -47,6 +47,14 @@ INICIO FASE 08 — CATÁLOGO Y BÚSQUEDA (AUDITORÍA LOCAL, 2026-11-29)
 - Documentación F08 actualizada en README, CHANGELOG, PLAN_MAESTRO, PROGRESO y guías de API, arquitectura, base de datos, decisiones, seguridad, pruebas y usuario; commit documental pendiente. No se eliminaron archivos.
 - Estado remoto/MCP: ninguno consultado en este bloque; no se llamaron MCP, no se aplicó nada al ref anterior, y no hubo push, PR o deploy.
 - Siguiente bloque: crear la feature de favoritos con migración independiente, acceso propio por RLS, acciones server-side idempotentes, estados accesibles en catálogo/ficha y `/cuenta/favoritos`. Mantener geolocalización por radio pendiente hasta disponer de ubicación consentida y política de privacidad.
+
+INICIO BLOQUE DE FAVORITOS — FASE 08 (2026-11-29)
+- Estado: EN PROGRESO; auditoría local terminada, sin DDL de favoritos ni datos escritos para este bloque.
+- No existe tabla, ruta ni feature de favoritos. `/cuenta` usa una navegación plana; Server Actions existentes validan sesión en servidor y los repositorios usan el cliente SSR, patrón que se conserva.
+- Diseño: tabla `favorites` con PK compuesta usuario/artículo, timestamp del servidor, índice por usuario/fecha y por listing para lista/cascada; RLS de SELECT/DELETE propios y INSERT propio solo para artículos activos de otro vendedor. No se concede UPDATE. Quitar de favoritos será idempotente; agregar manejará repetición sin crear duplicados.
+- El listado de favoritos consultará primero las filas propias y después la vista pública activa en lote; artículo pausado/rechazado/vendido desaparecerá de datos de ficha, pero permanecerá como tarjeta genérica que la persona puede quitar. No se almacenará un snapshot innecesario de títulos/precios.
+- Geolocalización por radio: BLOQUEADA/POSTERGADA. La base no tiene coordenadas ni consentimiento de ubicación y la propuesta no justifica recolección nueva. El catálogo ya admite filtro manual por municipio/estado aproximados.
+- Próxima acción exacta: crear migración por CLI, pgTAP de isolation/duplicate/own-listing/non-active/retention, repository/actions y controles de favorito en catálogo/ficha; después la ruta `/cuenta/favoritos` y E2E local con cuenta autenticada sintética.
 
 FASES VERIFICADAS
 
