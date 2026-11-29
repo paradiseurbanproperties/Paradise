@@ -20,13 +20,21 @@ No se expone API REST para publicaciones. `createListingAction`, `updateListingA
 
 Las rutas `/cuenta/publicaciones` y `/cuenta/publicaciones/{listingId}/editar` permiten crear borradores, editarlos, duplicarlos, enviarlos a revisión, pausarlos, archivarlos y gestionar sus fotos. `duplicateListingAction` verifica sesión, propietario y categoría activa; copia los campos comerciales en un nuevo borrador y pide volver a cargar las fotos. La vista previa es privada del dueño y el historial de precios deriva de filas de base de datos. Enviar a revisión exige aceptar la versión vigente de `/politica-de-publicaciones`; una RPC server-only registra esa aceptación y el trigger SQL la exige antes de la transición. `POST`, `PATCH` y `DELETE /api/cuenta/publicaciones/{listingId}/imagenes` admiten una foto por petición, un máximo de diez imágenes, y validan origen, sesión, propietario y estado antes de modificar Storage/metadata. El handler consume como máximo 4 MiB + 64 KiB de multipart, decodifica JPEG/PNG/WebP con Sharp y almacena WebP saneado. No se habilita escritura directa al bucket.
 
-`moderateListingAction` acepta solo `approve` o `reject` y motivos permitidos; verifica sesión admin+AAL2 y delega la transición en la RPC. `/admin/publicaciones` consulta vía repositorio server-only y emite URL firmada de cinco minutos solo para foto pendiente. El catálogo público aún no existe.
+`moderateListingAction` acepta solo `approve` o `reject` y motivos permitidos; verifica sesión admin+AAL2 y delega la transición en la RPC. `/admin/publicaciones` consulta vía repositorio server-only y emite URL firmada de cinco minutos solo para foto pendiente.
 
 Las denuncias se envían mediante la Server Action `createListingReportAction` desde `/publicaciones/{listingId}/denunciar`. Zod valida UUID, motivo y detalles; `submit_listing_report` vuelve a verificar la sesión, la cuenta activa, que la publicación siga activa y que el reportante no sea su vendedor. Un índice único impide dos reportes abiertos de la misma persona sobre el mismo artículo. El vendedor no puede leer el reporte ni su contenido.
 
 `/cuenta/reportes` usa RLS para mostrar solo los casos propios. `/admin/reportes` requiere admin+AAL2; la cola omite publicaciones propias del administrador, limita sus fotos a objetos vinculados a un reporte abierto y usa enlaces firmados breves. `reviewListingReportAction` valida una resolución permitida y llama `review_listing_report`, que bloquea el reporte/publicación y guarda el evento append-only. Una infracción confirmada retira la publicación; también se puede cerrar el reporte por falta de infracción o porque el artículo ya no está disponible. El resultado se verificó solo en Supabase local.
 
 Validación local: pgTAP cubre RLS, ownership, elegibilidad, aceptación versionada, historial, RPC de imágenes y acceso a Storage; Vitest cubre esquemas/sanitización. Playwright probó alta y duplicación de borrador, preview privado, precio inicial/cambio, aceptación y registro de política, upload con MIME declarado falso, signed preview admin, reorder, borrado, IDOR, moderación y denuncias. El resultado no valida servicios remotos.
+
+## Fase 08 — Catálogo público (primer bloque verificado localmente)
+
+- `GET /publicaciones`: Server Component que valida búsqueda, categoría, rango MXN, condición, circularidad, identidad verificada, municipio/estado, orden y página. PostgREST recibe filtros tipados y una consulta PostgreSQL de texto completo en español; la paginación usa 24 filas.
+- `GET /publicaciones/{listingId}`: ficha resuelta solo desde la vista de publicaciones activas con categoría vigente. Publica municipio/estado como zona aproximada y no incluye correo, ID de vendedor, coordenadas ni datos de identidad. El enlace de denuncia usa el flujo de Fase 07.
+- El repositorio server-only consulta `marketplace_listings` con `security_invoker`, por lo que las policies RLS subyacentes siguen vigentes. Fotos privadas reciben URLs firmadas por cinco minutos; no se hace público el bucket.
+- No hay endpoints REST de negocio ni resultados simulados. Mensajes, ofertas y compra no están habilitados; favoritos y ubicación por radio siguen pendientes.
+- E2E local verificó catálogo vacío, búsqueda con una publicación local aprobada, filtros combinados, ficha anónima, imagen firmada, badge y denuncia. Esto no valida servicios remotos.
 
 ## Convenciones
 

@@ -6,7 +6,7 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 05–07 (autenticación, perfil, verificación ficticia y publicaciones con moderación) están verificadas únicamente en la pila local. La Fase 07 incluye política versionada, borradores duplicables, fotos WebP saneadas, preview privada, historial de precio y denuncias. La Fase 08 inicia el catálogo público y la búsqueda real. Ninguna prueba local acredita un servicio remoto. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 05–07 (autenticación, perfil, verificación ficticia y publicaciones con moderación) están verificadas únicamente en la pila local. La Fase 07 incluye política versionada, borradores duplicables, fotos WebP saneadas, preview privada, historial de precio y denuncias. El primer bloque de la Fase 08 ya presenta `/publicaciones`, búsqueda española indexada, filtros combinables, paginación y fichas reales con imágenes firmadas; la fase sigue en curso mientras favoritos y otras tareas del catálogo quedan pendientes. Ninguna prueba local acredita un servicio remoto. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
 Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El proyecto Supabase anterior no se usa para el nuevo esquema. No se han cambiado datos remotos ni se ha desplegado esta rama.
 

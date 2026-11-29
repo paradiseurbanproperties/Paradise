@@ -14,7 +14,7 @@ El registro y la recuperación usan CAPTCHA nativo de Supabase Auth; la aplicaci
 
 Fase 07 incorpora `src/features/listings`: esquemas Zod, Server Actions, repositorios server-only, procesamiento de imágenes y formularios del área de cuenta. El Route Handler de fotos valida origen, sesión, propiedad y estado editable; Sharp decodifica y reescribe JPEG/PNG/WebP como WebP sin metadata antes de Storage. La página de moderación compone un DTO del repositorio; administradores AAL2 reciben URLs firmadas por cinco minutos y la Server Action vuelve a comprobar el permiso en la RPC. La política versionada se registra mediante una Server Action y una RPC de privilegio mínimo; un trigger impide enviar a revisión sin la aceptación vigente. El dueño puede duplicar un artículo como borrador, ver su preview privada y consultar el historial de precio. El cliente no escribe directamente en Storage, metadata de imagen o aceptaciones.
 
-Fase 07 quedó verificada únicamente en Supabase local. Fase 08 comienza el catálogo público, búsqueda y filtros sobre datos reales; aún no hay ruta de catálogo.
+Fase 07 quedó verificada únicamente en Supabase local. El primer bloque de Fase 08 añade `src/features/search`: esquemas Zod para query params, repositorio server-only, vista pública con `security_invoker`, búsqueda de texto español indexada, filtros/paginación, tarjetas y ficha pública. La consulta usa RLS; las fotos se entregan mediante URLs firmadas de cinco minutos emitidas por el servidor y la vista solo expone datos públicos mínimos y una señal booleana de identidad verificada. Favorites, recomendaciones y proximidad siguen pendientes; por ahora la ubicación es municipio/estado aproximados, sin coordenadas ni búsqueda por radio.
 
 ## Límites
 

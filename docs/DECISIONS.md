@@ -25,6 +25,14 @@
 - El ER y las cardinalidades están documentados en `docs/DATABASE.md`; no se considera implementado hasta aplicar/reproducir migraciones y probar RLS/Storage.
 - El alta Auth usa `private.handle_auth_user_created()` para crear perfil, preferencias, rol base `user` y consentimientos versionados de forma atómica. Ignora rol en metadata de usuario y no habilita por sí sola actividad comercial.
 
+## 2026-11-29 — Catálogo público Fase 08
+
+- El feed público consulta `marketplace_listings`, vista `security_invoker` con RLS subyacente y solo artículos `active` de categorías activas. Una ficha para estados no públicos responde como no encontrada.
+- La búsqueda usa `tsvector` español generado en PostgreSQL e índice GIN parcial. Las condiciones de búsqueda se validan antes y se envían como filtros tipados; orden/página tienen allowlist y límites.
+- La vista no expone `seller_id`, correo, estado interno ni coordenadas. La verificación del vendedor se deriva a una señal booleana de una función `SECURITY DEFINER` con `search_path` vacío.
+- Las fotos permanecen en el bucket privado y se sirven con enlaces firmados de cinco minutos. El municipio/estado existente se trata como aproximación; radio geográfico queda pendiente de datos autorizados, consentimiento y política de precisión/retención.
+- El primer catálogo verificado fue local únicamente. No se usaron MCP, Supabase remoto, GitHub, Vercel, push o deployment.
+
 ## 2026-11-28 — Autenticación local
 
 - Turnstile se integra mediante la opción CAPTCHA nativa de Supabase Auth. La aplicación envía cada token una sola vez a la operación correspondiente; no realiza una segunda verificación externa.

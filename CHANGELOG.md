@@ -4,6 +4,14 @@ Los cambios del marketplace se registran por fase. El historial de la plataforma
 
 ## [Unreleased] — 2026-11-29
 
+### Fase 08 — Catálogo y búsqueda (primer bloque verificado localmente)
+- Añadida búsqueda PostgreSQL de texto completo en español con columna generada ponderada e índice GIN parcial para artículos activos.
+- Añadida la vista `marketplace_listings` con `security_invoker`, mínimo de datos públicos y señal booleana de verificación; RLS y Storage mantienen su alcance.
+- Añadidas ruta de catálogo `/publicaciones`, búsqueda, filtros de categoría/precio/condición/circularidad/verificación/municipio/estado, orden, paginación y ficha pública con fotografías firmadas por cinco minutos.
+- La portada y navegación llevan al catálogo real; una búsqueda sin resultados permanece vacía, sin artículos falsos. El enlace de denuncia se integra en la ficha; mensajería y compra siguen pendientes.
+- Migración `20261129064425_public_catalog_search.sql` aplicada incrementalmente solo a Supabase local. `supabase test db`: 7 archivos/270 aserciones; `pnpm test`: 11 archivos/42 pruebas; lint/typecheck/build pasan; E2E 6 PASS/1 SKIP. `db lint public` sin errores y con tres advertencias `extra` previas en RPCs de imágenes.
+- Favoritos, radio geográfico y revisión accesible/performance completa siguen pendientes. No hubo cambios MCP/remotos, push ni deploy.
+
 ### Fase 07 — Publicaciones (verificada en local)
 - Añadidas las tablas `listings`, `listing_images`, `listing_price_history`, `listing_status_history` y controles privados del estado de cuenta; RLS limita lectura, edición y transición por usuario, estado y admin+AAL2.
 - El bucket `listing-images` sigue privado. El cliente no puede subir objetos ni modificar metadata directamente; el Route Handler valida propiedad/estado, decodifica JPEG/PNG/WebP y los reescribe como WebP sin metadata.
