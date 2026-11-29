@@ -52,6 +52,8 @@ export default async function ConversationPage({
   const reportStatus = Array.isArray(query.reporte) ? query.reporte[0] : query.reporte;
   const offerStatus = Array.isArray(query.oferta) ? query.oferta[0] : query.oferta;
   const operationStatus = Array.isArray(query.operacion) ? query.operacion[0] : query.operacion;
+  const paymentStatus = Array.isArray(query.pago) ? query.pago[0] : query.pago;
+  const refundStatus = Array.isArray(query.reembolso) ? query.reembolso[0] : query.reembolso;
 
   return (
     <section aria-labelledby="conversation-title" className="account-card account-card--wide conversation-page">
@@ -77,8 +79,19 @@ export default async function ConversationPage({
       {offerStatus === "cerrada" || offerStatus === "pendiente" ? <p className="form-feedback" role="status">La publicación o la oferta cambió. Se cargó su estado actual antes de completar la acción.</p> : null}
       {offerStatus === "invalida" || offerStatus === "no-disponible" || offerStatus === "error" ? <p className="field-error" role="alert">No se pudo completar la oferta. Revisa la disponibilidad y los permisos de tu cuenta.</p> : null}
       {operationStatus === "cancelada" ? <p className="form-feedback form-feedback--success" role="status">La operación se canceló antes del pago y el artículo volvió a estar disponible.</p> : null}
+      {operationStatus === "entregada" ? <p className="form-feedback form-feedback--success" role="status">La entrega quedó registrada por el vendedor.</p> : null}
+      {operationStatus === "completada" ? <p className="form-feedback form-feedback--success" role="status">La compra quedó completada.</p> : null}
       {operationStatus === "cerrada" ? <p className="form-feedback" role="status">Esta operación ya no está pendiente de pago.</p> : null}
       {operationStatus === "no-disponible" || operationStatus === "error" || operationStatus === "invalida" ? <p className="field-error" role="alert">No se pudo cancelar la operación.</p> : null}
+      {paymentStatus === "simulado" ? <p className="form-feedback form-feedback--success" role="status">El resultado de éxito fue simulado. No se realizó ningún cobro ni transferencia.</p> : null}
+      {paymentStatus === "fallido" ? <p className="form-feedback" role="status">El simulador registró un intento fallido. Puedes iniciar otro intento.</p> : null}
+      {paymentStatus === "pendiente" ? <p className="form-feedback" role="status">El intento sigue pendiente. Puedes resolverlo desde el mismo formulario.</p> : null}
+      {paymentStatus === "cancelado" ? <p className="form-feedback" role="status">El intento simulado quedó cancelado. Puedes iniciar otro.</p> : null}
+      {paymentStatus === "cerrado" ? <p className="form-feedback" role="status">La operación ya no admite un intento de pago.</p> : null}
+      {paymentStatus === "no-disponible" || paymentStatus === "error" || paymentStatus === "invalido" ? <p className="field-error" role="alert">No se pudo registrar el intento simulado. Revisa el estado de la operación e inténtalo de nuevo.</p> : null}
+      {refundStatus === "simulado" ? <p className="form-feedback form-feedback--success" role="status">El reembolso quedó registrado en el simulador. No se movió dinero real.</p> : null}
+      {refundStatus === "cerrado" || refundStatus === "no-disponible" ? <p className="form-feedback" role="status">Esta operación ya no admite ese reembolso simulado.</p> : null}
+      {refundStatus === "error" || refundStatus === "invalido" ? <p className="field-error" role="alert">No se pudo registrar el reembolso simulado.</p> : null}
 
       {!canSend ? <p className="privacy-notice">Tu cuenta puede consultar el historial, pero no puede enviar mensajes ahora. Para enviar, se requiere cuenta activa, correo confirmado e identidad aprobada. <Link href="/cuenta/verificacion">Revisa tu verificación</Link>.</p> : null}
 

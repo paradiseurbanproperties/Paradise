@@ -66,6 +66,16 @@ alter table public.transaction_status_history disable trigger transaction_status
 delete from public.transaction_status_history where transaction_id in (
   select id from public.transactions where listing_id = '${listingId}'::uuid
 );
+alter table public.commission_status_history disable trigger commission_history_no_update_or_delete;
+delete from public.commission_status_history where commission_id in (
+  select id from public.commissions where transaction_id in (
+    select id from public.transactions where listing_id = '${listingId}'::uuid
+  )
+);
+alter table public.commission_status_history enable trigger commission_history_no_update_or_delete;
+delete from public.commissions where transaction_id in (
+  select id from public.transactions where listing_id = '${listingId}'::uuid
+);
 delete from public.transactions where listing_id = '${listingId}'::uuid;
 delete from public.offer_status_history where offer_id in (
   select offers.id from public.offers as offers

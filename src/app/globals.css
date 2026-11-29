@@ -2388,6 +2388,43 @@ select {
   gap: 0.5rem;
 }
 
+.transaction-finance {
+  display: grid;
+  gap: 0.7rem;
+  margin-block-start: 0.75rem;
+}
+
+.transaction-finance__summary {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.transaction-finance__summary strong {
+  color: var(--foreground);
+}
+
+.transaction-finance__summary small {
+  margin-block-start: 0.2rem;
+}
+
+.payment-simulator-form {
+  max-width: 34rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  padding: 0.85rem;
+}
+
+.payment-simulator-form .field-hint {
+  margin: 0;
+}
+
 .external-close-form {
   width: min(100%, 28rem);
   border-block-start: 0;

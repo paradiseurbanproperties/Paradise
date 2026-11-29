@@ -146,11 +146,11 @@
 
 - **Objetivo:** demostrar estados financieros sin cobrar dinero real.
 - **Dependencias:** Fase 10.
-- **Tareas:** proveedor simulado, pagos exitosos/rechazados/pendientes, idempotencia, eventos duplicados, reembolso, tasa configurable inicial del 10%, snapshot de tasa y ledger compensatorio.
+- **Tareas:** proveedor simulado, pagos exitosos/rechazados/pendientes, idempotencia, eventos duplicados, reembolso, tasa inicial versionada del 10%, snapshot de tasa y ledger compensatorio; integrar acciones y UI del ciclo de compra.
 - **Criterios de aceptación:** servidor/base calcula moneda menor entera o decimal exacto; no usa tarjeta real; estados confirmados por backend; bruto, comisión cobrada, ingreso simulado/real, reembolso y neto separados.
-- **Pruebas/evidencia:** redondeo, eventos duplicados, reembolso, cambio de tarifa y conciliación simulada.
+- **Pruebas/evidencia:** pgTAP prueba redondeo half-up exacto, eventos duplicados, idempotencia, reintentos, cambio de tarifa, balance del ledger, compensación/refund y estados autorizados; E2E local prueba pendiente→éxito, entrega, finalización y reembolso previo a entrega.
 - **Riesgos:** confundir simulación con ingreso o presentar custodia/escrow inexistente.
-- **Estado:** EN PROGRESO — auditoría técnica local concluida. No hay todavía tablas financieras ni migración F11. El diseño en curso exige backend server-only, solo escenarios ficticios, sin tarjetas ni dinero real, y un ledger simulado balanceado con reversas compensatorias.
+- **Estado:** IMPLEMENTADO Y VERIFICADO LOCALMENTE — pgTAP 13 archivos/581 checks; Vitest 18 archivos/78 pruebas; lint/typecheck/build; E2E completo 9 PASS/1 SKIP intencional. Esquema aplicado incrementalmente a Paradise Production y comprobado con MCP de solo lectura; cero datos financieros/Auth de negocio. Sin cobros reales, fixtures remotos, push o deploy. MCP asignó versiones distintas a los prefijos de migración local; contemplarlo antes de una futura operación CLI linked. El commit local de F11 queda pendiente.
 
 ### FASE 12 — Opiniones, reputación e historial comercial
 
@@ -235,7 +235,7 @@
 ## Puertas de salida y decisiones pendientes
 
 1. Fase 01 solo cierra con archivo tar, backup de refs, branch rebuild y git bundle final comprobados.
-2. Para la base principal, el propietario eligió el proyecto existente `fqrzfulabbjvcdusrvhu` y autorizó su reemplazo el 2026-11-29. El corte y las migraciones incrementales quedaron verificados hasta `20261129215615` (27 migraciones, 27 tablas públicas con RLS); Auth reporta 0 usuarios y Storage conserva 18 objetos legacy. Preview y pruebas remotas deben usar un ambiente separado de Production.
+2. Para la base principal, el propietario eligió el proyecto existente `fqrzfulabbjvcdusrvhu` y autorizó su reemplazo el 2026-11-29. El esquema circular se sincronizó incrementalmente hasta F11 (34 tablas públicas con RLS); Auth reporta 0 usuarios y Storage conserva 18 objetos legacy. Preview y pruebas remotas deben usar un ambiente separado de Production.
 3. Antes de desplegar previews, crear Supabase aislado para Preview y configurar Vercel sin variables/keys de producción.
 4. Fase 06 está verificada localmente con documentos ficticios. Antes de aceptar identificaciones reales, finalizar política profesional de privacidad/retención, revisar controles y obtener autorización independiente.
 5. Fase 11 se mantiene simulada hasta autorización independiente para un proveedor y operación real.

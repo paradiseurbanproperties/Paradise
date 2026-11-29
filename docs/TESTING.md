@@ -104,6 +104,16 @@ Comandos existentes:
 - La prueba confirma solo el flujo hasta `pending_payment` y su cancelación, además del cierre externo; no verifica pagos simulados, reembolsos, entrega ni finalización (Fase 11 y siguientes), Vercel ni SMTP/CAPTCHA remotos.
 - La consulta de `db push --dry-run` posterior a la quinta migración falló al autenticar `cli_login_postgres`; no se reintentó con escritura. MCP `list_migrations`, CLI `migration list --remote` y SQL read-only confirmaron las 27 migraciones aplicadas y cuatro índices F10 válidos.
 
+### Fase 11 — pagos académicos simulados y comisiones
+
+- `pnpm dlx supabase@3.4.0 test db`: PASS, 13 archivos/581 aserciones en `127.0.0.1:54322`. Añade verificación de RLS/grants de las siete tablas financieras, roles del procesador/refund, cinco escenarios, resolución del mismo intento pendiente, colisión/idempotencia, máximo de intentos, tasas snapshot, redondeo half-up exacto, asientos balanceados, reembolsos compensatorios, estados de entrega/finalización y cancelación no pagada.
+- `pnpm typecheck`, `pnpm lint` y `pnpm test`: PASS; Vitest 18 archivos/78 pruebas. Build Next.js 16.3.0 generó 25 rutas sin errores.
+- `pnpm test:e2e:local -- e2e/payments.spec.ts`: PASS, 1/1. Dos cuentas sintéticas locales crean oferta/reserva, dejan un intento pendiente y lo resuelven con la misma clave, simulan éxito, el vendedor confirma entrega y el comprador completa. Segundo artículo verifica reembolso antes de entrega y reapertura a `active`.
+- `pnpm test:e2e:local -- e2e/offers.spec.ts`: PASS, 1/1 tras corregir el cleanup local para borrar el historial append-only y la comisión antes de la transacción. `pnpm test:e2e:local`: PASS, 9 pruebas y 1 omitida intencionalmente (la prueba de CAPTCHA inválido queda omitida por diseño en la suite principal).
+- El E2E exige `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`, utiliza el helper de loopback y limpia entradas append-only con operaciones de limpieza exclusivamente locales; después se verificó que usuarios y filas de pruebas de listings, transacciones, pagos, eventos, commissions, refunds y ledger están en cero.
+- `src/types/database.types.ts` se compara con los tipos CLI sin formato del workflow, solo quitando trailing whitespace, para que `database.yml` pueda reproducirlo.
+- Las migraciones F11 están aplicadas al proyecto Paradise Production; allí solo se verificaron esquema/grants y recuentos con MCP/SQL read-only. No se ejecutó E2E ni escritura de datos de negocio en remoto. El advisor informa un warning `extra` adicional por variable no leída en el RPC de refund; no bloquea lint SQL y queda registrado para corrección posterior.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

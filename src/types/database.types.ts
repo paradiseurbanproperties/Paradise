@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "categories": {
                   Row: {
@@ -22,6 +40,66 @@ export type Database = {
       columns: ["parent_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"commission_rules": {
+                  Row: {
+                    "change_reason": string,"created_at": string,"created_by": string | null,"currency": string,"effective_from": string,"id": string,"rate_bps": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "change_reason": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from": string,"id"?: string,"rate_bps": number
+                  }
+                  Update: {
+                    "change_reason"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from"?: string,"id"?: string,"rate_bps"?: number
+                  }
+                  Relationships: [
+
+                  ]
+                },"commission_status_history": {
+                  Row: {
+                    "actor_id": string | null,"changed_at": string,"commission_id": string,"id": string,"new_status": string,"previous_status": string | null,"reason_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"changed_at"?: string,"commission_id": string,"id"?: string,"new_status": string,"previous_status"?: string | null,"reason_code": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"changed_at"?: string,"commission_id"?: string,"id"?: string,"new_status"?: string,"previous_status"?: string | null,"reason_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commission_status_history_commission_id_fkey"
+      columns: ["commission_id"]
+isOneToOne: false
+      referencedRelation: "commissions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"commissions": {
+                  Row: {
+                    "base_amount_mxn_minor": number,"commission_amount_mxn_minor": number,"created_at": string,"currency": string,"id": string,"rate_bps": number,"rule_id": string,"seller_net_mxn_minor": number,"status": string,"transaction_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base_amount_mxn_minor": number,"commission_amount_mxn_minor": number,"created_at"?: string,"currency"?: string,"id"?: string,"rate_bps": number,"rule_id": string,"seller_net_mxn_minor": number,"status"?: string,"transaction_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "base_amount_mxn_minor"?: number,"commission_amount_mxn_minor"?: number,"created_at"?: string,"currency"?: string,"id"?: string,"rate_bps"?: number,"rule_id"?: string,"seller_net_mxn_minor"?: number,"status"?: string,"transaction_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commissions_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "commission_rules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "commissions_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: true
+      referencedRelation: "transactions"
       referencedColumns: ["id"]
     }
                   ]
@@ -144,6 +222,44 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"financial_ledger": {
+                  Row: {
+                    "account_code": string,"amount_mxn_minor": number,"created_at": string,"currency": string,"direction": string,"id": string,"mode": string,"payment_event_id": string,"payment_id": string,"reversal_of": string | null,"transaction_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_code": string,"amount_mxn_minor": number,"created_at"?: string,"currency"?: string,"direction": string,"id"?: string,"mode"?: string,"payment_event_id": string,"payment_id": string,"reversal_of"?: string | null,"transaction_id": string
+                  }
+                  Update: {
+                    "account_code"?: string,"amount_mxn_minor"?: number,"created_at"?: string,"currency"?: string,"direction"?: string,"id"?: string,"mode"?: string,"payment_event_id"?: string,"payment_id"?: string,"reversal_of"?: string | null,"transaction_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "financial_ledger_payment_event_id_fkey"
+      columns: ["payment_event_id"]
+isOneToOne: false
+      referencedRelation: "payment_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_ledger_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_ledger_reversal_of_fkey"
+      columns: ["reversal_of"]
+isOneToOne: false
+      referencedRelation: "financial_ledger"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "financial_ledger_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
       referencedColumns: ["id"]
     }
                   ]
@@ -415,6 +531,52 @@ isOneToOne: false
       referencedColumns: ["conversation_id","user_id"]
     }
                   ]
+                },"payment_events": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"event_metadata": NonNullable<Json>,"event_type": string,"id": string,"payment_id": string,"provider_event_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_metadata"?: NonNullable<Json>,"event_type": string,"id"?: string,"payment_id": string,"provider_event_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_metadata"?: NonNullable<Json>,"event_type"?: string,"id"?: string,"payment_id"?: string,"provider_event_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_events_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_mxn_minor": number,"buyer_id": string,"client_request_id": string,"created_at": string,"currency": string,"id": string,"mode": string,"provider": string,"status": string,"transaction_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_mxn_minor": number,"buyer_id": string,"client_request_id": string,"created_at"?: string,"currency"?: string,"id"?: string,"mode"?: string,"provider"?: string,"status"?: string,"transaction_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_mxn_minor"?: number,"buyer_id"?: string,"client_request_id"?: string,"created_at"?: string,"currency"?: string,"id"?: string,"mode"?: string,"provider"?: string,"status"?: string,"transaction_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"created_at": string,"display_name": string,"id": string,"municipality": string | null,"updated_at": string,"username": string
@@ -428,6 +590,44 @@ isOneToOne: false
                   }
                   Relationships: [
 
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_mxn_minor": number,"buyer_id": string,"client_request_id": string,"created_at": string,"currency": string,"id": string,"mode": string,"payment_event_id": string,"payment_id": string,"reason_code": string,"status": string,"transaction_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_mxn_minor": number,"buyer_id": string,"client_request_id": string,"created_at"?: string,"currency"?: string,"id"?: string,"mode"?: string,"payment_event_id": string,"payment_id": string,"reason_code"?: string,"status"?: string,"transaction_id": string
+                  }
+                  Update: {
+                    "amount_mxn_minor"?: number,"buyer_id"?: string,"client_request_id"?: string,"created_at"?: string,"currency"?: string,"id"?: string,"mode"?: string,"payment_event_id"?: string,"payment_id"?: string,"reason_code"?: string,"status"?: string,"transaction_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_payment_event_id_fkey"
+      columns: ["payment_event_id"]
+isOneToOne: true
+      referencedRelation: "payment_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: true
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"transaction_status_history": {
                   Row: {
@@ -700,6 +900,9 @@ isOneToOne: false
 "close_listing_externally":
 { Args: { "p_client_request_id": string,"p_listing_id": string,"p_reported_amount_mxn_minor": number }; Returns: Json
                            },
+"complete_market_transaction":
+{ Args: { "p_transaction_id": string }; Returns: Json
+                           },
 "create_listing_offer":
 { Args: { "p_amount_mxn_minor": number,"p_client_request_id": string,"p_conversation_id": string,"p_parent_offer_id"?: string }; Returns: Json
                            },
@@ -738,11 +941,20 @@ isOneToOne: false
 "mark_conversation_read":
 { Args: { "p_conversation_id": string,"p_message_id": string }; Returns: boolean
                            },
+"mark_market_transaction_delivered":
+{ Args: { "p_transaction_id": string }; Returns: Json
+                           },
 "mark_notifications_read":
 { Args: { "p_notification_ids": (string)[] }; Returns: number
                            },
+"process_simulated_payment":
+{ Args: { "p_actor_user_id": string,"p_client_request_id": string,"p_scenario": string,"p_transaction_id": string }; Returns: Json
+                           },
 "purge_old_verification_metadata":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"refund_simulated_payment":
+{ Args: { "p_actor_user_id": string,"p_client_request_id": string,"p_transaction_id": string }; Returns: Json
                            },
 "register_listing_image":
 { Args: { "p_alt_text": string,"p_byte_size": number,"p_height": number,"p_image_id": string,"p_listing_id": string,"p_seller_id": string,"p_storage_path": string,"p_width": number }; Returns: number
@@ -911,7 +1123,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+
+          }
+        },"public": {
           Enums: {
 
           }

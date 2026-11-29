@@ -6,9 +6,9 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 00–10 están verificadas en el alcance documentado; Fase 10 cubre ofertas, reservas, transacciones pendientes de pago, cancelación previa al pago y cierre externo. La base de Paradise Production usa las mismas 27 migraciones aplicadas a localhost hasta `20261129215615`. La geolocalización por radio es opt-in y no persiste coordenadas. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 00–10 están verificadas en el alcance documentado. Fase 11 está implementada y verificada localmente: su esquema de pagos simulados/comisiones se aplicó incrementalmente a Paradise Production; las acciones de simulación, reintento idempotente, reembolso, entrega y finalización pasaron pgTAP, Vitest y E2E. La regresión completa está en 9 PASS/1 SKIP intencional. No hay cobros reales. Consulta PROGRESO.txt para la evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
-Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. El Supabase Paradise (`fqrzfulabbjvcdusrvhu`) tiene las 27 migraciones circulares y RLS en sus 27 tablas públicas. Los recuentos comprobados en local y remoto coinciden: 13 categorías, cero perfiles, publicaciones, mensajes, ofertas, transacciones y notificaciones; no se cargaron usuarios ni datos sintéticos. Auth tiene 0 usuarios. Storage conserva cuatro buckets y 18 objetos privados legacy en `property-images`; no se modificó Storage. Vercel y GitHub no se han cambiado ni desplegado.
+Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. Paradise Production (`fqrzfulabbjvcdusrvhu`) tiene 34 tablas públicas con RLS y el esquema circular hasta Fase 11. El remoto conserva 13 categorías y cero usuarios, perfiles, publicaciones, ofertas, transacciones, pagos, comisiones o asientos; no se cargaron fixtures. Storage conserva cuatro buckets y 18 objetos privados legacy en `property-images`; no se modificó Storage. Vercel y GitHub no se han cambiado ni desplegado.
 
 ## Stack
 

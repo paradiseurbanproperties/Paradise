@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Fase 11, flujo de pagos académicos
+
+- Añadido esquema SQL versionado para reglas/snapshots de comisión, intentos simulados, eventos idempotentes, reembolsos y ledger append-only balanceado. Tasa inicial 10%; todos los importes usan centavos enteros.
+- Añadidos RPC de servidor para procesar escenarios simulados/reembolsos y RPC autenticadas para vendedor-entrega y comprador-finalización. Se ampliaron constraints de estados mediante migración correctiva forward-only y se mantuvo monotonicidad de timestamps.
+- Añadidos proveedor académico server-only, Server Actions Zod que derivan actor de `auth.getUser()`, resumen financiero en el panel de conversación y UI explícita de resultados simulados.
+- Añadidos E2E locales de ofertas y del ciclo pendiente→éxito, entrega, completado y reembolso previo a entrega; fixtures sintéticos se limpian en localhost. Se corrigió la limpieza de comisiones append-only usada por la prueba de ofertas.
+- Validación local: pgTAP 13 archivos/581 checks; Vitest 18 archivos/78 pruebas; lint/typecheck y build Next.js 16.3.0/25 rutas PASS; regresión E2E completa 9 PASS/1 SKIP intencional. Los recuentos de fixtures locales quedaron en cero.
+- Tres migraciones aplicadas incrementalmente al proyecto Paradise Production (`fqrzfulabbjvcdusrvhu`); MCP verificó 34 tablas con RLS, tasa 10%, cero usuarios/operaciones financieras y grants esperados. No se tocaron Auth, Storage, GitHub o Vercel; no hubo pagos, fixtures remotos, push ni deploy.
+
 ## 2026-11-29 — Inicio de Fase 11 (auditoría y contrato)
 
 - Confirmado en PostgreSQL local que aún no existen tablas financieras y que una transacción solo puede quedar `pending_payment`, `cancelled` o `externally_closed`.
