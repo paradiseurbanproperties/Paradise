@@ -4,7 +4,7 @@
 
 El proyecto Vercel existente está conectado al repositorio original y despliega la rama main. La consulta de solo lectura mostró un deployment Ready del sitio anterior. Esta reconstrucción local no ha sido desplegada y no se modificó configuración remota.
 
-No hay herramientas Vercel MCP cargadas en esta sesión. El Vercel CLI sí permitió lectura. El MCP de GitHub no está disponible y la autenticación de gh no es válida; no se hizo push.
+La comprobación actual muestra los conectores GitHub y Vercel sin conexión en esta cuenta. Vercel CLI sí permitió lectura; la autenticación de `gh` no es válida. Las herramientas MCP de Supabase están disponibles, pero apuntan al ref anterior y tienen operaciones de escritura, por lo que no se usaron para modificarlo. No se hizo push.
 
 ## Separación pendiente
 

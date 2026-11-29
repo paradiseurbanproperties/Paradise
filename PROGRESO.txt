@@ -78,7 +78,7 @@ FASE 05 — Autenticación, CAPTCHA y perfiles — VERIFICADO LOCALMENTE (2026-1
 - Eliminaciones en este bloque: ninguna. Las eliminaciones históricas de legacy continúan archivadas en `archive/real-estate`.
 - Dependencias añadidas: ninguna. No se modificó lockfile.
 - Migraciones: 3 aplicadas en la pila local aislada (fundacional, Storage, Auth); remoto: ninguna.
-- MCP y remoto: Supabase MCP sigue asociado al ref antiguo `fqrzfulabbjvcdusrvhu`, sin creación de proyectos; no se llamó para escribir. GitHub/Vercel MCP no disponibles en esta sesión. Sin push, PR, variables remotas, despliegue ni otros cambios remotos.
+- MCP y remoto: las herramientas MCP de Supabase están disponibles y exponen operaciones de escritura, pero siguen asociadas al ref antiguo `fqrzfulabbjvcdusrvhu`; no se invocaron escrituras y no pueden crear proyectos. El catálogo de conectores reporta GitHub y Vercel sin conexión en esta cuenta; Vercel CLI permite solo lectura y `gh` no tiene autenticación válida. No cambié permisos; no hubo push, PR, variables remotas, despliegue ni otros cambios remotos.
 - Riesgos pendientes: CAPTCHA/SMTP de proyecto remoto sin configurar; cuenta real no registrada; MFA/admin aún no existe; privacidad legal por revisar; flujo INE no implementado y ningún documento real debe usarse. La verificación local no demuestra producción.
 - Siguiente fase: Fase 06; estado, auditoría y tarea exacta actualizados en la sección siguiente.
 
