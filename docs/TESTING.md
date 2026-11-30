@@ -10,6 +10,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 ### Último bloque validado — 2026-11-30
 
+- F16 reconciliación de dashboard: pgTAP focal `admin_finance_reporting.test.sql` PASS (1 archivo/118 aserciones). Con una venta interna sintética de 100,000 centavos y un cierre externo, comprueba periodo de 7 días, categoría desde snapshot, exclusión externa, y que suma de cantidades/importes por categoría coincide con totales. El fixture usa rollback y no toca Production.
 - Corrección de Quality F16: la suite de `ede6a15` falló 1 prueba contractual porque el fixture `validSummary` no incluía los campos nuevos de ventas por periodo/categoría. Fixture actualizado; Vitest focal `dashboard-schema.test.ts` PASS 12/12 y typecheck PASS.
 - F16 resumen por categoría: migración local `20261130130426_admin_dashboard_sales_breakdown.sql`, aplicada también a Production en forma incremental (62 migraciones remotas). `pnpm typecheck` y `pnpm lint` PASS; build en curso. La consulta usa snapshots de transacciones internas y excluye cierres externos; no se cargaron datos remotos de prueba.
 - Avisos de disputas: migración local `20261130080821`, remota `20261130081104`. PgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/110 aserciones; comprobó aviso a la contraparte al abrir, a ambas partes al resolver, aislamiento, lectura y marcado idempotente. `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. Production confirmó RLS y 0 avisos remotos.

@@ -195,10 +195,20 @@ set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","r
 select public.complete_market_transaction((select transaction_id from finance_report_test_state));
 reset role;
 
+alter table finance_report_test_state add column dashboard jsonb;
 set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
+update finance_report_test_state set dashboard = public.admin_dashboard_summary(7::smallint);
+select is((select dashboard #>> '{sales,periodCompletedInternal}' from finance_report_test_state), '1', 'dashboard period total counts the completed internal sale');
+select is((select dashboard #>> '{sales,periodGrossMxnMinor}' from finance_report_test_state), '100000', 'dashboard period gross matches immutable internal transaction price');
+select is((select pg_catalog.jsonb_array_length(dashboard #> '{sales,periodByCategory}') from finance_report_test_state), 1, 'dashboard period breakdown excludes external closures');
+select is((select dashboard #>> '{sales,periodByCategory,0,category}' from finance_report_test_state), 'Tecnología', 'dashboard category uses transaction snapshot');
+select is((select dashboard #>> '{sales,periodByCategory,0,completedCount}' from finance_report_test_state), '1', 'dashboard category count reconciles with period total');
+select is((select dashboard #>> '{sales,periodByCategory,0,grossMxnMinor}' from finance_report_test_state), '100000', 'dashboard category gross reconciles with period total');
+select is((select (select pg_catalog.sum((item->>'completedCount')::bigint) from pg_catalog.jsonb_array_elements(dashboard #> '{sales,periodByCategory}') as item)::text from finance_report_test_state), (select dashboard #>> '{sales,periodCompletedInternal}' from finance_report_test_state), 'sum of category counts equals dashboard total');
+select is((select (select pg_catalog.sum((item->>'grossMxnMinor')::bigint) from pg_catalog.jsonb_array_elements(dashboard #> '{sales,periodByCategory}') as item)::text from finance_report_test_state), (select dashboard #>> '{sales,periodGrossMxnMinor}' from finance_report_test_state), 'sum of category gross equals dashboard period gross');
 select throws_ok(
   $$select public.admin_finance_report(pg_catalog.now(), pg_catalog.now() - interval '1 day')$$,
   '22023', null, 'finance report rejects an inverted range'

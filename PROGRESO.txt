@@ -2,15 +2,17 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, F16 desglose por categoría (regis
 - Fase actual: 16 EN PROGRESO; F14 y F15 EN PROGRESO; F17–F19 PENDIENTES. Avance global: 65% por fases con módulos principales, no por porcentaje de código.
 - Objetivo: mostrar indicadores administrativos de ventas internas por periodo y categoría con volúmenes conciliables.
 - IMPLEMENTADO: `admin_dashboard_summary` devuelve cantidad y volumen bruto de ventas internas completadas en 7/30/90 días por categoría del snapshot, más totales de periodo; `/admin` muestra las métricas. Cierres externos excluidos. No se presenta volumen bruto como ingreso de Paradise.
-- Archivos nuevos: migración `20261130130426_admin_dashboard_sales_breakdown.sql`. Modificados: dashboard schema/page, tipos generados, su fixture de contrato, README, CHANGELOG, PLAN_MAESTRO, docs API/DATABASE/TESTING y PROGRESO. Sin eliminaciones.
+- Archivos nuevos: migración `20261130130426_admin_dashboard_sales_breakdown.sql`. Modificados: dashboard schema/page, tipos generados, fixture de contrato y pgTAP focal, README, CHANGELOG, PLAN_MAESTRO, docs API/DATABASE/TESTING y PROGRESO. Sin eliminaciones.
 - Migraciones: localhost `20261130130426`; Production `fqrzfulabbjvcdusrvhu` versión `20261130130527`; total 62.
 - Pruebas: `pnpm typecheck`, `pnpm lint` y `pnpm build` PASS. MCP confirmó grant de función denegado a anon y restringido a authenticated; Production conserva cero transacciones. No hubo escritura de datos.
 - Errores/soluciones: Quality CI de `ede6a15` falló en `dashboard-schema.test.ts`: el fixture válido no contenía los tres campos nuevos. Se actualizó; Vitest focal PASS 12/12 y typecheck PASS.
 - MCP/servicios: commit funcional `ede6a15` publicado fast-forward en `origin/main`. GitHub Actions Quality/Database y Vercel estaban BUILDING al último chequeo. El bloque previo `4d29ec7` tiene ambos workflows PASS y Vercel READY.
-- Riesgos: no se ha demostrado con fixture que suma de filas por categoría reconcilie con el total de la misma ventana; conversión sigue marcada no disponible; panel financiero sigue distinguiendo simulación.
+- Riesgos: conversión permanece no disponible por falta de eventos de analítica; panel financiero distingue simulación. Reconciliación por categoría ahora tiene fixture local pgTAP.
 - Cambios remotos: migración incremental `20261130130527` y push `ede6a15` a Production/main. No se crearon datos de negocio.
-- Siguiente tarea exacta: publicar corrección del fixture y verificar Quality/Database/Vercel; luego comprobar con fixture local que el total coincide con el desglose por categoría. Continuar F16/F14/F15 antes de F17–F19.
-- Commit correspondiente: funcional `ede6a15` publicado; corrección de CI y checkpoint documental pendientes.
+- Pruebas nuevas: pgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/118 aserciones; fixture compara suma de conteos/importes por categoría con totales del dashboard y excluye cierres externos; rollback al terminar.
+- MCP/servicios: GitHub Actions para `2aac187` y Vercel de ese SHA seguían en progreso al último chequeo. Sin escrituras remotas de datos.
+- Siguiente tarea exacta: publicar el caso de reconciliación y verificar CI/deployment de `2aac187`; continuar F16 (analítica real únicamente si hay eventos) y F14/F15 antes de F17–F19.
+- Commit correspondiente: dashboard `ede6a15`, corrección fixture CI `2aac187`; checkpoint de reconciliación pendiente.
 
 Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
 
