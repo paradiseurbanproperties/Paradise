@@ -26,6 +26,13 @@ export const adminDashboardSummarySchema = z.object({
     completedInternal: aggregateCount,
     completedInternalGrossMxnMinor: aggregateCount,
     closedExternal: aggregateCount,
+    periodCompletedInternal: aggregateCount,
+    periodGrossMxnMinor: aggregateCount,
+    periodByCategory: z.array(z.object({
+      category: z.string().min(1).max(80),
+      completedCount: aggregateCount,
+      grossMxnMinor: aggregateCount,
+    }).strict()).max(20),
   }).strict(),
   simulatedFinance: z.object({
     paymentSucceededCount: aggregateCount,

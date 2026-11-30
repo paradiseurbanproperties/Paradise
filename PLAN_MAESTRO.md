@@ -202,7 +202,7 @@
 - **Criterios de aceptación:** métricas distinguen bruto, ingreso y simulación; filtros reflejan consulta de servidor; export no filtra datos sensibles ni elude permisos.
 - **Pruebas/evidencia:** reconciliación con transacciones, agregaciones por periodo y autorización CSV.
 - **Riesgos:** números no conciliados o identificadores personales innecesarios.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO — el dashboard F13 ahora añade ventas internas completadas y volumen bruto de 7/30/90 días agrupados por categoría desde snapshots; export CSV financiero ya existe en F13. Falta completar filtros y reportes de periodo/categoría, conversión verificable y reconciliación integral.
 
 ### FASE 17 — Responsive, SEO, PWA, accesibilidad y rendimiento
 

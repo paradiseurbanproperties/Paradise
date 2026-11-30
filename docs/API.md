@@ -31,6 +31,10 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
 - `admin_list_account_deletion_requests(p_limit, p_offset)` exige alcance de cuentas y AAL2, valida página y devuelve solo username/nombre público/fecha de solicitudes pendientes. La página `/admin/eliminaciones` la consulta desde un repositorio `server-only`. Es solo lectura y no incluye correo ni documentos.
 
+## Fase 16 — Resumen administrativo por categoría
+
+- `admin_dashboard_summary(p_days)` devuelve ventas internas completadas e importe bruto por categoría para ventanas de 7, 30 o 90 días. Las categorías vienen del snapshot de cada venta; cierres externos no entran. También incluye totales del periodo para conciliarlos con las filas agregadas. El agregado exige admin activo con AAL2 y correo confirmado y no entrega IDs ni PII. Volumen bruto no equivale a comisión o ingreso de Paradise.
+
 ## Fase 14 — Peso declarado de artículos circulados
 
 - `get_circular_impact_summary()` y `get_my_circular_impact_summary()` añaden `reportedWeightItems` y `reportedWeightGrams` (cadena decimal o `null` cuando nadie declaró peso). Solo consideran transacciones internas completadas y su snapshot inmutable; cierres externos y ventas no completadas quedan fuera. El peso es aproximado y declarado por el vendedor, no una estimación de residuos o emisiones evitadas.

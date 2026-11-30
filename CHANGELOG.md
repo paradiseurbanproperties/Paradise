@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Ventas del panel por periodo y categoría
+
+- El panel F16 muestra cantidad de ventas internas completadas y volumen bruto en ventanas de 7/30/90 días, desglosados por snapshot de categoría. Migration `20261130130426`; aplicada a Production. Typecheck/lint PASS; build pendiente al registrar.
+
 ## 2026-11-30 — Avisos privados de disputas
 
 - Se generan notificaciones in-app al abrir y resolver casos. Comprador y vendedor las consultan en `/cuenta/notificaciones`, pueden marcar sus avisos como leídos y ven el contador total en su cuenta. No se copia la descripción privada. Migración local `20261130080821`, remota `20261130081104`; pgTAP 110/110, typecheck/lint/build PASS.

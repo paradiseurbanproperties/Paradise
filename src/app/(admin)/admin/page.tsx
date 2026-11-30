@@ -123,7 +123,23 @@ function DashboardData({ summary }: { summary: NonNullable<Awaited<ReturnType<ty
           <Metric label="Vendidas" value={formatCount(summary.listings.sold)} />
           <Metric label="Ventas internas completadas" value={formatCount(summary.sales.completedInternal)} />
           <Metric label="Cierres externos declarados" value={formatCount(summary.sales.closedExternal)} detail="No representan pagos ni comisiones cobradas" />
+          <Metric label={`Ventas completadas · ${summary.periodDays} días`} value={formatCount(summary.sales.periodCompletedInternal)} />
+          <Metric label={`Volumen bruto · ${summary.periodDays} días`} value={formatMxnMinor(summary.sales.periodGrossMxnMinor)} detail="Ventas internas completadas; no es ingreso de Paradise" />
         </div>
+      </section>
+
+      <section aria-labelledby="admin-sales-category-title" className="admin-dashboard__section">
+        <h2 id="admin-sales-category-title">Ventas internas por categoría · {summary.periodDays} días</h2>
+        {summary.sales.periodByCategory.length === 0 ? <p>No hay ventas completadas en el periodo.</p> : (
+          <div className="admin-metric-grid">
+            {summary.sales.periodByCategory.map((item) => <Metric
+              key={item.category}
+              label={item.category}
+              value={`${formatCount(item.completedCount)} ventas`}
+              detail={`Volumen bruto ${formatMxnMinor(item.grossMxnMinor)}`}
+            />)}
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="admin-finance-title" className="admin-dashboard__section">
