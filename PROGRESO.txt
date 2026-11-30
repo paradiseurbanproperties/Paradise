@@ -1,3 +1,15 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, inicio SEO técnico F17
+- Fase actual: F17 EN PROGRESO; F14–F16 siguen EN PROGRESO; F18–F19 PENDIENTES. Avance global: 65% por fases verificadas, no por volumen de código.
+- Objetivo del bloque: establecer indexación segura y canonical para contenido público, dejando Preview y local fuera de buscadores.
+- IMPLEMENTADO: sitemap con páginas públicas estáticas solo en Vercel Production; robots bloquea cuenta, administración, Auth y API, y aplica `Disallow: /` fuera de Production. Metadata base absoluta, canonical por páginas públicas, canonical dinámico para artículos disponibles; layouts Auth y cuenta con `noindex`. Los metadatos de artículo inexistente quedan noindex.
+- Archivos nuevos: `src/app/robots.ts`, `src/app/sitemap.ts`. Modificados: layout root, layouts account/auth, metadata de portada, catálogo, impacto, políticas, términos, privacidad, perfiles y artículos; PLAN_MAESTRO, CHANGELOG, docs/TESTING, docs/DEPLOYMENT y PROGRESO. Sin eliminaciones ni dependencias.
+- Migraciones y cambios de datos: ninguno. No hubo escrituras en Supabase ni cambios de configuración remota.
+- Resultados: `pnpm lint` PASS; `pnpm build` PASS y Next reporta rutas `/robots.txt` y `/sitemap.xml`; `pnpm typecheck` PASS al repetirse después del build. La ejecución inicial de typecheck coincidió con la regeneración de `.next/types` y reportó archivos transitoriamente ausentes; no era un error del código y la repetición terminó exitosa. `git diff --check` PASS. No se añadieron ni ejecutaron suites de tests.
+- MCP/servicios: GitHub Quality y Database de `44ba913` PASS. Vercel deployment Production de SHA `44ba913f6719c6f8b41f782572f7ab3f7b17801e` `READY` (`dpl_31pyePRz42nzVfMU5iuqytPdKF8D`). Este bloque aún sin commit/push ni deployment.
+- Riesgos pendientes: no se hizo smoke HTTP de sitemap/robots en Vercel. Catálogo y perfiles dinámicos se omiten del sitemap hasta comprobar selección pública. `NEXT_PUBLIC_SITE_URL` debe conservar valor público correcto en Production. Lighthouse, PWA y auditoría de accesibilidad quedan pendientes.
+- Siguiente tarea exacta: revisar diff, guardar y publicar el bloque SEO, comprobar CI/deployment y respuesta de `/robots.txt` y `/sitemap.xml`; luego continuar backend F14/F15/F16 y F17.
+- Commit correspondiente: PENDIENTE.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, F16 desglose por categoría (registro autoritativo)
 - Fase actual: 16 EN PROGRESO; F14 y F15 EN PROGRESO; F17–F19 PENDIENTES. Avance global: 65% por fases con módulos principales, no por porcentaje de código.
 - Objetivo: mostrar indicadores administrativos de ventas internas por periodo y categoría con volúmenes conciliables.

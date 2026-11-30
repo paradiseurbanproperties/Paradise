@@ -12,15 +12,23 @@ import { getListingConversationContactState } from "@/features/messaging/reposit
 
 /* eslint-disable @next/next/no-img-element -- Private product images use short-lived Storage URLs; image optimization follows in Phase 17. */
 
-export const metadata: Metadata = {
-  title: "Artículo",
-  description: "Consulta los detalles de un artículo disponible en Paradise.",
-};
-
 type ListingPageProps = {
   params: Promise<{ listingId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+export async function generateMetadata({ params }: ListingPageProps): Promise<Metadata> {
+  const { listingId } = await params;
+  const parsedId = z.string().uuid().safeParse(listingId);
+  if (!parsedId.success) return { title: "Artículo no encontrado", robots: { index: false, follow: false } };
+  const listing = await getPublicMarketplaceListing(parsedId.data);
+  if (!listing) return { title: "Artículo no encontrado", robots: { index: false, follow: false } };
+  return {
+    title: listing.title,
+    description: listing.description.slice(0, 160),
+    alternates: { canonical: `/publicaciones/${listing.id}` },
+  };
+}
 
 export default async function PublicListingPage({ params, searchParams }: ListingPageProps) {
   const { listingId } = await params;

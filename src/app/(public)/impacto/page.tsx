@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getPublicImpactSummary } from "@/features/sustainability/impact-repository";
 
-export const metadata = { title: "Nuestro impacto" };
+export const metadata = { title: "Nuestro impacto", alternates: { canonical: "/impacto" } };
 
 export default async function ImpactPage() {
   const summary = await getPublicImpactSummary();

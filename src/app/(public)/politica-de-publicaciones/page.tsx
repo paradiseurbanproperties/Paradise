@@ -4,6 +4,7 @@ import { listingPolicyVersion } from "@/features/listings/policy";
 export const metadata = {
   title: "Política de publicaciones",
   description: "Artículos permitidos, restricciones y reglas de moderación de Paradise.",
+  alternates: { canonical: "/politica-de-publicaciones" },
 };
 
 const prohibitedCategories = [

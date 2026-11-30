@@ -1,5 +1,9 @@
 # Despliegue
 
+## SEO y ambientes
+
+`src/app/sitemap.ts` solo devuelve URLs en Vercel Production. Incluye páginas públicas estáticas; no agrega catálogo dinámico hasta que pueda filtrar publicaciones publicables desde datos actuales. `src/app/robots.ts` permite rastreo en Production y referencia el sitemap; en desarrollo y Preview bloquea todo el rastreo. Cuenta, Auth y administración emiten `noindex`. El `metadataBase` y los canonical por ruta usan el helper de URL pública; evita configurar `NEXT_PUBLIC_SITE_URL` como localhost en Production.
+
 ## Estado verificado el 2026-11-30
 
 El commit `c7bb0e1d077cb80bff71934ce273940311357d09` llegó a `main` y Vercel Production `dpl_2cxzChgJSw5ekaacZ4cP5EuZH14J` terminó `READY`. El MCP Vercel listó las variables por nombre/destino sin descifrar secretos: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estaban asignadas a Production y Preview. Se actualizaron únicamente sus destinos para que ambas queden en Production; la lectura posterior lo confirmó. Preview no tendrá conexión Supabase hasta configurar una base aislada. Este cambio de variables no prueba Auth, CAPTCHA ni SMTP de Production.

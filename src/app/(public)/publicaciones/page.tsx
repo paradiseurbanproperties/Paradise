@@ -12,6 +12,7 @@ import { circularityLabels, conditionLabels } from "@/features/search/presentati
 export const metadata: Metadata = {
   title: "Explorar artículos",
   description: "Encuentra artículos reutilizados, restaurados y recuperados en el marketplace Paradise.",
+  alternates: { canonical: "/publicaciones" },
 };
 
 type MarketplacePageProps = { searchParams: Promise<MarketplaceSearchParams> };

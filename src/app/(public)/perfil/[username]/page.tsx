@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
   if (!/^[a-z0-9_]{3,30}$/.test(username)) return { title: "Perfil no encontrado" };
   const profile = await getPublicProfileByUsername(username);
   return profile
-    ? { title: `Perfil de ${profile.display_name}`, description: profile.bio || `Perfil público de ${profile.display_name} en Paradise.` }
+    ? { title: `Perfil de ${profile.display_name}`, description: profile.bio || `Perfil público de ${profile.display_name} en Paradise.`, alternates: { canonical: `/perfil/${profile.username}` } }
     : { title: "Perfil no encontrado" };
 }
 

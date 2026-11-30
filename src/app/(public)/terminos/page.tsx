@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Términos de uso" };
+export const metadata = { title: "Términos de uso", alternates: { canonical: "/terminos" } };
 
 export default function TermsPage() {
   return (
