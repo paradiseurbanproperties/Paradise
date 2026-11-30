@@ -219,3 +219,8 @@ Comandos existentes:
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.
+
+### Fase 14/18 — transacción y participación ambiental personal (2026-11-30)
+
+- `pnpm test:e2e:local -- e2e/payments.spec.ts`: PASS 1/1 en 19.2 s. El flujo de dos cuentas completa oferta, reserva, pago simulado y entrega; el artículo reutilizado tiene 2,500 g sintéticos declarados. Después de completar, el comprador ve una compra y el peso declarado, y el vendedor ve una venta y el mismo peso como participación. La UI mantiene CO₂/agua/residuos como no disponibles. El caso sigue con reseñas y prueba un reembolso separado.
+- El primer intento se agotó al no volver el comprador al hilo tras visitar su impacto. Se corrigió esa navegación; la repetición focal pasó. Todas las operaciones y limpieza usan Supabase local loopback/Mailpit. El test no verifica pago real, impacto científico, Auth/SMTP Production ni métricas de administrador.

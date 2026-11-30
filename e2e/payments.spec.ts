@@ -126,6 +126,7 @@ test("el comprador resuelve un intento pendiente, completa la entrega y puede re
       currency: "MXN",
       status: "active",
       delivery_options: ["pickup"],
+      weight_grams: 2500,
     }).select("id").single();
     if (listingError || !listing) throw new Error("No se pudo crear el artículo ficticio.");
     listingIds.push(listing.id);
@@ -169,6 +170,16 @@ test("el comprador resuelve un intento pendiente, completa la entrega y puede re
     await buyer.getByRole("button", { name: "Confirmar y completar compra" }).click();
     await expect(buyer).toHaveURL(/operacion=completada/);
     await expect(buyer.getByText("La compra quedó completada.")).toBeVisible();
+
+    await buyer.goto("/cuenta/impacto");
+    await expect(buyer.getByRole("heading", { name: "Mi impacto" })).toBeVisible();
+    await expect(buyer.locator(".account-status")).toContainText("Compras completadas");
+    await expect(buyer.locator(".account-status")).toContainText("2500 g");
+    await expect(buyer.getByText(/CO₂, agua y residuos: no disponibles/)).toBeVisible();
+    await seller.goto("/cuenta/impacto");
+    await expect(seller.locator(".account-status")).toContainText("Ventas completadas");
+    await expect(seller.locator(".account-status")).toContainText("2500 g");
+    await buyer.goto(conversationPath);
 
     const buyerReview = "La compra fue clara y la entrega se completó en buen estado.";
     await buyer.getByLabel("Calificación").selectOption("4");

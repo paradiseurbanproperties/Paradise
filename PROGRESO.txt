@@ -1,3 +1,13 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, flujo de impacto tras transacción F14/F18
+- Estado: IMPLEMENTADO localmente y enviado a `main`; F14 y F18 continúan EN PROGRESO porque restan factores aplicables, administración dentro del flujo y la aceptación integral restante.
+- Objetivo cumplido: extender `e2e/payments.spec.ts` para que la venta simulada completada se refleje en la participación de comprador y vendedor, sin convertir peso declarado en ahorro ambiental.
+- Cambio: el fixture vende artículo reutilizado con 2,500 g declarados; el comprador ve 1 compra, 2,500 g y CO₂/agua/residuos no disponibles; el vendedor ve 1 venta y los mismos gramos como participación. Luego ambos regresan al hilo para completar las reseñas.
+- Archivos: `e2e/payments.spec.ts`, `docs/TESTING.md`, `PLAN_MAESTRO.md`, `CHANGELOG.md`, `PROGRESO.txt`; sin migración/dependencia ni cambios a datos remotos.
+- Verificación: `pnpm test:e2e:local -- e2e/payments.spec.ts` PASS 1/1 en 19.2 s tras arreglar navegación del comprador en la prueba. La primera ejecución llegó a timeout porque el test se quedó en `/cuenta/impacto` al buscar formulario de reseña; el segundo intento volvió al hilo y pasó. El helper usó Auth/DB local, Mailpit y mantuvo las fixtures sintéticas dentro del loopback. El build Next del runner PASS.
+- MCP: para deployment `3bd8018`, CI Quality `46436161559` y Database `46436161500` PASS, Vercel Production READY `https://paradise-f1giepp3u-paradise-0f94.vercel.app`. MCP Vercel confirmó manifest HTTP 200 con tipo `application/manifest+json`, página de impacto HTTP 200 con conteos cero y catálogo HTTP 200 vacío sin fichas de ejemplo. El acceso anónimo al URL deployment aislado redirige a protección Vercel; smoke autenticado se hizo por MCP.
+- Siguiente tarea exacta: commit/push del E2E y documentos; después seguir F18 con un escenario admin conectado a la venta y terminar comprobaciones F17 focales. F14 no aplicará factores sin fuente compatible con México.
+- Commit correspondiente: PENDIENTE.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, manifest instalable F17
 - Estado: F17 EN PROGRESO; F14 EN PROGRESO; F15–F16 con módulos principales implementados; F18–F19 PENDIENTES.
 - Objetivo: añadir metadatos de instalación como app manteniendo el modelo sin caché privada.

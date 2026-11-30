@@ -182,7 +182,7 @@
 - **Criterios de aceptación:** métricas sin fuente muestran no disponible; estimación y demostración están etiquetadas; cancelaciones/reembolsos se ajustan; un evento computa una vez.
 - **Pruebas/evidencia:** factores versionados, doble conteo, reversión y categorías sin factor.
 - **Riesgos:** afirmaciones ambientales no sustentadas o falsa equivalencia con producción evitada.
-- **Estado:** EN PROGRESO — el catálogo administrativo de factores existe; `get_circular_impact_summary()` agrega transacciones internas completadas por circularidad, categoría y mes UTC sin doble conteo, y `get_my_circular_impact_summary()` agrega participación de la cuenta autenticada. `/impacto` y `/cuenta/impacto` muestran conteos reales. Production respondió cero para el resumen público; los snapshots comerciales permiten mostrar gramos aproximados declarados para ventas internas completadas (nulo si no hay peso). La revisión metodológica de 2026-11-30 decidió no importar factores genéricos de EPA ni extrapolar un caso sueco al marketplace en México. No hay factores aprobados ni eventos estimados; las métricas científicas siguen no disponibles hasta validar escenarios y fuentes aplicables.
+- **Estado:** EN PROGRESO — el catálogo administrativo existe; los resúmenes públicos/personales agrupan transacciones completadas sin doble conteo. El E2E local de transacción ahora verifica compra/venta personal y 2,500 g declarados tras la finalización; peso sigue siendo actividad reportada, mientras CO₂/agua/residuos no están disponibles. La revisión metodológica decidió no importar factores genéricos de EPA ni extrapolar un caso sueco al marketplace en México. Faltan factores y eventos solo si aparece fuente/modelo compatible con México.
 
 ### FASE 15 — Reportes, disputas, privacidad y endurecimiento
 
@@ -222,7 +222,7 @@
 - **Criterios de aceptación:** lint/typecheck/build y suite relevante pasan; flujo íntegro sin mocks de integraciones que se declaran reales; ningún acceso cruzado a datos privados; defectos críticos corregidos.
 - **Pruebas/evidencia:** reportes de CI local/remoto disponible, matriz RLS, pruebas SQL y capturas/logs sin PII.
 - **Riesgos:** pruebas conectadas a producción, falsos positivos por mocks o salida incompleta.
-- **Estado:** PENDIENTE. Como preauditoría se revisaron las tres vistas públicas `SECURITY DEFINER` y las tres RPC con ejecución anon. Una fuga de distintivo en categoría inactiva se reprodujo, corrigió con migración forward-only y aplicó en Production. Suite local completa: 22 archivos/1,062 aserciones PASS; los warnings genéricos permanecen. La matriz F13 restante, resto de F18 y flujo E2E integral todavía no se completan.
+- **Estado:** EN PROGRESO — el E2E local `payments.spec.ts` recorre compra, mensajes, oferta, reserva, pago simulado, entrega, finalización, reseñas y participación ambiental personal (1 PASS/19.2 s), usando solo Supabase loopback. Faltan comprobación dentro del mismo flujo de métricas admin y la matriz restante de F18; no representa prueba remota de Auth/SMTP ni pago real. Como preauditoría se revisaron las vistas públicas `SECURITY DEFINER` y RPC con ejecución anon; un hallazgo del distintivo de categoría se corrigió con migración forward-only. Suite local completa anterior: 22 archivos/1,062 aserciones PASS; revisar nuevamente al cierre.
 
 ### FASE 19 — Despliegue autorizado, documentación final y entrega
 
