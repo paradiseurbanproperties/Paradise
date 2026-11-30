@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function getListingForReport(listingId: string) {
@@ -54,7 +54,7 @@ export type ListingReportReviewCard = {
 
 export async function getOpenListingReportsForModeration() {
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) {
+  if (!context.user || !hasAdminPermission(context, "moderation") || !context.isAal2) {
     return { authorized: false, error: false, imagesError: false, reports: [] as ListingReportReviewCard[] };
   }
 

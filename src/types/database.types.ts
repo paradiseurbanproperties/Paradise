@@ -1014,11 +1014,17 @@ isOneToOne: false
 "admin_list_accounts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
                            },
+"admin_list_permission_assignments":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: Json
+                           },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
 "admin_set_account_status":
 { Args: { "p_new_status": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
+"admin_set_user_permission":
+{ Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
                            },
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
@@ -1063,6 +1069,9 @@ isOneToOne: false
 { Args: { "p_conversation_id": string }; Returns: {
               "can_respond": boolean,"can_review": boolean,"received_at": string,"received_comment": string,"received_rating": number,"received_response": string,"received_response_at": string,"received_review_id": string,"received_reviewer_display_name": string,"received_reviewer_username": string,"review_window_ends_at": string,"transaction_id": string,"your_comment": string,"your_rating": number,"your_review_id": string,"your_review_status": string,"your_review_visible": boolean
             }[]
+                           },
+"get_my_admin_access":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_my_listing_approximate_location":
 { Args: { "p_listing_id": string }; Returns: {

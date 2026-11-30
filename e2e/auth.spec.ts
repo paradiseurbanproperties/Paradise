@@ -70,6 +70,18 @@ function localTestAdminSql(username: string, action: "grant" | "revoke") {
   runLocalSql(`delete from public.user_roles where role = 'admin' and user_id in (${profile})`);
 }
 
+function localTestAdminScopeSql(username: string, grantorUsername: string, action: "delegate-moderation" | "restore-global") {
+  if (!/^[a-z0-9_]{3,30}$/.test(username) || !/^[a-z0-9_]{3,30}$/.test(grantorUsername)) {
+    throw new Error("Username local inválido para fixture de alcance administrativo.");
+  }
+  const target = `select id from public.profiles where username = '${username}'`;
+  if (action === "delegate-moderation") {
+    runLocalSql(`do $$ declare target_id uuid; grantor_id uuid; begin select id into target_id from public.profiles where username = '${username}'; select id into grantor_id from public.profiles where username = '${grantorUsername}'; if target_id is null or grantor_id is null or target_id = grantor_id then raise exception 'local moderation delegation fixture users are invalid'; end if; delete from public.user_roles where user_id = target_id and role = 'admin'; insert into private.admin_permission_grants (user_id, permission_code, granted_by) values (target_id, 'moderation', grantor_id) on conflict (user_id, permission_code) do update set granted_by = excluded.granted_by; if exists (select 1 from public.user_roles where user_id = target_id and role = 'admin') or not exists (select 1 from private.admin_permission_grants where user_id = target_id and permission_code = 'moderation') then raise exception 'local moderation delegation fixture was not created'; end if; end $$`);
+    return;
+  }
+  runLocalSql(`do $$ declare target_id uuid; begin select id into target_id from public.profiles where username = '${username}'; if target_id is null then raise exception 'local test administrator was not found'; end if; delete from private.admin_permission_grants where user_id = target_id and permission_code = 'moderation'; insert into public.user_roles (user_id, role) values (target_id, 'admin') on conflict do nothing; if not exists (select 1 from public.user_roles where user_id = target_id and role = 'admin') then raise exception 'local global admin fixture was not restored'; end if; end $$`);
+}
+
 function localAuditFinalizerPermission(action: "grant" | "revoke") {
   const direction = action === "grant" ? "to" : "from";
   runLocalSql(`${action} execute on function public.finish_verification_document_access(uuid, text, integer) ${direction} service_role`);
@@ -781,9 +793,58 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await page.goto("/admin/auditoria");
     const accountEvents = page.locator(".admin-audit-card").filter({ hasText: `@${reviewUsername}` });
     await expect(accountEvents).toHaveCount(2);
-    await expect(page.getByText("Suspendida → Activa", { exact: true })).toBeVisible();
+    await expect(accountEvents.getByText("Suspendida → Activa", { exact: true }).first()).toBeVisible();
     const auditText = await page.locator("body").innerText();
     expect(auditText).not.toContain(reviewEmail);
+
+    await page.goto(`/admin/permisos?q=${encodeURIComponent(reportUsername)}`);
+    let permissionAccount = page.locator(".admin-account-card").filter({ hasText: `@${reportUsername}` });
+    await expect(permissionAccount).toBeVisible();
+    await permissionAccount.locator(".admin-permission-controls form").filter({ hasText: "Cuentas" }).getByRole("button", { name: "Conceder" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/permisos\\?change=saved&q=${reportUsername}$`));
+
+    await page.goto(`/admin/permisos?q=${encodeURIComponent(reportUsername)}`);
+    permissionAccount = page.locator(".admin-account-card").filter({ hasText: `@${reportUsername}` });
+    await permissionAccount.locator(".admin-permission-controls form").filter({ hasText: "Moderación" }).getByRole("button", { name: "Conceder" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/permisos\\?change=saved&q=${reportUsername}$`));
+
+    await page.goto(`/admin/permisos?q=${encodeURIComponent(reportUsername)}`);
+    permissionAccount = page.locator(".admin-account-card").filter({ hasText: `@${reportUsername}` });
+    await expect(permissionAccount.locator(".admin-account-card__facts")).toContainText("Cuentas, Moderación");
+    await permissionAccount.locator(".admin-permission-controls form").filter({ hasText: "Cuentas" }).getByRole("button", { name: "Retirar" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/permisos\\?change=saved&q=${reportUsername}$`));
+
+    await page.goto("/admin/auditoria");
+    const permissionEvents = page.locator(".admin-audit-card").filter({ hasText: `@${reportUsername}` });
+    await expect(permissionEvents.filter({ hasText: "Permiso de cuentas concedido" })).toHaveCount(1);
+    await expect(permissionEvents.filter({ hasText: "Permiso de moderación concedido" })).toHaveCount(1);
+    await expect(permissionEvents.filter({ hasText: "Permiso de cuentas retirado" })).toHaveCount(1);
+
+    localTestAdminScopeSql(username, reportUsername, "delegate-moderation");
+    try {
+      const moderatedListings = await page.goto("/admin/publicaciones");
+      expect(moderatedListings?.status()).toBe(200);
+      await expect(page.getByRole("heading", { name: "Moderación de publicaciones." })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Publicaciones" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Reportes" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Reseñas" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Resumen" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Cuentas" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Verificación" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Permisos" })).toHaveCount(0);
+      const deniedDashboard = await page.goto("/admin");
+      expect(deniedDashboard?.status()).toBe(404);
+      const deniedAccounts = await page.goto("/admin/usuarios");
+      expect(deniedAccounts?.status()).toBe(404);
+      const allowedReports = await page.goto("/admin/reportes");
+      expect(allowedReports?.status()).toBe(200);
+      await expect(page.getByRole("heading", { name: "Reportes de publicaciones." })).toBeVisible();
+    } finally {
+      localTestAdminScopeSql(username, reportUsername, "restore-global");
+    }
+
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     const adminDirectoryWidth = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,

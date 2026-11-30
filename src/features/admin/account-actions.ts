@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { adminAccountStatusFormSchema } from "@/features/admin/account-schema";
 
 export async function setAdminAccountStatusAction(formData: FormData): Promise<never> {
@@ -14,7 +14,8 @@ export async function setAdminAccountStatusAction(formData: FormData): Promise<n
   if (!parsed.success) redirect("/admin/usuarios?change=invalid");
 
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin) redirect("/iniciar-sesion?next=/admin/usuarios");
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/usuarios");
+  if (!hasAdminPermission(context, "accounts")) redirect("/");
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   const { data, error } = await context.supabase.rpc("admin_set_account_status", {

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 
 export type ListingModerationCard = {
   id: string;
@@ -26,7 +26,7 @@ export type ListingModerationCard = {
 
 export async function getPendingListingsForModeration() {
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) {
+  if (!context.user || !hasAdminPermission(context, "moderation") || !context.isAal2) {
     return { authorized: false, error: false, imagesError: false, listings: [] as ListingModerationCard[] };
   }
 

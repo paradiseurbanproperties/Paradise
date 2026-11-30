@@ -1,6 +1,15 @@
 import "server-only";
 
+import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const adminPermissionSchema = z.enum(["accounts", "verification", "moderation"]);
+export type AdminPermission = z.infer<typeof adminPermissionSchema>;
+
+const adminAccessSchema = z.object({
+  isFullAdmin: z.boolean(),
+  permissions: z.array(adminPermissionSchema),
+});
 
 export async function getAdminAal2Context() {
   const supabase = await createSupabaseServerClient();
@@ -9,19 +18,25 @@ export async function getAdminAal2Context() {
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
   const user = userData.user;
-  if (userError || !user || aalError) return { supabase, user: null, isAdmin: false, isAal2: false };
+  if (userError || !user || aalError) {
+    return { supabase, user: null, isAdmin: false, permissions: [] as AdminPermission[], isAal2: false };
+  }
 
-  const { data: role, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .eq("role", "admin")
-    .maybeSingle();
+  const { data: accessData, error: accessError } = await supabase.rpc("get_my_admin_access");
+  const parsedAccess = accessError ? null : adminAccessSchema.safeParse(accessData);
 
   return {
     supabase,
     user,
-    isAdmin: !roleError && role?.role === "admin",
+    isAdmin: parsedAccess?.success === true && parsedAccess.data.isFullAdmin,
+    permissions: parsedAccess?.success === true ? parsedAccess.data.permissions : [],
     isAal2: aalData.currentLevel === "aal2",
   };
+}
+
+export function hasAdminPermission(
+  context: { isAdmin: boolean; permissions: readonly AdminPermission[] },
+  permission: AdminPermission,
+) {
+  return context.isAdmin || context.permissions.includes(permission);
 }

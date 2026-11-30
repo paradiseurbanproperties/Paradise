@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { AuthActionState } from "@/features/auth/action-state";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseListingFormData } from "@/features/listings/schemas";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { parseListingTransitionFormData } from "@/features/listings/policy-schemas";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -181,10 +181,12 @@ export async function moderateListingAction(formData: FormData): Promise<never> 
 
   if (!parsed.success) redirect("/admin/publicaciones?review=invalid");
 
-  const { supabase, user, isAdmin, isAal2 } = await getAdminAal2Context();
-  if (!user || !isAdmin || !isAal2) redirect("/admin/publicaciones?review=unauthorized");
+  const context = await getAdminAal2Context();
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/publicaciones");
+  if (!hasAdminPermission(context, "moderation")) redirect("/");
+  if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
-  const { error } = await supabase.rpc("transition_listing", {
+  const { error } = await context.supabase.rpc("transition_listing", {
     p_listing_id: parsed.data.listingId,
     p_action: parsed.data.action,
     p_reason_code: parsed.data.action === "reject" ? parsed.data.reasonCode : undefined,

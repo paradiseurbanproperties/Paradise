@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { listingReportResolutionCodes, parseListingReportFormData } from "@/features/listings/report-schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -42,7 +42,8 @@ export async function reviewListingReportAction(formData: FormData): Promise<nev
   if (!parsed.success) redirect("/admin/reportes?review=invalid");
 
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin) redirect("/iniciar-sesion?next=/admin/reportes");
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/reportes");
+  if (!hasAdminPermission(context, "moderation")) redirect("/");
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   const { error } = await context.supabase.rpc("review_listing_report", {

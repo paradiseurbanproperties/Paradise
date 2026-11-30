@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Fase 13, permisos administrativos granulares
+
+- Se añadió `/admin/permisos` para que un administrador global active o revoque únicamente los alcances `accounts`, `verification` y `moderation`. La operación exige AAL2, cuenta activa, correo confirmado, actor distinto del objetivo y motivo de una lista controlada; cada cambio queda en la bitácora append-only.
+- El acceso de Server Components, acciones, RPC, RLS y Storage se deriva de `get_my_admin_access` y de los helpers SQL; los permisos de cliente/metadata Auth no son fuente de autorización. El personal delegado no recibe acceso al dashboard ni a la gestión de permisos. El directorio identifica integrantes del equipo y bloquea cambios de estado sobre sus cuentas.
+- Las migraciones `20261130020126_granular_admin_permissions.sql` y `20261130022106_include_delegated_staff_in_account_directory.sql` se aplicaron incrementalmente en local y Paradise Production (`fqrzfulabbjvcdusrvhu`). `migration list` confirmó la misma secuencia de 38 versiones. No se crearon usuarios ni datos de negocio en remoto.
+- Validación local: pgTAP 17 archivos/794 checks, Vitest 22 archivos/103 pruebas, lint, typecheck y build de 31 rutas PASS; E2E local PASS 1, SKIP 1 intencional para CAPTCHA Always-fail. `db lint` no reportó errores y mantiene cuatro avisos `extra` preexistentes.
+- Finanzas administrativas detalladas, configuración versionada y exportación CSV siguen pendientes. Sin push de GitHub, cambios de Auth/Storage, deployment de Vercel ni pruebas con usuarios remotos.
+
 ## 2026-11-29 — Reconstrucción remota desde localhost
 
 - Por solicitud expresa del propietario, se reconstruyó el esquema de Paradise Production (`fqrzfulabbjvcdusrvhu`) a partir de las migraciones locales. El reset inicial se detuvo en la segunda migración porque los buckets de Storage sobreviven al reset; se conservaron y se completó `storage_foundation` con upsert idempotente. Después se aplicaron las 34 migraciones pendientes por `db push`.

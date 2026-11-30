@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -23,7 +23,9 @@ export async function reviewIdentityVerificationAction(formData: FormData): Prom
   if (!parsed.success) redirect("/admin/verificaciones?review=invalid");
 
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) redirect("/iniciar-sesion");
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/verificaciones");
+  if (!hasAdminPermission(context, "verification")) redirect("/");
+  if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   const { error } = await context.supabase.rpc("review_identity_verification", {
     p_request_id: parsed.data.requestId,

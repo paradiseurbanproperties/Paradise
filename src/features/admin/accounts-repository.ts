@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import {
   adminAccountDirectorySchema,
   adminAuditPageSchema,
@@ -8,7 +8,7 @@ import {
 
 export async function getAdminAccounts(query: string, status: string | null, offset: number) {
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) {
+  if (!context.user || !hasAdminPermission(context, "accounts") || !context.isAal2) {
     return { authorized: false as const, error: false as const, data: null };
   }
 
@@ -27,7 +27,7 @@ export async function getAdminAccounts(query: string, status: string | null, off
 
 export async function getAdminAuditEvents(offset: number) {
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) {
+  if (!context.user || !hasAdminPermission(context, "accounts") || !context.isAal2) {
     return { authorized: false as const, error: false as const, data: null };
   }
 

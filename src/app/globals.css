@@ -3173,6 +3173,19 @@ select {
   padding-block-start: 1rem;
 }
 
+.admin-permission-controls {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-permission-controls .admin-account-card__controls {
+  grid-template-columns: minmax(7rem, 0.6fr) minmax(14rem, 1.2fr) auto;
+}
+
+.admin-permission-controls .admin-account-card__controls > strong {
+  align-self: center;
+}
+
 .admin-account-card__controls .button {
   min-height: 2.8rem;
 }
@@ -3211,6 +3224,10 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .admin-permission-controls .admin-account-card__controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .admin-account-card__controls > button {
     grid-column: 1 / -1;
   }
@@ -3219,6 +3236,7 @@ select {
 @media (max-width: 40rem) {
   .admin-account-search,
   .admin-account-card__controls,
+  .admin-permission-controls .admin-account-card__controls,
   .admin-account-card__facts,
   .admin-audit-card__facts {
     grid-template-columns: 1fr;

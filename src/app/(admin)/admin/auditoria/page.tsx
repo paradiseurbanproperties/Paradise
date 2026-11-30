@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
 import {
+  adminPermissionLabels,
   accountActionReasonLabels,
   accountStatusLabels,
+  permissionAuditReasonLabels,
 } from "@/features/admin/account-schema";
 import { getAdminAuditEvents } from "@/features/admin/accounts-repository";
 
@@ -29,7 +31,7 @@ export default async function AdminAuditPage({
         <div>
           <p className="eyebrow">Administración · MFA AAL2</p>
           <h1 id="admin-audit-title">Auditoría de acciones.</h1>
-          <p className="admin-dashboard__intro">Registro cronológico de cambios administrativos efectivos. La bitácora no muestra correos, documentos, motivos de texto libre ni contenido privado.</p>
+          <p className="admin-dashboard__intro">Registro cronológico de cambios de cuenta y permisos. La bitácora no muestra correos, documentos, motivos de texto libre ni contenido privado.</p>
         </div>
       </header>
 
@@ -43,15 +45,21 @@ export default async function AdminAuditPage({
               <li className="admin-audit-card" key={event.eventId}>
                 <div className="admin-audit-card__heading">
                   <div>
-                    <h2>Estado de cuenta actualizado</h2>
+                    <h2>{event.action === "account_status_changed"
+                      ? "Estado de cuenta actualizado"
+                      : `Permiso de ${event.permissionCode ? adminPermissionLabels[event.permissionCode] : "administración"} ${event.action === "admin_permission_granted" ? "concedido" : "retirado"}`}</h2>
                     <p>{event.actorUsername ? `@${event.actorUsername}` : "Cuenta administradora no disponible"} actualizó a {event.subjectUsername ? `@${event.subjectUsername}` : "una cuenta no disponible"}</p>
                   </div>
                   <time dateTime={event.createdAt}>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(event.createdAt))}</time>
                 </div>
                 <dl className="admin-audit-card__facts">
                   <div><dt>Resultado</dt><dd>Realizado</dd></div>
-                  <div><dt>Cambio</dt><dd>{accountStatusLabels[event.previousStatus]} → {accountStatusLabels[event.newStatus]}</dd></div>
-                  <div><dt>Motivo registrado</dt><dd>{accountActionReasonLabels[event.reasonCode]}</dd></div>
+                  {event.action === "account_status_changed" && event.previousStatus && event.newStatus
+                    ? <div><dt>Cambio</dt><dd>{accountStatusLabels[event.previousStatus]} → {accountStatusLabels[event.newStatus]}</dd></div>
+                    : null}
+                  <div><dt>Motivo registrado</dt><dd>{event.reasonCode in accountActionReasonLabels
+                    ? accountActionReasonLabels[event.reasonCode as keyof typeof accountActionReasonLabels]
+                    : permissionAuditReasonLabels[event.reasonCode as keyof typeof permissionAuditReasonLabels]}</dd></div>
                 </dl>
               </li>
             ))}

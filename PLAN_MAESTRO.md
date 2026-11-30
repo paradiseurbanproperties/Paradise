@@ -170,7 +170,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** EN PROGRESO — dashboard `/admin`, directorio `/admin/usuarios`, control de estado de cuenta y auditoría `/admin/auditoria` implementados/verificados en local. Las dos migraciones F13 están aplicadas a Paradise Production como esquema; los grants se verificaron read-only y no se escribieron filas. Directorio sin correos/documentos; estado solo por RPC admin activo+AAL2; sin auto-cambio, cuentas admin o cierre definitivo. Quedan permisos granulares, finanzas detalladas y configuración versionada. Sin push ni deploy.
+- **Estado:** EN PROGRESO — dashboard `/admin`, directorio `/admin/usuarios`, cambios de estado, auditoría y `/admin/permisos` implementados y verificados localmente. Los alcances `accounts`, `verification` y `moderation` se revalidan en Server Actions, RPC, RLS y Storage. Solo admin global+AAL2 puede asignar/revocar y cada cambio se audita. Las migraciones `20261130020126` y `20261130022106` están aplicadas en Production; se confirmó historial de 38 versiones, estructura/RLS y ausencia de cuentas de negocio, sin RPC de prueba. Quedan finanzas administrativas detalladas, configuración versionada, exportación CSV minimizada y revisión final de criterios. Sin push ni deploy.
 
 ### FASE 14 — Impacto ambiental
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Database } from "@/types/database.types";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type PublicProfileReview = Database["public"]["Views"]["public_profile_reviews"]["Row"];
@@ -58,7 +58,7 @@ export type ReviewReportCard = {
 
 export async function getOpenReviewReportsForModeration() {
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) {
+  if (!context.user || !hasAdminPermission(context, "moderation") || !context.isAal2) {
     return { authorized: false, error: false, reports: [] as ReviewReportCard[] };
   }
 

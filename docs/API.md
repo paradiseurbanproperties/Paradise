@@ -6,6 +6,13 @@ No hay endpoints REST propios para negocio. La autenticación se realiza mediant
 
 Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Supabase Auth mediante el cliente SSR y no guardan el token. Signup exige la versión vigente de términos y privacidad, valida la confirmación de contraseña sin enviarla a Auth y devuelve mensajes que no enumeran cuentas. El trigger de Auth crea los registros base de manera atómica. Las acciones privadas verifican la sesión en servidor; RLS es una barrera adicional. Fase 10 crea las reservas en `pending_payment`; Fase 11 integra el flujo financiero exclusivamente simulado en el hilo de conversación.
 
+## Fase 13 — Acceso administrativo granular
+
+- `get_my_admin_access` devuelve a la sesión autenticada su rol global y solo sus alcances activos, sin aceptar un UUID de usuario. Server Components consultan ese contrato mediante el DAL server-only.
+- `/admin/permisos` usa `admin_list_permission_assignments` para listar candidatos/personal y `admin_set_user_permission` para asignar o retirar `accounts`, `verification` o `moderation`. El RPC exige admin global, cuenta activa, correo confirmado, AAL2, actor distinto del objetivo y motivo catalogado. Cada cambio escribe auditoría append-only.
+- Las acciones de cuentas, verificación y moderación son Server Actions; cada una valida su formulario con Zod y vuelve a comprobar sesión/alcance en la capa de aplicación, mientras RLS/RPC/Storage repiten el control en PostgreSQL.
+- No se expone REST propio para conceder privilegios. Soporte y finanzas no son alcances implementados. Production recibió las dos migraciones por `db push`; no se ejecutaron acciones API remotas ni se desplegó la app.
+
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
 - `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.

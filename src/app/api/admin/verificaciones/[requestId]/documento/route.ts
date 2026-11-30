@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { isIdentityDemoEnabled, MAX_IDENTITY_FILE_BYTES } from "@/features/verification/demo-file";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -27,7 +27,7 @@ export async function GET(
   if (!z.string().uuid().safeParse(requestId).success) return denied();
 
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin || !context.isAal2) return denied();
+  if (!context.user || !hasAdminPermission(context, "verification") || !context.isAal2) return denied();
 
   try {
     const service = createSupabaseServiceClient();

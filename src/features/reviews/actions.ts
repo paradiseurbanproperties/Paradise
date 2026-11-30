@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { parseReviewModeration, parseReviewReport, parseReviewResponse, parseReviewSubmission } from "@/features/reviews/schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -78,7 +78,8 @@ export async function moderateTransactionReviewAction(formData: FormData): Promi
   const parsed = parseReviewModeration(formData);
   if (!parsed.success) redirect("/admin/resenas?review=invalid");
   const context = await getAdminAal2Context();
-  if (!context.user || !context.isAdmin) redirect("/iniciar-sesion?next=/admin/resenas");
+  if (!context.user) redirect("/iniciar-sesion?next=/admin/resenas");
+  if (!hasAdminPermission(context, "moderation")) redirect("/");
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   const { data, error } = await context.supabase.rpc("moderate_transaction_review_report", {

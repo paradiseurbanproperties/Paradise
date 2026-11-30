@@ -139,6 +139,13 @@ Comandos existentes:
 - El E2E elimina las cuentas y publicaciones sintéticas antes/después de la corrida, pero no borra los tres eventos locales creados: la bitácora se valida como append-only y los nombres se desvinculan al borrar el perfil. No hay perfiles/listings de prueba locales restantes.
 - MCP lista la migración remota como `20261130012822 admin_audit_account_controls`. SQL remoto de solo lectura confirma grants/search_path/trigger y cero perfiles/eventos. No se creó cuenta admin ni se ejecutaron RPC de negocio en Production.
 
+### Fase 13 — permisos granulares
+
+- `supabase test db`: 17 archivos/794 checks PASS. `granular_admin_permissions.test.sql` cubre lectura propia del contexto, tabla privada sin acceso API, grant/revoke global+AAL2 auditados, prohibición de autoasignación, gating por cuenta/email, mínimo alcance, módulo cruzado, cuentas de staff no modificables y denegación de AAL1/no-admin.
+- `pnpm test`: 22 archivos/103 pruebas PASS. `pnpm lint`, `pnpm typecheck`, `pnpm build` (31 rutas) y `db lint --schema public --fail-on error` PASS; quedan cuatro advertencias `extra` anteriores por variables no leídas.
+- `pnpm test:e2e:local -- e2e/auth.spec.ts`: 1 PASS, 1 SKIP intencional (CAPTCHA Always-fail es un escenario separado). El flujo registra/verifica una cuenta sintética, habilita MFA, concede/revoca moderación desde UI, confirma la bitácora, cambia navegación y prueba acceso denegado a cuentas. Los datos de la cuenta se limpian en loopback; los eventos auditables permanecen por append-only.
+- Las migraciones `20261130020126` y `20261130022106` se aplicaron en Production tras dry-run. La verificación remota fue de historial, esquema, RLS y grants; no se ejecutaron E2E ni mutaciones funcionales remotas.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

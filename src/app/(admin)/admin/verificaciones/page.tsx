@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
 import { reviewIdentityVerificationAction } from "@/features/verification/actions";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
-import { getAdminAal2Context } from "@/features/admin/authorization";
+import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 
 export const metadata = { title: "Revisión de demostraciones" };
 
@@ -22,7 +22,9 @@ export default async function VerificationQueuePage({
   if (!isIdentityDemoEnabled()) notFound();
 
   const query = await searchParams;
-  const { supabase } = await getAdminAal2Context();
+  const context = await getAdminAal2Context();
+  if (!context.user || !hasAdminPermission(context, "verification") || !context.isAal2) notFound();
+  const { supabase } = context;
   const { data: requests, error } = await supabase
     .from("verification_requests")
     .select("id, user_id, status, is_demo, created_at")

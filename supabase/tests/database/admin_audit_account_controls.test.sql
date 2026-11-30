@@ -97,10 +97,25 @@ select is((public.admin_set_account_status(
   '93000000-0000-4000-8000-000000000002', 'active', 'appeal_approved'
 )->>'status'), 'active', 'approved appeal can restore an account');
 
-select is((public.admin_recent_audit_events(50::smallint, 0)->>'total'), '2', 'audit records only effective status changes');
-select is((public.admin_recent_audit_events(50::smallint, 0)->'items'->0->>'reasonCode'), 'appeal_approved', 'audit captures the controlled reason code');
-select is((public.admin_recent_audit_events(50::smallint, 0)->'items'->1->>'previousStatus'), 'active', 'audit captures the prior account state');
-select is((public.admin_recent_audit_events(50::smallint, 0)->'items'->1->>'newStatus'), 'suspended', 'audit captures the new account state');
+select is((
+  select pg_catalog.count(*)::text
+  from pg_catalog.jsonb_array_elements(public.admin_recent_audit_events(50::smallint, 0)->'items') as item
+  where item->>'subjectUserId' = '93000000-0000-4000-8000-000000000002'
+), '2', 'audit records only the target account effective status changes');
+select ok(exists (
+  select 1
+  from pg_catalog.jsonb_array_elements(public.admin_recent_audit_events(50::smallint, 0)->'items') as item
+  where item->>'subjectUserId' = '93000000-0000-4000-8000-000000000002'
+    and item->>'newStatus' = 'active'
+    and item->>'reasonCode' = 'appeal_approved'
+), 'audit captures the controlled reactivation reason');
+select ok(exists (
+  select 1
+  from pg_catalog.jsonb_array_elements(public.admin_recent_audit_events(50::smallint, 0)->'items') as item
+  where item->>'subjectUserId' = '93000000-0000-4000-8000-000000000002'
+    and item->>'previousStatus' = 'active'
+    and item->>'newStatus' = 'suspended'
+), 'audit captures the prior and new account state');
 select ok((public.admin_recent_audit_events(50::smallint, 0)::text not like '%@%'), 'audit response contains no email addresses');
 select ok((public.admin_recent_audit_events(50::smallint, 0)::text not like '%raw_user_meta_data%'), 'audit response excludes Auth metadata');
 select throws_ok($$select public.admin_recent_audit_events(101::smallint, 0)$$, '22023', null, 'audit page size is bounded');

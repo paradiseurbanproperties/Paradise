@@ -96,7 +96,7 @@ export default async function AdminUsersPage({
                   <div className="admin-account-card__identity">
                     <div>
                       <h2>{account.displayName}</h2>
-                      <p>@{account.username}{account.isAdmin ? <span className="admin-account-card__admin">Equipo administrador</span> : null}</p>
+                      <p>@{account.username}{account.isAdmin ? <span className="admin-account-card__admin">Equipo administrativo</span> : null}</p>
                     </div>
                     <span className={`admin-account-status admin-account-status--${account.accountStatus}`}>{accountStatusLabels[account.accountStatus]}</span>
                   </div>
@@ -138,7 +138,7 @@ export default async function AdminUsersPage({
           </nav>
         </>
       )}
-      <p className="admin-users__policy">Las cuentas cerradas son terminales y siguen el flujo de privacidad. El administrador no puede cambiar su propia cuenta ni cuentas con rol administrativo. No introduzcas motivos de texto libre ni datos sensibles.</p>
+      <p className="admin-users__policy">Las cuentas cerradas son terminales y siguen el flujo de privacidad. El equipo de cuentas no puede cambiar su cuenta, ni cuentas del equipo administrativo. No introduzcas motivos de texto libre ni datos sensibles.</p>
     </section>
   );
 }

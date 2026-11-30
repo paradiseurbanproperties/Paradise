@@ -81,6 +81,7 @@ describe("admin account data contracts", () => {
       outcome: "success",
       previousStatus: "active",
       newStatus: "suspended",
+      permissionCode: null,
       reasonCode: "policy_violation",
       createdAt: "2026-11-29T12:00:00Z",
     };
@@ -97,5 +98,18 @@ describe("admin account data contracts", () => {
       offset: 0,
       items: [{ ...validEvent, reasonCode: "customer said their password is ..." }],
     }).success).toBe(false);
+    expect(adminAuditPageSchema.safeParse({
+      total: "1",
+      limit: 50,
+      offset: 0,
+      items: [{
+        ...validEvent,
+        action: "admin_permission_granted",
+        previousStatus: null,
+        newStatus: null,
+        permissionCode: "moderation",
+        reasonCode: "access_approved",
+      }],
+    }).success).toBe(true);
   });
 });

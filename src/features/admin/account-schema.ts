@@ -13,6 +13,8 @@ export const accountActionReasons = [
   "appeal_approved",
   "other_policy",
 ] as const;
+export const permissionAuditReasons = ["access_approved", "access_removed", "scope_adjusted"] as const;
+export const adminPermissionCodes = ["accounts", "verification", "moderation"] as const;
 
 export const accountStatusLabels: Record<(typeof accountStatuses)[number], string> = {
   active: "Activa",
@@ -29,6 +31,18 @@ export const accountActionReasonLabels: Record<(typeof accountActionReasons)[num
   compliance_review: "Revisión de cumplimiento",
   appeal_approved: "Apelación aprobada",
   other_policy: "Otra política documentada",
+};
+
+export const permissionAuditReasonLabels: Record<(typeof permissionAuditReasons)[number], string> = {
+  access_approved: "Acceso aprobado",
+  access_removed: "Acceso retirado",
+  scope_adjusted: "Alcance ajustado",
+};
+
+export const adminPermissionLabels: Record<(typeof adminPermissionCodes)[number], string> = {
+  accounts: "cuentas",
+  verification: "verificación",
+  moderation: "moderación",
 };
 
 const accountStatusSchema = z.enum(accountStatuses);
@@ -68,11 +82,12 @@ export const adminAuditPageSchema = z.object({
     actorUsername: z.string().min(3).max(30).nullable(),
     subjectUserId: z.uuid(),
     subjectUsername: z.string().min(3).max(30).nullable(),
-    action: z.literal("account_status_changed"),
+    action: z.enum(["account_status_changed", "admin_permission_granted", "admin_permission_revoked"]),
     outcome: z.literal("success"),
-    previousStatus: z.enum(["active", "suspended", "restricted"]),
-    newStatus: z.enum(["active", "suspended", "restricted"]),
-    reasonCode: z.enum(accountActionReasons),
+    previousStatus: z.enum(["active", "suspended", "restricted"]).nullable(),
+    newStatus: z.enum(["active", "suspended", "restricted"]).nullable(),
+    permissionCode: z.enum(adminPermissionCodes).nullable(),
+    reasonCode: z.union([z.enum(accountActionReasons), z.enum(permissionAuditReasons)]),
     createdAt: z.iso.datetime({ offset: true }),
   }).strict()).max(100),
 }).strict();
