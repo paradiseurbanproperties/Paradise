@@ -1105,6 +1105,28 @@ isOneToOne: false
               "latitude": number,"longitude": number
             }[]
                            },
+"get_my_reviews_for_export":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: {
+              "comment": string,
+"created_at": string,
+"id": string,
+"rating": number,
+"response": string | null,
+"response_at": string | null,
+"reviewer_id": string,
+"reviewer_role": string,
+"status": string,
+"subject_id": string,
+"subject_role": string,
+"transaction_id": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "reviews"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "get_public_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

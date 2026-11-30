@@ -23,7 +23,7 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 ## Fase 15 — Exportación inicial de datos propios
 
 - `GET /api/cuenta/datos` requiere una sesión validada con `auth.getUser()` y devuelve JSON como descarga. Las consultas filtran por ID de cuenta y respetan RLS; no hay Service Role. Respuestas 401/503 y descarga usan `Cache-Control: private, no-store`.
-- El archivo contiene las secciones principales documentadas en `docs/PRIVACY.md`; no contiene binarios ni credenciales. Un límite de 5,000 filas por sección evita exportaciones parciales silenciosas: ante exceso la ruta responde 503 y requiere atención manual. Verificado en local únicamente sin sesión (401); descarga autenticada pendiente.
+- El archivo contiene las secciones principales documentadas en `docs/PRIVACY.md`; no contiene binarios ni credenciales. Un límite de 5,000 filas por sección evita exportaciones parciales silenciosas: ante exceso la ruta responde 503 y requiere atención manual. Reseñas propias se obtienen mediante `get_my_reviews_for_export` sin conceder SELECT directo a clientes. Verificado en local con dos cuentas ficticias: 401 sin sesión y 200 solo con datos propios; Auth Production no probado.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 

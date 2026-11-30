@@ -38,7 +38,7 @@ export async function getMyDataExport() {
     collectRows((from, to) => supabase.from("offers").select("*").eq("from_user_id", userId).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("transactions").select("*").or(`buyer_id.eq.${userId},seller_id.eq.${userId}`).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("payments").select("*").eq("buyer_id", userId).order("id").range(from, to)),
-    collectRows((from, to) => supabase.from("reviews").select("*").eq("reviewer_id", userId).order("id").range(from, to)),
+    collectRows((from, to) => supabase.rpc("get_my_reviews_for_export", { p_offset: from, p_limit: to - from + 1 })),
     collectRows((from, to) => supabase.from("listing_reports").select("*").eq("reporter_id", userId).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("conversation_reports").select("*").eq("reporter_id", userId).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("notifications").select("*").eq("user_id", userId).order("id").range(from, to)),

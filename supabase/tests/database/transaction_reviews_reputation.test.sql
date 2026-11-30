@@ -184,6 +184,8 @@ select throws_ok(
 );
 select is((select can_review from public.get_conversation_review_state((select completed_conversation from review_test_state))), false, 'a participant who already reviewed cannot review twice');
 select is((select your_review_status from public.get_conversation_review_state((select completed_conversation from review_test_state))), 'active', 'the author can see their own pending-publication review');
+select is((select pg_catalog.count(*) from public.get_my_reviews_for_export()), 1::bigint, 'author can export their own review before public release');
+select ok(not has_function_privilege('anon', 'public.get_my_reviews_for_export(integer,integer)', 'EXECUTE'), 'anonymous visitors cannot export reviews');
 reset role;
 
 set local role authenticated;
@@ -191,6 +193,7 @@ set local request.jwt.claim.sub = '99000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select is((select can_review from public.get_conversation_review_state((select completed_conversation from review_test_state))), true, 'the other transaction participant can leave the second review');
+select is((select pg_catalog.count(*) from public.get_my_reviews_for_export()), 0::bigint, 'the other participant cannot export an unpublished review');
 select is((select received_review_id from public.get_conversation_review_state((select completed_conversation from review_test_state))), null::uuid, 'the other participant cannot learn a private rating before the review window opens');
 select is((select pg_catalog.count(*) from public.public_profile_reviews where subject_username = 'review_buyer'), 0::bigint, 'the public profile cannot read the other side before double publication');
 reset role;
