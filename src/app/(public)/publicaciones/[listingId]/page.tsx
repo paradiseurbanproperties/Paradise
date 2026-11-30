@@ -6,6 +6,7 @@ import { getCurrentIdentity } from "@/features/auth/dal";
 import { FavoriteControl } from "@/features/favorites/favorite-control";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { getPublicMarketplaceListing } from "@/features/search/repository";
+import { recordPublicListingDetailView } from "@/features/search/view-metrics";
 import { circularityLabels, conditionLabels, formatListingDate, formatMxn } from "@/features/search/presentation";
 import { ListingContact } from "@/features/messaging/listing-contact";
 import { getListingConversationContactState } from "@/features/messaging/repository";
@@ -42,6 +43,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
   ]);
   if (!listing) notFound();
   const isOwnListing = identity?.profile.username === listing.seller_username;
+  if (!isOwnListing) await recordPublicListingDetailView(listing.id);
   const [favoriteIds, contactState] = await Promise.all([
     identity ? getFavoriteListingIds(identity.userId, [listing.id]) : Promise.resolve(new Set<string>()),
     identity && !isOwnListing

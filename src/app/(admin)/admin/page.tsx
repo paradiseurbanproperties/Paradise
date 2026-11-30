@@ -16,6 +16,12 @@ function formatMxnMinor(value: string) {
   return `MXN $${groupDigits(pesos)}.${cents}`;
 }
 
+function formatRateBasisPoints(value: string | null) {
+  if (value === null) return "No disponible";
+  const padded = value.padStart(3, "0");
+  return `${groupDigits(padded.slice(0, -2))}.${padded.slice(-2)}%`;
+}
+
 function groupDigits(value: string) {
   return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
@@ -125,6 +131,13 @@ function DashboardData({ summary }: { summary: NonNullable<Awaited<ReturnType<ty
           <Metric label="Cierres externos declarados" value={formatCount(summary.sales.closedExternal)} detail="No representan pagos ni comisiones cobradas" />
           <Metric label={`Ventas completadas · ${summary.periodDays} días`} value={formatCount(summary.sales.periodCompletedInternal)} />
           <Metric label={`Volumen bruto · ${summary.periodDays} días`} value={formatMxnMinor(summary.sales.periodGrossMxnMinor)} detail="Ventas internas completadas; no es ingreso de Paradise" />
+          <Metric
+            label={`Ventas completadas / vistas de detalle · ${summary.periodDays} días`}
+            value={summary.conversion.available ? formatRateBasisPoints(summary.conversion.rateBasisPoints) : "No disponible"}
+            detail={summary.conversion.available
+              ? `${formatCount(summary.conversion.viewRequests)} solicitudes de detalle; no representa personas únicas`
+              : "No se pudo consultar la métrica"}
+          />
         </div>
       </section>
 

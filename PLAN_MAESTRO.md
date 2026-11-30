@@ -202,7 +202,7 @@
 - **Criterios de aceptación:** métricas distinguen bruto, ingreso y simulación; filtros reflejan consulta de servidor; export no filtra datos sensibles ni elude permisos.
 - **Pruebas/evidencia:** reconciliación con transacciones, agregaciones por periodo y autorización CSV.
 - **Riesgos:** números no conciliados o identificadores personales innecesarios.
-- **Estado:** EN PROGRESO — el dashboard F13 ahora añade ventas internas completadas y volumen bruto de 7/30/90 días agrupados por categoría desde snapshots; export CSV financiero ya existe en F13. Falta completar filtros y reportes de periodo/categoría, conversión verificable y reconciliación integral.
+- **Estado:** EN PROGRESO — el dashboard muestra ventas internas y volumen bruto por periodo/categoría, más ratio ventas internas completadas/solicitudes de detalle con contadores agregados por listing/hora UTC y sin identificar visitantes. pgTAP focal comprobó 1 venta / 2 vistas = 50%, grants, RLS y autorización. Falta completar otros filtros/reportes y reconciliación integral. El ratio no son compradores únicos ni atribución individual.
 
 ### FASE 17 — Responsive, SEO, PWA, accesibilidad y rendimiento
 

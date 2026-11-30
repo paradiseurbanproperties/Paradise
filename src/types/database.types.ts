@@ -1026,6 +1026,9 @@ isOneToOne: false
 "admin_list_transaction_disputes":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
+"admin_listing_conversion_summary":
+{ Args: { "p_days"?: number }; Returns: Json
+                           },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
@@ -1253,6 +1256,9 @@ isOneToOne: false
                            },
 "service_mark_account_closure_assets_deleted":
 { Args: { "p_request_id": string }; Returns: number
+                           },
+"service_record_listing_detail_view":
+{ Args: { "p_listing_id": string }; Returns: boolean
                            },
 "set_conversation_archived":
 { Args: { "p_archived": boolean,"p_conversation_id": string }; Returns: boolean

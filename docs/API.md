@@ -35,6 +35,8 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 ## Fase 16 — Resumen administrativo por categoría
 
 - `admin_dashboard_summary(p_days)` devuelve ventas internas completadas e importe bruto por categoría para ventanas de 7, 30 o 90 días. Las categorías vienen del snapshot de cada venta; cierres externos no entran. También incluye totales del periodo para conciliarlos con las filas agregadas. El agregado exige admin activo con AAL2 y correo confirmado y no entrega IDs ni PII. Volumen bruto no equivale a comisión o ingreso de Paradise.
+- `service_record_listing_detail_view(p_listing_id)` solo se ejecuta con `service_role`; incrementa un contador por artículo y hora UTC si la publicación sigue activa. La página pública llama esta RPC desde el servidor, excepto al vendedor propio. No guarda cookies, IP, usuario, agente ni un evento individual.
+- `admin_listing_conversion_summary(p_days)` exige administrador global activo, correo confirmado y AAL2; devuelve solicitudes de detalle agrupadas, ventas internas completadas y cociente truncado hacia abajo a puntos base enteros. Las solicitudes incluyen recargas/bots y no representan personas únicas; el panel las etiqueta como `solicitudes de detalle`. El denominador es cero => cociente `null`/“No disponible”.
 
 ## Fase 14 — Peso declarado de artículos circulados
 

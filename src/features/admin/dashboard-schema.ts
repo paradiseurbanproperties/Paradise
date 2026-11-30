@@ -56,7 +56,20 @@ export const adminDashboardSummarySchema = z.object({
     name: z.string().min(1).max(80),
     activeListings: aggregateCount,
   }).strict()).max(8),
-  conversionRateAvailable: z.literal(false),
+  conversion: z.object({
+    available: z.boolean(),
+    viewRequests: aggregateCount,
+    completedInternal: aggregateCount,
+    rateBasisPoints: aggregateCount.nullable(),
+  }).strict(),
+}).strict();
+
+export const adminDashboardConversionSchema = z.object({
+  periodDays: z.number().int().min(7).max(90),
+  viewRequests: aggregateCount,
+  completedInternal: aggregateCount,
+  rateBasisPoints: aggregateCount.nullable(),
+  generatedAt: z.iso.datetime({ offset: true }),
 }).strict();
 
 export type AdminDashboardSummary = z.infer<typeof adminDashboardSummarySchema>;

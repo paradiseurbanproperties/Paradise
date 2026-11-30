@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Métrica agregada de vistas y ventas F16
+
+- Las páginas públicas incrementan un contador por producto y hora UTC, sin identificar visitantes ni contar vistas del propio vendedor. El panel admin muestra vistas de detalle, ventas internas completadas y el cociente en 7/30/90 días; la etiqueta aclara que son solicitudes, no personas únicas.
+- Migración `20261130135546_admin_listing_detail_view_metrics.sql`, aplicada a Production como `20261130135910` (66 migraciones). pgTAP focal `admin_finance_reporting.test.sql` PASS 133 aserciones; la prueba de contrato posterior PASS 13/13; typecheck, lint y build PASS. Production confirma RLS y grants, sin eventos remotos.
+
 ## 2026-11-30 — Cierre voluntario de cuenta F15 (local)
 
 - Se implementa confirmación `CERRAR`, bloqueo de nuevas operaciones abiertas, anonimización del perfil, archivo de publicaciones, redacción de mensajes, revocación de verificación y limpieza privada de assets. Supabase Auth usa soft-delete server-only; el historial comercial/auditoría se conserva. La cola AAL2 puede reintentar procesos incompletos.

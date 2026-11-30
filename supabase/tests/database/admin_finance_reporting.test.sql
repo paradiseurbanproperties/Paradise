@@ -17,6 +17,13 @@ select is((select prosecdef from pg_catalog.pg_proc where oid = 'public.admin_fi
 select is((select proconfig from pg_catalog.pg_proc where oid = 'public.admin_set_commission_rate(integer,uuid)'::regprocedure), array['search_path=""'], 'commission mutation pins an empty search path');
 select ok(not has_table_privilege('authenticated', 'public.commission_rules', 'INSERT,UPDATE,DELETE'), 'commission rules remain immutable to client roles');
 select ok(not has_table_privilege('authenticated', 'public.financial_ledger', 'SELECT'), 'finance report does not grant direct ledger reads');
+select ok((select relrowsecurity from pg_catalog.pg_class where oid = 'private.listing_detail_view_counts'::regclass), 'listing view aggregates are protected by RLS');
+select ok(not has_table_privilege('anon', 'private.listing_detail_view_counts', 'SELECT,INSERT,UPDATE,DELETE'), 'anonymous clients cannot read or change view aggregates');
+select ok(not has_function_privilege('anon', 'public.service_record_listing_detail_view(uuid)', 'EXECUTE'), 'anonymous clients cannot write view events');
+select ok(not has_function_privilege('authenticated', 'public.service_record_listing_detail_view(uuid)', 'EXECUTE'), 'signed-in clients cannot forge view events');
+select ok(has_function_privilege('service_role', 'public.service_record_listing_detail_view(uuid)', 'EXECUTE'), 'only the server service can record view events');
+select ok(not has_function_privilege('anon', 'public.admin_listing_conversion_summary(smallint)', 'EXECUTE'), 'anonymous clients cannot inspect conversion aggregates');
+select ok(has_function_privilege('authenticated', 'public.admin_listing_conversion_summary(smallint)', 'EXECUTE'), 'conversion aggregate uses guarded authenticated access');
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('95000000-0000-4000-8000-000000000001', 'finance-admin@example.test', pg_catalog.now(), '{"username":"finance_admin","display_name":"Admin Finanzas","terms_version":"draft-2026-11-28","privacy_version":"draft-2026-11-28"}'),
@@ -57,6 +64,12 @@ create temporary table finance_report_test_state (
 insert into finance_report_test_state default values;
 grant all on finance_report_test_state to authenticated, service_role;
 
+set local role service_role;
+select is(public.service_record_listing_detail_view('95100000-0000-4000-8000-000000000001'), true, 'server records a public active listing detail request');
+select is(public.service_record_listing_detail_view('95100000-0000-4000-8000-000000000001'), true, 'repeated detail requests increment the aggregate');
+select is(public.service_record_listing_detail_view('00000000-0000-4000-8000-000000000001'), false, 'unknown listing detail is not counted');
+reset role;
+
 set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
@@ -68,6 +81,10 @@ select throws_ok(
 select throws_ok(
   $$select public.admin_finance_report(pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '1 hour')$$,
   '42501', null, 'global admin at AAL1 cannot read financial reports'
+);
+select throws_ok(
+  $$select public.admin_listing_conversion_summary(30::smallint)$$,
+  '42501', null, 'global admin at AAL1 cannot read conversion metrics'
 );
 reset role;
 
@@ -88,6 +105,10 @@ set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000005","r
 select throws_ok(
   $$select public.admin_finance_report(pg_catalog.now() - interval '1 day', pg_catalog.now() + interval '1 hour')$$,
   '42501', null, 'delegated accounts staff cannot access finance reports'
+);
+select throws_ok(
+  $$select public.admin_listing_conversion_summary(30::smallint)$$,
+  '42501', null, 'delegated accounts staff cannot read conversion metrics'
 );
 reset role;
 
@@ -196,11 +217,13 @@ select public.complete_market_transaction((select transaction_id from finance_re
 reset role;
 
 alter table finance_report_test_state add column dashboard jsonb;
+alter table finance_report_test_state add column conversion jsonb;
 set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 update finance_report_test_state set dashboard = public.admin_dashboard_summary(7::smallint);
+update finance_report_test_state set conversion = public.admin_listing_conversion_summary(7::smallint);
 select is((select dashboard #>> '{sales,periodCompletedInternal}' from finance_report_test_state), '1', 'dashboard period total counts the completed internal sale');
 select is((select dashboard #>> '{sales,periodGrossMxnMinor}' from finance_report_test_state), '100000', 'dashboard period gross matches immutable internal transaction price');
 select is((select pg_catalog.jsonb_array_length(dashboard #> '{sales,periodByCategory}') from finance_report_test_state), 1, 'dashboard period breakdown excludes external closures');
@@ -208,6 +231,9 @@ select is((select dashboard #>> '{sales,periodByCategory,0,category}' from finan
 select is((select dashboard #>> '{sales,periodByCategory,0,completedCount}' from finance_report_test_state), '1', 'dashboard category count reconciles with period total');
 select is((select dashboard #>> '{sales,periodByCategory,0,grossMxnMinor}' from finance_report_test_state), '100000', 'dashboard category gross reconciles with period total');
 select is((select (select pg_catalog.sum((item->>'completedCount')::bigint) from pg_catalog.jsonb_array_elements(dashboard #> '{sales,periodByCategory}') as item)::text from finance_report_test_state), (select dashboard #>> '{sales,periodCompletedInternal}' from finance_report_test_state), 'sum of category counts equals dashboard total');
+select is((select conversion->>'viewRequests' from finance_report_test_state), '2', 'conversion summary counts aggregated listing detail requests');
+select is((select conversion->>'completedInternal' from finance_report_test_state), '1', 'conversion summary counts completed internal transactions');
+select is((select conversion->>'rateBasisPoints' from finance_report_test_state), '5000', 'conversion ratio uses exact basis points from the aggregated counts');
 select is((select (select pg_catalog.sum((item->>'grossMxnMinor')::bigint) from pg_catalog.jsonb_array_elements(dashboard #> '{sales,periodByCategory}') as item)::text from finance_report_test_state), (select dashboard #>> '{sales,periodGrossMxnMinor}' from finance_report_test_state), 'sum of category gross equals dashboard period gross');
 select throws_ok(
   $$select public.admin_finance_report(pg_catalog.now(), pg_catalog.now() - interval '1 day')$$,

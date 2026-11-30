@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getAdminAal2Context } from "@/features/admin/authorization";
-import { adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
+import { adminDashboardConversionSchema, adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
 
 export async function getAdminDashboardSummary(periodDays: number) {
   const context = await getAdminAal2Context();
@@ -16,5 +16,23 @@ export async function getAdminDashboardSummary(periodDays: number) {
 
   const parsed = adminDashboardSummarySchema.safeParse(data);
   if (!parsed.success) return { authorized: true as const, error: true as const, summary: null };
-  return { authorized: true as const, error: false as const, summary: parsed.data };
+  const { data: conversionData, error: conversionError } = await context.supabase.rpc("admin_listing_conversion_summary", {
+    p_days: periodDays,
+  });
+  const conversion = conversionError ? null : adminDashboardConversionSchema.safeParse(conversionData);
+  return {
+    authorized: true as const,
+    error: false as const,
+    summary: {
+      ...parsed.data,
+      conversion: conversion?.success
+        ? {
+            available: true,
+            viewRequests: conversion.data.viewRequests,
+            completedInternal: conversion.data.completedInternal,
+            rateBasisPoints: conversion.data.rateBasisPoints,
+          }
+        : { available: false, viewRequests: "0", completedInternal: "0", rateBasisPoints: null },
+    },
+  };
 }

@@ -1,3 +1,17 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, conteo agregado de detalle y ventas F16
+- Estado: IMPLEMENTADO localmente y esquema aplicado en Production; publicación del código pendiente. Fases 14–17 siguen EN PROGRESO; F18–F19 PENDIENTES.
+- Objetivo cumplido: dar una métrica de actividad verificable sin recolectar identidad de visitantes y mantener conversiones no disponibles cuando no hay vistas.
+- Implementado: detalle público incrementa contador agregado por publicación/hora UTC mediante RPC service-only; no cuenta al vendedor propio. `/admin` muestra requests de detalle, ventas completadas y razón exacta en puntos base por 7/30/90 días, con advertencia de que no son personas únicas.
+- Archivos nuevos: migración `20261130135546_admin_listing_detail_view_metrics.sql`, `src/features/search/view-metrics.ts`. Modificados: página de publicación, panel y esquema admin, tipos, pgTAP `admin_finance_reporting.test.sql`, docs API/Privacy/Database/Admin/Testing, README, CHANGELOG, PLAN y PROGRESO. Sin eliminaciones.
+- Migración local `20261130135546`; Production `fqrzfulabbjvcdusrvhu` `20261130135910`, 66 total. MCP verificó RLS, anon/authenticated sin permiso de registro y solo `service_role`; admin authenticated tiene entrada guardada. Sin eventos remotos.
+- Pruebas: pgTAP focal `admin_finance_reporting.test.sql` PASS 1/133; 1 transacción interna / 2 detail requests = 5,000 bps; denegación anon/delegados AAL1 y registro server-only. La validación inicial ejecutó Vitest 28 archivos/127 pruebas PASS; tras añadir fallback visible, Vitest focal `dashboard-schema.test.ts` PASS 13/13. Typecheck/lint/build PASS. `db lint --schema public --fail-on error` sin errores; conserva tres warnings anteriores de variables no usadas. GitHub de `1cd01f8` Quality/Database PASS; Vercel Production READY. Este bloque aún no tiene CI/deployment.
+- Errores: ninguno en el bloque actual. No se almacenan eventos individuales, cookies, IP, user ID ni user-agent; refrescos/bots cuentan como solicitudes.
+- Cambios remotos: una migración de esquema/RPC; no se insertaron eventos ni datos de negocio. Push de código pendiente.
+- Siguiente tarea exacta: revisar el diff, correr `git diff --check`, enviar fast-forward a `main`, comprobar CI y deployment del SHA exacto; luego retomar F14 sin crear factores sin fuente.
+- Commit correspondiente: PENDIENTE.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, cierre voluntario de cuenta F15 (registro vigente)
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, cierre voluntario de cuenta F15 (registro vigente)
 - Estado: EN PROGRESO. Rama `rebuild/paradise-circular`; cambios locales sin commit. HEAD `f3afe9f` era igual a `origin/main` al inicio. CI/deployment de ese SHA se volverán a comprobar.
 - Objetivo: procesar el cierre titular preservando historial comercial/auditoría, retirar datos públicos y assets, deshabilitar Auth y permitir retry idempotente.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminDashboardPeriodSchema, adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
+import { adminDashboardConversionSchema, adminDashboardPeriodSchema, adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
 
 const validSummary = {
   periodDays: 30,
@@ -27,7 +27,7 @@ const validSummary = {
     grossMxnMinor: index === 29 ? "100000" : "0",
   })),
   popularCategories: [{ name: "Tecnología", activeListings: "1" }],
-  conversionRateAvailable: false,
+  conversion: { available: true, viewRequests: "4", completedInternal: "1", rateBasisPoints: "2500" },
 };
 
 describe("admin dashboard response contract", () => {
@@ -55,6 +55,17 @@ describe("admin dashboard response contract", () => {
 
   it("rejects unexpected fields that could accidentally expose private data", () => {
     expect(adminDashboardSummarySchema.safeParse({ ...validSummary, email: "private@example.test" }).success).toBe(false);
+  });
+
+  it("accepts conversion metrics as integer strings and an unavailable ratio without views", () => {
+    expect(adminDashboardConversionSchema.safeParse({
+      periodDays: 30, viewRequests: "2", completedInternal: "1", rateBasisPoints: "5000",
+      generatedAt: "2026-11-30T12:30:00+00:00",
+    }).success).toBe(true);
+    expect(adminDashboardConversionSchema.safeParse({
+      periodDays: 30, viewRequests: "0", completedInternal: "0", rateBasisPoints: null,
+      generatedAt: "2026-11-30T12:30:00+00:00",
+    }).success).toBe(true);
   });
 
   it.each([
