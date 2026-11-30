@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(27);
 
 select ok(exists (select 1 from pg_catalog.pg_extension where extname = 'postgis'),
   'PostGIS is installed for geospatial search');
@@ -63,6 +63,12 @@ select is((select pg_catalog.count(*) from public.search_marketplace_nearby(19.4
 select is((select pg_catalog.count(*) from public.search_marketplace_nearby(
   19.43, -99.13, 10, 'libro', null, 20000, 30000, 'good', 'reused'
 )), 1::bigint, 'text, price, condition, and circularity filters combine with radius');
+select throws_ok($$select * from public.search_marketplace_nearby(19.431, -99.13, 5)$$,
+  '22023', null, 'anonymous nearby search rejects overly precise coordinates');
+select throws_ok($$select * from public.search_marketplace_nearby(19.43, -99.13, 2)$$,
+  '22023', null, 'anonymous nearby search rejects unsupported radius values');
+select throws_ok($$select * from public.search_marketplace_nearby(19.43, -99.13, 5, p_page => 101)$$,
+  '22023', null, 'anonymous nearby search rejects pages beyond the public limit');
 
 set local role authenticated;
 set local request.jwt.claim.sub = '96000000-0000-4000-8000-000000000001';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Auditoría de RPC públicas
+
+- Auditadas en Production las tres funciones `SECURITY DEFINER` con `EXECUTE` para `anon`: `get_public_platform_identity()`, `is_public_listing_seller_verified(uuid)` y `search_marketplace_nearby(...)`. Las tres fijan `search_path=''`; identidad devuelve nombre/eslogan/correo oficial y búsqueda devuelve IDs y distancia entera, con radio, coordenadas y página acotados.
+- La prueba negativa reveló que el helper de distintivo podía devolver el estado de verificación de un artículo activo cuya categoría fue retirada. Una nueva migración exige que la categoría esté activa, además de que la publicación esté activa. Se aplicó localmente y a Supabase Production: local `20261130064409`, remoto `20261130064514`.
+- PgTAP completo: 22 archivos/1,062 aserciones PASS; suites focales: 3 archivos/96 aserciones PASS. Sin datos comerciales, cuentas, Storage ni configuración Auth modificados.
+
 ## 2026-11-30 — Matriz de seguridad para reputación pública
 
 - Revisadas en Production las vistas `public_profile_reviews`, `public_profile_review_stats` y `public_profile_transaction_stats`: propiedad `postgres`, `security_barrier=true`, grants SELECT explícitos a `anon`/`authenticated`, filtros de estado comercial y proyección sin email ni IDs de cuenta/transacción.

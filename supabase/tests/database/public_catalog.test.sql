@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(26);
 
 select ok(pg_catalog.to_regclass('public.listings_active_search_document_idx') is not null,
   'active listings have a GIN index for full-text search');
@@ -92,6 +92,8 @@ select ok(not pg_catalog.has_table_privilege('anon', 'public.verification_reques
   'anonymous visitors cannot read identity-review records to obtain the badge');
 select ok(not public.is_public_listing_seller_verified('92100000-0000-4000-8000-000000000003'),
   'the verification helper returns false for a non-public listing');
+select ok(not public.is_public_listing_seller_verified('92100000-0000-4000-8000-000000000006'),
+  'the direct verification helper does not reveal sellers from inactive categories');
 select is((select pg_catalog.count(*) from public.marketplace_listings where search_document @@ pg_catalog.websearch_to_tsquery('spanish', 'lampara')), 1::bigint,
   'anonymous full-text search is handled by PostgreSQL Spanish text search');
 select is((select pg_catalog.count(*) from information_schema.columns where table_schema = 'public' and table_name = 'marketplace_listings' and column_name = 'status'), 0::bigint,

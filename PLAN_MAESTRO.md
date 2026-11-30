@@ -8,6 +8,8 @@
 
 ## Principios de ejecución
 
+- Prioridad actual del propietario (2026-11-30): conservar el alcance funcional completo y acelerar la entrega académica. Las listas de pruebas de cada fase describen cobertura deseada, no obligan a repetir todas las suites tras cada cambio pequeño. Validar el flujo y los permisos afectados durante el desarrollo; reservar la regresión integral para cambios transversales y Fase 18.
+- Atender defectos de seguridad observados o plausibles con una ruta concreta de exposición; no detener el avance funcional por una revisión exhaustiva de avisos sin explotación demostrada. Se mantienen los límites de secretos, datos privados, pruebas remotas, pagos simulados y documentos ficticios.
 - Trabajar en `rebuild/paradise-circular` y mantener `backup/paradise-inmobiliaria-2026-11-28`. El propietario autorizó publicar cada bloque verificado por fast-forward a `main`; comprueba Vercel después de cada push.
 - El respaldo inicial del árbol de trabajo y las ramas deben verificarse antes de eliminar legacy. Las variables secretas y .env.local quedan fuera de los respaldos y Git.
 - El propietario eligió conservar el mismo Supabase Paradise `fqrzfulabbjvcdusrvhu`, autorizó reemplazar una vez el esquema inmobiliario (reset ya realizado el 2026-11-29) y aplicar nuevas migraciones incrementales validadas. No repetir el reset; las pruebas con escritura siguen limitadas a localhost.
@@ -170,7 +172,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** EN PROGRESO — administración de usuarios, bitácora, permisos, finanzas, categorías, identidad pública, límite de fotos y catálogo ambiental implementados. `/admin/sostenibilidad` requiere admin global+AAL2 y revisión independiente; su catálogo está versionado, auditado e idempotente. Las cinco tablas privadas tienen RLS y ningún grant directo. No hay factores precargados ni cálculos. La migración local `20261130053130` se aplicó a Production como `20261130061258`; ambas bases registran 48 migraciones. Local: pgTAP 22/1,043, Vitest 28/126, lint/typecheck, build de 37 rutas; E2E 9 PASS/1 SKIP y rechazo hCaptcha 1 PASS. `db lint` exit 0 con tres avisos `extra` previos. Los asesores mantienen tres vistas `SECURITY DEFINER` existentes y reportan las tres RPC ambientales autenticadas, que verifican admin+AAL2 internamente. F13 sigue abierta para matriz de aceptación y auditoría.
+- **Estado:** EN PROGRESO — administración de usuarios, bitácora, permisos, finanzas, categorías, identidad pública, límite de fotos y catálogo ambiental implementados. `/admin/sostenibilidad` requiere admin global+AAL2 y revisión independiente; su catálogo está versionado, auditado e idempotente. Las cinco tablas privadas tienen RLS y ningún grant directo. No hay factores precargados ni cálculos. La migración local `20261130053130` se aplicó a Production como `20261130061258`; la corrección local `20261130064409` figura como `20261130064514`; ambas bases registran 49 migraciones. Local: pgTAP 22/1,062, Vitest 28/126, lint/typecheck, build de 37 rutas; E2E 9 PASS/1 SKIP y rechazo hCaptcha 1 PASS. `db lint` exit 0 con tres avisos `extra` previos. Las tres vistas públicas y las tres RPC anon tuvieron revisión focal; F13 sigue abierta para evidencia de MFA, flujos de aprobación independiente y el resto de su matriz de aceptación.
 
 ### FASE 14 — Impacto ambiental
 
@@ -220,7 +222,7 @@
 - **Criterios de aceptación:** lint/typecheck/build y suite relevante pasan; flujo íntegro sin mocks de integraciones que se declaran reales; ningún acceso cruzado a datos privados; defectos críticos corregidos.
 - **Pruebas/evidencia:** reportes de CI local/remoto disponible, matriz RLS, pruebas SQL y capturas/logs sin PII.
 - **Riesgos:** pruebas conectadas a producción, falsos positivos por mocks o salida incompleta.
-- **Estado:** PENDIENTE. Como preauditoría se revisaron las tres vistas públicas `SECURITY DEFINER` y se añadieron 15 comprobaciones pgTAP anon/tercera persona (22 archivos/1,058 assertions PASS); los warnings siguen presentes por su semántica de dueño y la revisión de las tres RPC anon, resto de la matriz y flujo E2E completo aún no se ejecuta.
+- **Estado:** PENDIENTE. Como preauditoría se revisaron las tres vistas públicas `SECURITY DEFINER` y las tres RPC con ejecución anon. Una fuga de distintivo en categoría inactiva se reprodujo, corrigió con migración forward-only y aplicó en Production. Suite local completa: 22 archivos/1,062 aserciones PASS; los warnings genéricos permanecen. La matriz F13 restante, resto de F18 y flujo E2E integral todavía no se completan.
 
 ### FASE 19 — Despliegue autorizado, documentación final y entrega
 

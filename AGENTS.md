@@ -8,6 +8,15 @@
 4. Distingue lo verificado en esta sesión de lo reportado por el propietario. No inventes estado de servicios.
 5. Respeta las fases y sus puertas de salida. No implementes una fase dependiente con fallos críticos pendientes.
 
+## Ritmo de entrega académica — prioridad del propietario (2026-11-30)
+
+- Conserva el alcance funcional previsto: el usuario quiere que Paradise funcione completo. No recortes módulos ni fases por la urgencia.
+- Durante la implementación, prueba solo el comportamiento modificado y sus dependencias directas. Ejecuta lint, typecheck, build, pgTAP y E2E completos cuando el cambio lo justifique o en la verificación integral final; no repitas todas las suites después de cada ajuste pequeño.
+- Para cambios de documentación o tests aislados, revisa el diff y ejecuta solo la comprobación pertinente. Para cambios de UI, comprueba el flujo afectado; para cambios de SQL, comprueba la migración y los permisos afectados. Registra con precisión qué se probó y qué queda pendiente.
+- Investiga y corrige defectos de seguridad concretos que puedan exponer datos, permitir operaciones no autorizadas o romper el flujo. No conviertas cada aviso del advisor ni cada riesgo hipotético en una auditoría exhaustiva que bloquee el avance funcional.
+- Conserva los controles básicos ya implementados: secretos fuera del cliente y Git, permisos de servidor/RLS para datos privados, pagos y documentos solo ficticios, pruebas con escritura solo en localhost y migraciones incrementales sin borrados remotos.
+- Agrupa tareas relacionadas en bloques funcionales más amplios para reducir compilaciones, documentación y deployments repetidos; publica cada bloque verificado según la autorización vigente.
+
 ## Dominio y arquitectura
 
 - Paradise es un marketplace de economía circular en español de México, con MXN y zona horaria de presentación configurable.
@@ -53,7 +62,7 @@
 - Después de cada bloque sustancial actualiza PROGRESO.txt, CHANGELOG.md y la documentación temática afectada.
 - Registra estado, archivos, pruebas ejecutadas, errores y correcciones, dependencias externas, migraciones y siguiente tarea.
 - Estados permitidos: PENDIENTE, EN PROGRESO, BLOQUEADO, IMPLEMENTADO y VERIFICADO. Una pantalla sin flujo probado no es VERIFICADO.
-- Antes del commit, revisa el diff, git status y git diff --check. Ejecuta las pruebas requeridas por la fase y no ocultes fallos.
+- Antes del commit, revisa el diff, git status y git diff --check. Ejecuta las pruebas pertinentes según el ritmo de entrega académica; no ocultes fallos ni llames VERIFICADO a un flujo sin prueba suficiente.
 - No afirmes que una integración real funciona si solo se probó con mocks.
 
 

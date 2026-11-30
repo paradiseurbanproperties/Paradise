@@ -12,11 +12,12 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 - `pnpm lint` y `pnpm typecheck`: PASS.
 - `pnpm test`: 28 archivos/126 pruebas PASS.
-- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,058 aserciones pgTAP PASS (añade 15 comprobaciones de proyección/denegación anon y tercera persona para reputación pública).
+- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,062 aserciones pgTAP PASS (incluye 15 comprobaciones nuevas de reputación y 4 de visibilidad/validación de las RPC públicas).
+- Suites focales de auditoría RPC: 3 archivos/96 aserciones PASS (`public_catalog`, `marketplace_radius`, `admin_platform_identity_settings`). El test del artículo activo con categoría inactiva falló antes de corregir el helper y pasa tras la migración nueva.
 - `pnpm dlx supabase@3.4.0 db lint --schema public,private --fail-on error`: exit 0; tres avisos `extra` preexistentes en RPC de imágenes y pagos.
 - `pnpm test:e2e:local`: 9 PASS, 1 SKIP intencional; build Next.js 16.3.0 de 37 rutas PASS.
 - `pnpm test:e2e:local:captcha-fail`: 1 PASS (Auth local rechaza token falso).
-- Todos los tests usaron Supabase loopback y datos sintéticos. No acreditan el funcionamiento de Supabase Auth Production, Storage remoto, SMTP ni acceso autenticado a Vercel.
+- Todos los tests usaron Supabase loopback y datos sintéticos. No acreditan el funcionamiento de Supabase Auth Production, Storage remoto, SMTP ni acceso autenticado a Vercel. La migración de seguridad se aplicó a Production aparte; no se ejecutaron pruebas de escritura comerciales remotas.
 - Smoke remoto posterior al push: Vercel deployment `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` `READY`; portada y `/registro` HTTP 200; el registro contiene el campo de confirmación y widget hCaptcha; `/admin/sostenibilidad` redirige a login sin sesión. No se intentó crear una cuenta ni se probó sesión/Auth remota.
 
 ### Fase 03
