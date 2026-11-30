@@ -3,6 +3,7 @@
 ## 2026-11-30 — Inicio de SEO técnico F17
 
 - Se agregan sitemap.xml y robots.txt. Sitemap solo publica portada, catálogo, impacto y documentos públicos; robots bloquea cuenta, administración, Auth y API, y deja `Disallow: /` en local/Preview. Canonical ahora se define por ruta pública para evitar que páginas hijas hereden la portada. Cuenta y Auth quedan con noindex. Lint, typecheck y build PASS; GitHub Quality PASS, deployment Production READY y smoke de ambos endpoints HTTP 200.
+- El checkpoint documental `01232b4` también tiene Quality/Database PASS y deployment Production `READY`; el smoke corresponde al deployment funcional `2a0cbe6`.
 
 ## 2026-11-30 — Reconciliación del panel por categoría
 
