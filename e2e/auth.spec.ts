@@ -183,6 +183,9 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   let pendingListingId: string | undefined;
   let reviewSellerStorageState: Awaited<ReturnType<BrowserContext["storageState"]>> | null = null;
 
+  // Clear only generated local E2E accounts left by interrupted runs; audit history itself remains append-only.
+  await cleanupLocalTestData([], []);
+
   await page.goto("/registro");
   await page.getByLabel("Nombre visible").fill(displayName);
   await page.getByLabel("Nombre de usuario").fill(username);
@@ -756,6 +759,38 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     }
 
     runLocalSql(`do $$ declare v_report_id uuid; begin select reports.id into v_report_id from public.listing_reports reports join public.profiles reporter on reporter.id = reports.reporter_id where reporter.username = '${reportUsername}' and reports.listing_id = '${pendingListingId}'; if v_report_id is null or not exists (select 1 from public.listing_reports where id = v_report_id and status = 'dismissed' and resolution_code = 'no_violation') or (select count(*) from public.listing_report_events where report_id = v_report_id) <> 2 then raise exception 'local report resolution or audit trail was not persisted'; end if; end $$`);
+
+    await page.goto(`/admin/usuarios?q=${encodeURIComponent(reviewUsername)}`);
+    const targetAccount = page.locator(".admin-account-card").filter({ hasText: `@${reviewUsername}` });
+    await expect(targetAccount).toBeVisible();
+    const directoryText = await page.locator("body").innerText();
+    expect(directoryText).not.toContain(reviewEmail);
+    await targetAccount.locator('select[name="status"]').selectOption("suspended");
+    await targetAccount.locator('select[name="reasonCode"]').selectOption("policy_violation");
+    await targetAccount.getByRole("button", { name: "Guardar estado" }).click();
+    await expect(page).toHaveURL(/\/admin\/usuarios\?change=saved$/);
+    await expect(page.getByText("El estado se actualizó y quedó registrado en la auditoría.", { exact: true })).toBeVisible();
+
+    await page.goto(`/admin/usuarios?q=${encodeURIComponent(reviewUsername)}`);
+    const suspendedAccount = page.locator(".admin-account-card").filter({ hasText: `@${reviewUsername}` });
+    await suspendedAccount.locator('select[name="status"]').selectOption("active");
+    await suspendedAccount.locator('select[name="reasonCode"]').selectOption("appeal_approved");
+    await suspendedAccount.getByRole("button", { name: "Guardar estado" }).click();
+    await expect(page).toHaveURL(/\/admin\/usuarios\?change=saved$/);
+
+    await page.goto("/admin/auditoria");
+    const accountEvents = page.locator(".admin-audit-card").filter({ hasText: `@${reviewUsername}` });
+    await expect(accountEvents).toHaveCount(2);
+    await expect(page.getByText("Suspendida → Activa", { exact: true })).toBeVisible();
+    const auditText = await page.locator("body").innerText();
+    expect(auditText).not.toContain(reviewEmail);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const adminDirectoryWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(adminDirectoryWidth.content).toBeLessThanOrEqual(adminDirectoryWidth.viewport);
+    await page.setViewportSize({ width: 1280, height: 900 });
   } finally {
     try {
       if (auditFinalizerRevoked) localAuditFinalizerPermission("grant");

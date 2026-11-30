@@ -1011,6 +1011,15 @@ isOneToOne: false
 "admin_dashboard_summary":
 { Args: { "p_days"?: number }; Returns: Json
                            },
+"admin_list_accounts":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
+                           },
+"admin_recent_audit_events":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
+"admin_set_account_status":
+{ Args: { "p_new_status": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },

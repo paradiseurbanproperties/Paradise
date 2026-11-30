@@ -20,6 +20,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <div className="site-header__actions">
           <p className="private-header__label">Administración</p>
           <Link className="quiet-link" href="/admin">Resumen</Link>
+          <Link className="quiet-link" href="/admin/usuarios">Cuentas</Link>
+          <Link className="quiet-link" href="/admin/auditoria">Auditoría</Link>
           <Link className="quiet-link" href="/admin/verificaciones">Revisión</Link>
           <Link className="quiet-link" href="/admin/publicaciones">Publicaciones</Link>
           <Link className="quiet-link" href="/admin/reportes">Reportes</Link>
