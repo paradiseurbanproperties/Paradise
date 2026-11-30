@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 — Reconstrucción remota desde localhost
+
+- Por solicitud expresa del propietario, se reconstruyó el esquema de Paradise Production (`fqrzfulabbjvcdusrvhu`) a partir de las migraciones locales. El reset inicial se detuvo en la segunda migración porque los buckets de Storage sobreviven al reset; se conservaron y se completó `storage_foundation` con upsert idempotente. Después se aplicaron las 34 migraciones pendientes por `db push`.
+- La verificación final confirmó 36/36 versiones de migración alineadas, 37 tablas públicas con RLS, 13 categorías y una regla de comisión; no hay usuarios Auth, perfiles ni datos comerciales. No se copiaron eventos sintéticos E2E ni fixtures.
+- El asesor de salud no reportó findings. Security y Performance repiten avisos ya documentados, incluidos RPC privilegiados guardados, índices sin uso por volumen cero y FKs por indexar; no apareció un bloqueo de salud.
+- Se conservaron los cuatro buckets de Storage y 18 objetos privados legacy de `property-images`. No hubo cambios a Auth config, Vercel, GitHub, push o deployment. Exportes locales de recuperación están en `.paradise-recovery/2026-11-30-supabase-resync/`; el dump remoto de esquema falló por autenticación, pero la secuencia local de migraciones reconstruye el esquema.
+
 ## 2026-11-29 — Fase 13, cuentas administrativas y bitácora
 
 - Se agregó `/admin/usuarios`, con búsqueda literal por nombre público/usuario, filtros por estado, verificación y correo confirmado (solo indicador; nunca dirección de correo). No muestra documentos INE ni metadatos privados.
