@@ -5,10 +5,11 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, inicio SEO técnico F17
 - Archivos nuevos: `src/app/robots.ts`, `src/app/sitemap.ts`. Modificados: layout root, layouts account/auth, metadata de portada, catálogo, impacto, políticas, términos, privacidad, perfiles y artículos; PLAN_MAESTRO, CHANGELOG, docs/TESTING, docs/DEPLOYMENT y PROGRESO. Sin eliminaciones ni dependencias.
 - Migraciones y cambios de datos: ninguno. No hubo escrituras en Supabase ni cambios de configuración remota.
 - Resultados: `pnpm lint` PASS; `pnpm build` PASS y Next reporta rutas `/robots.txt` y `/sitemap.xml`; `pnpm typecheck` PASS al repetirse después del build. La ejecución inicial de typecheck coincidió con la regeneración de `.next/types` y reportó archivos transitoriamente ausentes; no era un error del código y la repetición terminó exitosa. `git diff --check` PASS. No se añadieron ni ejecutaron suites de tests.
-- MCP/servicios: GitHub Quality y Database de `44ba913` PASS. Vercel deployment Production de SHA `44ba913f6719c6f8b41f782572f7ab3f7b17801e` `READY` (`dpl_31pyePRz42nzVfMU5iuqytPdKF8D`). Este bloque aún sin commit/push ni deployment.
-- Riesgos pendientes: no se hizo smoke HTTP de sitemap/robots en Vercel. Catálogo y perfiles dinámicos se omiten del sitemap hasta comprobar selección pública. `NEXT_PUBLIC_SITE_URL` debe conservar valor público correcto en Production. Lighthouse, PWA y auditoría de accesibilidad quedan pendientes.
-- Siguiente tarea exacta: revisar diff, guardar y publicar el bloque SEO, comprobar CI/deployment y respuesta de `/robots.txt` y `/sitemap.xml`; luego continuar backend F14/F15/F16 y F17.
-- Commit correspondiente: PENDIENTE.
+- MCP/servicios: GitHub Quality de `2a0cbe6` PASS; Database aún EN PROGRESO al último chequeo. Vercel Production `dpl_2xuoAe4kjXadRsbzoGz32F1bA8kh` para SHA `2a0cbe6e2ce45a476b258de6e00152cc1e250c58` `READY`. MCP confirmó `paradise-kappa-gray.vercel.app` como dominio Production verificado; `/robots.txt` y `/sitemap.xml` respondieron HTTP 200 y usan ese hostname.
+- Cambios remotos: commit `2a0cbe6 feat(seo): add public sitemap and crawler rules` enviado fast-forward a `main`; sin migraciones, escritura Supabase, cambios de configuración Vercel o datos remotos.
+- Riesgos pendientes: Database CI aún requiere estado final; configuración Auth/redirect previamente leída menciona otro hostname y necesita reconciliación independiente antes de afirmar Auth Production funcional. Catálogo y perfiles dinámicos se omiten del sitemap hasta comprobar selección pública. Lighthouse, PWA y auditoría de accesibilidad quedan pendientes.
+- Siguiente tarea exacta: comprobar que Database CI de `2a0cbe6` termine; continuar backend F15 (cierre de cuenta) sin ejecutar borrados reales, luego F16 conversión solo con eventos reales y F14 factores ambientales respaldados.
+- Commit correspondiente: `2a0cbe6`.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, F16 desglose por categoría (registro autoritativo)
 - Fase actual: 16 EN PROGRESO; F14 y F15 EN PROGRESO; F17–F19 PENDIENTES. Avance global: 65% por fases con módulos principales, no por porcentaje de código.

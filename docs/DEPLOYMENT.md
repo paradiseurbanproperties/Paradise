@@ -4,6 +4,8 @@
 
 `src/app/sitemap.ts` solo devuelve URLs en Vercel Production. Incluye páginas públicas estáticas; no agrega catálogo dinámico hasta que pueda filtrar publicaciones publicables desde datos actuales. `src/app/robots.ts` permite rastreo en Production y referencia el sitemap; en desarrollo y Preview bloquea todo el rastreo. Cuenta, Auth y administración emiten `noindex`. El `metadataBase` y los canonical por ruta usan el helper de URL pública; evita configurar `NEXT_PUBLIC_SITE_URL` como localhost en Production.
 
+El commit `2a0cbe6e2ce45a476b258de6e00152cc1e250c58` se desplegó como `dpl_2xuoAe4kjXadRsbzoGz32F1bA8kh` (`READY`). MCP confirmó `paradise-kappa-gray.vercel.app` como dominio Production verificado; ambos endpoints SEO respondieron HTTP 200 y sitemap/robots usan ese dominio. La configuración Auth/redirect previamente leída menciona `paradise-paradise-0f94.vercel.app`; no se cambió ni verificó Auth en este bloque, así que reconciliar hostnames queda pendiente antes de afirmar que Auth remoto funciona.
+
 ## Estado verificado el 2026-11-30
 
 El commit `c7bb0e1d077cb80bff71934ce273940311357d09` llegó a `main` y Vercel Production `dpl_2cxzChgJSw5ekaacZ4cP5EuZH14J` terminó `READY`. El MCP Vercel listó las variables por nombre/destino sin descifrar secretos: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estaban asignadas a Production y Preview. Se actualizaron únicamente sus destinos para que ambas queden en Production; la lectura posterior lo confirmó. Preview no tendrá conexión Supabase hasta configurar una base aislada. Este cambio de variables no prueba Auth, CAPTCHA ni SMTP de Production.

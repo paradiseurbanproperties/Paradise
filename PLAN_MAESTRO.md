@@ -232,7 +232,7 @@
 - **Criterios de aceptación:** preview comprobada y sin acceso de escritura a producción; deployment Ready verificado por MCP/CLI; rutas críticas comprobadas; plan de rollback probado; changelog y guías actualizados.
 - **Pruebas/evidencia:** logs de deployment, smoke checks, estado de Auth y configuración por ambiente sin revelar secretos.
 - **Riesgos:** despliegue al proyecto inmobiliario, exposición de secretos o costos no autorizados.
-- **Estado:** PENDIENTE. El commit `7b3c005` ya está publicado y su deployment de Production está `READY`; el smoke MCP comprobó portada y registro HTTP 200 y redirección de `/admin/sostenibilidad` a login. Smoke autenticado, configuración remota Auth/SMTP, separación Preview y plan de rollback probado siguen pendientes.
+- **Estado:** PENDIENTE. El commit `2a0cbe6` está publicado y su deployment Production está `READY`; se comprobaron `/robots.txt` y `/sitemap.xml` HTTP 200. Smoke autenticado, configuración remota Auth/SMTP, separación Preview y plan de rollback probado siguen pendientes.
 
 ## Puertas de salida y decisiones pendientes
 
