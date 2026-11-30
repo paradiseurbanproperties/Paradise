@@ -155,6 +155,12 @@ Comandos existentes:
 - Supabase Advisors local/remoto conserva findings fuera de este bloque: tres vistas públicas `SECURITY DEFINER` de reputación (nivel ERROR), funciones `SECURITY DEFINER` con permisos deliberados y tablas RLS sin grants API directos. Están registradas en `docs/SECURITY.md`; requieren revisión en la fase de auditoría de seguridad. Las funciones del reporte financiero sí rechazan `anon` y `service_role` y requieren `authenticated`+admin+AAL2.
 - MCP aplicó ambas migraciones financieras a `fqrzfulabbjvcdusrvhu`; SQL remoto read-only confirmó ambas versiones por nombre, 37/37 tablas públicas con RLS y cero usuarios/perfiles/operaciones. No se ejecutó la función ni se descargó CSV contra Production.
 
+### Fase 13 — configuración de categorías
+
+- pgTAP `admin_category_configuration.test.sql` valida RLS y privilegios, ejecución solo para authenticated con chequeos internos admin+AAL2, rechazo de AAL1 y staff delegado, payload UUID idempotente, slug inválido, alta/edición, no-op sin auditoría ni cambio de `updated_at`, registro append-only y bloqueo de desactivación con publicaciones activas. El fixture transaccional usa únicamente perfiles/listings sintéticos y termina en rollback.
+- Vitest valida los DTOs estrictos y los límites de formulario. `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo y perfil privado/público funcionan localmente"` comprueba que el admin sintético abre `/admin/configuracion` y ve el catálogo; la escritura está cubierta por pgTAP.
+- Estado tras ejecutar: pgTAP PASS 19 archivos/888 checks; Vitest PASS 25 archivos/112 pruebas; lint, typecheck y build de 34 rutas PASS; E2E local 1/1 PASS. Todos los endpoints E2E apuntan a loopback/Mailpit. `db lint --schema public --fail-on error` exit 0, conserva cuatro avisos `extra` previos de variables defensivas no leídas.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

@@ -6,9 +6,9 @@ Paradise se reconstruye como un marketplace de economía circular en español de
 
 ## Estado actual
 
-Las Fases 00–12 están verificadas en el alcance documentado. La Fase 13 sigue en progreso: dashboard, cuentas, bitácora, permisos granulares y finanzas administrativas están implementados y verificados localmente; las migraciones financieras también están aplicadas en Production. La regresión local pasó pgTAP 18 archivos/855 checks, Vitest 24 archivos/109 pruebas, lint, typecheck, build de 33 rutas y E2E de finanzas 1/1. F13 sigue abierta para terminar el conjunto de configuración/sostenibilidad y la revisión de criterios. No hay cobros reales. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
+Las Fases 00–12 están verificadas en el alcance documentado. La Fase 13 sigue en progreso: dashboard, cuentas, bitácora, permisos granulares, finanzas administrativas y configuración auditada de categorías están implementados y verificados en localhost. Las migraciones financieras y de categorías están aplicadas a Production. La regresión local de este bloque pasó 19 pgTAP/888 checks, 25 Vitest/112 pruebas, lint/typecheck, build de 34 rutas y E2E 1/1. No hay cobros reales. Consulta PROGRESO.txt para evidencia y PLAN_MAESTRO.md para las puertas de fase.
 
-Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. Paradise Production (`fqrzfulabbjvcdusrvhu`) tiene 37/37 tablas públicas con RLS y 40 migraciones circulares aplicadas. Conserva 13 categorías, una regla de comisión al 10% y cero usuarios Auth, perfiles o transacciones; no se cargaron fixtures. Storage mantiene cuatro buckets y 18 objetos privados legacy en `property-images`; su limpieza sigue pendiente. Vercel y GitHub no se han cambiado ni desplegado.
+Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. Paradise Production (`fqrzfulabbjvcdusrvhu`) tiene 37/37 tablas públicas con RLS y 43 migraciones circulares aplicadas. Conserva 13 categorías, una regla de comisión al 10% y cero usuarios Auth, perfiles, publicaciones o transacciones; no se cargaron fixtures. Storage mantiene cuatro buckets y 18 objetos privados legacy en `property-images`; su limpieza sigue pendiente. Vercel y GitHub no se han cambiado ni desplegado.
 
 ## Stack
 

@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <p className="private-header__label">Administración</p>
           {context.isAdmin ? <Link className="quiet-link" href="/admin">Resumen</Link> : null}
           {context.isAdmin ? <Link className="quiet-link" href="/admin/finanzas">Finanzas</Link> : null}
+          {context.isAdmin ? <Link className="quiet-link" href="/admin/configuracion">Configuración</Link> : null}
           {canManageAccounts ? <Link className="quiet-link" href="/admin/usuarios">Cuentas</Link> : null}
           {canManageAccounts ? <Link className="quiet-link" href="/admin/auditoria">Auditoría</Link> : null}
           {canReviewIdentity ? <Link className="quiet-link" href="/admin/verificaciones">Verificación</Link> : null}

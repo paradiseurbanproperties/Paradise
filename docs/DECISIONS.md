@@ -1,5 +1,11 @@
 # Decisiones técnicas
 
+## Catálogo: administración auditable y desactivación controlada (2026-11-30)
+
+- Las categorías no se eliminan desde el panel: transacciones guardan snapshots y publicaciones pueden referenciarlas históricamente. El administrador puede crear/editar/ordenar y desactivar; PostgreSQL impide desactivar si existen publicaciones activas, en revisión o reservadas.
+- Las mutaciones usan RPC distintas de creación y edición porque el generador de tipos de Supabase mapea UUID a `string` aun si el parámetro SQL aceptara NULL. El helper privado mantiene el caso de creación sin exponer una firma ambigua al cliente.
+- El historial conserva snapshots JSONB mínimos de campos públicos del catálogo. Un no-op se guarda en la clave de idempotencia, pero no activa el trigger `updated_at` ni crea una falsa edición en bitácora.
+
 ## 2026-11-28 — Rebuild circular
 
 1. **Monolito modular:** mantener Next.js App Router y organizar producto por features; no añadir microservicios sin una necesidad demostrada.

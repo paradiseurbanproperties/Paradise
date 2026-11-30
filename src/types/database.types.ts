@@ -1008,6 +1008,9 @@ isOneToOne: false
             "accept_current_listing_policy":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
+"admin_create_category":
+{ Args: { "p_client_request_id": string,"p_description": string,"p_is_active": boolean,"p_name": string,"p_slug": string,"p_sort_order": number }; Returns: Json
+                           },
 "admin_dashboard_summary":
 { Args: { "p_days"?: number }; Returns: Json
                            },
@@ -1016,6 +1019,9 @@ isOneToOne: false
                            },
 "admin_list_accounts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
+                           },
+"admin_list_category_configuration":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_list_permission_assignments":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: Json
@@ -1031,6 +1037,9 @@ isOneToOne: false
                            },
 "admin_set_user_permission":
 { Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
+"admin_update_category":
+{ Args: { "p_category_id": string,"p_client_request_id": string,"p_description": string,"p_is_active": boolean,"p_name": string,"p_slug": string,"p_sort_order": number }; Returns: Json
                            },
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json

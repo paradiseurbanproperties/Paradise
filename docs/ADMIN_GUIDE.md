@@ -22,6 +22,8 @@ La configuración de tasa admite 0–100% en puntos base, efectiva inmediatament
 
 La descarga CSV usa los mismos filtros y autorización, contiene solo usernames y datos comerciales mínimos, neutraliza prefijos de fórmulas y entrega hasta 5,000 filas. Si excede el límite, el handler responde `413` para que se reduzca el periodo o se agreguen filtros. CSV y reporte llevan `no-store`; sus montos provienen de centavos enteros serializados sin aritmética flotante. Los pagos son académicos/simulados.
 
+`/admin/configuracion` administra el catálogo público. El administrador global con AAL2 puede crear categorías y cambiar nombre, slug, descripción, orden y estado; la API no permite eliminarlas. Un slug duplicado se rechaza, hay un máximo de 100 categorías y la base no permite desactivar categorías que todavía tienen publicaciones activas, en revisión o reservadas. Cada cambio conserva valores anteriores y nuevos en una bitácora privada append-only. El historial visible presenta hasta 50 eventos, alias del actor y campos públicos del catálogo; no contiene correo ni datos personales. Las mutaciones se probaron con pgTAP y la pantalla con el administrador sintético de la pila local.
+
 ## Reglas previstas
 
 El acceso administrativo se autoriza en servidor y base de datos. Se aplicará mínimo privilegio, MFA para acciones sensibles, auditoría minimizada y separación de funciones. Un administrador no puede aprobar su propia identidad ni modificar unilateralmente una transacción en beneficio propio.

@@ -3356,6 +3356,116 @@ select {
   font-size: 0.82rem;
 }
 
+.admin-category-config {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-category-config > .admin-dashboard-card,
+.admin-category-config__item {
+  min-width: 0;
+}
+
+.admin-category-config .admin-dashboard-card > p:not(.eyebrow) {
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+
+.admin-category-config__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-category-config__item-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.admin-category-config__item-heading h3,
+.admin-category-config__item-heading p {
+  margin: 0;
+}
+
+.admin-category-config__item-heading h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 550;
+}
+
+.admin-category-config__item-heading > span {
+  max-width: 18rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+  text-align: end;
+}
+
+.admin-category-config__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.85rem;
+}
+
+.admin-category-config__form .form-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.admin-category-config__form .form-field small {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.admin-category-config__description {
+  grid-column: span 2;
+}
+
+.admin-category-config__submit {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.admin-category-config__history {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-category-config__history li {
+  display: grid;
+  gap: 0.25rem 1rem;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 0.8rem;
+}
+
+.admin-category-config__history li:last-child {
+  border: 0;
+  padding-block-end: 0;
+}
+
+.admin-category-config__history li > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.admin-category-config__history span,
+.admin-category-config__history time,
+.admin-category-config__history p {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.admin-category-config__history p {
+  margin: 0;
+}
+
 @media (max-width: 58rem) {
   .admin-account-search {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3411,8 +3521,21 @@ select {
   .admin-finance__filters,
   .admin-finance__breakdowns,
   .admin-finance__settings,
-  .admin-finance__rate-form {
+  .admin-finance__rate-form,
+  .admin-category-config__form {
     grid-template-columns: 1fr;
+  }
+
+  .admin-category-config__description {
+    grid-column: auto;
+  }
+
+  .admin-category-config__item-heading {
+    flex-direction: column;
+  }
+
+  .admin-category-config__item-heading > span {
+    text-align: start;
   }
 
   .admin-finance > .admin-dashboard__header {

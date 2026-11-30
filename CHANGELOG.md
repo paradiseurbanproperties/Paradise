@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 — Fase 13, configuración del catálogo
+
+- Se añadió `/admin/configuracion` para crear y actualizar categorías, ordenarlas y activarlas/desactivarlas. La interfaz no ofrece borrado; PostgreSQL bloquea la desactivación si la categoría contiene publicaciones activas, en revisión o reservadas.
+- Las RPC requieren administrador global activo, correo confirmado y MFA AAL2 en la base; el cliente no tiene escritura directa. Cambios y snapshots anterior/nuevo se guardan en tablas privadas append-only; UUID de solicitud garantiza idempotencia y los no-op no actualizan `updated_at` ni generan auditoría.
+- Tres migraciones forward-only pasan localmente. Las mutaciones se separan en RPC tipadas `admin_create_category` y `admin_update_category`; las pruebas cubren grants, AAL2, staff delegado, slug, idempotencia, no-op y bloqueo por publicaciones existentes.
+- La suite local pasó 19 archivos/888 aserciones pgTAP, 25 archivos/112 pruebas Vitest, lint, typecheck y build de 34 rutas. El E2E local comprobó el acceso al módulo de categorías con admin sintético (1/1).
+- Las tres migraciones se aplicaron por MCP a Paradise Production `fqrzfulabbjvcdusrvhu` como `20261130034745`, `20261130034750` y `20261130034754`. La lectura posterior confirma 43 migraciones, 37/37 tablas públicas con RLS, los grants esperados, 13 categorías y cero usuarios Auth, perfiles, publicaciones o transacciones. No se ejecutaron RPC de negocio en Production.
+- No se tocaron Auth, Storage, Vercel o GitHub; sin push, PR ni deployment.
+
 ## 2026-11-30 — Fase 13, finanzas administrativas
 
 - Se añadió `/admin/finanzas` para administradores globales con MFA AAL2. El reporte filtra hasta 366 días por estado, canal, categoría y usuario/artículo; separa el volumen interno de los cierres externos y distingue comisión snapshot, pagos simulados y asientos netos del ledger.
