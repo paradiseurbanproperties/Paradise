@@ -96,3 +96,10 @@ Los contratos y métodos disponibles se actualizarán cuando se implemente cada 
 - `/cuenta/mensajes/{conversationId}` presenta el formulario posterior a compra completada; `/perfil/{username}` presenta promedios de comprador/vendedor, opiniones verificadas, reportes y respuesta del sujeto; `/admin/resenas` presenta la cola accesible con MFA AAL2.
 - `/cuenta/operaciones` consulta por separado compras y ventas del usuario bajo RLS y presenta el snapshot, monto, fecha, estado y enlace a conversación. El perfil añade conteos públicos de operaciones internas completadas, agregados por rol sin identificadores.
 - PgTAP local pasó 14 archivos/642 aserciones; Vitest 19 archivos/82 pruebas; E2E focal 1/1 recorre pago, compra completada, opinión oculta, doble publicación, promedio, respuesta e historial privado de ambas partes. MCP aplicó las cuatro migraciones de esquema a Production y verificó grants/RLS; no se ejecutaron llamadas de negocio remotas ni se desplegó la interfaz.
+
+### Fase 13 — dashboard administrativo agregado
+
+- `/admin` usa `getAdminDashboardSummary` desde un módulo `server-only`, valida el JSONB de la RPC con Zod y acepta periodos cerrados de 7, 30 o 90 días. Una respuesta inválida o un error produce un estado genérico sin datos parciales.
+- `public.admin_dashboard_summary(p_days smallint)` devuelve conteos de usuarios/publicaciones/reportes, ventas internas finalizadas, cierres externos separados, importes MXN en unidad menor como texto, finanzas del simulador y una serie diaria UTC. La conversión no medida se devuelve como no disponible.
+- La función exige admin, email confirmado, MFA AAL2 y cuenta activa en la base. Solo `authenticated` puede ejecutarla; no se da acceso de lectura general a las tablas de transacciones o pagos. El DTO no incluye IDs, correos ni perfiles.
+- `20261130003543_admin_dashboard_summary.sql` se aplicó localmente y al proyecto Paradise Production. MCP asignó versión remota `20261130005852`; revisar historial MCP antes de futuras migraciones CLI.

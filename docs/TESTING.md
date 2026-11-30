@@ -123,6 +123,14 @@ Comandos existentes:
 - `db lint --schema public --fail-on error`: exit 0. La advertencia nueva de volatilidad de `get_conversation_review_state` se corrigió con migración forward-only. Quedan cuatro avisos `extra` previos: tres variables de bloqueo en funciones de imagen y una variable local en refund.
 - Sincronización de esquema verificada por MCP: cuatro migraciones F12 presentes por nombre en `fqrzfulabbjvcdusrvhu`, 37 tablas públicas con RLS, grants de vistas/RPC y cero filas de negocio o fixtures. Esto fue una comprobación de metadatos/SELECT; no equivale a E2E remoto.
 
+### Fase 13 — dashboard administrativo agregado
+
+- `pnpm dlx supabase@3.4.0 test db`: PASS, 15 archivos/688 aserciones. `admin_dashboard_summary.test.sql` prueba grants, RLS, aislamiento a admin activo con AAL2 y correo confirmado, periodos, ventas/commissiones simuladas, reporting, series diarias y ausencia de PII/UUID.
+- `pnpm test`: PASS, 20 archivos/94 pruebas; el contrato Zod conserva montos como cadenas enteras, rechaza campos adicionales y evita marcar cobro real. `pnpm lint` y `pnpm typecheck` pasan.
+- `pnpm build`: PASS; Next.js 16.3.0 generó 28 rutas e incluye `/admin` dinámica.
+- `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo"`: PASS, 1/1. El test obtiene admin+AAL2 local, carga el resumen, cambia a 7 días y revisa viewport de 390 px sin overflow. Una corrida inicial encontró navegación de 556 px; se corrigió el wrap y la repetición pasó.
+- `db lint --schema public --fail-on error`: exit 0, sin errores; conserva cuatro avisos `extra` previos (tres variables de imagen y una de refund). La migración fue aplicada en Production por MCP y el historial/grants fueron verificados de solo lectura; no hubo E2E remoto.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

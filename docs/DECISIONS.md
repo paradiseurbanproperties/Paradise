@@ -142,3 +142,10 @@
 - El dashboard inicial devolverá solo agregados: usuarios por estado, verificaciones pendientes, publicaciones por estado, transacciones internas completadas, volumen bruto y comisión simulada separados, reportes abiertos y tendencias reales por fecha. Las series sin datos quedan vacías/0, sin filas de demostración.
 - La revisión inicial confirma que aún no existe `audit_logs`, `app_settings` o `user_permissions`; el estado de cuenta vive en `private.account_controls`. En el primer bloque se priorizan el dashboard y un log de admin append-only; cambios a cuentas y permisos se diseñarán con historial y no auto-modificación.
 - Auditoría realizada sobre Supabase local. No se cambió Production, Auth, Storage, Vercel o GitHub.
+
+## 2026-11-29 — Dashboard agregado Fase 13
+
+- La interfaz administrativa consume una sola RPC `admin_dashboard_summary`, no consultas directas globales a perfiles, transacciones o ledger. La función verifica admin, email confirmado, AAL2 y cuenta activa dentro de PostgreSQL y devuelve DTO minimizado.
+- Los agregados y montos mayores se serializan como cadenas base-10 para preservar precisión. El periodo permitido se limita a 7, 30 o 90 días; ventas se agrupan por historial de finalización UTC. Conversión permanece no disponible hasta contar con metodología real.
+- Se muestran ventas externas separadas de transacciones internas; pagos y comisiones llevan marca de simulación y no afirman cobro de dinero. No se incluyeron muestras cuando las tablas están vacías.
+- Migración `20261130003543_admin_dashboard_summary.sql` validada con pgTAP local y aplicada por MCP al mismo ref confirmado `fqrzfulabbjvcdusrvhu`; MCP registra `20261130005852`. No se modificaron Auth/Storage ni datos de negocio.

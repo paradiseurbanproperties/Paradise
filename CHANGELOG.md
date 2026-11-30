@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Fase 13, dashboard agregado administrativo
+
+- Se implementó `/admin` con métricas reales de usuarios, verificaciones, publicaciones, transacciones, reportes y categorías, más series de ventas para 7/30/90 días.
+- El acceso financiero usa una RPC agregada `SECURITY DEFINER`, restringida en PostgreSQL a admin activo con correo confirmado y MFA AAL2. No da acceso global a tablas financieras ni perfiles.
+- Importe y conteos se serializan como cadenas enteras; el resumen no expone correos o UUIDs. Se etiqueta como simulación y separa cierres externos de ventas internas. Conversión se indica como no disponible.
+- pgTAP: 15 archivos/688 checks; Vitest: 20 archivos/94 pruebas; lint, typecheck, build de 28 rutas y E2E local focal 1/1 pasan. E2E verificó el selector de periodo y viewport móvil; se corrigió el overflow del menú admin.
+- Migración `20261130003543_admin_dashboard_summary.sql` aplicada incrementalmente en local y al ref Paradise Production `fqrzfulabbjvcdusrvhu`; el MCP registró versión remota `20261130005852`. No se escribieron datos de negocio.
+- Auth, Storage, Vercel y GitHub no cambiaron; sin push ni deployment.
+
 ## 2026-11-29 — Fase 12, opiniones verificadas y reputación
 
 - Añadidas tablas de reseñas, reportes y auditoría de moderación mediante migraciones locales forward-only y sincronizadas con Paradise Production. Solo participantes de una compra interna completada pueden opinar una vez dentro de 14 días; la calificación y el comentario son inmutables.
