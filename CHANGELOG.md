@@ -9,6 +9,10 @@
 
 - El pgTAP del reporte financiero ahora verifica que ventas e importe bruto por categoría suman los totales del dashboard en el periodo y excluyen cierres externos. Validación focal 118/118.
 
+## 2026-11-30 — Revisión del ciclo de eliminación de cuentas
+
+- El inventario de F15 encontró referencias de historial financiero/auditoría `ON DELETE RESTRICT`. Se mantiene la cola de solicitudes como revisión pendiente; diseñar primero una clausura/anonymización verificable que preserve la trazabilidad antes de ejecutar borrados de Auth.
+
 ## 2026-11-30 — Fixture del dashboard F16 actualizado
 
 - Quality de `ede6a15` señaló que el fixture válido de contrato no incluía los tres campos añadidos al resumen de ventas. El fixture quedó alineado; prueba focal 12/12 y typecheck PASS.
