@@ -16,7 +16,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30 (estado más reciente)
 - Cambios remotos del bloque: únicamente dos migraciones DDL vía MCP, que añadieron configuración inicial de marca privada. No se escribieron cuentas ni datos comerciales, ni se tocaron Auth, Storage, Vercel, GitHub, push, PR o deployment.
 - Acciones específicas aún no autorizadas: documentos reales de identidad, pagos reales, eliminación de objetos legacy, cambios de Auth/SMTP/CAPTCHA, push/PR o deployment Vercel. No bloquean cambios locales ni migraciones de esquema ya autorizadas.
 - Siguiente tarea exacta: revisar las puertas de Fase 13 que aún dependen de sostenibilidad/configuración y contrastar la matriz de acceso administrativa contra su documentación; después iniciar el submódulo ambiental solo con factores metodológicos primarios verificables. No cerrar F13 hasta superar sus criterios. Sin reset, Auth/Storage changes, push GitHub ni despliegue Vercel.
-- Commit del bloque de categorías: `3a2d49b feat(admin): add audited category configuration`. Commit de identidad pública: `dbee0fb feat(admin): configure public platform identity`. Checkpoint de este registro: pendiente.
+- Commit del bloque de categorías: `3a2d49b feat(admin): add audited category configuration`. Commit de identidad pública: `dbee0fb feat(admin): configure public platform identity`. Checkpoint de este registro: `9839623 docs(progress): record platform identity database sync`.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-29 (registro autoritativo más reciente)
 - Fase actual: 11 — Pagos simulados y comisiones (EN PROGRESO; auditoría del esquema actual terminada, diseño previo a migración). Fase 10 quedó guardada en `39c904b`.
