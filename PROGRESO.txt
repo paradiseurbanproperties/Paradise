@@ -4,7 +4,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30 (estado más reciente)
 - Avance global: 65% por 13 de 20 fases cerradas; F13 aún no cuenta como completa. Ponderación por fase, no por código.
 - Objetivo terminado del bloque: administrar categorías con admin+AAL2, historial append-only, idempotencia exacta, máximo 100, slugs únicos y bloqueo de desactivación si hay publicaciones en uso.
 - Tareas terminadas: `/admin/configuracion`; acciones, DAL y Zod; alta/edición/orden/estado/descripción; sin eliminación; snapshot anterior/nuevo; no-op no actualiza timestamps ni audita; navegación, estilos y E2E de ruta.
-- Tareas en progreso: abrir el siguiente bloque de configuración general del marketplace desde el servidor y con registro versionado. Alcance inicial pendiente de diseño: identidad visible, datos oficiales de contacto y límites operativos no destructivos.
+- Tareas en progreso: no hay tabla ni módulo `app_settings`/`platform_settings` existente. Se definió como siguiente submódulo la identidad pública (nombre, eslogan y correo oficial opcional) con lectura pública acotada, escritura exclusiva admin+AAL2, snapshots de cambios append-only e idempotencia; el footer y metadata deben consumir el estado guardado. No incluir límites operativos que aún no estén conectados a reglas de negocio.
 - Tareas pendientes: configurar sostenibilidad solo con fuentes metodológicas verificables; completar las puertas administrativas de F13; no cerrar F13 antes de revisión.
 - Archivos creados en el bloque: `/admin/configuracion`, componentes/actions/repository/schema de categorías, tres migraciones forward-only y pruebas pgTAP/Vitest. Commit `3a2d49b`.
 - Migraciones: local conserva volumen y tiene 43/43 migraciones aplicadas. Production (`fqrzfulabbjvcdusrvhu`) lista los mismos 43 nombres; los prefijos de tres migraciones de categoría difieren y se verificaron por nombre vía MCP. No usar `db push` para reconciliar timestamps, ni reiniciar la BD.
@@ -15,7 +15,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30 (estado más reciente)
 - Errores resueltos: aserciones pgTAP corregidas; RPC UUID nullable separada en alta/edición para tipos PostgREST; actualización no-op corregida en migración forward-only y cubierta por prueba.
 - Cambios remotos del bloque: solo tres migraciones de esquema aplicadas por MCP. No se tocaron datos de negocio, Auth, Storage, Vercel, GitHub, push, PR ni deployment.
 - Acciones específicas aún no autorizadas: documentos reales de identidad, pagos reales, eliminación de objetos legacy, cambios de Auth/SMTP/CAPTCHA, push/PR o deployment Vercel. No bloquean cambios locales ni migraciones de esquema ya autorizadas.
-- Siguiente tarea exacta: inspeccionar tablas, políticas y módulos para confirmar si hay un almacén de configuración global; diseñar ajustes de plataforma versionados, acotados y auditados; validar en localhost y aplicar en el mismo Production solo después de pgTAP y revisión del SQL. Sin `db push`, reset ni despliegue.
+- Siguiente tarea exacta: implementar en una migración forward-only el almacenamiento privado de identidad pública y RPCs de lectura/administración idempotentes, añadir UI protegida y consumo público, validar primero en localhost y después aplicar esa migración al mismo Production por MCP. Sin `db push`, reset, cambios de Auth/Storage ni despliegue.
 - Commit del bloque actual: `3a2d49b feat(admin): add audited category configuration`.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-29 (registro autoritativo más reciente)
