@@ -50,5 +50,5 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: E2E and accessibility tests
-        run: pnpm test:e2e
+      - name: Public UI and accessibility smoke tests
+        run: pnpm exec playwright test --workers=1 e2e/public-site.spec.ts -g 'portada|política de publicaciones'

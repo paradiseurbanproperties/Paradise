@@ -1,3 +1,16 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, smoke público de CI (registro autoritativo)
+- Fases 14 y 15 EN PROGRESO; avance global 65% basado en fases con módulos principales. Objetivo: alinear Quality CI con su entorno sin Supabase local.
+- IMPLEMENTADO: Quality CI selecciona tres E2E públicos (portada, temas/axe, móvil y política). Los E2E de negocio mantienen `pnpm test:e2e:local` con base loopback. En este bloque se modificaron `.github/workflows/quality.yml`, PROGRESO, CHANGELOG, docs/TESTING y docs/DEPLOYMENT; sin archivos nuevos/eliminados, migraciones o cambios DB.
+- Pruebas reales: el comando exacto de CI pasó 3/3 local con variables Supabase vacías. Una ejecución local anterior de `pnpm test:e2e -- e2e/public-site.spec.ts` no filtró por el `--` y corrió todos: 7 fallos de rutas/integraciones sin backend, 3 PASS, 1 SKIP; esa ejecución no verifica el sistema completo. Build sin env y comparación de tipos también PASS en bloque previo.
+- EN PROGRESO: publicación y verificación de workflows. PENDIENTE: backend ambiental con factores, eliminación efectiva, avisos de disputa, F16–F19, smoke autenticado Auth/SMTP Production.
+- MCP/servicios: Supabase Production `fqrzfulabbjvcdusrvhu` conserva 60 migraciones; Vercel `b500fd5` READY. El push CI anterior `17bc201` está en `main`; sus dos workflows estaban en progreso al iniciar este bloque. Preview sigue aislado.
+- Errores/soluciones: workflow Quality incluía E2E que crean usuarios sin levantar Supabase. La selección acotada de páginas públicas pasó localmente. Riesgo: CI no prueba la integración de negocio; la pila local separada debe correrse para la verificación integral final.
+- Cambios remotos: ningún cambio nuevo todavía; push de este bloque PENDIENTE. Acciones con autorización específica: pagos/identidad reales, borrado de usuarios/Storage y costos.
+- Siguiente tarea exacta: publicar el ajuste, comprobar Quality/Database y deployment del SHA final, después retomar backend.
+- Commit correspondiente: PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, corrección de CI (registro autoritativo)
 - Fases 14 y 15 EN PROGRESO; avance global verificable 65%. Prioridad: backend funcional, UI básica y pruebas focales.
 - Objetivo: corregir dos fallos concretos de GitHub Actions tras los cambios de disputas.

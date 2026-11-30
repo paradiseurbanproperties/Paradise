@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — CI sin backend local para smoke público
+
+- Quality ejecuta tres E2E públicos (portada, tema, axe, responsive y política) en el build sin Supabase. Los E2E comerciales que crean cuentas se reservan para `pnpm test:e2e:local`, que levanta una pila aislada. Los tres E2E públicos pasaron localmente.
+
 ## 2026-11-30 — Corrección de CI en rutas privadas y tipos
 
 - Los layouts de cuenta y administración se renderizan por solicitud para evitar prerender sin variables Supabase en GitHub Actions. El workflow DB genera tipos solo del esquema `public`, igual que el archivo versionado. Build sin variables, comparación de tipos y lint/typecheck locales pasaron; CI remota queda pendiente del próximo push.
