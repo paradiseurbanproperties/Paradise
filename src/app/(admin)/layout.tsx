@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <Link className="quiet-link" href="/admin/verificaciones">Revisión</Link>
           <Link className="quiet-link" href="/admin/publicaciones">Publicaciones</Link>
           <Link className="quiet-link" href="/admin/reportes">Reportes</Link>
+          <Link className="quiet-link" href="/admin/resenas">Reseñas</Link>
           <Link className="quiet-link" href="/">Volver al inicio</Link>
         </div>
       </header>

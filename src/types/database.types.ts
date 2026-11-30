@@ -629,6 +629,114 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"review_moderation_events": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"event_type": string,"id": string,"new_review_status": string,"previous_review_status": string | null,"report_id": string,"resolution_code": string | null,"review_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_type": string,"id"?: string,"new_review_status": string,"previous_review_status"?: string | null,"report_id": string,"resolution_code"?: string | null,"review_id": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"event_type"?: string,"id"?: string,"new_review_status"?: string,"previous_review_status"?: string | null,"report_id"?: string,"resolution_code"?: string | null,"review_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_moderation_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_moderation_events_report_id_fkey"
+      columns: ["report_id"]
+isOneToOne: false
+      referencedRelation: "review_reports"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_moderation_events_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "public_profile_reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_moderation_events_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"review_reports": {
+                  Row: {
+                    "created_at": string,"details": string,"id": string,"reason_code": string,"reporter_id": string,"resolution_code": string | null,"review_id": string,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"reason_code": string,"reporter_id": string,"resolution_code"?: string | null,"review_id": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"reason_code"?: string,"reporter_id"?: string,"resolution_code"?: string | null,"review_id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_reports_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "public_profile_reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_reports_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_reports_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviews": {
+                  Row: {
+                    "comment": string,"created_at": string,"id": string,"rating": number,"response": string | null,"response_at": string | null,"reviewer_id": string,"reviewer_role": string,"status": string,"subject_id": string,"subject_role": string,"transaction_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment": string,"created_at"?: string,"id"?: string,"rating": number,"response"?: string | null,"response_at"?: string | null,"reviewer_id": string,"reviewer_role": string,"status"?: string,"subject_id": string,"subject_role": string,"transaction_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "comment"?: string,"created_at"?: string,"id"?: string,"rating"?: number,"response"?: string | null,"response_at"?: string | null,"reviewer_id"?: string,"reviewer_role"?: string,"status"?: string,"subject_id"?: string,"subject_role"?: string,"transaction_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_subject_id_fkey"
+      columns: ["subject_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"transaction_status_history": {
                   Row: {
                     "actor_id": string | null,"changed_at": string,"id": string,"new_status": string,"previous_status": string | null,"reason_code": string,"transaction_id": string
@@ -870,6 +978,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"public_profile_review_stats": {
+                  Row: {
+                    "average_rating": number | null,"five_star_count": number | null,"four_star_count": number | null,"one_star_count": number | null,"profile_username": string,"review_count": number | null,"reviewed_as": string,"three_star_count": number | null,"two_star_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"public_profile_reviews": {
+                  Row: {
+                    "comment": string,"created_at": string,"id": string,"rating": number,"response": string | null,"response_at": string | null,"reviewed_as": string,"reviewer_display_name": string,"reviewer_role": string,"reviewer_username": string,"subject_username": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
+                },"public_profile_transaction_stats": {
+                  Row: {
+                    "completed_transaction_count": number | null,"profile_username": string | null,"transaction_role": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+
+                  ]
                 }
           }
           Functions: {
@@ -915,6 +1047,11 @@ isOneToOne: false
 "finish_verification_document_purge":
 { Args: { "p_document_id": string }; Returns: boolean
                            },
+"get_conversation_review_state":
+{ Args: { "p_conversation_id": string }; Returns: {
+              "can_respond": boolean,"can_review": boolean,"received_at": string,"received_comment": string,"received_rating": number,"received_response": string,"received_response_at": string,"received_review_id": string,"received_reviewer_display_name": string,"received_reviewer_username": string,"review_window_ends_at": string,"transaction_id": string,"your_comment": string,"your_rating": number,"your_review_id": string,"your_review_status": string,"your_review_visible": boolean
+            }[]
+                           },
 "get_my_listing_approximate_location":
 { Args: { "p_listing_id": string }; Returns: {
               "latitude": number,"longitude": number
@@ -947,6 +1084,9 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_notification_ids": (string)[] }; Returns: number
                            },
+"moderate_transaction_review_report":
+{ Args: { "p_report_id": string,"p_resolution_code": string }; Returns: Json
+                           },
 "process_simulated_payment":
 { Args: { "p_actor_user_id": string,"p_client_request_id": string,"p_scenario": string,"p_transaction_id": string }; Returns: Json
                            },
@@ -965,8 +1105,14 @@ isOneToOne: false
 "report_conversation_user":
 { Args: { "p_conversation_id": string,"p_details"?: string,"p_message_id"?: string,"p_reason_code": string }; Returns: string
                            },
+"report_transaction_review":
+{ Args: { "p_details"?: string,"p_reason_code": string,"p_review_id": string }; Returns: string
+                           },
 "respond_to_listing_offer":
 { Args: { "p_action": string,"p_offer_id": string }; Returns: Json
+                           },
+"respond_to_transaction_review":
+{ Args: { "p_response": string,"p_review_id": string }; Returns: Json
                            },
 "review_identity_verification":
 { Args: { "p_decision": string,"p_reason_code": string,"p_request_id": string }; Returns: string
@@ -1003,6 +1149,9 @@ isOneToOne: false
                            },
 "submit_listing_report":
 { Args: { "p_details"?: string,"p_listing_id": string,"p_reason_code": string }; Returns: string
+                           },
+"submit_transaction_review":
+{ Args: { "p_comment": string,"p_rating": number,"p_transaction_id": string }; Returns: Json
                            },
 "transition_listing":
 { Args: { "p_action": string,"p_listing_id": string,"p_reason_code"?: string }; Returns: string

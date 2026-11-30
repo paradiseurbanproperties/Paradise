@@ -34,6 +34,7 @@ export default async function AccountPage() {
       <nav aria-label="Opciones de cuenta" className="account-links">
         <Link className="account-link" href="/cuenta/perfil"><span>Perfil público</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/publicaciones"><span>Mis publicaciones</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/operaciones"><span>Mis compras y ventas</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/favoritos"><span>Mis favoritos</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/mensajes"><span>Mis mensajes</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/notificaciones"><span>Notificaciones{unreadNotifications > 0 ? ` (${unreadNotifications} sin leer)` : ""}</span><span aria-hidden="true">→</span></Link>

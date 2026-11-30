@@ -1278,6 +1278,16 @@ select {
   text-align: center;
 }
 
+.public-profile__content {
+  width: min(100%, 56rem);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.public-profile__content .profile-card {
+  width: 100%;
+}
+
 .profile-avatar {
   display: grid;
   width: 5rem;
@@ -1319,6 +1329,299 @@ select {
   color: var(--muted-foreground);
   padding: 0.8rem;
   font-size: 0.85rem;
+}
+
+.profile-review-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.profile-review-stats > div {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  padding: 0.9rem 1rem;
+}
+
+.profile-review-stats strong {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.profile-review-stats span,
+.profile-reviews__header > p,
+.profile-review-card time,
+.review-report-card__header time {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.profile-reviews,
+.transaction-review-panel,
+.admin-review-reports {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+}
+
+.profile-reviews__header,
+.profile-review-card__header,
+.review-report-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profile-reviews__header h2,
+.transaction-review-panel h2,
+.review-report-card h2 {
+  margin: 0.2rem 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 550;
+}
+
+.profile-review-list,
+.review-report-queue {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-review-card,
+.review-report-card,
+.review-received-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  padding: clamp(1rem, 3vw, 1.35rem);
+}
+
+.profile-review-card__header > div {
+  min-width: 0;
+}
+
+.profile-review-card__header a,
+.review-report-card a {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+.profile-review-card .field-hint {
+  margin: 0.2rem 0;
+}
+
+.review-card__rating {
+  flex: 0 0 auto;
+  color: var(--primary);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.profile-review-card__comment {
+  margin: 1rem 0 0.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-response,
+.review-private-status {
+  margin-top: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--muted);
+  padding: 0.8rem 1rem;
+}
+
+.review-response p,
+.review-private-status p {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.profile-review-response-form,
+.profile-review-report .auth-form {
+  margin-top: 1rem;
+}
+
+.profile-review-report {
+  margin-top: 1rem;
+}
+
+.profile-review-report summary {
+  width: fit-content;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.transaction-review-panel {
+  display: grid;
+  gap: 0.85rem;
+  margin-block: 1rem;
+}
+
+.transaction-history-page > h1 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 550;
+}
+
+.transaction-history-section {
+  margin-top: 2rem;
+}
+
+.transaction-history-section > h2 {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 550;
+}
+
+.transaction-history-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transaction-history-card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  padding: 1rem;
+}
+
+.transaction-history-card h3 {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-weight: 550;
+}
+
+.transaction-history-card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.transaction-history-card dl div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.transaction-history-card dt {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.transaction-history-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.transaction-review-panel > .field-hint {
+  margin: 0;
+}
+
+.transaction-review-form {
+  max-width: 42rem;
+}
+
+.review-received-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.review-received-card blockquote {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-received-card .field-hint {
+  margin: 0.5rem 0 1rem;
+}
+
+.review-report-card__details {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-report-card__quote {
+  margin: 1rem 0;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--muted);
+  padding: 0.8rem 1rem;
+}
+
+.review-report-card__quote > span {
+  color: var(--primary);
+  letter-spacing: 0.08em;
+}
+
+.review-report-card__quote p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-report-card__quote footer {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.review-report-resolution {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.review-report-resolution .form-field {
+  flex: 1 1 15rem;
+}
+
+@media (max-width: 38rem) {
+  .profile-review-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-reviews__header,
+  .profile-review-card__header,
+  .review-report-card__header {
+    flex-direction: column;
+  }
+
+  .review-report-resolution {
+    align-items: stretch;
+  }
+
+  .transaction-history-card dl {
+    grid-template-columns: 1fr;
+  }
 }
 
 .legal-page {

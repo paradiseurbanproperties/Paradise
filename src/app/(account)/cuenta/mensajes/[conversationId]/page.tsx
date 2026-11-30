@@ -8,6 +8,8 @@ import { reportConversationAction, setConversationArchivedAction, setConversatio
 import { conversationReportReasonCodes } from "@/features/messaging/schemas";
 import { getConversationCommerce } from "@/features/offers/repository";
 import { OfferPanel } from "@/features/offers/offer-panel";
+import { ConversationReviewPanel } from "@/features/reviews/conversation-review-panel";
+import { getConversationReviewState } from "@/features/reviews/repository";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -42,10 +44,11 @@ export default async function ConversationPage({
   if (!parsedId.success) notFound();
   if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/mensajes/${parsedId.data}`)}`);
 
-  const [conversation, canSend, commerce] = await Promise.all([
+  const [conversation, canSend, commerce, reviewState] = await Promise.all([
     getConversationDetail(parsedId.data),
     canCurrentUserSendMessages(identity.userId),
     getConversationCommerce(parsedId.data, identity.userId),
+    getConversationReviewState(parsedId.data, identity.userId),
   ]);
   if (!conversation || !commerce) notFound();
   const blockStatus = Array.isArray(query.bloqueo) ? query.bloqueo[0] : query.bloqueo;
@@ -54,6 +57,7 @@ export default async function ConversationPage({
   const operationStatus = Array.isArray(query.operacion) ? query.operacion[0] : query.operacion;
   const paymentStatus = Array.isArray(query.pago) ? query.pago[0] : query.pago;
   const refundStatus = Array.isArray(query.reembolso) ? query.reembolso[0] : query.reembolso;
+  const reviewStatus = Array.isArray(query.resena) ? query.resena[0] : query.resena;
 
   return (
     <section aria-labelledby="conversation-title" className="account-card account-card--wide conversation-page">
@@ -92,6 +96,10 @@ export default async function ConversationPage({
       {refundStatus === "simulado" ? <p className="form-feedback form-feedback--success" role="status">El reembolso quedó registrado en el simulador. No se movió dinero real.</p> : null}
       {refundStatus === "cerrado" || refundStatus === "no-disponible" ? <p className="form-feedback" role="status">Esta operación ya no admite ese reembolso simulado.</p> : null}
       {refundStatus === "error" || refundStatus === "invalido" ? <p className="field-error" role="alert">No se pudo registrar el reembolso simulado.</p> : null}
+      {reviewStatus === "guardada" ? <p className="form-feedback form-feedback--success" role="status">Tu opinión quedó guardada; su contenido no se puede editar.</p> : null}
+      {reviewStatus === "duplicada" ? <p className="form-feedback" role="status">Ya enviaste una opinión para esta transacción.</p> : null}
+      {reviewStatus === "ventana-cerrada" ? <p className="form-feedback" role="status">El plazo para opinar terminó.</p> : null}
+      {reviewStatus === "no-disponible" || reviewStatus === "invalida" || reviewStatus === "error" ? <p className="field-error" role="alert">No se pudo guardar la opinión. Comprueba el estado de la cuenta y la transacción.</p> : null}
 
       {!canSend ? <p className="privacy-notice">Tu cuenta puede consultar el historial, pero no puede enviar mensajes ahora. Para enviar, se requiere cuenta activa, correo confirmado e identidad aprobada. <Link href="/cuenta/verificacion">Revisa tu verificación</Link>.</p> : null}
 
@@ -100,6 +108,12 @@ export default async function ConversationPage({
         commerce={commerce}
         conversationId={conversation.id}
         currentUserId={conversation.currentUserId}
+      />
+
+      <ConversationReviewPanel
+        conversationId={conversation.id}
+        state={reviewState}
+        username={identity.profile.username}
       />
 
       <ConversationThread

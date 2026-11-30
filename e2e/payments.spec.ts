@@ -52,6 +52,13 @@ begin
   delete from public.commission_status_history where commission_id in (select id from public.commissions where transaction_id in (select id from public.transactions where listing_id in (${ids})));
   alter table public.commission_status_history enable trigger commission_history_no_update_or_delete;
   delete from public.commissions where transaction_id in (select id from public.transactions where listing_id in (${ids}));
+  alter table public.review_moderation_events disable trigger review_moderation_events_append_only;
+  delete from public.review_moderation_events where report_id in (
+    select id from public.review_reports where review_id in (select id from public.reviews where transaction_id in (select id from public.transactions where listing_id in (${ids})))
+  );
+  alter table public.review_moderation_events enable trigger review_moderation_events_append_only;
+  delete from public.review_reports where review_id in (select id from public.reviews where transaction_id in (select id from public.transactions where listing_id in (${ids})));
+  delete from public.reviews where transaction_id in (select id from public.transactions where listing_id in (${ids}));
   alter table public.transaction_status_history disable trigger transaction_status_history_append_only;
   delete from public.transaction_status_history where transaction_id in (select id from public.transactions where listing_id in (${ids}));
   alter table public.transaction_status_history enable trigger transaction_status_history_append_only;
@@ -161,6 +168,42 @@ test("el comprador resuelve un intento pendiente, completa la entrega y puede re
     await buyer.getByRole("button", { name: "Confirmar y completar compra" }).click();
     await expect(buyer).toHaveURL(/operacion=completada/);
     await expect(buyer.getByText("La compra quedó completada.")).toBeVisible();
+
+    const buyerReview = "La compra fue clara y la entrega se completó en buen estado.";
+    await buyer.getByLabel("Calificación").selectOption("4");
+    await buyer.getByLabel("Tu opinión (5 a 1,000 caracteres)").fill(buyerReview);
+    await buyer.getByRole("button", { name: "Guardar opinión" }).click();
+    await expect(buyer).toHaveURL(/resena=guardada/);
+    await buyer.goto(`/perfil/${identities[0]!.username}`);
+    await expect(buyer.getByText(buyerReview)).toHaveCount(0);
+
+    const sellerReview = "La compradora se comunicó con respeto y cumplió el acuerdo.";
+    await seller.goto(conversationPath);
+    await seller.getByLabel("Calificación").selectOption("5");
+    await seller.getByLabel("Tu opinión (5 a 1,000 caracteres)").fill(sellerReview);
+    await seller.getByRole("button", { name: "Guardar opinión" }).click();
+    await expect(seller).toHaveURL(/resena=guardada/);
+
+    await buyer.goto(`/perfil/${identities[0]!.username}`);
+    await expect(buyer.getByText(buyerReview)).toBeVisible();
+    await expect(buyer.getByText("4.00", { exact: true })).toBeVisible();
+    await buyer.goto("/cuenta/operaciones");
+    await expect(buyer.getByRole("heading", { name: "Mis compras", exact: true })).toBeVisible();
+    await expect(buyer.getByText(title, { exact: true })).toBeVisible();
+    await seller.goto(`/perfil/${identities[1]!.username}`);
+    await expect(seller.getByText(sellerReview)).toBeVisible();
+    await expect(seller.getByText("5.00", { exact: true })).toBeVisible();
+    await seller.goto(`/perfil/${identities[0]!.username}`);
+    await seller.goto("/cuenta/operaciones");
+    await expect(seller.getByRole("heading", { name: "Mis ventas", exact: true })).toBeVisible();
+    await expect(seller.getByText(title, { exact: true })).toBeVisible();
+    await seller.goto(`/perfil/${identities[0]!.username}`);
+    await seller.getByLabel("Tu respuesta pública (5 a 500 caracteres)").fill("Gracias por tu opinión y por cuidar el artículo.");
+    await seller.getByRole("button", { name: "Responder una vez" }).click();
+    await expect(seller.getByText("Gracias por tu opinión y por cuidar el artículo.")).toBeVisible();
+
+    await buyer.goto(`/perfil/${identities[0]!.username}`);
+    await expect(buyer.getByText("Gracias por tu opinión y por cuidar el artículo.")).toBeVisible();
 
     const refundTitle = `Artículo de reembolso simulado ${suffix}`;
     const { data: refundListing, error: refundListingError } = await service.from("listings").insert({
