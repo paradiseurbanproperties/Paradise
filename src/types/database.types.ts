@@ -1020,8 +1020,14 @@ isOneToOne: false
 "admin_list_permission_assignments":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: Json
                            },
+"admin_list_transaction_disputes":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
+"admin_resolve_transaction_dispute":
+{ Args: { "p_dispute_id": string,"p_resolution_code": string }; Returns: Json
                            },
 "admin_review_environmental_factor":
 { Args: { "p_client_request_id": string,"p_decision": string,"p_factor_id": string,"p_reason_code": string }; Returns: Json

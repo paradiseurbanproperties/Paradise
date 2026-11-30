@@ -308,6 +308,46 @@ reset role;
 select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'opening a dispute does not mutate commercial status');
 select is((select pg_catalog.count(*) from private.transaction_dispute_events), 1::bigint, 'one dispute event is recorded despite retry');
 select ok(not has_function_privilege('anon', 'public.open_transaction_dispute(uuid,text,text)', 'EXECUTE'), 'visitors cannot open disputes');
+alter table finance_report_test_state add column dispute_id uuid;
+update finance_report_test_state set dispute_id = (select id from private.transaction_disputes where status = 'open');
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select throws_ok($$select public.admin_list_transaction_disputes()$$, '42501', null, 'buyer cannot see admin dispute queue');
+select throws_ok($$select public.admin_resolve_transaction_dispute((public.get_my_transaction_disputes() #>> '{0,disputeId}')::uuid, 'agreement_recorded')$$, '42501', null, 'buyer cannot resolve own dispute');
+reset role;
+insert into public.user_roles (user_id, role) values ('95000000-0000-4000-8000-000000000003', 'admin');
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}';
+select is(public.admin_list_transaction_disputes()->>'total', '0', 'admin participant cannot see own case in queue');
+select throws_ok($$select public.admin_resolve_transaction_dispute((public.get_my_transaction_disputes() #>> '{0,disputeId}')::uuid, 'agreement_recorded')$$, '42501', null, 'admin participant cannot resolve own case');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
+select throws_ok($$select public.admin_list_transaction_disputes()$$, '42501', null, 'AAL1 admin cannot see dispute queue');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
+select is(public.admin_list_transaction_disputes()->>'total', '1', 'moderator sees one open case');
+select is(public.admin_list_transaction_disputes() #>> '{items,0,itemTitle}', 'Artículo interno de finanzas', 'queue uses transaction title snapshot');
+select is(public.admin_resolve_transaction_dispute((public.admin_list_transaction_disputes() #>> '{items,0,disputeId}')::uuid, 'agreement_recorded')->>'status', 'resolved', 'moderator records resolution');
+select is(public.admin_resolve_transaction_dispute((select dispute_id from finance_report_test_state), 'agreement_recorded')->>'changed', 'false', 'resolution retry is idempotent');
+select is(public.admin_list_transaction_disputes()->>'total', '0', 'resolved case leaves open queue');
+reset role;
+
+select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'resolving a case leaves commercial status unchanged');
+select is((select pg_catalog.count(*) from private.transaction_dispute_events), 2::bigint, 'resolution creates one additional event');
+select ok(not has_function_privilege('anon', 'public.admin_resolve_transaction_dispute(uuid,text)', 'EXECUTE'), 'anon cannot resolve disputes');
 
 select * from finish();
 rollback;

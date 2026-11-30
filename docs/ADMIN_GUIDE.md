@@ -32,6 +32,8 @@ La descarga CSV usa los mismos filtros y autorización, contiene solo usernames 
 
 `/admin/sostenibilidad` presenta un catálogo vacío inicialmente y permite proponer factores por categoría e indicador. Cada propuesta registra valor decimal, unidad, fuente HTTPS, fecha de consulta, metodología, alcance, vigencia e incertidumbre. Una segunda persona administradora con AAL2 puede aprobar, rechazar o retirar con motivo catalogado; no se permite auto-revisión y cada decisión conserva su auditoría/versiones. Las cinco tablas son privadas con RLS y sin grants directos. La función está probada en Supabase local; Production solo recibió la migración y se verificaron tablas, grants y RLS por lectura. Los factores aprobados no se usan aún para calcular impacto.
 
+`/admin/disputas` muestra hasta 25 casos abiertos por página para personal de moderación con MFA AAL2. Los participantes no pueden ver ni resolver su propia operación desde esa cola. Las decisiones posibles registran acuerdo, resolución externa, información insuficiente o caso fuera de alcance; se conserva el evento y código de resolución. Esto no inicia reembolso ni cambia la venta o el pago simulado. El usuario consulta el estado en `/cuenta/disputas`; no existe aviso automático de este cambio.
+
 ## Reglas previstas
 
 El acceso administrativo se autoriza en servidor y base de datos. Se aplicará mínimo privilegio, MFA para acciones sensibles, auditoría minimizada y separación de funciones. Un administrador no puede aprobar su propia identidad ni modificar unilateralmente una transacción en beneficio propio.

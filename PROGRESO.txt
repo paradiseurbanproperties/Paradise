@@ -1,3 +1,21 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, resolución inicial de disputas (registro autoritativo)
+- Fase actual: 15 — privacidad y disputas, EN PROGRESO. Avance global verificable: 65%; F14 también EN PROGRESO. Prioridad actual: backend funcional de entrega escolar, UI básica y pruebas puntuales.
+- Objetivo del bloque: permitir al personal de moderación AAL2 revisar y resolver disputas sin acceso a casos propios ni mutar ventas, pagos o comisiones.
+- Tareas terminadas: `/admin/disputas`, cola paginada, resolución con códigos controlados, evento de cierre, idempotencia de reintento y exclusión de participantes. El bloque anterior de apertura se publicó en `4e62a30` y Vercel confirmó deployment `dpl_Gs6Ar9ZrCLUX1RvofbbUf7jRh2qC` READY para ese SHA.
+- Tareas en ejecución: documentación, revisión de diff y publicación fast-forward de la cola/resolución.
+- Tareas pendientes: eliminación/anonimización efectiva de cuenta con revisión; notificar cambio de estado de disputa y evidencias privadas si se requieren; factores/eventos ambientales fundamentados; F16–F19. E2E de formularios admin/usuario y Auth/SMTP Production todavía no ejecutados.
+- Archivos creados: migraciones `20261130075110_admin_transaction_dispute_resolution.sql`, `20261130075200_fix_admin_dispute_listing_title.sql`, `src/features/disputes/admin-{schema,repository,actions}.ts`, `src/app/(admin)/admin/disputas/page.tsx`. Modificados: layout admin, tipos generados, pgTAP financiero, PROGRESO, PLAN_MAESTRO, README, CHANGELOG y docs API/ADMIN_GUIDE/DATABASE/PRIVACY/TESTING/USER_GUIDE. Eliminados: ninguno.
+- Migraciones aplicadas: localhost `20261130075110` y `20261130075200`; Paradise Production (`fqrzfulabbjvcdusrvhu`) las registró como `20261130075310` y `20261130075311`. Total 58 en cada entorno. La segunda corrige una proyección de columna errónea de la primera; no se editó una migración aplicada.
+- Resultados reales: pgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/93 aserciones; `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS, ruta `/admin/disputas` incluida. Primera corrida pgTAP falló porque el fixture intentó leer directamente `private` bajo rol autenticado; se corrigió el fixture y volvió a pasar. No se ejecutó E2E de la UI.
+- MCP/servicios: Supabase MCP confirmó ref exacto, 58 migraciones, cero disputas remotas, anon sin EXECUTE de resolver y authenticated con grant restringido por autorización dentro de la RPC. Vercel confirmó el bloque previo `4e62a30` READY; el deployment del bloque presente queda pendiente de push/verificación. Preview sigue aislado de Supabase Production.
+- Riesgos: la resolución actual solo registra decisión y no concilia reembolsos ni modifica entrega/pago. No hay aviso automático al usuario al resolver; consulta manual desde su cuenta. Auth/CAPTCHA/SMTP Production no verificados funcionalmente. Sin identidad real ni cobros reales.
+- Cambios remotos realizados: push del bloque previo `4e62a30`; dos migraciones incrementales indicadas en el mismo Supabase. Push actual PENDIENTE.
+- Acciones que requieren autorización específica: pagos reales, identidad real, borrado de usuarios/Storage y recursos con costo. Push fast-forward e incrementos del esquema del proyecto existente ya autorizados.
+- Siguiente tarea exacta: publicar este bloque, verificar deployment del SHA; después conectar notificación de resolución y avanzar la cola de eliminación/anonimización según límites de privacidad, priorizando backend.
+- Commit correspondiente: previo `4e62a30`; el de este bloque PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, disputas iniciales (registro autoritativo)
 - Fase actual: 15 — privacidad y disputas, EN PROGRESO. Avance global verificable: 65%; fases 14–15 siguen abiertas. Prioridad: backend funcional para entrega escolar, interfaz básica y pruebas focales.
 - Objetivo del bloque: permitir abrir un caso privado por una operación interna pagada o completada, sin alterar estados comerciales ni financieros.

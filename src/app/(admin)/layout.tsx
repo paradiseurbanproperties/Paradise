@@ -35,6 +35,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           {canModerate ? <Link className="quiet-link" href="/admin/publicaciones">Publicaciones</Link> : null}
           {canModerate ? <Link className="quiet-link" href="/admin/reportes">Reportes</Link> : null}
           {canModerate ? <Link className="quiet-link" href="/admin/resenas">Reseñas</Link> : null}
+          {canModerate ? <Link className="quiet-link" href="/admin/disputas">Disputas</Link> : null}
           {context.isAdmin ? <Link className="quiet-link" href="/admin/permisos">Permisos</Link> : null}
           <Link className="quiet-link" href="/">Volver al inicio</Link>
         </div>

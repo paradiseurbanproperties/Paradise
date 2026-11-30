@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Cola y decisión administrativa de disputas
+
+- `/admin/disputas` muestra casos abiertos a moderación con MFA AAL2 y excluye las operaciones propias. La decisión queda en el caso y su evento; no modifica venta, pago ni comisión. Migraciones locales `20261130075110` y `20261130075200` (remotas `20261130075310` y `20261130075311`). La segunda corrige el título mostrado sin editar la migración ya aplicada. PgTAP focal 93 aserciones, lint/typecheck/build PASS.
+
 ## 2026-11-30 — Inicio de disputas transaccionales
 
 - Una venta interna pagada o completada admite un caso privado mediante `open_transaction_dispute`; se conserva motivo, descripción y evento de apertura. Los reintentos usan el caso abierto existente. La transacción, pago y comisión no cambian al abrirlo.

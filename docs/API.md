@@ -34,7 +34,7 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 ## Fase 15 — Disputas transaccionales
 
 - `open_transaction_dispute(transaction_id, reason_code, details)` exige que la sesión sea comprador o vendedor de una transacción interna en estado `paid`, `awaiting_delivery`, `delivered` o `completed`. Bloquea la fila comercial para evitar casos abiertos duplicados y devuelve el caso existente ante reintento. No cambia estado de transacción, pago o comisión.
-- `get_my_transaction_disputes()` devuelve como máximo 50 casos abiertos por la sesión, con detalle del propio autor. Las tablas de disputas y eventos son privadas con RLS y sin grants de acceso directo a clientes. `/cuenta/disputas` usa Server Action y validación Zod; falta cola y resolución administrativa.
+- `get_my_transaction_disputes()` devuelve como máximo 50 casos propios por la sesión, con detalle del propio autor. Las tablas de disputas y eventos son privadas con RLS y sin grants de acceso directo a clientes. `/cuenta/disputas` usa Server Action y validación Zod. `admin_list_transaction_disputes` y `admin_resolve_transaction_dispute` exigen alcance moderation+AAL2, excluyen participantes, limitan la página y registran un evento de cierre; la resolución no modifica estado comercial, pago ni comisión. La página `/admin/disputas` permite revisión básica. No hay carga de evidencia ni reembolso automático.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
