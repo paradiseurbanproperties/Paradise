@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Variables Vercel por ambiente
+
+- Vercel MCP confirmó `c7bb0e1` desplegado en Production como `dpl_2cxzChgJSw5ekaacZ4cP5EuZH14J` en estado READY.
+- `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estaban asignadas a Production y Preview; se editaron solo sus destinos para dejarlas en Production. El MCP leyó de nuevo ambas como `target=[production]`, sin descifrar valores. Preview queda sin conexión Supabase hasta disponer de un entorno aislado.
+- Supabase MCP no expone configuración de Auth/CAPTCHA/SMTP; la presencia de la Site Key en Vercel no acredita que registro y correo remotos funcionen.
+
 ## 2026-11-30 — Cola administrativa de solicitudes
 
 - `admin_list_account_deletion_requests` devuelve una lista paginada de solicitudes pendientes con nombre público, sin correo ni documentos; exige permiso de cuentas y MFA AAL2. `/admin/eliminaciones` muestra la cola de solo lectura.

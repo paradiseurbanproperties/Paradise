@@ -2,6 +2,8 @@
 
 ## Estado verificado el 2026-11-30
 
+El commit `c7bb0e1d077cb80bff71934ce273940311357d09` llegó a `main` y Vercel Production `dpl_2cxzChgJSw5ekaacZ4cP5EuZH14J` terminó `READY`. El MCP Vercel listó las variables por nombre/destino sin descifrar secretos: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` estaban asignadas a Production y Preview. Se actualizaron únicamente sus destinos para que ambas queden en Production; la lectura posterior lo confirmó. Preview no tendrá conexión Supabase hasta configurar una base aislada. Este cambio de variables no prueba Auth, CAPTCHA ni SMTP de Production.
+
 El 2026-11-29 se ejecutó y verificó el reset de los esquemas de aplicación del Supabase `fqrzfulabbjvcdusrvhu` con las 22 migraciones locales hasta `20261129191502`. Ya no existen sus tablas inmobiliarias; el conteo de usuarios Auth es 0. Storage conserva el bucket privado antiguo `property-images` con 18 objetos. El corte puede dejar inoperante el sitio inmobiliario que todavía dependa de esas tablas.
 
 El 2026-11-29 se publicó `1399ecea3d62927cd23b7a4c909176f2492a6277` a `main`. Vercel creó el deployment de producción `dpl_J1yMrVwGXXkmJgaW2ZADeKW9qphW` y MCP confirmó `READY`. Una comprobación HTTP fue redirigida al login/SSO de Vercel; no se verificó una sesión autenticada ni el flujo de usuario.
@@ -20,7 +22,7 @@ El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production 
 
 ## Separación pendiente
 
-- Development y Preview deben usar bases separadas de Production; previews no tendrán escritura en Production.
+- Development usa la base local. Preview quedó sin URL ni clave pública de Supabase después de retirar esos dos destinos; configurar una base Preview aislada antes de habilitar funciones de cuenta allí.
 - La base principal de Paradise usa el ref existente confirmado por el propietario. El push autorizado a `main` inició automáticamente el deployment vinculado de Vercel.
 - Antes de publicar la app, completar las fases de validación, configurar Auth/SMTP/CAPTCHA por ambiente y comprobar el rollback.
 - Revisar Site URL y Redirect URLs de Auth por ambiente.
@@ -51,4 +53,4 @@ El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una 
 
 ### Configuración administrativa de fotografías
 
-La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 48 migraciones. El deployment más reciente está descrito arriba y en PROGRESO.txt.
+La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 55 migraciones al último inventario MCP. El deployment más reciente está descrito arriba y en PROGRESO.txt.
