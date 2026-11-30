@@ -1,9 +1,9 @@
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, bucle de acceso de la cuenta admin
-- Estado: CORREGIDO en código; pendiente publicar y comprobar en Vercel Production.
+- Estado: CORREGIDO y publicado por fast-forward a `main` como `b9fb956038c02e7c998417a5ac3f8572ab8c3e78`; Vercel Production `dpl_Ayg2oQsEaVV9p9wPuJA7AMa7qkvX` está `READY`.
 - Causa verificada: la cuenta objetivo tiene simultáneamente `user` y `admin` en `public.user_roles`. `getCurrentIdentity()` leía ambas filas con `maybeSingle()`, obtenía error, devolvía identidad nula y `/cuenta` redirigía a login; el login detectaba la sesión y regresaba a `/cuenta`.
 - Cambio: `getCurrentIdentity()` busca explícitamente la fila `admin` (única por la clave `(user_id, role)`) y usa `user` como rol base si no existe. La autorización global sigue comprobándose en RPC y servidor.
 - Verificación: `pnpm lint` y `pnpm build` PASS. `pnpm typecheck` dio un error transitorio porque se ejecutó concurrentemente mientras el build regeneraba `.next/types`; repetido después del build, PASS. `git diff --check` PASS. No se ejecutaron suites E2E ni pruebas con escritura; no se usó Supabase local. MCP Vercel no encontró runtime errors en el rango revisado; el fallo observado es un ciclo de redirecciones manejado como control de flujo.
-- No se modificó ningún dato Production para corregirlo. Siguiente: fast-forward a `main`, comprobar el deployment y, sin usar credenciales del propietario, pedir validación del acceso autenticado.
+- No se modificó ningún dato Production para corregirlo. GitHub `verify` y `Supabase migration and pgTAP` continuaban en curso al registrar este estado. Sin usar credenciales del propietario, queda pedir validación del acceso autenticado y enrolamiento de MFA.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, primer administrador global en Production
 - Estado: IMPLEMENTADO en Supabase Production `fqrzfulabbjvcdusrvhu`; se otorgó el rol global a la cuenta indicada por el propietario tras verificar correo confirmado, cuenta activa, perfil existente y cero administradores globales anteriores.

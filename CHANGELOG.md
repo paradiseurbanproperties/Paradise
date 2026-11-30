@@ -3,7 +3,7 @@
 ## 2026-11-30 — Bucle entre login y cuenta para admin
 
 - `getCurrentIdentity()` ya no asume que cada cuenta tiene una sola fila de rol. Busca el rol global `admin` de forma específica y conserva `user` como rol base cuando esa fila no existe.
-- La causa se confirmó en Production: la cuenta admin tiene los roles `user` y `admin`; `.maybeSingle()` sobre ambas filas rompía la carga del perfil y producía un ciclo de redirección. `pnpm lint`, typecheck (repetido después del build) y build pasan. Publicación pendiente.
+- La causa se confirmó en Production: la cuenta admin tiene los roles `user` y `admin`; `.maybeSingle()` sobre ambas filas rompía la carga del perfil y producía un ciclo de redirección. `pnpm lint`, typecheck (repetido después del build) y build pasan. Commit `b9fb956` llegó a `main`; Vercel Production `dpl_Ayg2oQsEaVV9p9wPuJA7AMa7qkvX` quedó `READY`. Los checks de GitHub siguen en curso; queda validar una sesión autenticada del propietario.
 
 ## 2026-11-30 — Bootstrap del primer administrador global en Production
 
