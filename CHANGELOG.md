@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Solicitud de eliminación de cuenta
+
+- Se añadieron solicitudes privadas de eliminación con estados, historial de eventos, RPC idempotente para solicitar y RPC para cancelar. La página `/cuenta/seguridad` muestra el estado; ninguna acción borra la cuenta automáticamente.
+- La primera prueba E2E encontró que el trigger de auditoría impedía anonimizar el actor al limpiar un usuario. La migración siguiente permite únicamente ese cambio de FK y mantiene los demás campos del evento inmutables. Se limpió la cuenta ficticia restante.
+- Migraciones locales `20261130072526` y `20261130072900`, remotas `20261130072646` y `20261130072924`. PgTAP focal 1 archivo/16 aserciones PASS; E2E local focal 1 PASS con descarga, solicitud y cancelación; lint/typecheck/build PASS.
+
 ## 2026-11-30 — Corrección y verificación de exportación
 
 - La prueba autenticada reveló HTTP 503 porque `reviews` no concede SELECT directo. `get_my_reviews_for_export` devuelve solo las opiniones escritas por la sesión y conserva la publicación diferida de reseñas. Migración local `20261130072037`, remota `20261130072114`.

@@ -4,7 +4,7 @@ import { setLocalCaptchaTestResponse } from "./helpers";
 
 const password = "Paradise-Auth-2026!";
 
-test("la cuenta descarga sus propios datos sin incluir los de otra persona", async ({ page, request }) => {
+test("la cuenta descarga sus datos y gestiona su solicitud de eliminación", async ({ page, request }) => {
   test.setTimeout(90_000);
   const apiUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -58,6 +58,14 @@ test("la cuenta descarga sus propios datos sin incluir los de otra persona", asy
     expect(payload.data.consents.length).toBeGreaterThanOrEqual(2);
     expect(JSON.stringify(payload)).not.toContain(identities[1]!.email);
     expect(JSON.stringify(payload)).not.toContain(ids[1]!);
+
+    await page.goto("/cuenta/seguridad");
+    await page.getByRole("button", { name: "Solicitar eliminación" }).click();
+    await expect(page).toHaveURL(/eliminacion=solicitada/);
+    await expect(page.getByText("Solicitud pendiente desde")).toBeVisible();
+    await page.getByRole("button", { name: "Cancelar solicitud" }).click();
+    await expect(page).toHaveURL(/eliminacion=cancelada/);
+    await expect(page.getByRole("button", { name: "Solicitar eliminación" })).toBeVisible();
   } finally {
     for (const id of ids.reverse()) {
       const { error } = await service.auth.admin.deleteUser(id);

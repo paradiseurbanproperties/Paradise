@@ -1059,6 +1059,9 @@ isOneToOne: false
 "can_current_user_publish_listings":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"cancel_account_deletion_request":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "cancel_market_transaction":
 { Args: { "p_transaction_id": string }; Returns: Json
                            },
@@ -1093,6 +1096,9 @@ isOneToOne: false
                            },
 "get_listing_image_limit":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_my_account_deletion_request":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_my_admin_access":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1180,6 +1186,9 @@ isOneToOne: false
                            },
 "report_transaction_review":
 { Args: { "p_details"?: string,"p_reason_code": string,"p_review_id": string }; Returns: string
+                           },
+"request_account_deletion":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "respond_to_listing_offer":
 { Args: { "p_action": string,"p_offer_id": string }; Returns: Json

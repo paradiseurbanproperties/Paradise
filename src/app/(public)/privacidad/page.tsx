@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <h2>Documentos de identidad y pagos</h2>
       <p>La carga de identificaciones y el procesamiento de pagos reales no están habilitados. No envíes una INE, datos bancarios ni números de tarjeta durante el desarrollo.</p>
       <h2>Seguridad y solicitudes</h2>
-      <p>Se aplican controles de acceso en la aplicación y la base de datos. Desde Seguridad de la cuenta puedes descargar una copia JSON de los datos principales de tu cuenta. La descarga no incluye archivos binarios. Las solicitudes de eliminación y la política final de conservación deberán contar con un procedimiento y contacto oficial antes de cualquier lanzamiento comercial.</p>
+      <p>Se aplican controles de acceso en la aplicación y la base de datos. Desde Seguridad de la cuenta puedes descargar una copia JSON de los datos principales y registrar o cancelar una solicitud de eliminación. La descarga no incluye archivos binarios; la solicitud no borra la cuenta automáticamente. El procedimiento final de eliminación y conservación requiere revisión antes de operar comercialmente.</p>
       <h2>Conservación y cambios</h2>
       <p>La aceptación de este borrador se registra con su versión y fecha para pruebas. El plazo de conservación y las finalidades definitivas están pendientes de revisión legal; se actualizarán antes de recopilar datos sensibles.</p>
     </main>

@@ -25,6 +25,11 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - `GET /api/cuenta/datos` requiere una sesión validada con `auth.getUser()` y devuelve JSON como descarga. Las consultas filtran por ID de cuenta y respetan RLS; no hay Service Role. Respuestas 401/503 y descarga usan `Cache-Control: private, no-store`.
 - El archivo contiene las secciones principales documentadas en `docs/PRIVACY.md`; no contiene binarios ni credenciales. Un límite de 5,000 filas por sección evita exportaciones parciales silenciosas: ante exceso la ruta responde 503 y requiere atención manual. Reseñas propias se obtienen mediante `get_my_reviews_for_export` sin conceder SELECT directo a clientes. Verificado en local con dos cuentas ficticias: 401 sin sesión y 200 solo con datos propios; Auth Production no probado.
 
+## Fase 15 — Solicitudes de eliminación
+
+- `get_my_account_deletion_request`, `request_account_deletion` y `cancel_account_deletion_request` no reciben ID de usuario: usan `auth.uid()`, tablas privadas sin grants directos y eventos de auditoría. Las mutaciones se exponen como Server Actions en `/cuenta/seguridad`; el alta repetida devuelve la solicitud pendiente existente.
+- La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
+
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
 - `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.
