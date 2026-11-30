@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Peso declarado en impacto circular
+
+- Los resúmenes público y personal muestran gramos aproximados declarados en artículos de ventas internas completadas y el número de artículos con peso. Si no hay peso, muestran “No disponible”. Esta cifra no se presenta como residuos evitados. Migración local `20261130080002`, remota `20261130080112`; pgTAP focal 100/100.
+
 ## 2026-11-30 — Visibilidad compartida de disputas
 
 - Ambos participantes de una venta interna ven el mismo caso y su resolución desde `/cuenta/disputas`. La tabla sigue privada y la RPC limita lectura a comprador y vendedor. Migración local `20261130075741`, remota `20261130075822`; pgTAP focal 96/96.

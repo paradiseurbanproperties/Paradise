@@ -7,6 +7,8 @@ export const publicImpactSchema = z.object({
   completedCircularTransactions: count,
   reusedListings: count,
   restoredListings: count,
+  reportedWeightItems: count,
+  reportedWeightGrams: count.nullable(),
   byCategory: z.array(z.object({ category: z.string(), completedCount: count })),
   byMonth: z.array(z.object({ monthUtc: z.string().regex(/^\d{4}-\d{2}$/), completedCount: count })),
 });
@@ -16,4 +18,6 @@ export const personalImpactSchema = z.object({
   completedSales: count,
   reusedTransactions: count,
   restoredTransactions: count,
+  reportedWeightItems: count,
+  reportedWeightGrams: count.nullable(),
 });

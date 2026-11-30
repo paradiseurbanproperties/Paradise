@@ -38,10 +38,10 @@ insert into public.verification_requests (user_id, status, reviewed_at, closed_a
 
 insert into public.listings (
   id, seller_id, category_id, title, description, physical_condition,
-  circularity_type, price_mxn_minor, status
+  circularity_type, price_mxn_minor, weight_grams, status
 ) values
-  ('95100000-0000-4000-8000-000000000001', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'tecnologia'), 'Artículo interno de finanzas', 'Fixture sintético para el reporte financiero administrativo.', 'good', 'reused', 100000, 'active'),
-  ('95100000-0000-4000-8000-000000000002', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'hogar'), 'Artículo externo de finanzas', 'Fixture sintético de cierre externo sin pago Paradise.', 'fair', 'restored', 5000, 'active');
+  ('95100000-0000-4000-8000-000000000001', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'tecnologia'), 'Artículo interno de finanzas', 'Fixture sintético para el reporte financiero administrativo.', 'good', 'reused', 100000, 4200, 'active'),
+  ('95100000-0000-4000-8000-000000000002', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'hogar'), 'Artículo externo de finanzas', 'Fixture sintético de cierre externo sin pago Paradise.', 'fair', 'restored', 5000, 8000, 'active');
 
 create temporary table finance_report_test_state (
   conversation_id uuid,
@@ -263,6 +263,8 @@ select ok(has_function_privilege('anon', 'public.get_circular_impact_summary()',
 select is(public.get_circular_impact_summary()->>'completedCircularTransactions', '1', 'the completed internal sale is counted once and the external close is excluded');
 select is(public.get_circular_impact_summary()->>'reusedListings', '1', 'completed reused article is counted by its immutable snapshot');
 select is(public.get_circular_impact_summary()->>'restoredListings', '0', 'the externally closed restored article is not counted');
+select is(public.get_circular_impact_summary()->>'reportedWeightItems', '1', 'one completed internal listing has reported weight');
+select is(public.get_circular_impact_summary()->>'reportedWeightGrams', '4200', 'weight uses the transaction snapshot and excludes external closure');
 select is(public.get_circular_impact_summary() #>> '{byCategory,0,completedCount}', '1', 'category aggregation uses completed internal sales only');
 reset role;
 
@@ -273,6 +275,7 @@ set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","r
 select is(public.get_my_circular_impact_summary()->>'completedSales', '1', 'seller receives one completed circular sale');
 select is(public.get_my_circular_impact_summary()->>'completedPurchases', '0', 'seller has no completed circular purchase');
 select is(public.get_my_circular_impact_summary()->>'reusedTransactions', '1', 'seller reused count excludes the external closure');
+select is(public.get_my_circular_impact_summary()->>'reportedWeightGrams', '4200', 'seller sees reported weight for completed internal transaction');
 reset role;
 
 set local role authenticated;
@@ -281,6 +284,7 @@ set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
 select is(public.get_my_circular_impact_summary()->>'completedPurchases', '1', 'buyer receives one completed circular purchase');
 select is(public.get_my_circular_impact_summary()->>'completedSales', '0', 'buyer has no completed circular sale');
+select is(public.get_my_circular_impact_summary()->>'reportedWeightGrams', '4200', 'buyer sees participation in the same reported weight');
 reset role;
 
 select ok(not has_function_privilege('anon', 'public.get_my_circular_impact_summary()', 'EXECUTE'), 'personal impact summary is unavailable to visitors');

@@ -1,3 +1,19 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, peso declarado (registro autoritativo)
+- Fases actuales: 14 y 15 EN PROGRESO. Avance global verificable: 65%; prioridad del propietario: backend escolar funcional, UI básica y pruebas focales.
+- Objetivo: agregar peso aproximado declarado de artículos de ventas internas completadas, sin confundirlo con residuos evitados.
+- IMPLEMENTADO: RPC pública/personal devuelven `reportedWeightItems` y `reportedWeightGrams` (nulo sin pesos); UI pública y privada lo etiqueta como dato declarado. El snapshot comercial evita cambios retroactivos. El ajuste previo de visibilidad de disputas se publicó en `4ce532a`.
+- EN PROGRESO: revisión del diff y push fast-forward de este bloque. PENDIENTE: factores/eventos científicos con fuente, eliminación efectiva de cuenta, avisos de disputas, F16–F19, E2E focal y Auth/SMTP Production.
+- Archivos creados: migración `20261130080002_reported_circular_weight_summaries.sql`. Modificados: dos páginas de impacto, schema Zod, pgTAP financiero, PROGRESO, PLAN_MAESTRO, README, CHANGELOG y docs API/DATABASE/ENVIRONMENTAL_IMPACT/TESTING. Eliminados: ninguno.
+- Migraciones aplicadas: local `20261130080002`, Paradise Production `fqrzfulabbjvcdusrvhu` `20261130080112`; total 60 migraciones. Production devolvió cero transacciones y peso `null`; no se escribieron fixtures remotos.
+- Pruebas reales: pgTAP focal 1 archivo/100 aserciones PASS; `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. Se verificó inclusión de 4,200 g internos y exclusión de 8,000 g en cierre externo. Sin E2E de interfaz.
+- Errores/soluciones: ninguno en este bloque. Riesgos: el peso es autodeclarado, no ahorro medido; CO₂, agua y residuos evitados permanecen no disponibles. Auth/CAPTCHA/SMTP Production sin prueba funcional.
+- MCP/servicios: Supabase ref y migración verificados; Vercel del SHA `7341971` READY. Push y deployment de este bloque PENDIENTES. Preview sigue aislado de Production.
+- Cambios remotos: migración incremental indicada y push anterior `4ce532a`; sin borrados ni pagos reales. Acciones que requieren autorización específica: identidad/pagos reales, borrados de usuarios/Storage y costos.
+- Siguiente tarea exacta: publicar este bloque y verificar deployment exacto; seguir el backend restante con atención a privacidad y factores ambientales respaldados.
+- Commit correspondiente: PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, visibilidad de disputas (registro autoritativo)
 - Fase actual: 15 EN PROGRESO; F14 EN PROGRESO. Avance global verificable: 65%. El propietario pidió priorizar backend funcional con UI básica y pruebas focales.
 - Objetivo del bloque: que comprador y vendedor vean el mismo caso y decisión de disputa de su operación, manteniendo la tabla privada.

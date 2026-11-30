@@ -31,6 +31,10 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
 - `admin_list_account_deletion_requests(p_limit, p_offset)` exige alcance de cuentas y AAL2, valida página y devuelve solo username/nombre público/fecha de solicitudes pendientes. La página `/admin/eliminaciones` la consulta desde un repositorio `server-only`. Es solo lectura y no incluye correo ni documentos.
 
+## Fase 14 — Peso declarado de artículos circulados
+
+- `get_circular_impact_summary()` y `get_my_circular_impact_summary()` añaden `reportedWeightItems` y `reportedWeightGrams` (cadena decimal o `null` cuando nadie declaró peso). Solo consideran transacciones internas completadas y su snapshot inmutable; cierres externos y ventas no completadas quedan fuera. El peso es aproximado y declarado por el vendedor, no una estimación de residuos o emisiones evitadas.
+
 ## Fase 15 — Disputas transaccionales
 
 - `open_transaction_dispute(transaction_id, reason_code, details)` exige que la sesión sea comprador o vendedor de una transacción interna en estado `paid`, `awaiting_delivery`, `delivered` o `completed`. Bloquea la fila comercial para evitar casos abiertos duplicados y devuelve el caso existente ante reintento. No cambia estado de transacción, pago o comisión.

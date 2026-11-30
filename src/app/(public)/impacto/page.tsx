@@ -18,6 +18,7 @@ export default async function ImpactPage() {
               <article className="principle-card"><h2>{summary.completedCircularTransactions}</h2><p>Ventas circulares completadas</p></article>
               <article className="principle-card"><h2>{summary.reusedListings}</h2><p>Artículos clasificados como reutilizados</p></article>
               <article className="principle-card"><h2>{summary.restoredListings}</h2><p>Artículos clasificados como restaurados</p></article>
+              <article className="principle-card"><h2>{summary.reportedWeightGrams === null ? "No disponible" : `${summary.reportedWeightGrams} g`}</h2><p>Peso aproximado declarado en {summary.reportedWeightItems} artículos</p></article>
             </div>
             <h2>Por categoría</h2>
             {summary.byCategory.length ? (
@@ -29,7 +30,7 @@ export default async function ImpactPage() {
             ) : <p>Aún no hay meses con ventas completadas.</p>}
           </>
         ) : <p role="status">Los conteos no están disponibles en este momento.</p>}
-        <p>Las estimaciones de CO₂, agua y residuos no están disponibles hasta contar con factores aprobados y una metodología aplicable.</p>
+        <p>El peso lo declaran los vendedores y no equivale a residuos evitados. Las estimaciones de CO₂, agua y residuos no están disponibles hasta contar con factores aprobados y una metodología aplicable.</p>
         <Link href="/publicaciones">Explorar artículos</Link>
       </section>
     </main>

@@ -15,3 +15,7 @@ Cada factor futuro debe registrar categoría, indicador, unidad, valor, fuente y
 Los eventos elegibles se aplicarán una sola vez por transacción conforme a metodología documentada. Cancelaciones, reembolsos y correcciones generan reversión o ajuste auditable. Las cifras estimadas se etiquetan como estimaciones; no equivalen automáticamente a producción evitada.
 
 No inventar factores científicos ni atribuir impactos sin evidencia.
+
+## Peso declarado de artículos circulados (2026-11-30)
+
+Las ventas internas completadas suman el `weight_grams` opcional del snapshot comercial. El total público cuenta cada transacción una vez; los paneles privados muestran la participación de comprador y vendedor en ese mismo peso y no deben sumarse entre sí. La respuesta distingue el número de artículos con peso y devuelve `null` si no hay pesos declarados. Es un dato aproximado reportado por el vendedor; no mide residuos evitados, agua ni emisiones. Los cierres externos y transacciones sin completar se excluyen. Migración local `20261130080002`, remota `20261130080112`.
