@@ -80,6 +80,6 @@ RIESGOS Y LÍMITES
 
 ACTUALIZACIÓN — 2026-11-30, manual y publicación en GitHub
 - README reescrito como manual en español: visión de producto, pasos principales, arquitectura, stack, instrucciones locales, comandos, seguridad y limitaciones operativas. Se eliminaron instrucciones incompatibles con este worktree sin backend aislado y afirmaciones presentadas como ya verificadas por el rediseño.
-- Cambio listo para publicarse en `redesign/paradise-circular`, sin merge a `main` ni despliegue de producción. Se conserva el bloqueo de visualización de páginas que dependen de Supabase.
+- Commit `ad96365` (`feat(ui): redesign Paradise Circular frontend`) publicado y confirmado en `origin/redesign/paradise-circular`. No hubo merge a `main`, cambio de DB ni despliegue de producción. Se conserva el bloqueo de visualización de páginas que dependen de Supabase.
 - Porcentaje: 60%; el manual de producto/proyecto ya está implementado. El resto depende de capturas válidas de catálogo/ficha y una sesión para las vistas privadas, más revisión visual final.
 - Archivos del bloque: `README.md`, `PROGRESO.txt`, `CHANGELOG.md`, `REDESIGN_PROGRESS.txt`.

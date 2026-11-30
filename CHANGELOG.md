@@ -4,7 +4,7 @@
 
 - Se reescribió `README.md` como manual de Paradise Circular: propósito, recorridos de usuario y administración, arquitectura, responsabilidades por directorio, desarrollo local, comandos, pruebas, seguridad y límites de los pagos e indicadores ambientales.
 - Se corrigieron las instrucciones para reflejar el worktree de rediseño sin `.env.local` y el bloqueo actual del backend aislado. No se afirma que esta rama haya verificado Supabase, Vercel o GitHub Actions de forma remota.
-- Se actualizó `PROGRESO.txt`; el push de esta rama queda registrado tras su confirmación remota.
+- Commit `ad96365` publicado a `origin/redesign/paradise-circular`. Se confirmó creación de la rama remota; `main` y Production no cambiaron.
 
 ## 2026-11-30 — Puerto de vista local actualizado a Circular
 

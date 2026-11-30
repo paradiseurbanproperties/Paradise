@@ -1,6 +1,6 @@
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, manual del proyecto y publicación de rediseño
 - El README fue reconstruido como manual de producto, uso, arquitectura, desarrollo local, pruebas, seguridad y límites de la demostración. Explica el flujo de registro con confirmación de contraseña, catálogo, publicaciones, operaciones simuladas, roles y documentación temática.
-- Rama de esta tarea: `redesign/paradise-circular`, base `12618e1`. El usuario pidió publicar a GitHub; el cambio se publicará en esta rama separada para mantener revisión y no iniciar Production antes de cerrar validación visual pendiente.
+- Commit `ad96365` (`feat(ui): redesign Paradise Circular frontend`) publicado y verificado en `origin/redesign/paradise-circular`. `main` no se modificó ni se desplegó Production; queda pendiente validación visual que necesita DB/sesión aislada.
 - Validaciones previas de la implementación visual siguen vigentes: lint, typecheck, build, diff check y dos E2E focales PASS. No se hicieron pruebas remotas ni DB.
 - Bloqueo persistente: no se pudo arrancar una instancia Supabase aislada por cuota de Podman (`Disk quota exceeded`). No usar el stack compartido que aún registra consultas inmobiliarias.
 - Próxima tarea exacta: después del push, continuar revisión visual independiente, inspeccionar feedback CI de la rama si está disponible y resolver un backend loopback aislado para verificar catálogo, ficha, cuenta y administración.
