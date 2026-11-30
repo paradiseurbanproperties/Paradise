@@ -23,7 +23,6 @@ export default async function AccountPage() {
 
   return (
     <section aria-labelledby="account-title" className="account-card">
-      <p className="eyebrow">Tu espacio Paradise</p>
       <h1 id="account-title">Hola, {identity.profile.display_name}.</h1>
       <p className="auth-card__intro">Administra tu perfil, mensajes y seguridad desde este espacio privado.</p>
       <div className="account-status" aria-label="Estado de cuenta">
@@ -36,18 +35,11 @@ export default async function AccountPage() {
           <strong>Demostración ficticia disponible solo en local</strong>
         </div>
       </div>
-      <nav aria-label="Opciones de cuenta" className="account-links">
-        <Link className="account-link" href="/cuenta/perfil"><span>Perfil público</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/publicaciones"><span>Mis publicaciones</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/operaciones"><span>Mis compras y ventas</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/disputas"><span>Mis disputas</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/impacto"><span>Mi impacto</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/favoritos"><span>Mis favoritos</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/mensajes"><span>Mis mensajes</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/notificaciones"><span>Notificaciones{unreadNotifications > 0 ? ` (${unreadNotifications} sin leer)` : ""}</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/reportes"><span>Mis reportes</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/verificacion"><span>Verificación de demostración</span><span aria-hidden="true">→</span></Link>
-        <Link className="account-link" href="/cuenta/seguridad"><span>Seguridad y contraseña</span><span aria-hidden="true">→</span></Link>
+      <nav aria-label="Acciones frecuentes" className="account-links">
+        <Link className="account-link" href="/cuenta/publicaciones"><span>Gestionar publicaciones</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/mensajes"><span>Ver mensajes</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/notificaciones"><span>Ver notificaciones</span><span>{unreadNotifications > 0 ? `${unreadNotifications} sin leer` : "→"}</span></Link>
+        <Link className="account-link" href="/cuenta/operaciones"><span>Consultar compras y ventas</span><span aria-hidden="true">→</span></Link>
       </nav>
       <form action={signOutAction}>
         <button className="button button--secondary" type="submit">Cerrar sesión</button>

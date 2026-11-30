@@ -1,0 +1,85 @@
+REDISEÑO UI/UX — PARADISE CIRCULAR
+Actualizado: 2026-11-30
+Rama: redesign/paradise-circular
+Base: 12618e1 (rebuild/paradise-circular)
+Avance estimado: 60% (portada, impacto, auth pública y páginas legales revisadas; sistema visual y manual del proyecto documentados; catálogo sigue bloqueado, aunque sus estilos y los de detalle/perfil ya están implementados)
+
+DIAGNÓSTICO INICIAL
+- Producto confirmado: marketplace Paradise Circular, no inmobiliaria. Se trabaja solo en este worktree/branch; los cambios inmobiliarios de otro worktree quedan fuera.
+- Git al iniciar: rama limpia; ningún cambio de usuario en el worktree Circular.
+- Aclaración de vista local: `localhost:3000` estaba servido por el worktree `/home/ArchAlee/Proyectos/Web/Paradise`, rama `redesign/paradise-inmobiliaria`; Playwright confirmó “Propiedades para vivir”. Se detuvo solo ese proceso de desarrollo (los archivos quedaron intactos) y ahora `localhost:3000` sirve la rama Circular (`Paradise | Economía circular | Paradise`, HTTP 200).
+- Stack: Next 16.3, React 19.3, TypeScript 5.9, Tailwind 4.3, pnpm 12.19, Supabase; lockfile pnpm único.
+- Dependencias instaladas con `pnpm install --frozen-lockfile`; lockfile sin cambios.
+- No existe `.env.local` en este worktree. Portada renderizada con el fallback de identidad real y sin contenido de catálogo inventado. Los contenedores Supabase locales están en `running` pero fallan sus health checks; los logs incluyen consultas inmobiliarias (`properties`, `site_settings`) de otra sesión. Por ese indicio de stack compartido legacy, no se conectará Circular ahí. No hay CLI `supabase` ni `supabase/config.toml` en este worktree y no se copiaron claves de otros entornos.
+- Rutas inventariadas: pública (inicio, catálogo, detalle, perfil, impacto y políticas); auth (registro, sesión, MFA, recuperación y contraseña); cuenta (perfil, verificación, seguridad, publicaciones, favoritos, mensajes, operaciones, impacto, notificaciones, disputas, reportes); administración (dashboard, usuarios, publicaciones, verificación, finanzas, sostenibilidad, reportes, reseñas, disputas, permisos, auditoría, eliminaciones y configuración). Las rutas API y su lógica quedan preservadas.
+- Skills comprobadas: UI/UX Pro Max, Taste Skill, Frontend Design, Impeccable, Web Design Guidelines, Vercel React Best Practices y Playwright están disponibles. Next 16 docs locales de imagen y CSS leídas antes de implementar.
+- Auditoría Impeccable al cierre de estilos: únicamente señaló repetición de Instrument Serif como fuente display; se conserva deliberadamente porque es la tipografía editorial seleccionada para la marca y se usa solo en titulares/precios, con DM Sans para lectura.
+
+CAPTURAS DE BASELINE
+- `output/playwright/redesign/baseline/home-light-390.png` — portada pública, viewport 390, tema claro.
+- `output/playwright/redesign/baseline/home-light-1440.png` — portada pública, viewport 1440, tema claro.
+- `output/playwright/redesign/baseline/home-dark-1440.png` — portada pública, viewport 1440, tema oscuro.
+- Playwright MCP navegó a `http://localhost:3001/`; respuesta HTTP 200 y snapshot con landmarks de portada. Capturas MCP se escriben bajo el workspace original; se copiaron a este worktree.
+- No hay baseline autenticado o catálogo con datos porque no se configuró la DB local de este worktree. No se simulan ni se afirman pruebas de esos estados.
+
+DIRECCIÓN VISUAL
+- Concepto: «Objetos con historia», fotografía editorial de reparación/reutilización, tipografía de alto contraste, bosque/crema/salvia/tierra y componentes planos con bordes finos.
+- El generador de sistema UI/UX Pro Max devolvió patrón marketplace útil, pero colores azules genéricos; se rechazaron y se documentó el fallback de marca. Ver `DESIGN.md` y `PRODUCT.md`.
+- Activo inicial: `public/images/brand/paradise-circular-workshop.webp`; fotografía conceptual de marca, no publicación real.
+
+FASES
+1. Auditoría y baseline: VERIFICADO para inventario local, portada pública y rutas públicas estáticas; catálogo con DB y áreas privadas requieren entorno/sesión.
+2. Dirección y sistema: IMPLEMENTADO en DESIGN.md/PRODUCT.md, tokens semánticos, DM Sans/Instrument Serif locales, licencias y arte WebP.
+3. Componentes globales/layouts: IMPLEMENTADO — navegación pública, sidebar account/admin, layouts operativos, formularios/cards/tablas y breakpoint móvil; cuenta/admin no verificados con sesión.
+4. Área pública: IMPLEMENTADO para portada e impacto; ambos revisados con Playwright. Catálogo, detalle y perfil tienen estilos editoriales aplicados, pero no se verificaron visualmente con datos porque este worktree no cuenta con una DB local segura.
+5. Auth y cuenta: IMPLEMENTADO visualmente en base compartida; registro, login y recuperación revisados visualmente a 390 px. No se envió ningún formulario porque hCaptcha no está configurado. Cuenta requiere sesión.
+6. Experiencia de publicaciones/impacto: IMPLEMENTADO en estilos y página de impacto; comparación visual del catálogo/detalle pendiente por DB.
+7. Administración: IMPLEMENTADO sidebar con permisos actuales; verificación visual pendiente por falta de cuenta admin+AAL2.
+8. Responsive, accesibilidad y rendimiento: VERIFICADO en portada, 360/390/768/1024/1280/1440/1920, ambos temas y sin overflow horizontal. Contrastes de texto principales entre 5.87:1 y 14.36:1; hero local optimizado a 189 KB con `magick`; `prefers-reduced-motion` aplicado.
+9. Capturas comparativas y verificación de rutas: IMPLEMENTADO para portada, registro, impacto, login, recuperación y páginas legales; matriz de portada y capturas de impacto 390/1440 en ambos temas guardadas. No hay captura válida para `/nueva-contrasena`: sin token de recuperación la ruta redirige a `/recuperar`.
+10. Documentación y entrega: EN PROGRESO. `/terminos`, `/privacidad` y `/politica-de-publicaciones` se revisaron en móvil; Términos también en escritorio. Términos ahora describe correctamente las operaciones de demostración y pagos simulados.
+
+PROBLEMAS DETECTADOS Y CORREGIDOS
+- La navegación pública ocupaba demasiado ancho/alto en móvil y no priorizaba catálogo/publicar; se reorganizó en dos filas a tablet y móvil.
+- La portada tenía un círculo decorativo vacío y mostraba «construcción por etapas»; se sustituyó por foto editorial, búsqueda y pasos reales.
+- En tema oscuro, el primer bloque de impacto heredaba texto oscuro y no contrastaba con el fondo verde. Se añadió `--on-surface-deep`; contraste calculado 11.00:1.
+- La búsqueda de UI/UX Pro Max sugirió azul genérico; se mantuvo la paleta verde/crema propia de Paradise.
+- Una primera tanda de capturas con el servidor detenido mostró `ERR_CONNECTION_REFUSED`; se reemplazó y no se usa como evidencia.
+- `/publicaciones` respondió HTTP 500 durante la inspección sin `.env.local`: el repositorio lanza error al inicializar Supabase. Se registra como bloqueo de entorno, sin ocultar el fallo ni incluir publicaciones de muestra.
+- El stack local visible en Podman está compartido con una sesión que aún consulta entidades inmobiliarias; se excluye para evitar que el rediseño Circular use esa DB.
+- El intento de crear una pila Supabase temporal con project_id/puertos únicos falló antes de crear contenedores por `Disk quota exceeded` en el runtime Podman. El directorio temporal solo contiene una copia de config/migraciones y log; no se crearon volúmenes ni se modificó el stack compartido.
+- Un test E2E existente esperaba el H1 y la descripción de la portada antigua. Se actualizaron sus aserciones al contenido Circular; se agregó una espera explícita del cambio de tema para evitar auditar contraste antes de aplicar los tokens oscuros.
+
+PRUEBAS Y CAMBIOS
+- `pnpm install --frozen-lockfile`: PASS; lockfile sin cambios.
+- Playwright: portada local `/` responde 200; foto hero carga; snapshot incluye landmarks principales. Registro renderiza a 390 px con campos y «Confirma tu contraseña»; hCaptcha informa «no está configurado» y no se envió el formulario.
+- Playwright: `/impacto` responde y presenta estados vacíos veraces; capturas completas en 390/1440, tema claro/oscuro. `/iniciar-sesion` responde y se inspeccionó en 390 px en claro/oscuro; hCaptcha permanece sin configurar. `/terminos`, `/privacidad` y `/politica-de-publicaciones` renderizan a 390 px; `/terminos` también a 1440. `/publicaciones` devuelve HTTP 500 sin configuración Supabase aislada (`Supabase no está configurado. Revisa .env.local.`).
+- Playwright: `/recuperar` respondió y se capturó a 390 px, sin desbordamiento. `/nueva-contrasena` redirigió a recuperación porque no hay token de Auth. Pasaron dos E2E focales (portada+axe en ambos temas y política de publicaciones accesible desde footer) 2/2 después de actualizar el test desfasado.
+- Matriz Playwright de portada en 360/390/768/1024/1280/1440/1920, claro/oscuro: en todas `documentElement.scrollWidth === viewportWidth` y `body.scrollWidth === viewportWidth`.
+- Contraste calculado con luminancia WCAG: texto/fondo 12.56:1 claro y 14.36:1 oscuro; texto suave 5.87:1 y 10.24:1; texto sobre superficie profunda 9.68:1 y 11.00:1.
+- `pnpm lint`: PASS; `pnpm build`: PASS; `pnpm typecheck`: PASS, en secuencia. Next incluye `/` dinámica para leer categorías en cada solicitud; advertencia no fatal de Node `module.register()`.
+- `git diff --check`: PASS.
+- No se probaron catálogo/DB/compra/cuenta/admin; falta `.env.local` y sesión de usuario en este worktree.
+- Sin migraciones, escritura Supabase, cambios GitHub/Vercel, deploy, push o commit.
+
+ARCHIVOS
+- Documentación nueva: `PRODUCT.md`, `DESIGN.md`, `REDESIGN_PROGRESS.txt`.
+- UI: `src/styles/redesign.css`, `src/styles/tokens.css`, `src/app/layout.tsx`, portada pública, navegación pública, layout de cuenta/admin y dashboard de cuenta.
+- Assets: `public/images/brand/paradise-circular-workshop.webp`; WOFF2 y licencias en `public/fonts/`.
+- Capturas: `output/playwright/redesign/{baseline,current}/`; impacto claro/oscuro 390/1440, login claro/oscuro 390, recuperación 390 y legales 390 (Términos también 1440) añadidos.
+- Sin archivos de negocio eliminados o cambios a API/esquema.
+
+SIGUIENTE TAREA EXACTA
+- Resolver el límite de almacenamiento de Podman o proveer un stack Supabase estrictamente aislado para este worktree; luego revisar catálogo/detalle y cuenta/admin. Hasta entonces, los estilos de estas rutas están implementados pero no verificados con data. No reutilizar el stack actual ni Production/Preview.
+
+RIESGOS Y LÍMITES
+- No mostrar fotos generadas como listings reales.
+- Falta entorno Supabase loopback para validar catálogo/auth/cuenta/admin; usar solo datos reales del entorno local.
+- Las pantallas autenticadas quedan implementadas pero no verificadas visualmente sin sesión.
+- No se publica a producción hasta terminar la auditoría visual indicada por el usuario.
+
+ACTUALIZACIÓN — 2026-11-30, manual y publicación en GitHub
+- README reescrito como manual en español: visión de producto, pasos principales, arquitectura, stack, instrucciones locales, comandos, seguridad y limitaciones operativas. Se eliminaron instrucciones incompatibles con este worktree sin backend aislado y afirmaciones presentadas como ya verificadas por el rediseño.
+- Cambio listo para publicarse en `redesign/paradise-circular`, sin merge a `main` ni despliegue de producción. Se conserva el bloqueo de visualización de páginas que dependen de Supabase.
+- Porcentaje: 60%; el manual de producto/proyecto ya está implementado. El resto depende de capturas válidas de catálogo/ficha y una sesión para las vistas privadas, más revisión visual final.
+- Archivos del bloque: `README.md`, `PROGRESO.txt`, `CHANGELOG.md`, `REDESIGN_PROGRESS.txt`.

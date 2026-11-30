@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-11-30 — Manual de proyecto
+
+- Se reescribió `README.md` como manual de Paradise Circular: propósito, recorridos de usuario y administración, arquitectura, responsabilidades por directorio, desarrollo local, comandos, pruebas, seguridad y límites de los pagos e indicadores ambientales.
+- Se corrigieron las instrucciones para reflejar el worktree de rediseño sin `.env.local` y el bloqueo actual del backend aislado. No se afirma que esta rama haya verificado Supabase, Vercel o GitHub Actions de forma remota.
+- Se actualizó `PROGRESO.txt`; el push de esta rama queda registrado tras su confirmación remota.
+
+## 2026-11-30 — Puerto de vista local actualizado a Circular
+
+- `localhost:3000` estaba sirviendo Next desde el worktree antiguo en la rama `redesign/paradise-inmobiliaria`; Playwright confirmó la portada “Propiedades para vivir”. Se detuvo solo el servidor local antiguo, sin editar sus archivos, y se inició la aplicación de la rama `redesign/paradise-circular` en ese puerto. La respuesta verificada ahora es `Paradise | Economía circular | Paradise`, HTTP 200.
+
+## 2026-11-30 — Catálogo, perfil y validación de accesibilidad
+
+- Se refinó el lenguaje visual del catálogo, ficha y perfil para utilizar imágenes protagonistas, líneas finas y menos superficies de tarjeta. Estos estilos quedan IMPLEMENTADOS, pero la revisión visual de datos sigue pendiente por falta de una DB local segura.
+- Recuperación de contraseña revisada a 390 px. Términos de uso se actualizó para describir correctamente mensajes/ofertas/transacciones de demostración y pagos simulados.
+- Se actualizó el test E2E desfasado al titular Circular y se estabilizó su cambio de tema. Dos pruebas Playwright focales pasan 2/2: portada+axe WCAG AA en ambos temas, y política pública/versionada accesible desde el footer. Lint, build, typecheck y diff check pasan.
+- Una pila Supabase temporal con project_id y puertos propios no inició porque Podman devolvió `Disk quota exceeded` antes de crear contenedores o volúmenes. El stack compartido sigue excluido por registrar consultas del dominio inmobiliario.
+
+## 2026-11-30 — Términos y revisión de páginas legales
+
+- Se corrigieron los Términos de uso: reflejan publicación, mensajería, ofertas y operaciones académicas ya implementadas, y aclaran que pagos, reembolsos y liquidaciones son simulados. Las páginas de términos, privacidad y política de publicaciones respondieron en Playwright a 390 px; términos también a 1440 px. No se habilitaron operaciones reales.
+- Supabase local: los logs del stack visible contienen consultas `properties`/`site_settings` de una sesión inmobiliaria; aunque REST responde en loopback, esta rama no se conectará a ese stack compartido. Sin `.env.local`, CLI Supabase ni configuración local aislada en el worktree.
+
+## 2026-11-30 — Revisión visual de impacto y acceso
+
+- La página de impacto recibe una composición editorial con conteos, tablas accesibles, estados vacíos explícitos y explicación metodológica; las capturas Playwright cubren 390/1440 px en tema claro y oscuro. `/iniciar-sesion` también se revisó a 390 px en ambos temas. El catálogo responde HTTP 500 sin `.env.local`; Podman tiene servicios Supabase locales marcados `unhealthy`, y el CLI/config del proyecto no están disponibles en este worktree. No se añadieron anuncios ficticios ni se usó Supabase remoto.
+- Lint, build, typecheck secuencial y `git diff --check` pasan. Sin cambios de negocio, DB, Auth, endpoints ni servicios remotos.
+
+## 2026-11-30 — Inicio del rediseño UI/UX Paradise Circular
+
+- Se documenta una dirección de marca «Objetos con historia» en `DESIGN.md` y producto en `PRODUCT.md`. Se añade una foto editorial conceptual local en WebP y fuentes DM Sans/Instrument Serif autohospedadas.
+- La portada ahora prioriza búsqueda, catálogo, publicación e impacto con contenido real; la navegación pública se rehízo. Las vistas de cuenta y administración tienen navegación lateral/compacta compartida con permisos existentes intactos. Se actualizaron tokens para claro/oscuro y estilo global de formularios, cards y datos.
+- Playwright confirmó `/` y `/registro`; baseline, capturas claras/oscuras y la matriz de 14 viewports están en `output/playwright/redesign/`. No hay overflow a 360/390/768/1024/1280/1440/1920. La portada no muestra artículos de ejemplo. Registro muestra «Confirma tu contraseña»; hCaptcha no está configurado y no se envió el formulario.
+- Contraste de pares principales entre 5.87:1 y 14.36:1. `pnpm typecheck`, `pnpm lint`, `pnpm build` y `git diff --check` PASS; Next genera `/` dinámicamente para leer categorías actuales. Sin cambios de DB/migraciones/backend/servicios remotos, ni commit/push/deploy.
+
 ## 2026-11-30 — Participación ambiental en flujo de compra F14/F18
 
 - El E2E de pago ahora verifica en las cuentas compradora y vendedora la venta reutilizada completada con 2,500 g declarados, sin duplicar la compra/venta y manteniendo CO₂, agua y residuos no disponibles. `pnpm test:e2e:local -- e2e/payments.spec.ts` PASS 1/1 en 22.4 s sobre loopback/Mailpit; verifica exactamente 1 compra y 1 venta en las cuentas respectivas. No hubo datos remotos.
