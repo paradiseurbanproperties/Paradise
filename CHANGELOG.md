@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Bootstrap del primer administrador global en Production
+
+- Se otorgó el rol `admin` a la cuenta Production que indicó el propietario, después de comprobar correo confirmado, cuenta activa y ausencia previa de administradores globales. La verificación posterior confirmó un solo admin global.
+- El rol queda creado en PostgreSQL; no se cambió contraseña ni se abrió una sesión. Para usar `/admin`, la cuenta debe iniciar sesión y completar MFA AAL2.
+- La aplicación no ofrece una acción para asignar el rol global y su bitácora no tiene un evento específico para este bootstrap. La operación privilegiada y su timestamp quedaron anotados en PROGRESO; no se escribió un evento de tipo distinto en otra bitácora.
+
 ## 2026-11-30 — Estado de sesión en navegación pública
 
 - El encabezado consulta la sesión verificada de Supabase: las sesiones vigentes ven “Mi cuenta” y “Cerrar sesión”; visitantes ven “Iniciar sesión”. La página de inicio de sesión redirige las sesiones vigentes al destino interno solicitado.

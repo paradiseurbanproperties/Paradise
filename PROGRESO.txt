@@ -1,3 +1,9 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, primer administrador global en Production
+- Estado: IMPLEMENTADO en Supabase Production `fqrzfulabbjvcdusrvhu`; se otorgó el rol global a la cuenta indicada por el propietario tras verificar correo confirmado, cuenta activa, perfil existente y cero administradores globales anteriores.
+- Comprobación read-after-write: la cuenta ahora tiene `user_roles.role = admin`; Production reporta exactamente 1 administrador global. Alta registrada en `public.user_roles.created_at` como `2026-11-30 23:48:39 UTC`. No se modificaron Auth, contraseñas, sesiones ni datos de negocio.
+- La asignación se hizo con SQL privilegiado en contexto `postgres` y condiciones que rechazaban cuentas no confirmadas/inactivas y un segundo bootstrap. La aplicación no tiene bitácora específica para asignar el rol global; se deja constancia aquí y en el registro operativo de esta sesión. No se reutilizó la bitácora de cambios de estado para simular otro tipo de evento.
+- Siguiente paso para usar `/admin`: iniciar sesión con la cuenta objetivo y enrolar MFA hasta AAL2; las rutas y operaciones administrativas exigen ese nivel además del correo confirmado y cuenta activa. No se probó una sesión interactiva con las credenciales del propietario.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, navegación de sesión y Production
 - Estado: IMPLEMENTADO; el commit `dcbc4958e752add77620f90bc739d7e50e193218` se publicó por fast-forward a `main`. Vercel Production `dpl_QEidsRYZfyjUp2L55Ng8Sy6wxMJo` quedó `READY` con ese SHA.
 - La barra pública comprueba los claims validados por Supabase SSR/Proxy. Visitantes ven “Iniciar sesión”; cuentas con sesión vigente ven “Mi cuenta” y “Cerrar sesión”. `/iniciar-sesion` redirige al destino interno si la sesión ya está activa. El logout sigue usando `signOutAction` y la eliminación de cookies de Auth.
