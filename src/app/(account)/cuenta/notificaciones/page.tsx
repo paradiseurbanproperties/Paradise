@@ -5,6 +5,8 @@ import { getCurrentIdentity } from "@/features/auth/dal";
 import { markNotificationReadAction } from "@/features/notifications/actions";
 import { NotificationRealtimeRefresh } from "@/features/notifications/notification-realtime-refresh";
 import { getMyNotifications, getMyUnreadNotificationCount } from "@/features/notifications/repository";
+import { markDisputeNotificationReadAction } from "@/features/disputes/notification-actions";
+import { getMyDisputeNotifications, getMyUnreadDisputeNotificationCount } from "@/features/disputes/notification-repository";
 
 export const metadata: Metadata = {
   title: "Notificaciones",
@@ -21,9 +23,11 @@ export default async function NotificationsPage() {
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/iniciar-sesion?next=/cuenta/notificaciones");
 
-  const [notifications, unreadCount] = await Promise.all([
+  const [notifications, unreadCount, disputeNotifications, disputeUnreadCount] = await Promise.all([
     getMyNotifications(),
     getMyUnreadNotificationCount(identity.userId),
+    getMyDisputeNotifications(),
+    getMyUnreadDisputeNotificationCount(),
   ]);
 
   return (
@@ -31,19 +35,41 @@ export default async function NotificationsPage() {
       <NotificationRealtimeRefresh userId={identity.userId} />
       <div className="conversation-page__topline">
         <Link className="quiet-link" href="/cuenta">← Volver a mi cuenta</Link>
-        <span className="conversation-unread" aria-live="polite">{unreadCount} sin leer</span>
+        <span className="conversation-unread" aria-live="polite">{unreadCount + disputeUnreadCount} sin leer</span>
       </div>
       <p className="eyebrow">Tu cuenta</p>
       <h1 id="notifications-title">Notificaciones.</h1>
-      <p className="auth-card__intro">Aquí aparecen los mensajes recibidos. Cada aviso solo es visible para su destinatario.</p>
+      <p className="auth-card__intro">Aquí aparecen mensajes y cambios en disputas de tus operaciones. Cada aviso solo es visible para su destinatario.</p>
 
-      {notifications.length === 0 ? (
+      {notifications.length === 0 && disputeNotifications.length === 0 ? (
         <div className="empty-state conversation-empty">
           <h2>Aún no tienes notificaciones.</h2>
-          <p>Cuando alguien te escriba por una publicación, aparecerá aquí.</p>
+          <p>Cuando recibas un mensaje o cambie una disputa de tu operación, aparecerá aquí.</p>
           <Link className="button button--primary" href="/publicaciones">Explorar artículos</Link>
         </div>
-      ) : (
+      ) : null}
+      {disputeNotifications.length > 0 ? <div aria-label="Avisos de disputas" className="notification-list">
+        {disputeNotifications.map((notification) => <article
+          aria-label={notification.readAt ? "Notificación leída" : "Notificación sin leer"}
+          className={notification.readAt ? "notification-card" : "notification-card notification-card--unread"}
+          key={notification.notificationId}
+        >
+          <div className="notification-card__content">
+            <p className="notification-card__type">{notification.readAt ? "Leída" : "Nueva"} · Disputa</p>
+            <h2>{notification.eventCode === "opened" ? "Se abrió un caso en tu operación" : notification.eventCode === "resolved" ? "Se registró una resolución" : "Se cerró el caso sin resolución favorable"}</h2>
+            <p>Sobre: {notification.itemTitle}</p>
+            <time dateTime={notification.createdAt}>{notificationDate.format(new Date(notification.createdAt))}</time>
+          </div>
+          <div className="notification-card__actions">
+            <Link className="button button--primary button--small" href="/cuenta/disputas">Ver caso</Link>
+            {!notification.readAt ? <form action={markDisputeNotificationReadAction}>
+              <input type="hidden" name="notificationId" value={notification.notificationId} />
+              <button className="button button--secondary button--small" type="submit">Marcar como leída</button>
+            </form> : null}
+          </div>
+        </article>)}
+      </div> : null}
+      {notifications.length > 0 ? (
         <div aria-label="Avisos recibidos" className="notification-list">
           {notifications.map((notification) => (
             <article
@@ -71,8 +97,8 @@ export default async function NotificationsPage() {
             </article>
           ))}
         </div>
-      )}
-      {notifications.length >= 100 ? <p className="field-hint">Se muestran las 100 notificaciones más recientes.</p> : null}
+      ) : null}
+      {notifications.length >= 100 || disputeNotifications.length >= 100 ? <p className="field-hint">Se muestran hasta 100 avisos recientes por tipo.</p> : null}
     </section>
   );
 }

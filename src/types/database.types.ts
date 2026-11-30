@@ -1115,6 +1115,9 @@ isOneToOne: false
 "get_my_circular_impact_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_my_dispute_notifications":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_my_listing_approximate_location":
 { Args: { "p_listing_id": string }; Returns: {
               "latitude": number,"longitude": number
@@ -1145,6 +1148,9 @@ isOneToOne: false
 "get_my_transaction_disputes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_my_unread_dispute_notification_count":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "get_public_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1171,6 +1177,9 @@ isOneToOne: false
                            },
 "mark_market_transaction_delivered":
 { Args: { "p_transaction_id": string }; Returns: Json
+                           },
+"mark_my_dispute_notification_read":
+{ Args: { "p_notification_id": string }; Returns: boolean
                            },
 "mark_notifications_read":
 { Args: { "p_notification_ids": (string)[] }; Returns: number

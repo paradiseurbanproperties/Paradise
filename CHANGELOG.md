@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Avisos privados de disputas
+
+- Se generan notificaciones in-app al abrir y resolver casos. Comprador y vendedor las consultan en `/cuenta/notificaciones`, pueden marcar sus avisos como leídos y ven el contador total en su cuenta. No se copia la descripción privada. Migración local `20261130080821`, remota `20261130081104`; pgTAP 110/110, typecheck/lint/build PASS.
+
 ## 2026-11-30 — CI sin backend local para smoke público
 
 - Quality ejecuta tres E2E públicos (portada, tema, axe, responsive y política) en el build sin Supabase. Los E2E comerciales que crean cuentas se reservan para `pnpm test:e2e:local`, que levanta una pila aislada. Los tres E2E públicos pasaron localmente.

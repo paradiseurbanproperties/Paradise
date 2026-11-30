@@ -35,6 +35,8 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 
 - `get_circular_impact_summary()` y `get_my_circular_impact_summary()` añaden `reportedWeightItems` y `reportedWeightGrams` (cadena decimal o `null` cuando nadie declaró peso). Solo consideran transacciones internas completadas y su snapshot inmutable; cierres externos y ventas no completadas quedan fuera. El peso es aproximado y declarado por el vendedor, no una estimación de residuos o emisiones evitadas.
 
+- `get_my_dispute_notifications()`, `get_my_unread_dispute_notification_count()` y `mark_my_dispute_notification_read(id)` exponen solo avisos del destinatario autenticado. Los avisos guardan códigos y artículo; no duplican descripciones privadas del caso. La apertura avisa a la otra parte; la resolución avisa a ambas.
+
 ## Fase 15 — Disputas transaccionales
 
 - `open_transaction_dispute(transaction_id, reason_code, details)` exige que la sesión sea comprador o vendedor de una transacción interna en estado `paid`, `awaiting_delivery`, `delivered` o `completed`. Bloquea la fila comercial para evitar casos abiertos duplicados y devuelve el caso existente ante reintento. No cambia estado de transacción, pago o comisión.

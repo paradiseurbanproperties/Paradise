@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { signOutAction } from "@/features/auth/actions";
 import { getCurrentIdentity } from "@/features/auth/dal";
 import { getMyUnreadNotificationCount } from "@/features/notifications/repository";
+import { getMyUnreadDisputeNotificationCount } from "@/features/disputes/notification-repository";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Mi cuenta" };
@@ -14,7 +15,11 @@ export default async function AccountPage() {
   ]);
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user || !identity) redirect("/iniciar-sesion");
-  const unreadNotifications = await getMyUnreadNotificationCount(user.id);
+  const [unreadMessages, unreadDisputes] = await Promise.all([
+    getMyUnreadNotificationCount(user.id),
+    getMyUnreadDisputeNotificationCount(),
+  ]);
+  const unreadNotifications = unreadMessages + unreadDisputes;
 
   return (
     <section aria-labelledby="account-title" className="account-card">

@@ -1,3 +1,19 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, avisos de disputas (registro autoritativo)
+- Fase 15 EN PROGRESO; F14 EN PROGRESO. Avance global 65%; prioridad backend funcional, UI simple, validación focal.
+- Objetivo: avisar a las partes al abrir y resolver una disputa, con lectura/contador privados y sin copiar texto del caso.
+- IMPLEMENTADO: tabla privada, trigger de avisos por evento, RPC de lista/conteo/marcado de lectura; `/cuenta/notificaciones` los muestra y el panel de cuenta agrega su contador. El bloque anterior CI `6bdcb09` tiene Quality y Database PASS, Vercel READY.
+- Archivos nuevos: `src/features/disputes/notification-{actions,repository,schema}.ts`, migración `20261130080821_dispute_in_app_notifications.sql`. Modificados: notificaciones, cuenta, tipos generados, pgTAP financiero, README, CHANGELOG y docs API/DATABASE/PRIVACY/TESTING/PROGRESO. Sin eliminaciones.
+- Migraciones: local `20261130080821`; Production ref `fqrzfulabbjvcdusrvhu`, versión `20261130081104`; total 61. MCP confirmó RLS, anon sin EXECUTE, cero notificaciones remotas.
+- Resultados reales: pgTAP focal `admin_finance_reporting.test.sql` PASS 1/110; `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. No E2E de UI.
+- Errores y soluciones: el primer typecheck detectó sintaxis de condicional JSX incompleta; corregido y lint/typecheck posteriores pasaron.
+- MCP/servicios: Supabase Production confirma migración. Vercel y CI para `6bdcb09` están verificados READY/PASS. El push y deployment de este bloque quedan pendientes.
+- Riesgos: aviso informa el evento y título solamente; correo externo no está configurado/verificado. Sin identidad ni pagos reales. F14 aún no afirma ahorro científico.
+- Cambios remotos: migración incremental aplicada, sin datos de negocio escritos. Push autorizado pendiente.
+- Siguiente tarea exacta: publicar bloque de avisos y verificar CI/deployment; después continuar backend prioritario de privacidad/cierre de cuenta y bloques restantes.
+- Commit correspondiente: PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, smoke público de CI (registro autoritativo)
 - Fases 14 y 15 EN PROGRESO; avance global 65% basado en fases con módulos principales. Objetivo: alinear Quality CI con su entorno sin Supabase local.
 - IMPLEMENTADO: Quality CI selecciona tres E2E públicos (portada, temas/axe, móvil y política). Los E2E de negocio mantienen `pnpm test:e2e:local` con base loopback. En este bloque se modificaron `.github/workflows/quality.yml`, PROGRESO, CHANGELOG, docs/TESTING y docs/DEPLOYMENT; sin archivos nuevos/eliminados, migraciones o cambios DB.

@@ -304,6 +304,10 @@ set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 1, 'seller sees the same case opened by buyer');
 select is(public.get_my_transaction_disputes() #>> '{0,reasonCode}', 'item_not_received', 'seller sees the issue reason');
+select is(public.get_my_dispute_notifications() #>> '{0,eventCode}', 'opened', 'seller receives a private opening notice');
+select is(public.get_my_unread_dispute_notification_count(), 1, 'seller has one unread case notice');
+select is(public.mark_my_dispute_notification_read((public.get_my_dispute_notifications() #>> '{0,notificationId}')::uuid), true, 'seller can mark own notice read');
+select is(public.mark_my_dispute_notification_read((public.get_my_dispute_notifications() #>> '{0,notificationId}')::uuid), false, 'read marker is idempotent');
 reset role;
 
 set local role authenticated;
@@ -315,6 +319,7 @@ select throws_ok(
   '42501', null, 'nonparticipant admin cannot open a transaction dispute'
 );
 select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 0, 'admin cannot read a participant case through the personal RPC');
+select is(pg_catalog.jsonb_array_length(public.get_my_dispute_notifications()), 0, 'unrelated admin cannot read participant notices');
 reset role;
 
 select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'opening a dispute does not mutate commercial status');
@@ -360,12 +365,23 @@ reset role;
 select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'resolving a case leaves commercial status unchanged');
 select is((select pg_catalog.count(*) from private.transaction_dispute_events), 2::bigint, 'resolution creates one additional event');
 select ok(not has_function_privilege('anon', 'public.admin_resolve_transaction_dispute(uuid,text)', 'EXECUTE'), 'anon cannot resolve disputes');
+select ok(not has_table_privilege('authenticated', 'private.transaction_dispute_notifications', 'SELECT,INSERT,UPDATE,DELETE'), 'client cannot access private dispute notices directly');
 
 set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000002';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
 select is(public.get_my_transaction_disputes() #>> '{0,status}', 'resolved', 'seller can see the resolution');
+select is(public.get_my_dispute_notifications() #>> '{0,eventCode}', 'resolved', 'seller receives resolution notice');
+select is(public.get_my_unread_dispute_notification_count(), 1, 'seller has only resolution notice unread');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is(public.get_my_dispute_notifications() #>> '{0,eventCode}', 'resolved', 'buyer receives resolution notice');
+select is(public.get_my_unread_dispute_notification_count(), 1, 'buyer has one unread resolution notice');
 reset role;
 
 select * from finish();
