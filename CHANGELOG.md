@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-29 — Fase 13, cuentas administrativas y bitácora
+
+- Se agregó `/admin/usuarios`, con búsqueda literal por nombre público/usuario, filtros por estado, verificación y correo confirmado (solo indicador; nunca dirección de correo). No muestra documentos INE ni metadatos privados.
+- Se agregó `/admin/auditoria`; el registro append-only conserva actor y cuenta objetivo mediante UUID pseudónimo, código de acción/motivo, transición de estado y fecha. No admite texto libre, actualizaciones ni borrados desde API.
+- El cambio de estado exige admin activo, correo confirmado y AAL2 también en Postgres. Bloquea auto-cambio, cuentas administrativas, motivos no catalogados y cierre definitivo; la reactivación requiere solicitud/apelación/revisión aprobada. Una repetición idempotente no duplica eventos.
+- Nueva migración `20261130010911_admin_audit_account_controls.sql`; en Production el MCP la registró como `20261130012822`. Solo se sincronizó esquema; la comprobación read-only confirmó cero perfiles y cero eventos remotos.
+- Validación local: pgTAP 16 archivos/743 checks; Vitest 21 archivos/99 pruebas; lint, typecheck, db lint y build de 30 rutas PASS. E2E local `e2e/auth.spec.ts` PASS 1/1 e incluye suspensión/reactivación y revisión de bitácora en móvil.
+- El test elimina cuentas/listings E2E antes y después, pero conserva 3 eventos sintéticos locales debido a la política append-only. Sin Auth/Storage/Vercel/GitHub remotos, push o deployment.
+
 ## 2026-11-29 — Fase 13, dashboard agregado administrativo
 
 - Se implementó `/admin` con métricas reales de usuarios, verificaciones, publicaciones, transacciones, reportes y categorías, más series de ventas para 7/30/90 días.

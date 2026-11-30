@@ -170,7 +170,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** EN PROGRESO — `/admin` dashboard agregado implementado y verificado localmente; RPC también aplicada y sus grants confirmados en Paradise Production. Quedan directorio/estados de cuenta, auditoría unificada, permisos granulares, finanzas detalladas y configuración. `private.account_controls` conserva RLS y no se expone a roles API. No hay push ni deploy.
+- **Estado:** EN PROGRESO — dashboard `/admin`, directorio `/admin/usuarios`, control de estado de cuenta y auditoría `/admin/auditoria` implementados/verificados en local. Las dos migraciones F13 están aplicadas a Paradise Production como esquema; los grants se verificaron read-only y no se escribieron filas. Directorio sin correos/documentos; estado solo por RPC admin activo+AAL2; sin auto-cambio, cuentas admin o cierre definitivo. Quedan permisos granulares, finanzas detalladas y configuración versionada. Sin push ni deploy.
 
 ### FASE 14 — Impacto ambiental
 

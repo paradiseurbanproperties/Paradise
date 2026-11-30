@@ -131,6 +131,14 @@ Comandos existentes:
 - `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo"`: PASS, 1/1. El test obtiene admin+AAL2 local, carga el resumen, cambia a 7 días y revisa viewport de 390 px sin overflow. Una corrida inicial encontró navegación de 556 px; se corrigió el wrap y la repetición pasó.
 - `db lint --schema public --fail-on error`: exit 0, sin errores; conserva cuatro avisos `extra` previos (tres variables de imagen y una de refund). La migración fue aplicada en Production por MCP y el historial/grants fueron verificados de solo lectura; no hubo E2E remoto.
 
+### Fase 13 — directorio, cambios de estado y bitácora
+
+- `pnpm dlx supabase@3.4.0 test db`: PASS, 16 archivos/743 checks; el nuevo pgTAP añade 55 casos para grants/RLS, rol+AAL2+correo confirmado+cuenta activa, búsqueda y filtros acotados, respuesta sin correos/documentos, prevención de auto-cambio/cuentas admin/cierre, razones de reactivación, atomicidad, no-op idempotente, auditoría minimizada y trigger append-only.
+- `pnpm test`: PASS, 21 archivos/99 pruebas, incluidos cinco contratos de DTO/forms. `pnpm lint`, `pnpm typecheck`, `pnpm build` (30 rutas) y `db lint --schema public --fail-on error` pasan; db lint conserva cuatro avisos `extra` anteriores de imágenes/refund.
+- `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo"`: PASS 1/1; además del alta local/MFA prueba dashboard, directorio sin email, suspensión/reactivación controlada, bitácora y viewport 390 px. Todo se ejecutó contra `127.0.0.1` y Mailpit.
+- El E2E elimina las cuentas y publicaciones sintéticas antes/después de la corrida, pero no borra los tres eventos locales creados: la bitácora se valida como append-only y los nombres se desvinculan al borrar el perfil. No hay perfiles/listings de prueba locales restantes.
+- MCP lista la migración remota como `20261130012822 admin_audit_account_controls`. SQL remoto de solo lectura confirma grants/search_path/trigger y cero perfiles/eventos. No se creó cuenta admin ni se ejecutaron RPC de negocio en Production.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

@@ -149,3 +149,10 @@
 - Los agregados y montos mayores se serializan como cadenas base-10 para preservar precisión. El periodo permitido se limita a 7, 30 o 90 días; ventas se agrupan por historial de finalización UTC. Conversión permanece no disponible hasta contar con metodología real.
 - Se muestran ventas externas separadas de transacciones internas; pagos y comisiones llevan marca de simulación y no afirman cobro de dinero. No se incluyeron muestras cuando las tablas están vacías.
 - Migración `20261130003543_admin_dashboard_summary.sql` validada con pgTAP local y aplicada por MCP al mismo ref confirmado `fqrzfulabbjvcdusrvhu`; MCP registra `20261130005852`. No se modificaron Auth/Storage ni datos de negocio.
+
+## 2026-11-29 — Directorio de cuentas y auditoría Fase 13
+
+- `/admin/usuarios` expone solo datos públicos mínimos, estado de correo booleano y estado actual de verificación; no expone emails o documentos. Se limita búsqueda a prefijos literales y paginación bounded.
+- Cambios de cuenta pasan por una RPC transaccional con admin activo+AAL2+correo confirmado validado en PostgreSQL. No admite auto-cambio, destino con rol admin, cierre definitivo ni motivo libre. No-op no crea evento; reactiva solo con motivo aprobado.
+- La bitácora privada conserva UUID pseudónimo, acción, resultado, valores previos/nuevos y motivo catalogado. `UPDATE`/`DELETE` se bloquean por trigger; los eventos persisten tras la eliminación de un perfil. El proceso legal debe definir su retención antes de operación comercial.
+- Migración `20261130010911_admin_audit_account_controls.sql` se aplicó localmente y a Production con MCP; el historial remoto la registra como `20261130012822`. Solo fue una sincronización de esquema, sin cuentas ni filas de auditoría remotas.
