@@ -19,6 +19,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 - `pnpm test:e2e:local:captcha-fail`: 1 PASS (Auth local rechaza token falso).
 - Todos los tests usaron Supabase loopback y datos sintéticos. No acreditan el funcionamiento de Supabase Auth Production, Storage remoto, SMTP ni acceso autenticado a Vercel. La migración de seguridad se aplicó a Production aparte; no se ejecutaron pruebas de escritura comerciales remotas.
 - Smoke remoto posterior al push: Vercel deployment `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` `READY`; portada y `/registro` HTTP 200; el registro contiene el campo de confirmación y widget hCaptcha; `/admin/sostenibilidad` redirige a login sin sesión. No se intentó crear una cuenta ni se probó sesión/Auth remota.
+- El deployment Production de `6a7c2565617da2b5cdb2143613c91e7046de1599`, `dpl_3itHzN56LSkTXZ2vN9Q1sJ7D8F1t`, quedó `READY`; no se hizo smoke de rutas en este bloque SQL.
 
 ### Fase 03
 

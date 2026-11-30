@@ -14,6 +14,8 @@ El checkpoint documental `3420345b42d3bb9085a15dcb0ea95a9add4e5d1a` también se 
 
 El commit `6c8ea9b1e99723488e1a599f7fb51cd0d9ca5b70` se publicó por fast-forward a `main`; Vercel Production deployment `dpl_9Tu5zKdUFs55g7QmWmm3vmhzfhDa` quedó `READY` con ese SHA. El MCP Supabase confirmó el estado de esta migración de seguridad por separado; la build no equivale a comprobar Auth ni correo remotos.
 
+El commit `6a7c2565617da2b5cdb2143613c91e7046de1599` se publicó por fast-forward a `main`; Vercel Production deployment `dpl_3itHzN56LSkTXZ2vN9Q1sJ7D8F1t` quedó `READY` con ese SHA. El build no reemplaza el smoke autenticado ni verifica configuración Auth/SMTP.
+
 El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production de Vercel. No se desplegó código. La configuración del proveedor y su secreto nuevo aún debe completarse en Supabase Auth Production después de rotar el secreto compartido accidentalmente.
 
 ## Separación pendiente
