@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Manifest instalable F17
+
+- Se agrega `manifest.webmanifest` con nombre, idioma, colores e iconos Paradise de 192 y 512 px; el navegador puede instalar la app en modo standalone. Se conserva el comportamiento en línea sin cachear rutas privadas. `pnpm typecheck` y `pnpm build` PASS; Next incluye la ruta del manifest.
+
 ## 2026-11-30 — Criterio metodológico de impacto F14
 
 - Se documentó por qué una venta reutilizada no demuestra por sí sola producción desplazada ni emisiones evitadas. EPA WARM v16 y un estudio revisado por pares se usan como guía sobre escenarios, uso y sustitución, no como factores trasladables a México. CO₂, agua y residuos/materiales evitados siguen no disponibles hasta respaldar una metodología local aplicable. Sin cambios de código, migraciones o datos.

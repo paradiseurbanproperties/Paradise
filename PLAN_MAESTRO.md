@@ -212,7 +212,7 @@
 - **Criterios de aceptación:** WCAG AA en rutas objetivo; privadas no indexadas ni cacheadas públicamente; sin scroll horizontal injustificado; resultados Lighthouse/axe informados con dispositivo y fecha.
 - **Pruebas/evidencia:** Playwright, axe, Lighthouse, navegador móvil/escritorio y pruebas de foco.
 - **Riesgos:** caché de datos privados, afirmar puntuaciones sin medición o dependencia innecesaria.
-- **Estado:** EN PROGRESO — metadata base, canonical por ruta pública, sitemap estático de páginas públicas y robots con bloqueo de rutas privadas implementados. Falta verificar smoke de respuestas en el deployment actual y completar PWA, rendimiento y mediciones accesibles.
+- **Estado:** EN PROGRESO — metadata base, canonical por ruta pública, sitemap estático y robots con bloqueo de rutas privadas implementados; `manifest.webmanifest` define identidad es-MX, color del tema e iconos de 192/512. No se habilitó caché offline para no almacenar sesiones y contenido privado. Falta smoke del deployment actualizado, auditoría de responsive/accesibilidad y mediciones Lighthouse.
 
 ### FASE 18 — Pruebas integrales, seguridad y corrección
 
