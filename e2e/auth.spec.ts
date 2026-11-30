@@ -853,6 +853,10 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await page.goto("/admin/configuracion");
     await expect(page.getByRole("heading", { name: "Configuración del catálogo." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tecnología" })).toBeVisible();
+    await page.goto("/admin/configuracion/general");
+    await expect(page.getByRole("heading", { name: "Identidad pública." })).toBeVisible();
+    await expect(page.getByLabel("Nombre de la plataforma")).toHaveValue("Paradise");
+    await expect(page.getByLabel("Eslogan")).toHaveValue("Dale una segunda vida. Construye un mejor planeta.");
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

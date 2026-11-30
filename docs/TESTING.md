@@ -161,6 +161,12 @@ Comandos existentes:
 - Vitest valida los DTOs estrictos y los límites de formulario. `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo y perfil privado/público funcionan localmente"` comprueba que el admin sintético abre `/admin/configuracion` y ve el catálogo; la escritura está cubierta por pgTAP.
 - Estado tras ejecutar: pgTAP PASS 19 archivos/888 checks; Vitest PASS 25 archivos/112 pruebas; lint, typecheck y build de 34 rutas PASS; E2E local 1/1 PASS. Todos los endpoints E2E apuntan a loopback/Mailpit. `db lint --schema public --fail-on error` exit 0, conserva cuatro avisos `extra` previos de variables defensivas no leídas.
 
+### Identidad pública general (Fase 13)
+
+- pgTAP `admin_platform_identity_settings.test.sql`: 43 checks. Verifica RLS/grants, RPC pública acotada, autorización admin+AAL2, normalización de correo, idempotencia, no-op, timestamps, snapshots append-only y ausencia del UUID del actor en el DTO.
+- Vitest valida el esquema de formulario y el DTO público estricto. E2E local inicia sesión con administrador sintético+AAL2, abre `/admin/configuracion/general` y comprueba los valores por defecto sin modificarlos. La primera pasada detectó el UUID interno sobrante en el RPC; la migración forward-only `minimize_admin_platform_identity_dto` lo elimina y la regresión E2E final pasó 1/1.
+- Suite tras el arreglo: pgTAP 20 archivos/931 checks y Vitest 26 archivos/115 pruebas PASS. Lint, typecheck y build de 35 rutas PASS. `db lint` termina sin errores y conserva cuatro avisos `extra` preexistentes.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

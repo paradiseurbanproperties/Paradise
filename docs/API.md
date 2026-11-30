@@ -135,3 +135,10 @@ Los contratos y métodos disponibles se actualizarán cuando se implemente cada 
 - Un request UUID repetido con el mismo payload devuelve el resultado original; usarlo con otro actor o payload falla. Una desactivación se rechaza mientras existan publicaciones activas, en revisión o reservadas. Los cambios dejan snapshots append-only; un no-op se recuerda para idempotencia sin ejecutar UPDATE ni añadir evento.
 - El helper nullable reside en `private` sin EXECUTE directo a roles API. Las rutas/acciones de Next usan dos RPC distintas para que los tipos generados describan con precisión los parámetros de creación y edición.
 - Migraciones locales `20261130032909`, `20261130033833` y `20261130034318`; MCP registró en Production los nombres correspondientes como `20261130034745`, `20261130034750` y `20261130034754`. Verificación de grants remota por lectura; no se probaron mutaciones de categoría en Production.
+
+### Fase 13 — identidad pública general
+
+- `get_public_platform_identity()` no requiere sesión y devuelve únicamente `{ siteName, tagline, supportEmail }`. No incluye eventos de auditoría, actor, UUIDs ni timestamps.
+- `admin_get_platform_identity()` requiere cuenta activa, correo confirmado, admin global y AAL2; devuelve los tres campos configurados, `updatedAt` y hasta 20 snapshots con username público del actor.
+- `admin_set_platform_identity(p_site_name, p_tagline, p_support_email, p_client_request_id)` valida nombre/eslogan acotados y correo opcional, normaliza el email y requiere AAL2. El UUID de request no puede reutilizarse con payload/actor distinto; un no-op no actualiza timestamp ni crea evento.
+- Las funciones fijan `search_path=''`. El cliente authenticated solo ejecuta las RPC guardadas; no tiene grants sobre las tablas `private`. Los archivos `20261130035622` y `20261130040218` constan en Production como `20261130041314` y `20261130041315`.

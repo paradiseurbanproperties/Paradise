@@ -171,3 +171,10 @@
 - La tasa cambia de inmediato según `clock_timestamp()` de PostgreSQL; se crea una regla nueva inmutable, el snapshot por transacción no cambia y `client_request_id` evita duplicados. Un no-op se registra para que la repetición sea estable pero no crea una tasa ni un evento de cambio.
 - Las migraciones financieras están aplicadas localmente y a la misma Production; MCP confirma estructura/grants/RLS, no comportamiento transaccional remoto. No se efectuaron cambios a Auth, Storage, GitHub, Vercel, cobros reales ni filas de negocio.
 - El advisor Security todavía identifica tres vistas públicas `SECURITY DEFINER` de perfiles de reputación existentes en F12. La intención de esas vistas es publicar solo opiniones elegibles; se mantiene un pendiente de auditoría F18 porque el modo invoker no está habilitado y el advisor lo marca ERROR.
+
+## 2026-11-30 — Identidad pública configurable
+
+- No se creó un `app_settings` JSON genérico: se usó una tabla singleton privada con columnas tipadas para nombre, eslogan y correo oficial. Límites y feature flags no se expondrán hasta que estén conectados a reglas ejecutables.
+- Se ofrece una RPC pública de proyección para que marca, metadata y pie reflejen el valor guardado; el correo queda opcional y vacío por defecto, sin inventar un canal de soporte.
+- Cambios y requests usan snapshots JSON controlados, append-only e idempotencia. El UUID del actor se conserva internamente pero se excluye del DTO administrativo; solo el alias público aparece en el historial.
+- Las dos migraciones se aplicaron por MCP al mismo proyecto después de pgTAP y validación local. MCP asignó timestamps remotos nuevos; futuras actualizaciones se comparan por nombre y no con `db push`.

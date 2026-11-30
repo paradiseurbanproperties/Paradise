@@ -1017,6 +1017,9 @@ isOneToOne: false
 "admin_finance_report":
 { Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
                            },
+"admin_get_platform_identity":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_list_accounts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
                            },
@@ -1034,6 +1037,9 @@ isOneToOne: false
                            },
 "admin_set_commission_rate":
 { Args: { "p_client_request_id": string,"p_rate_bps": number }; Returns: Json
+                           },
+"admin_set_platform_identity":
+{ Args: { "p_client_request_id": string,"p_site_name": string,"p_support_email": string,"p_tagline": string }; Returns: Json
                            },
 "admin_set_user_permission":
 { Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
@@ -1092,6 +1098,9 @@ isOneToOne: false
 { Args: { "p_listing_id": string }; Returns: {
               "latitude": number,"longitude": number
             }[]
+                           },
+"get_public_platform_identity":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "is_public_listing_seller_verified":
 { Args: { "p_listing_id": string }; Returns: boolean

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { platformTimeZone } from "@/config/locale";
 import { saveAdminCategoryAction } from "@/features/admin/admin-category-actions";
 import type { AdminCategoryConfiguration } from "@/features/admin/admin-category-schema";
@@ -48,6 +49,11 @@ export function AdminCategoryConfigurationView({
           <p className="admin-dashboard__intro">Administra el nombre, slug, descripción y orden de las categorías. Los cambios se reflejan en el catálogo activo y quedan en una bitácora inmutable.</p>
         </div>
       </header>
+
+      <nav aria-label="Configuración de Paradise" className="admin-platform-settings__nav">
+        <Link className="quiet-link" href="/admin/configuracion/general">Identidad general</Link>
+        <Link aria-current="page" className="quiet-link" href="/admin/configuracion">Categorías</Link>
+      </nav>
 
       {notice ? <p className={notice.kind === "success" ? "form-feedback form-feedback--success" : "form-feedback form-feedback--error"} role={notice.kind === "success" ? "status" : "alert"}>{notice.text}</p> : null}
       {failed || !configuration ? (

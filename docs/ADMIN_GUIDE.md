@@ -24,6 +24,8 @@ La descarga CSV usa los mismos filtros y autorización, contiene solo usernames 
 
 `/admin/configuracion` administra el catálogo público. El administrador global con AAL2 puede crear categorías y cambiar nombre, slug, descripción, orden y estado; la API no permite eliminarlas. Un slug duplicado se rechaza, hay un máximo de 100 categorías y la base no permite desactivar categorías que todavía tienen publicaciones activas, en revisión o reservadas. Cada cambio conserva valores anteriores y nuevos en una bitácora privada append-only. El historial visible presenta hasta 50 eventos, alias del actor y campos públicos del catálogo; no contiene correo ni datos personales. Las mutaciones se probaron con pgTAP y la pantalla con el administrador sintético de la pila local.
 
+`/admin/configuracion/general` permite a admin global+AAL2 cambiar el nombre público, eslogan y correo oficial de contacto. Ese correo se publica como enlace en el pie del sitio; déjalo vacío hasta tener una dirección oficial aprobada. La marca, el pie y metadata de páginas públicas consultan estos valores desde una RPC que solo expone la proyección pública. Los cambios quedan en snapshots append-only, con idempotencia UUID; repetir valores crea un no-op sin nueva versión. La base vuelve a validar autorización, formato y límites.
+
 ## Reglas previstas
 
 El acceso administrativo se autoriza en servidor y base de datos. Se aplicará mínimo privilegio, MFA para acciones sensibles, auditoría minimizada y separación de funciones. Un administrador no puede aprobar su propia identidad ni modificar unilateralmente una transacción en beneficio propio.

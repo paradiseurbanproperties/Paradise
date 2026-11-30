@@ -2,11 +2,11 @@ import Link from "next/link";
 import { SiteBrand } from "@/components/layout/site-brand";
 import { ThemePreferenceSelect } from "@/components/navigation/theme-preference-select";
 
-export function PublicHeader() {
+export function PublicHeader({ siteName }: { siteName: string }) {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
-        <SiteBrand />
+        <SiteBrand siteName={siteName} />
         <nav aria-label="Navegación principal" className="site-nav">
           <Link href="/publicaciones">Explorar</Link>
           <Link href="/#principios">Principios</Link>

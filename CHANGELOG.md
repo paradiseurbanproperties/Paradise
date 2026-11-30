@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30 — Fase 13, identidad pública configurable
+
+- Se añadió `/admin/configuracion/general` para editar el nombre público, eslogan y correo oficial opcional. El pie del sitio, la marca visible y metadata de las páginas públicas leen la configuración guardada; sin dirección de contacto, no se muestra un enlace ficticio.
+- PostgreSQL mantiene la fila de configuración y las solicitudes en schema `private`; un RPC público devuelve únicamente esos tres valores y las mutaciones requieren admin global activo, correo confirmado y AAL2. Requests UUID son idempotentes, no-ops no crean versión y los cambios tienen snapshots append-only.
+- La primera regresión E2E detectó que la RPC administrativa incluía el UUID interno del actor innecesariamente. Se corrigió con una migración forward-only que minimiza el DTO; pgTAP verifica su ausencia.
+- Local: pgTAP 20 archivos/931 checks, Vitest 26 archivos/115 pruebas, lint/typecheck, build de 35 rutas, `db lint` sin errores y E2E local 1/1 PASS. `db lint` conserva cuatro avisos previos `extra` de variables defensivas en funciones de imágenes/reembolso.
+- Las migraciones locales `20261130035622` y `20261130040218` se aplicaron por MCP al ref confirmado `fqrzfulabbjvcdusrvhu`, como `20261130041314` y `20261130041315`. Local y Production tienen 45/45 nombres de migración coincidentes. Lectura remota verificó RLS, grants y valores iniciales; no hubo escrituras de negocio.
+- Se verificó localhost con 13 categorías y cero perfiles, publicaciones, transacciones, pagos o comisiones; Production presenta los mismos conteos. No había filas de negocio para copiar.
+- Sin cambios a Auth, Storage, Vercel o GitHub; sin push, PR, deployment ni pagos reales.
+
 ## 2026-11-30 — Fase 13, configuración del catálogo
 
 - Se añadió `/admin/configuracion` para crear y actualizar categorías, ordenarlas y activarlas/desactivarlas. La interfaz no ofrece borrado; PostgreSQL bloquea la desactivación si la categoría contiene publicaciones activas, en revisión o reservadas.
