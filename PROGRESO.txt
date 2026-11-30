@@ -6,11 +6,11 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, avisos de disputas (registro autor
 - Migraciones: local `20261130080821`; Production ref `fqrzfulabbjvcdusrvhu`, versión `20261130081104`; total 61. MCP confirmó RLS, anon sin EXECUTE, cero notificaciones remotas.
 - Resultados reales: pgTAP focal `admin_finance_reporting.test.sql` PASS 1/110; `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. No E2E de UI.
 - Errores y soluciones: el primer typecheck detectó sintaxis de condicional JSX incompleta; corregido y lint/typecheck posteriores pasaron.
-- MCP/servicios: Supabase Production confirma migración. Vercel y CI para `6bdcb09` están verificados READY/PASS. El push y deployment de este bloque quedan pendientes.
+- MCP/servicios: Supabase Production confirma migración. Vercel y CI para `6bdcb09` están verificados READY/PASS. GitHub Actions para `171ab4f` (Quality y Database) estaban EN PROGRESO al último chequeo; Vercel todavía no listaba deployment para ese SHA.
 - Riesgos: aviso informa el evento y título solamente; correo externo no está configurado/verificado. Sin identidad ni pagos reales. F14 aún no afirma ahorro científico.
 - Cambios remotos: migración incremental aplicada, sin datos de negocio escritos. Push autorizado pendiente.
-- Siguiente tarea exacta: publicar bloque de avisos y verificar CI/deployment; después continuar backend prioritario de privacidad/cierre de cuenta y bloques restantes.
-- Commit correspondiente: PENDIENTE.
+- Siguiente tarea exacta: comprobar CI y deployment de `171ab4f`; corregir fallos si aparecen. Después seguir backend prioritario de privacidad/cierre de cuenta y bloques restantes.
+- Commit correspondiente: `171ab4f` publicado fast-forward en `origin/main`; deployment Vercel pendiente de aparecer y verificarse.
 
 Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
 
