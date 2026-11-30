@@ -14,6 +14,7 @@ export const accountActionReasons = [
   "other_policy",
 ] as const;
 export const permissionAuditReasons = ["access_approved", "access_removed", "scope_adjusted"] as const;
+export const financeAuditReasons = ["commission_rate_changed"] as const;
 export const adminPermissionCodes = ["accounts", "verification", "moderation"] as const;
 
 export const accountStatusLabels: Record<(typeof accountStatuses)[number], string> = {
@@ -80,14 +81,16 @@ export const adminAuditPageSchema = z.object({
     eventId: aggregateCount,
     actorUserId: z.uuid(),
     actorUsername: z.string().min(3).max(30).nullable(),
-    subjectUserId: z.uuid(),
+    subjectUserId: z.uuid().nullable(),
     subjectUsername: z.string().min(3).max(30).nullable(),
-    action: z.enum(["account_status_changed", "admin_permission_granted", "admin_permission_revoked"]),
+    action: z.enum(["account_status_changed", "admin_permission_granted", "admin_permission_revoked", "commission_rule_changed"]),
     outcome: z.literal("success"),
     previousStatus: z.enum(["active", "suspended", "restricted"]).nullable(),
     newStatus: z.enum(["active", "suspended", "restricted"]).nullable(),
     permissionCode: z.enum(adminPermissionCodes).nullable(),
-    reasonCode: z.union([z.enum(accountActionReasons), z.enum(permissionAuditReasons)]),
+    previousRateBps: z.number().int().min(0).max(10_000).nullable(),
+    newRateBps: z.number().int().min(0).max(10_000).nullable(),
+    reasonCode: z.union([z.enum(accountActionReasons), z.enum(permissionAuditReasons), z.enum(financeAuditReasons)]),
     createdAt: z.iso.datetime({ offset: true }),
   }).strict()).max(100),
 }).strict();

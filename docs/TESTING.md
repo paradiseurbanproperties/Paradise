@@ -146,6 +146,15 @@ Comandos existentes:
 - `pnpm test:e2e:local -- e2e/auth.spec.ts`: 1 PASS, 1 SKIP intencional (CAPTCHA Always-fail es un escenario separado). El flujo registra/verifica una cuenta sintética, habilita MFA, concede/revoca moderación desde UI, confirma la bitácora, cambia navegación y prueba acceso denegado a cuentas. Los datos de la cuenta se limpian en loopback; los eventos auditables permanecen por append-only.
 - Las migraciones `20261130020126` y `20261130022106` se aplicaron en Production tras dry-run. La verificación remota fue de historial, esquema, RLS y grants; no se ejecutaron E2E ni mutaciones funcionales remotas.
 
+### Fase 13 — finanzas administrativas
+
+- `supabase test db`: PASS, 18 archivos/855 checks. `admin_finance_reporting.test.sql` añade 61 aserciones sobre grants/RLS/AAL2, admin no confirmado, scope delegado, configuración de comisión versionada e idempotente, snapshots históricos, ledger simulado, cierres externos separados, DTO sin emails y agregados de categoría/vendedor limitados a ventas internas completadas.
+- `pnpm test`: PASS, 24 archivos/109 pruebas. Incluye límites del rango/búsqueda, conversiones exactas a puntos base, validación estricta del DTO, normalización de montos para CSV y neutralización de celdas fórmula.
+- `pnpm lint`, `pnpm typecheck`: PASS. `pnpm test:e2e:local -- e2e/auth.spec.ts -g "registro, confirmación por correo y perfil privado/público funcionan localmente"`: PASS 1/1; con admin local+AAL2 abre `/admin/finanzas`, solicita la descarga y verifica el nombre del CSV. El helper compila Next.js 16.3.0 con 33 rutas y apunta solo a `127.0.0.1`, Auth local y Mailpit; no hace reset.
+- `pnpm dlx supabase@3.4.0 db lint --schema public --fail-on error`: exit 0; quedan cuatro avisos `extra` previos por variables usadas para bloquear filas en RPC de imagen/reembolso.
+- Supabase Advisors local/remoto conserva findings fuera de este bloque: tres vistas públicas `SECURITY DEFINER` de reputación (nivel ERROR), funciones `SECURITY DEFINER` con permisos deliberados y tablas RLS sin grants API directos. Están registradas en `docs/SECURITY.md`; requieren revisión en la fase de auditoría de seguridad. Las funciones del reporte financiero sí rechazan `anon` y `service_role` y requieren `authenticated`+admin+AAL2.
+- MCP aplicó ambas migraciones financieras a `fqrzfulabbjvcdusrvhu`; SQL remoto read-only confirmó ambas versiones por nombre, 37/37 tablas públicas con RLS y cero usuarios/perfiles/operaciones. No se ejecutó la función ni se descargó CSV contra Production.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

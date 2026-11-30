@@ -82,6 +82,8 @@ describe("admin account data contracts", () => {
       previousStatus: "active",
       newStatus: "suspended",
       permissionCode: null,
+      previousRateBps: null,
+      newRateBps: null,
       reasonCode: "policy_violation",
       createdAt: "2026-11-29T12:00:00Z",
     };
@@ -109,6 +111,22 @@ describe("admin account data contracts", () => {
         newStatus: null,
         permissionCode: "moderation",
         reasonCode: "access_approved",
+      }],
+    }).success).toBe(true);
+    expect(adminAuditPageSchema.safeParse({
+      total: "1",
+      limit: 50,
+      offset: 0,
+      items: [{
+        ...validEvent,
+        subjectUserId: null,
+        subjectUsername: null,
+        action: "commission_rule_changed",
+        previousStatus: null,
+        newStatus: null,
+        previousRateBps: 1000,
+        newRateBps: 1250,
+        reasonCode: "commission_rate_changed",
       }],
     }).success).toBe(true);
   });

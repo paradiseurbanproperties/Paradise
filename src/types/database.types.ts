@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"commission_rules": {
                   Row: {
-                    "change_reason": string,"created_at": string,"created_by": string | null,"currency": string,"effective_from": string,"id": string,"rate_bps": number
+                    "change_reason": string,"change_request_id": string | null,"created_at": string,"created_by": string | null,"currency": string,"effective_from": string,"id": string,"rate_bps": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "change_reason": string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from": string,"id"?: string,"rate_bps": number
+                    "change_reason": string,"change_request_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from": string,"id"?: string,"rate_bps": number
                   }
                   Update: {
-                    "change_reason"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from"?: string,"id"?: string,"rate_bps"?: number
+                    "change_reason"?: string,"change_request_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"effective_from"?: string,"id"?: string,"rate_bps"?: number
                   }
                   Relationships: [
 
@@ -1011,6 +1011,9 @@ isOneToOne: false
 "admin_dashboard_summary":
 { Args: { "p_days"?: number }; Returns: Json
                            },
+"admin_finance_report":
+{ Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
+                           },
 "admin_list_accounts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
                            },
@@ -1022,6 +1025,9 @@ isOneToOne: false
                            },
 "admin_set_account_status":
 { Args: { "p_new_status": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
+"admin_set_commission_rate":
+{ Args: { "p_client_request_id": string,"p_rate_bps": number }; Returns: Json
                            },
 "admin_set_user_permission":
 { Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json

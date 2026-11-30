@@ -3211,6 +3211,151 @@ select {
   gap: 0.75rem;
 }
 
+.admin-finance {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-finance__filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(10rem, 1fr)) auto;
+  align-items: end;
+  gap: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: 1rem;
+}
+
+.admin-finance__filters .form-field,
+.admin-finance__rate-form .form-field {
+  margin: 0;
+}
+
+.admin-finance__breakdowns,
+.admin-finance__settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.admin-finance__table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  margin-block-start: 1rem;
+}
+
+.admin-finance__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  text-align: start;
+}
+
+.admin-finance__table th,
+.admin-finance__table td {
+  border-block-end: 1px solid var(--border);
+  padding: 0.7rem 0.75rem;
+  vertical-align: top;
+}
+
+.admin-finance__table thead th {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-finance__table tbody th {
+  font-weight: 650;
+  text-align: start;
+}
+
+.admin-finance__table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.admin-finance__table td > span,
+.admin-finance__table td > small,
+.admin-finance__table td > time {
+  display: block;
+  margin-block-start: 0.2rem;
+}
+
+.admin-finance__table td > span:first-child,
+.admin-finance__table td > time:first-child {
+  margin-block-start: 0;
+}
+
+.admin-finance__table td > small,
+.admin-finance__table td > time,
+.admin-finance__table td > span + span {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.admin-finance__table--transactions {
+  min-width: 70rem;
+}
+
+.admin-finance__table code {
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-finance__settings {
+  margin-block-start: 0.25rem;
+}
+
+.admin-finance__settings .admin-dashboard-card > p:not(.eyebrow) {
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+
+.admin-finance__rate-form {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.admin-finance__rules {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-finance__rules li {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr);
+  gap: 0.2rem 0.85rem;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 0.7rem;
+}
+
+.admin-finance__rules li:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.admin-finance__rules strong {
+  grid-row: span 2;
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+
+.admin-finance__rules time,
+.admin-finance__rules span {
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
 @media (max-width: 58rem) {
   .admin-account-search {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3261,6 +3406,18 @@ select {
   .admin-account-card__facts dd,
   .admin-audit-card__facts dd {
     margin: 0;
+  }
+
+  .admin-finance__filters,
+  .admin-finance__breakdowns,
+  .admin-finance__settings,
+  .admin-finance__rate-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-finance > .admin-dashboard__header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

@@ -5,6 +5,7 @@ import {
   adminPermissionLabels,
   accountActionReasonLabels,
   accountStatusLabels,
+  financeAuditReasons,
   permissionAuditReasonLabels,
 } from "@/features/admin/account-schema";
 import { getAdminAuditEvents } from "@/features/admin/accounts-repository";
@@ -31,7 +32,7 @@ export default async function AdminAuditPage({
         <div>
           <p className="eyebrow">Administración · MFA AAL2</p>
           <h1 id="admin-audit-title">Auditoría de acciones.</h1>
-          <p className="admin-dashboard__intro">Registro cronológico de cambios de cuenta y permisos. La bitácora no muestra correos, documentos, motivos de texto libre ni contenido privado.</p>
+          <p className="admin-dashboard__intro">Registro cronológico de cambios de cuenta, permisos y tasa financiera. La bitácora no muestra correos, documentos, motivos de texto libre ni contenido privado.</p>
         </div>
       </header>
 
@@ -47,8 +48,10 @@ export default async function AdminAuditPage({
                   <div>
                     <h2>{event.action === "account_status_changed"
                       ? "Estado de cuenta actualizado"
-                      : `Permiso de ${event.permissionCode ? adminPermissionLabels[event.permissionCode] : "administración"} ${event.action === "admin_permission_granted" ? "concedido" : "retirado"}`}</h2>
-                    <p>{event.actorUsername ? `@${event.actorUsername}` : "Cuenta administradora no disponible"} actualizó a {event.subjectUsername ? `@${event.subjectUsername}` : "una cuenta no disponible"}</p>
+                      : event.action === "commission_rule_changed"
+                        ? "Tasa de comisión actualizada"
+                        : `Permiso de ${event.permissionCode ? adminPermissionLabels[event.permissionCode] : "administración"} ${event.action === "admin_permission_granted" ? "concedido" : "retirado"}`}</h2>
+                    <p>{event.actorUsername ? `@${event.actorUsername}` : "Cuenta administradora no disponible"}{event.action === "commission_rule_changed" ? " cambió la configuración financiera" : ` actualizó a ${event.subjectUsername ? `@${event.subjectUsername}` : "una cuenta no disponible"}`}</p>
                   </div>
                   <time dateTime={event.createdAt}>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(event.createdAt))}</time>
                 </div>
@@ -57,9 +60,14 @@ export default async function AdminAuditPage({
                   {event.action === "account_status_changed" && event.previousStatus && event.newStatus
                     ? <div><dt>Cambio</dt><dd>{accountStatusLabels[event.previousStatus]} → {accountStatusLabels[event.newStatus]}</dd></div>
                     : null}
-                  <div><dt>Motivo registrado</dt><dd>{event.reasonCode in accountActionReasonLabels
-                    ? accountActionReasonLabels[event.reasonCode as keyof typeof accountActionReasonLabels]
-                    : permissionAuditReasonLabels[event.reasonCode as keyof typeof permissionAuditReasonLabels]}</dd></div>
+                  {event.action === "commission_rule_changed" && event.previousRateBps !== null && event.newRateBps !== null
+                    ? <div><dt>Tasa anterior y nueva</dt><dd>{(event.previousRateBps / 100).toFixed(2)}% → {(event.newRateBps / 100).toFixed(2)}%</dd></div>
+                    : null}
+                  <div><dt>Motivo registrado</dt><dd>{financeAuditReasons.includes(event.reasonCode as (typeof financeAuditReasons)[number])
+                    ? "Cambio de tasa de comisión"
+                    : event.reasonCode in accountActionReasonLabels
+                      ? accountActionReasonLabels[event.reasonCode as keyof typeof accountActionReasonLabels]
+                      : permissionAuditReasonLabels[event.reasonCode as keyof typeof permissionAuditReasonLabels]}</dd></div>
                 </dl>
               </li>
             ))}

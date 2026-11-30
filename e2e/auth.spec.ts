@@ -74,7 +74,6 @@ function localTestAdminScopeSql(username: string, grantorUsername: string, actio
   if (!/^[a-z0-9_]{3,30}$/.test(username) || !/^[a-z0-9_]{3,30}$/.test(grantorUsername)) {
     throw new Error("Username local inválido para fixture de alcance administrativo.");
   }
-  const target = `select id from public.profiles where username = '${username}'`;
   if (action === "delegate-moderation") {
     runLocalSql(`do $$ declare target_id uuid; grantor_id uuid; begin select id into target_id from public.profiles where username = '${username}'; select id into grantor_id from public.profiles where username = '${grantorUsername}'; if target_id is null or grantor_id is null or target_id = grantor_id then raise exception 'local moderation delegation fixture users are invalid'; end if; delete from public.user_roles where user_id = target_id and role = 'admin'; insert into private.admin_permission_grants (user_id, permission_code, granted_by) values (target_id, 'moderation', grantor_id) on conflict (user_id, permission_code) do update set granted_by = excluded.granted_by; if exists (select 1 from public.user_roles where user_id = target_id and role = 'admin') or not exists (select 1 from private.admin_permission_grants where user_id = target_id and permission_code = 'moderation') then raise exception 'local moderation delegation fixture was not created'; end if; end $$`);
     return;
@@ -843,6 +842,14 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       localTestAdminScopeSql(username, reportUsername, "restore-global");
     }
 
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
+    await page.goto("/admin/finanzas");
+    await expect(page.getByRole("heading", { name: "Finanzas y comisiones." })).toBeVisible();
+    const csvDownload = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Descargar CSV" }).click();
+    const financeCsv = await csvDownload;
+    expect(financeCsv.suggestedFilename()).toMatch(/^paradise-finanzas-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

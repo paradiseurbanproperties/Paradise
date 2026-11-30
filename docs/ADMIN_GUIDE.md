@@ -16,7 +16,11 @@ El rol global `admin` y los permisos delegados son distintos. `/admin/permisos` 
 
 El personal delegado debe tener AAL2 y cuenta activa. Solo ve el módulo de su alcance: `accounts` gestiona cuentas que no sean staff; `verification` revisa identidades ficticias; `moderation` atiende publicaciones, reportes y reseñas. No puede abrir el dashboard global, consultar la bitácora general ni asignar permisos. `/admin/usuarios` muestra al personal delegado como equipo y no permite cambiar su estado desde el mismo flujo. El acceso se comprueba otra vez en Server Actions, repositorios server-only y RPC/RLS. Los alcances financieros y soporte todavía no existen y no pueden asignarse.
 
-`private.account_controls` conserva RLS y nunca debe leerse o mutarse directamente desde el navegador. Finanzas administrativas detalladas, configuración versionada y exportación CSV permanecen pendientes; el dashboard actual solo expone su resumen agregado y etiquetado como simulado.
+`private.account_controls` conserva RLS y nunca debe leerse o mutarse directamente desde el navegador. `/admin/finanzas` es exclusivo de admin global con AAL2 y cuenta/correo elegibles; no existe alcance financiero delegable. El reporte filtra hasta 366 días por operación, canal, categoría y texto; los agregados por vendedor/categoría incluyen solo ventas internas completadas. Distingue cierres externos, pagos simulados, snapshots y asientos netos; nunca presenta cobros reales.
+
+La configuración de tasa admite 0–100% en puntos base, efectiva inmediatamente según PostgreSQL y versionada como regla nueva. Una tasa previa no modifica transacciones históricas. La clave de solicitud UUID hace idempotente el cambio; una repetición igual devuelve el mismo resultado y una tasa idéntica queda registrada como no-op sin nueva versión ni evento de cambio. Cada modificación real queda en `private.admin_audit_events` con tasa anterior/nueva y razón catalogada.
+
+La descarga CSV usa los mismos filtros y autorización, contiene solo usernames y datos comerciales mínimos, neutraliza prefijos de fórmulas y entrega hasta 5,000 filas. Si excede el límite, el handler responde `413` para que se reduzca el periodo o se agreguen filtros. CSV y reporte llevan `no-store`; sus montos provienen de centavos enteros serializados sin aritmética flotante. Los pagos son académicos/simulados.
 
 ## Reglas previstas
 

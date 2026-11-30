@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 — Fase 13, finanzas administrativas
+
+- Se añadió `/admin/finanzas` para administradores globales con MFA AAL2. El reporte filtra hasta 366 días por estado, canal, categoría y usuario/artículo; separa el volumen interno de los cierres externos y distingue comisión snapshot, pagos simulados y asientos netos del ledger.
+- La configuración de comisión permite 0–100% con precisión de puntos base. Cada cambio entra en vigor con el reloj de PostgreSQL, crea una versión inmutable y deja auditoría; una clave UUID vuelve idempotentes tanto la solicitud original como su repetición. Las tasas fijadas en transacciones existentes no cambian.
+- La exportación CSV requiere los mismos filtros y autorización, admite hasta 5,000 filas, no contiene correos y neutraliza celdas que podrían ejecutarse como fórmulas. Montos se exportan desde unidades menores enteras; no se recolecta ni representa dinero real.
+- Las migraciones locales `20261130024448_admin_finance_reporting_commission_management.sql` y `20261130031037_finance_completed_breakdowns.sql` pasan localmente. MCP las aplicó al mismo proyecto `fqrzfulabbjvcdusrvhu` como `20261130031925` y `20261130031926`; la lectura posterior confirmó 40 migraciones, 37/37 tablas públicas con RLS y cero cuentas/transacciones/pagos/ledger en Production.
+- Validación local: pgTAP 18 archivos/855 checks, Vitest 24 archivos/109 pruebas, lint, typecheck, build de 33 rutas y E2E local de acceso al panel/descarga CSV PASS 1/1. `db lint --schema public --fail-on error` pasó con cuatro avisos `extra` anteriores. El advisor remoto conserva hallazgos preexistentes de tres vistas de reputación `SECURITY DEFINER`, funciones privilegiadas intencionales y tablas sin grants directos; no se ejecutaron operaciones de negocio remotas.
+- No se tocó Auth, Storage, Vercel o GitHub; no hubo push ni deployment.
+
 ## 2026-11-30 — Fase 13, permisos administrativos granulares
 
 - Se añadió `/admin/permisos` para que un administrador global active o revoque únicamente los alcances `accounts`, `verification` y `moderation`. La operación exige AAL2, cuenta activa, correo confirmado, actor distinto del objetivo y motivo de una lista controlada; cada cambio queda en la bitácora append-only.

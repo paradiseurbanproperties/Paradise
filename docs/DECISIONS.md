@@ -156,3 +156,12 @@
 - Cambios de cuenta pasan por una RPC transaccional con admin activo+AAL2+correo confirmado validado en PostgreSQL. No admite auto-cambio, destino con rol admin, cierre definitivo ni motivo libre. No-op no crea evento; reactiva solo con motivo aprobado.
 - La bitácora privada conserva UUID pseudónimo, acción, resultado, valores previos/nuevos y motivo catalogado. `UPDATE`/`DELETE` se bloquean por trigger; los eventos persisten tras la eliminación de un perfil. El proceso legal debe definir su retención antes de operación comercial.
 - Migración `20261130010911_admin_audit_account_controls.sql` se aplicó localmente y a Production con MCP; el historial remoto la registra como `20261130012822`. Solo fue una sincronización de esquema, sin cuentas ni filas de auditoría remotas.
+
+## 2026-11-30 — Reportes financieros Fase 13
+
+- El reporte financiero es una RPC server-authorized para admin global, activo, correo confirmado y AAL2; no se exponen tablas financieras a las políticas de lectura normales de clientes.
+- La página y CSV excluyen correo y estado bancario; solo muestran usernames, estados comerciales, MXN y etiquetas explícitas de simulación. Los montos viajan como cadenas de centavos enteros para preservar exactitud. La descarga limita resultados a 5,000 filas y defiende contra fórmula CSV.
+- Los cortes por categoría/vendedor se definen como ventas internas completadas y su SQL filtra esos estados en el origen del agregado. Cierres externos no suman al bruto/comisión Paradise. Una migración forward-only corrige este alcance sin editar el reporte ya aplicado localmente.
+- La tasa cambia de inmediato según `clock_timestamp()` de PostgreSQL; se crea una regla nueva inmutable, el snapshot por transacción no cambia y `client_request_id` evita duplicados. Un no-op se registra para que la repetición sea estable pero no crea una tasa ni un evento de cambio.
+- Las migraciones financieras están aplicadas localmente y a la misma Production; MCP confirma estructura/grants/RLS, no comportamiento transaccional remoto. No se efectuaron cambios a Auth, Storage, GitHub, Vercel, cobros reales ni filas de negocio.
+- El advisor Security todavía identifica tres vistas públicas `SECURITY DEFINER` de perfiles de reputación existentes en F12. La intención de esas vistas es publicar solo opiniones elegibles; se mantiene un pendiente de auditoría F18 porque el modo invoker no está habilitado y el advisor lo marca ERROR.
