@@ -29,6 +29,7 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 
 - `get_my_account_deletion_request`, `request_account_deletion` y `cancel_account_deletion_request` no reciben ID de usuario: usan `auth.uid()`, tablas privadas sin grants directos y eventos de auditoría. Las mutaciones se exponen como Server Actions en `/cuenta/seguridad`; el alta repetida devuelve la solicitud pendiente existente.
 - La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
+- `admin_list_account_deletion_requests(p_limit, p_offset)` exige alcance de cuentas y AAL2, valida página y devuelve solo username/nombre público/fecha de solicitudes pendientes. La página `/admin/eliminaciones` la consulta desde un repositorio `server-only`. Es solo lectura y no incluye correo ni documentos.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 

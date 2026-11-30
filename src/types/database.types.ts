@@ -1005,6 +1005,9 @@ isOneToOne: false
 "admin_get_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_list_account_deletion_requests":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
 "admin_list_accounts":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string }; Returns: Json
                            },

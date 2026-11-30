@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Cola administrativa de solicitudes
+
+- `admin_list_account_deletion_requests` devuelve una lista paginada de solicitudes pendientes con nombre público, sin correo ni documentos; exige permiso de cuentas y MFA AAL2. `/admin/eliminaciones` muestra la cola de solo lectura.
+- Migración local `20261130073249`, remota `20261130073348`. PgTAP focal 1 archivo/19 aserciones PASS; lint, typecheck y build PASS. La primera ejecución focal contó historiales anónimos retenidos de un E2E previo; el test se acotó a sus fixtures y pasó.
+
 ## 2026-11-30 — Solicitud de eliminación de cuenta
 
 - Se añadieron solicitudes privadas de eliminación con estados, historial de eventos, RPC idempotente para solicitar y RPC para cancelar. La página `/cuenta/seguridad` muestra el estado; ninguna acción borra la cuenta automáticamente.

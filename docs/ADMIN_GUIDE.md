@@ -1,5 +1,7 @@
 # Guía administrativa
 
+La cola `/admin/eliminaciones` muestra solicitudes de eliminación pendientes a personal con permiso de cuentas y MFA AAL2. Solo expone nombre público, usuario y fecha; no procesa ni borra automáticamente cuentas. El procedimiento final de resolución y retención sigue pendiente.
+
 ## Estado
 
 Fase 06 añade `/admin/verificaciones` como cola local para solicitudes ficticias. Servidor y RPC requieren rol `admin` y AAL2; se prohíbe auto-revisión. E2E local verificó lectura auditada `no-store`, fail-closed, decisión y borrado de Storage. Esta cola se oculta cuando el modo de fixture local está desactivado; no habilita revisión de documentos reales. Fase 07 añade `/admin/publicaciones`: la cola solo lista artículos pendientes de otros vendedores; las fotos se muestran mediante URL firmada de cinco minutos. La acción aprueba o rechaza con motivo y `transition_listing` repite el control AAL2, estado y autoría en Postgres. `/admin/reportes` y `/admin/resenas` proporcionan colas privadas adicionales; las decisiones revalidan conflicto y MFA en la base. Los roles de prueba existen solo durante E2E en la pila loopback y se limpian al finalizar.
