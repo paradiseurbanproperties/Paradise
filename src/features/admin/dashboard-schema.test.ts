@@ -10,7 +10,11 @@ const validSummary = {
   listings: {
     total: "3", active: "1", pendingReview: "1", reserved: "0", sold: "1", paused: "0",
   },
-  sales: { completedInternal: "1", completedInternalGrossMxnMinor: "100000", closedExternal: "0" },
+  sales: {
+    completedInternal: "1", completedInternalGrossMxnMinor: "100000", closedExternal: "0",
+    periodCompletedInternal: "1", periodGrossMxnMinor: "100000",
+    periodByCategory: [{ category: "Tecnología", completedCount: "1", grossMxnMinor: "100000" }],
+  },
   simulatedFinance: {
     paymentSucceededCount: "1", paymentRefundedCount: "0", commissionPendingMxnMinor: "0",
     commissionGeneratedMxnMinor: "10000", commissionReversedMxnMinor: "0", currentCommissionRateBps: 1000,

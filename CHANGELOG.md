@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Fixture del dashboard F16 actualizado
+
+- Quality de `ede6a15` señaló que el fixture válido de contrato no incluía los tres campos añadidos al resumen de ventas. El fixture quedó alineado; prueba focal 12/12 y typecheck PASS.
+
 ## 2026-11-30 — Ventas del panel por periodo y categoría
 
 - El panel F16 muestra cantidad de ventas internas completadas y volumen bruto en ventanas de 7/30/90 días, desglosados por snapshot de categoría. Migration `20261130130426`; aplicada a Production. Typecheck/lint PASS; build pendiente al registrar.

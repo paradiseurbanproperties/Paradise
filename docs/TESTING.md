@@ -10,6 +10,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 ### Último bloque validado — 2026-11-30
 
+- Corrección de Quality F16: la suite de `ede6a15` falló 1 prueba contractual porque el fixture `validSummary` no incluía los campos nuevos de ventas por periodo/categoría. Fixture actualizado; Vitest focal `dashboard-schema.test.ts` PASS 12/12 y typecheck PASS.
 - F16 resumen por categoría: migración local `20261130130426_admin_dashboard_sales_breakdown.sql`, aplicada también a Production en forma incremental (62 migraciones remotas). `pnpm typecheck` y `pnpm lint` PASS; build en curso. La consulta usa snapshots de transacciones internas y excluye cierres externos; no se cargaron datos remotos de prueba.
 - Avisos de disputas: migración local `20261130080821`, remota `20261130081104`. PgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/110 aserciones; comprobó aviso a la contraparte al abrir, a ambas partes al resolver, aislamiento, lectura y marcado idempotente. `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. Production confirmó RLS y 0 avisos remotos.
 - Quality sin backend: el workflow anterior ejecutaba todos los E2E sin iniciar Supabase; una ejecución local deliberada con variables vacías mostró 7 fallos esperados de integración, 3 PASS y 1 SKIP. Se acotó CI a tres E2E públicos compatibles con ese entorno; comando exacto local PASS 3/3. El flujo completo permanece en `pnpm test:e2e:local` contra loopback y no se presenta como verificado por CI.
