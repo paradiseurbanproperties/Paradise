@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Matriz de seguridad para reputación pública
+
+- Revisadas en Production las vistas `public_profile_reviews`, `public_profile_review_stats` y `public_profile_transaction_stats`: propiedad `postgres`, `security_barrier=true`, grants SELECT explícitos a `anon`/`authenticated`, filtros de estado comercial y proyección sin email ni IDs de cuenta/transacción.
+- Confirmado que los roles API no tienen SELECT directo sobre `reviews`; las tablas transaccionales restringen lecturas autenticadas a sus participantes por RLS. Se mantuvieron las vistas `SECURITY DEFINER` porque sirven proyecciones públicas estrechas sobre esas tablas privadas; los avisos del advisor permanecen y la auditoría F18 general sigue pendiente.
+- Extendida `transaction_reviews_reputation.test.sql` con denegación de tablas fuente a `anon` y terceras personas, lectura de vistas públicas y comprobaciones de columnas/barreras.
+- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,058 aserciones PASS. Sin migración ni escritura remota.
+
 ## 2026-11-30 — Catálogo de factores ambientales y verificación hCaptcha local
 
 - Añadido `/admin/sostenibilidad` con catálogo versionado de factores, referencias HTTPS, metodología, alcance e incertidumbre. Proponer, aprobar, rechazar y retirar requiere admin+AAL2; la aprobación requiere una segunda persona y queda auditada. No se cargaron factores ni se habilitaron métricas ambientales.

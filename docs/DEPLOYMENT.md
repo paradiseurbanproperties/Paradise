@@ -10,6 +10,8 @@ Después se publicó `a3cc2528ad6f4419b9bd975724ea5df9d14f6389` a `main`; Vercel
 
 El 2026-11-30 se publicó `7b3c00516115e37cbe3a45b1344c643025d81878` a `main`. El deployment `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` terminó `READY`; sus logs muestran Next.js 16.3.0, TypeScript y generación de 37 rutas completas. El fetch autenticado del MCP devolvió la portada y `/registro` con HTTP 200; se confirmó el campo “Confirma tu contraseña” y el widget hCaptcha. `/admin/sostenibilidad` redirigió a `/iniciar-sesion`, confirmando la guarda sin sesión, pero no se probó con un administrador autenticado. Auth/CAPTCHA/SMTP no se probaron contra Production.
 
+El checkpoint documental `3420345b42d3bb9085a15dcb0ea95a9add4e5d1a` también se publicó a `main`; su deployment `dpl_5ofD73PMX1UgesDn3B8apvxBz7ug` terminó `READY` para Production.
+
 El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production de Vercel. No se desplegó código. La configuración del proveedor y su secreto nuevo aún debe completarse en Supabase Auth Production después de rotar el secreto compartido accidentalmente.
 
 ## Separación pendiente

@@ -220,7 +220,7 @@
 - **Criterios de aceptación:** lint/typecheck/build y suite relevante pasan; flujo íntegro sin mocks de integraciones que se declaran reales; ningún acceso cruzado a datos privados; defectos críticos corregidos.
 - **Pruebas/evidencia:** reportes de CI local/remoto disponible, matriz RLS, pruebas SQL y capturas/logs sin PII.
 - **Riesgos:** pruebas conectadas a producción, falsos positivos por mocks o salida incompleta.
-- **Estado:** PENDIENTE.
+- **Estado:** PENDIENTE. Como preauditoría se revisaron las tres vistas públicas `SECURITY DEFINER` y se añadieron 15 comprobaciones pgTAP anon/tercera persona (22 archivos/1,058 assertions PASS); los warnings siguen presentes por su semántica de dueño y la revisión de las tres RPC anon, resto de la matriz y flujo E2E completo aún no se ejecuta.
 
 ### FASE 19 — Despliegue autorizado, documentación final y entrega
 

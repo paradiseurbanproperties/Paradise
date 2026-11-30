@@ -15,6 +15,21 @@ select ok(not has_table_privilege('authenticated', 'public.review_moderation_eve
 select ok(has_table_privilege('anon', 'public.public_profile_reviews', 'SELECT'), 'public users can read the narrow published review view');
 select ok(has_table_privilege('anon', 'public.public_profile_review_stats', 'SELECT'), 'public users can read derived reputation aggregates');
 select ok(has_table_privilege('anon', 'public.public_profile_transaction_stats', 'SELECT'), 'public users can read only aggregated transaction counts');
+select ok((select reloptions @> array['security_barrier=true'] from pg_catalog.pg_class where oid = 'public.public_profile_reviews'::regclass), 'public review projection uses a security barrier');
+select ok((select reloptions @> array['security_barrier=true'] from pg_catalog.pg_class where oid = 'public.public_profile_review_stats'::regclass), 'review aggregates use a security barrier');
+select ok((select reloptions @> array['security_barrier=true'] from pg_catalog.pg_class where oid = 'public.public_profile_transaction_stats'::regclass), 'transaction aggregates use a security barrier');
+select ok(not exists (
+  select 1 from pg_catalog.pg_attribute
+  where attrelid = 'public.public_profile_reviews'::regclass
+    and attnum > 0 and not attisdropped
+    and attname in ('reviewer_id', 'subject_id', 'transaction_id', 'email')
+), 'public reviews expose no account or transaction identifiers');
+select ok(not exists (
+  select 1 from pg_catalog.pg_attribute
+  where attrelid = 'public.public_profile_review_stats'::regclass
+    and attnum > 0 and not attisdropped
+    and attname in ('reviewer_id', 'subject_id', 'transaction_id', 'email')
+), 'public review aggregates expose no account or transaction identifiers');
 select ok(not has_function_privilege('anon', 'public.submit_transaction_review(uuid,smallint,text)', 'EXECUTE'), 'anonymous users cannot submit transaction reviews');
 select ok(has_function_privilege('authenticated', 'public.submit_transaction_review(uuid,smallint,text)', 'EXECUTE'), 'signed-in users can submit through the participant-checked RPC');
 select ok(not has_function_privilege('anon', 'public.moderate_transaction_review_report(uuid,text)', 'EXECUTE'), 'anonymous users cannot moderate reports');
@@ -204,6 +219,30 @@ select is((select average_rating from public.public_profile_review_stats where p
 select is((select five_star_count from public.public_profile_review_stats where profile_username = 'review_seller' and reviewed_as = 'seller'), 1::bigint, 'public stats include the five-star distribution');
 select is((select reviewer_username from public.public_profile_reviews where subject_username = 'review_seller'), 'review_buyer', 'public review displays only the reviewer username');
 select is((select pg_catalog.count(*) from public.public_profile_reviews where subject_username = 'review_seller' and comment = 'Compra excelente y trato cordial.'), 1::bigint, 'the public review preserves the submitted text');
+
+set local role anon;
+select is((select pg_catalog.count(*) from public.public_profile_reviews where subject_username = 'review_seller'), 1::bigint, 'anonymous visitors see only the published review projection');
+select is((select review_count from public.public_profile_review_stats where profile_username = 'review_seller' and reviewed_as = 'seller'), 1::bigint, 'anonymous visitors see only the released review aggregate');
+select is((select completed_transaction_count from public.public_profile_transaction_stats where profile_username = 'review_seller' and transaction_role = 'seller'), 2::bigint, 'anonymous visitors see completed internal counts only');
+select throws_ok($$select id from public.reviews$$, '42501', null, 'anonymous visitors cannot query source review records');
+select throws_ok($$select id from public.transactions$$, '42501', null, 'anonymous visitors cannot query source transaction records');
+select throws_ok($$select transaction_id from public.transaction_status_history$$, '42501', null, 'anonymous visitors cannot query transaction status history');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '99000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"99000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is((select pg_catalog.count(*) from public.public_profile_reviews where subject_username = 'review_seller'), 1::bigint, 'a third party can read the public review projection');
+select is((select pg_catalog.count(*) from public.transactions), 0::bigint, 'a third party cannot enumerate private transaction records');
+select is((select pg_catalog.count(*) from public.transaction_status_history), 0::bigint, 'a third party cannot enumerate transaction status history');
+select throws_ok($$select id from public.reviews$$, '42501', null, 'a third party cannot query private source review records');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '99000000-0000-4000-8000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"99000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}';
 select is((select can_respond from public.get_conversation_review_state((select completed_conversation from review_test_state))), true, 'the reviewed participant can respond after publication');
 select throws_ok(
   $$select public.respond_to_transaction_review((select seller_review from review_test_state), 'Respuesta que no me corresponde.')$$,

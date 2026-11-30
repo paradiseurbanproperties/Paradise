@@ -12,7 +12,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 - `pnpm lint` y `pnpm typecheck`: PASS.
 - `pnpm test`: 28 archivos/126 pruebas PASS.
-- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,043 aserciones pgTAP PASS.
+- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,058 aserciones pgTAP PASS (añade 15 comprobaciones de proyección/denegación anon y tercera persona para reputación pública).
 - `pnpm dlx supabase@3.4.0 db lint --schema public,private --fail-on error`: exit 0; tres avisos `extra` preexistentes en RPC de imágenes y pagos.
 - `pnpm test:e2e:local`: 9 PASS, 1 SKIP intencional; build Next.js 16.3.0 de 37 rutas PASS.
 - `pnpm test:e2e:local:captcha-fail`: 1 PASS (Auth local rechaza token falso).
