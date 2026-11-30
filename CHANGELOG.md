@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Lectura de Auth remoto y smoke Vercel
+
+- Supabase CLI autenticada confirmó acceso de solo lectura al proyecto `fqrzfulabbjvcdusrvhu`; `config pull --dry-run` no modificó archivos. Auth Site URL apunta a `https://paradise-paradise-0f94.vercel.app/` y tiene Redirect URLs de la app, junto con algunas rutas legacy. Minimum password length remoto es 6 y secure password change remoto está desactivado; la app valida al menos 12 caracteres localmente.
+- El secreto CAPTCHA se entregó enmascarado por la CLI; no se comprobó su valor ni SMTP/entrega de correo. El deployment Vercel `dpl_A2jSg8wAyjUK3ZYXBLtsEaRDEwqs` para `3bf085c` quedó READY. Fetch MCP: `/impacto` HTTP 200 con conteos y aviso de estimaciones no disponibles; `/admin/eliminaciones` mostró login sin sesión.
+
 ## 2026-11-30 — Variables Vercel por ambiente
 
 - Vercel MCP confirmó `c7bb0e1` desplegado en Production como `dpl_2cxzChgJSw5ekaacZ4cP5EuZH14J` en estado READY.
