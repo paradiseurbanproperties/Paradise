@@ -441,6 +441,21 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   let auditFinalizerRevoked = false;
   try {
     localTestAdminSql(username, "grant");
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Finanzas simuladas" })).toBeVisible();
+    await expect(page.getByText("Solo simulación", { exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "7 días" }).click();
+    await expect(page).toHaveURL(/\/admin\?period=7$/);
+    await expect(page.getByRole("link", { name: "7 días" })).toHaveAttribute("aria-current", "page");
+    await page.setViewportSize({ width: 390, height: 844 });
+    const dashboardWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dashboardWidth.content).toBeLessThanOrEqual(dashboardWidth.viewport);
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     const cronSecret = process.env.CRON_SECRET;
     expect(cronSecret).toBeTruthy();
     runLocalSql(`update public.verification_documents documents set retention_at = pg_catalog.now() - interval '1 minute' from public.verification_requests requests join public.profiles profiles on profiles.id = requests.user_id where documents.request_id = requests.id and profiles.username = '${username}'`);

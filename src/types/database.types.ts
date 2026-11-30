@@ -1008,6 +1008,9 @@ isOneToOne: false
             "accept_current_listing_policy":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
+"admin_dashboard_summary":
+{ Args: { "p_days"?: number }; Returns: Json
+                           },
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },

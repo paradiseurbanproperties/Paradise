@@ -374,6 +374,10 @@ select {
   font-weight: 650;
 }
 
+.private-header .site-header__actions {
+  flex-wrap: wrap;
+}
+
 .private-main {
   width: min(calc(100% - 2.5rem), 54rem);
   margin: 0 auto;
@@ -1661,6 +1665,249 @@ select {
   padding-block: 2rem 5rem;
 }
 
+.admin-dashboard {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.admin-dashboard__header,
+.admin-dashboard__section-heading,
+.admin-dashboard-card__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.admin-dashboard__header h1 {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.65rem);
+  font-weight: 520;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.admin-dashboard__intro,
+.admin-dashboard__section-heading p,
+.admin-dashboard-card__heading p {
+  max-width: 52rem;
+  margin: 0.7rem 0 0;
+  color: var(--muted-foreground);
+}
+
+.admin-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  padding: 0.3rem;
+}
+
+.admin-periods__link {
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius-control) - 0.25rem);
+  color: var(--muted-foreground);
+  padding-inline: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.admin-periods__link:hover,
+.admin-periods__link.is-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.admin-dashboard__generated {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-start: -1.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.admin-dashboard__generated time {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.admin-dashboard__section {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-dashboard__section > h2,
+.admin-dashboard__section-heading h2,
+.admin-dashboard-card h2,
+.admin-dashboard-card__heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+
+.admin-dashboard__section-heading p,
+.admin-dashboard-card__heading p {
+  margin-block-start: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.admin-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.admin-metric-grid--finance {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-metric-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-metric-card,
+.admin-dashboard-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: clamp(1rem, 2vw, 1.35rem);
+  box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.admin-metric-card h3 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.admin-metric-card p {
+  overflow-wrap: anywhere;
+  margin: 0.75rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.admin-metric-card > span {
+  display: block;
+  margin-block-start: 0.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.admin-dashboard__simulation {
+  flex: 0 0 auto;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.admin-dashboard__lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 0.7fr);
+  gap: 1rem;
+}
+
+.admin-dashboard-card {
+  align-self: start;
+}
+
+.admin-dashboard-card > h2 {
+  margin-block-end: 1rem;
+}
+
+.admin-sales-chart,
+.admin-category-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sales-chart {
+  max-block-size: 28rem;
+  overflow: auto;
+  padding-inline-end: 0.25rem;
+}
+
+.admin-sales-chart li {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(3rem, 1fr) minmax(5rem, auto);
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 1.5rem;
+}
+
+.admin-sales-chart__date,
+.admin-sales-chart__amount {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-sales-chart__amount {
+  color: var(--foreground);
+  text-align: end;
+}
+
+.admin-sales-chart__track {
+  display: block;
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.admin-sales-chart__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.admin-category-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-block-end: 1px solid var(--border);
+  padding-block: 0.55rem;
+}
+
+.admin-category-list li:last-child {
+  border-block-end: 0;
+}
+
+.admin-category-list strong {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard__section--reports {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 1.75rem;
+}
+
 .message-page {
   display: flex;
   min-height: 100svh;
@@ -1706,10 +1953,35 @@ select {
 }
 
 @media (max-width: 48rem) {
+  .admin-dashboard__header,
+  .admin-dashboard__section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-dashboard__generated {
+    margin-block-start: -1.5rem;
+  }
+
+  .admin-metric-grid,
+  .admin-metric-grid--finance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard__lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .private-header {
     flex-wrap: wrap;
     padding-block: 0.75rem;
     padding-inline: 1.25rem;
+  }
+
+  .private-header .site-header__actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.45rem 0.75rem;
   }
 
   .site-header__inner {
@@ -1771,6 +2043,22 @@ select {
 
   .account-status {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 34rem) {
+  .admin-periods {
+    width: 100%;
+  }
+
+  .admin-periods__link {
+    flex: 1;
+  }
+
+  .admin-metric-grid,
+  .admin-metric-grid--finance,
+  .admin-metric-grid--two {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
