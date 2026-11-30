@@ -135,3 +135,10 @@
 - Se aplicaron al mismo proyecto Paradise Production (`fqrzfulabbjvcdusrvhu`) las cuatro migraciones F12 forward-only, en orden y sin reset ni fixture. MCP confirmó los nombres y registró versiones `20261130001443`, `20261130001444`, `20261130001445` y `20261130001510`; no coinciden con los prefijos locales, por lo que futuras sincronizaciones deben revisar `list_migrations` y evitar un `db push` que intente duplicarlas.
 - Verificación posterior de solo lectura: 37 tablas públicas con RLS, vistas/grants de reputación presentes, grants mínimos de las RPC y cero usuarios Auth/datos de negocio. La semilla de 13 categorías ya coincidía; no había filas locales de negocio que transferir.
 - No se probaron flujos de negocio remotos ni se modificaron Auth, Storage, Vercel o GitHub; no hubo push o deploy. El cambio de esquema no publica la nueva interfaz.
+
+## 2026-11-29 — Auditoría inicial del panel Fase 13
+
+- Se conserva el rol existente `admin` y AAL2 como barrera para el primer bloque del panel. El guard y las RPC validan en servidor/base; no se concede acceso global a las tablas financieras o transacciones para construir gráficos.
+- El dashboard inicial devolverá solo agregados: usuarios por estado, verificaciones pendientes, publicaciones por estado, transacciones internas completadas, volumen bruto y comisión simulada separados, reportes abiertos y tendencias reales por fecha. Las series sin datos quedan vacías/0, sin filas de demostración.
+- La revisión inicial confirma que aún no existe `audit_logs`, `app_settings` o `user_permissions`; el estado de cuenta vive en `private.account_controls`. En el primer bloque se priorizan el dashboard y un log de admin append-only; cambios a cuentas y permisos se diseñarán con historial y no auto-modificación.
+- Auditoría realizada sobre Supabase local. No se cambió Production, Auth, Storage, Vercel o GitHub.

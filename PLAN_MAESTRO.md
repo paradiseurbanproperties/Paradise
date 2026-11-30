@@ -170,7 +170,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO — auditoría local confirmada: cuatro colas existentes protegidas por admin+AAL2; faltan `/admin` dashboard, usuarios, ventas/finanzas, configuración, permisos delegables y audit log unificado. `private.account_controls` ya posee los cuatro estados requeridos y acceso restringido. F13 empieza con una RPC agregada autorizada en DB, evitando otorgar SELECT global sobre datos financieros o perfiles.
 
 ### FASE 14 — Impacto ambiental
 

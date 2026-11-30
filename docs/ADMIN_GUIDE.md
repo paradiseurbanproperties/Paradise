@@ -2,7 +2,11 @@
 
 ## Estado
 
-Fase 06 añade `/admin/verificaciones` como cola local para solicitudes ficticias. Servidor y RPC requieren rol `admin` y AAL2; se prohíbe auto-revisión. E2E local verificó lectura auditada `no-store`, fail-closed, decisión y borrado de Storage. Fase 07 añade `/admin/publicaciones`: la cola solo lista artículos pendientes de otros vendedores; las fotos se muestran mediante URL firmada de cinco minutos. La acción aprueba o rechaza con motivo y `transition_listing` repite el control AAL2, estado y autoría en Postgres. E2E local recorrió aprobación con foto real en Storage. Los roles de prueba existen solo durante E2E en la pila loopback y se limpian al finalizar.
+Fase 06 añade `/admin/verificaciones` como cola local para solicitudes ficticias. Servidor y RPC requieren rol `admin` y AAL2; se prohíbe auto-revisión. E2E local verificó lectura auditada `no-store`, fail-closed, decisión y borrado de Storage. Esta cola se oculta cuando el modo de fixture local está desactivado; no habilita revisión de documentos reales. Fase 07 añade `/admin/publicaciones`: la cola solo lista artículos pendientes de otros vendedores; las fotos se muestran mediante URL firmada de cinco minutos. La acción aprueba o rechaza con motivo y `transition_listing` repite el control AAL2, estado y autoría en Postgres. `/admin/reportes` y `/admin/resenas` proporcionan colas privadas adicionales; las decisiones revalidan conflicto y MFA en la base. Los roles de prueba existen solo durante E2E en la pila loopback y se limpian al finalizar.
+
+La auditoría F13 confirmó que la ruta común y Server Actions revisan sesión, rol admin y AAL2. Las mutaciones existentes también se validan en RPC/RLS; la gestión de verificación no puede aprobarse a sí misma y la moderación de reseñas/reporte verifica conflictos. Actualmente el permiso se deriva del rol general `admin`; no hay delegación granular ni una UI para asignar capacidades.
+
+Faltan un dashboard de métricas, directorio y cambio de estado de cuentas, vista administrativa de transacciones/finanzas simuladas, configuración versionada y un registro unificado append-only. `private.account_controls` ya guarda `active`, `suspended`, `restricted` y `closed`, pero carece de una ruta administrativa; no se debe leer o mutar con acceso directo desde el navegador. Los datos financieros están protegidos por grants/RLS de participantes y las funciones server-only; sus reportes administrativos requieren un RPC agregado que filtre autorización y no revele información privada.
 
 ## Reglas previstas
 
