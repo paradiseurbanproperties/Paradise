@@ -2,7 +2,7 @@
 
 ## Preview de la rama de rediseño — 2026-11-30
 
-El commit `9c3765237cc318c2e19a041cf496499b4ed6768e` de `redesign/paradise-circular` generó el deployment `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6`, estado `READY`, en [Preview](https://paradise-ha200w059-paradise-0f94.vercel.app/). La verificación remota por MCP obtuvo HTTP 200 en `/`, `/impacto` y `/registro`. `/publicaciones` y `/admin` devolvieron HTTP 500; los logs runtime confirman `Supabase no está configurado`. No se configuró Supabase en Preview porque aún no hay un backend aislado disponible para ese ambiente. No se promovió este deployment a Production y los aliases Production existentes no se modificaron.
+El commit `5693ccdb5fd65a5ee9ca875e850424d41f9b6a02` de `redesign/paradise-circular` generó el deployment `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk`, estado `READY`, en [Preview](https://paradise-f9amg7ew1-paradise-0f94.vercel.app/). La verificación remota por MCP obtuvo HTTP 200 en `/`, `/impacto` y `/registro`. `/publicaciones` y `/admin` devolvieron HTTP 500; los logs runtime del Preview anterior confirman `Supabase no está configurado`, y un segundo smoke al deployment actual obtuvo el mismo estado. No se configuró Supabase en Preview porque aún no hay un backend aislado disponible para ese ambiente. No se promovió este deployment a Production y los aliases Production existentes no se modificaron.
 
 Para habilitar las rutas dinámicas del Preview, configura una base Supabase aislada para Preview y sus variables Auth/Storage adecuadas. No apuntes las pruebas de escritura de Preview a Production.
 

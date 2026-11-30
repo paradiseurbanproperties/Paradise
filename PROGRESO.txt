@@ -1,3 +1,9 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, smoke del Preview posterior a los pushes
+- El commit documental `5693ccd` también generó un Preview `READY`: `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk`, URL https://paradise-f9amg7ew1-paradise-0f94.vercel.app/.
+- MCP Vercel obtuvo home, `/impacto` y `/registro` HTTP 200; `/publicaciones` y `/admin` HTTP 500. Runtime logs del preview anterior confirmaron que Supabase no está configurado; el nuevo smoke presenta la misma respuesta. No se configuró DB ni se tocó Production.
+- El README enlaza el Preview vigente y `docs/DEPLOYMENT.md` registra el commit y su estado. GitHub status de Vercel fue success en commit `9c37652`; confirmar el check del commit más reciente queda pendiente.
+- Siguiente tarea no bloqueada: terminar de documentar el rediseño y mantener las pruebas visuales de rutas estáticas. Para revisar datos del catálogo/cuenta/admin se necesita resolver keyrings o backend aislado.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, estado del Preview y causa del bloqueo local
 - Vercel confirmó `READY` para Preview `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6` (commit `9c37652`, rama `redesign/paradise-circular`). Home, `/impacto` y `/registro`: HTTP 200. `/publicaciones` y `/admin`: HTTP 500; runtime logs precisan `Supabase no está configurado`. No se añadieron variables ni se conectó a Production.
 - GitHub commit status para `9c37652`: `success` (Vercel); `origin/redesign/paradise-circular` y SHA confirmados. `main` sigue en `12618e1c` y no cambió.

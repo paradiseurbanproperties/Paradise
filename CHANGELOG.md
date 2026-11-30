@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Smoke del último Preview
+
+- El último commit publicado `5693ccd` construyó correctamente en Vercel Preview como `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk` (`READY`). El smoke MCP confirmó `/`, `/impacto`, `/registro` en HTTP 200; `/publicaciones` y `/admin` siguen en HTTP 500 al faltar la configuración Supabase del ambiente. Production sigue sin cambios.
+- README y `docs/DEPLOYMENT.md` ahora apuntan al Preview más reciente.
+
 ## 2026-11-30 — Preview y diagnóstico de backend aislado
 
 - Vercel creó `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6` para `redesign/paradise-circular`; estado `READY`. La portada, `/impacto` y `/registro` respondieron HTTP 200. Runtime logs confirman que `/publicaciones` y `/admin` fallan porque Preview no tiene Supabase configurado. No se conectó a Production.

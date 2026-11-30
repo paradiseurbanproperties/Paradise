@@ -103,7 +103,7 @@ La dirección visual “Objetos con historia” usa fotografía editorial de rep
 
 El rediseño visual está aplicado a la portada, impacto, navegación pública, layouts de cuenta y administración, páginas legales y estilos del catálogo, ficha y perfil. La portada y varias páginas estáticas se verificaron con Playwright en distintos tamaños y temas. La revisión visual con datos de catálogo, una sesión real y una cuenta admin+AAL2 sigue pendiente: este worktree no tiene `.env.local`, y no se usó el stack de otra sesión porque consultaba tablas inmobiliarias. La pila aislada temporal no arrancó debido a `Disk quota exceeded` de Podman. El detalle actualizado está en `REDESIGN_PROGRESS.txt`.
 
-La rama tiene un [preview de Vercel](https://paradise-ha200w059-paradise-0f94.vercel.app/) en estado `READY`. Se verificaron portada, impacto y registro (HTTP 200). Catálogo y administración devuelven HTTP 500 porque ese ambiente no tiene configuración Supabase; requieren un backend Preview aislado para funcionar. Production no se modificó.
+La rama tiene un [preview de Vercel](https://paradise-f9amg7ew1-paradise-0f94.vercel.app/) en estado `READY`. La portada, impacto y registro responden HTTP 200. Catálogo y administración devuelven HTTP 500 porque ese ambiente no tiene configuración Supabase; requieren un backend Preview aislado para funcionar. Production no se modificó.
 
 ## Seguridad y límites de la demostración
 
