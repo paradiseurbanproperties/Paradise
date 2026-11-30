@@ -1,16 +1,16 @@
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, F16 desglose por categoría (registro autoritativo)
-- Fase actual: 16 EN PROGRESO; F14 y F15 EN PROGRESO; F17–F19 PENDIENTES. Avance global aproximado por fases verificables: 65%, actualizar solo al cerrar fases.
+- Fase actual: 16 EN PROGRESO; F14 y F15 EN PROGRESO; F17–F19 PENDIENTES. Avance global: 65% por fases con módulos principales, no por porcentaje de código.
 - Objetivo: mostrar indicadores administrativos de ventas internas por periodo y categoría con volúmenes conciliables.
 - IMPLEMENTADO: `admin_dashboard_summary` devuelve cantidad y volumen bruto de ventas internas completadas en 7/30/90 días por categoría del snapshot, más totales de periodo; `/admin` muestra las métricas. Cierres externos excluidos. No se presenta volumen bruto como ingreso de Paradise.
 - Archivos nuevos: migración `20261130130426_admin_dashboard_sales_breakdown.sql`. Modificados: dashboard schema/page, tipos generados, README, CHANGELOG, PLAN_MAESTRO, docs API/DATABASE/TESTING y PROGRESO. Sin eliminaciones.
-- Migraciones: localhost `20261130130426`; Production `fqrzfulabbjvcdusrvhu` se actualizó mediante MCP, nombre remoto pendiente de lectura de historial; total esperado 62.
-- Pruebas: `pnpm typecheck` PASS, `pnpm lint` PASS; build local en curso. Sin pruebas de escritura contra Production; cero filas de negocio insertadas.
+- Migraciones: localhost `20261130130426`; Production `fqrzfulabbjvcdusrvhu` versión `20261130130527`; total 62.
+- Pruebas: `pnpm typecheck`, `pnpm lint` y `pnpm build` PASS. MCP confirmó grant de función denegado a anon y restringido a authenticated; Production conserva cero transacciones. No hubo escritura de datos.
 - Errores/soluciones: ninguno observado en compile/type/lint hasta ahora.
-- MCP/servicios: main local y remoto estaban en `4d29ec7`; CI Quality/Database de ese commit PASS, Vercel READY. El cambio actual aún no se publicó.
+- MCP/servicios: commit funcional `ede6a15` publicado fast-forward en `origin/main`. GitHub Actions Quality/Database y Vercel estaban BUILDING al último chequeo. El bloque previo `4d29ec7` tiene ambos workflows PASS y Vercel READY.
 - Riesgos: no se ha demostrado con fixture que suma de filas por categoría reconcilie con el total de la misma ventana; conversión sigue marcada no disponible; panel financiero sigue distinguiendo simulación.
-- Cambios remotos: una migración SQL incremental aplicada a Production; push de código pendiente. No se crearon datos de negocio.
-- Siguiente tarea exacta: terminar build, comprobar historial remoto/grants/RPC, publicar y comprobar CI/deployment; luego completar F16 (reconciliación/filtros) y atender fases 14/15/17–19.
-- Commit correspondiente: PENDIENTE.
+- Cambios remotos: migración incremental `20261130130527` y push `ede6a15` a Production/main. No se crearon datos de negocio.
+- Siguiente tarea exacta: comprobar CI y deployment de `ede6a15`; después probar reconciliación por categoría con un fixture local focal o corregir cualquier discrepancia que reporte CI. Continuar F16/F14/F15 antes de F17–F19.
+- Commit correspondiente: `ede6a15` publicado; el checkpoint documental actual está pendiente.
 
 Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
 
