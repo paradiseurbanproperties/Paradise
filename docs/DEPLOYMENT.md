@@ -56,3 +56,7 @@ El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una 
 ### Configuración administrativa de fotografías
 
 La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 55 migraciones al último inventario MCP. El deployment más reciente está descrito arriba y en PROGRESO.txt.
+
+## CI con variables ausentes (2026-11-30)
+
+GitHub Actions no recibe las variables de Supabase usadas por Vercel. Los layouts de cuenta y administración ahora se renderizan en cada solicitud y no intentan consultar Supabase durante prerender. El build local con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` vacías pasó. El workflow de base compara tipos generados con `--schema public`. Production conserva sus variables configuradas; Preview sigue sin conexión Supabase.

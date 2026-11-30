@@ -1,3 +1,19 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, corrección de CI (registro autoritativo)
+- Fases 14 y 15 EN PROGRESO; avance global verificable 65%. Prioridad: backend funcional, UI básica y pruebas focales.
+- Objetivo: corregir dos fallos concretos de GitHub Actions tras los cambios de disputas.
+- IMPLEMENTADO: layouts privados de cuenta/admin forzados a render por solicitud; workflow de base genera tipos solo de `public`. No hubo migración ni cambios Supabase en este bloque.
+- EN PROGRESO: revisión, push y verificación de CI. PENDIENTE: completar backend ambiental con fuentes, privacidad/eliminación, avisos de disputas, F16–F19 y Auth/SMTP Production.
+- Archivos modificados: `.github/workflows/database.yml`, `src/app/(account)/layout.tsx`, `src/app/(admin)/layout.tsx`, PROGRESO, CHANGELOG, docs/TESTING y docs/DEPLOYMENT. Creados/eliminados: ninguno.
+- Pruebas: build con `NEXT_PUBLIC_SUPABASE_URL=` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=` PASS; comparación exacta del tipo generado `--schema public` PASS. Bloque previo de peso: pgTAP 100/100, lint/typecheck/build PASS. No se repitió suite completa local.
+- Errores/soluciones: Quality de `4ce532a` falló por prerender de rutas privadas sin Supabase en CI; Database falló porque generó tipos de `graphql_public` además de `public`. Se hicieron los dos cambios específicos. Resultado remoto de este ajuste aún PENDIENTE.
+- MCP/servicios: Supabase Production `fqrzfulabbjvcdusrvhu` registra 60 migraciones; el bloque de peso se publicó como `b500fd5`. Vercel y CI de ese SHA todavía requieren verificación final. Preview no comparte escritura con Production.
+- Riesgos: Auth/CAPTCHA/SMTP Production sin smoke funcional; no se probaron formularios de disputa E2E. No hay factores científicos aprobados.
+- Cambios remotos: push de `b500fd5`, migración remota `20261130080112` del bloque anterior; este ajuste de CI aún no publicado. Acciones con autorización específica: pagos/identidad reales, borrado de usuarios/Storage, costos.
+- Siguiente tarea exacta: publicar corrección CI, comprobar Quality/Database y Vercel para el SHA final; seguir backend según las fases abiertas.
+- Commit correspondiente: PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, peso declarado (registro autoritativo)
 - Fases actuales: 14 y 15 EN PROGRESO. Avance global verificable: 65%; prioridad del propietario: backend escolar funcional, UI básica y pruebas focales.
 - Objetivo: agregar peso aproximado declarado de artículos de ventas internas completadas, sin confundirlo con residuos evitados.

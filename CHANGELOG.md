@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Corrección de CI en rutas privadas y tipos
+
+- Los layouts de cuenta y administración se renderizan por solicitud para evitar prerender sin variables Supabase en GitHub Actions. El workflow DB genera tipos solo del esquema `public`, igual que el archivo versionado. Build sin variables, comparación de tipos y lint/typecheck locales pasaron; CI remota queda pendiente del próximo push.
+
 ## 2026-11-30 — Peso declarado en impacto circular
 
 - Los resúmenes público y personal muestran gramos aproximados declarados en artículos de ventas internas completadas y el número de artículos con peso. Si no hay peso, muestran “No disponible”. Esta cifra no se presenta como residuos evitados. Migración local `20261130080002`, remota `20261130080112`; pgTAP focal 100/100.

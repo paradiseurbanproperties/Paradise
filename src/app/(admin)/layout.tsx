@@ -6,6 +6,7 @@ import { SiteBrand } from "@/components/layout/site-brand";
 import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const context = await getAdminAal2Context();
