@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-11-30 — Catálogo de factores ambientales y verificación hCaptcha local
+
+- Añadido `/admin/sostenibilidad` con catálogo versionado de factores, referencias HTTPS, metodología, alcance e incertidumbre. Proponer, aprobar, rechazar y retirar requiere admin+AAL2; la aprobación requiere una segunda persona y queda auditada. No se cargaron factores ni se habilitaron métricas ambientales.
+- Migración `20261130053130_environmental_factor_catalog.sql` aplicada a Supabase Production como `20261130061258`; crea cinco tablas `private` con RLS y sin grants directos. Los RPC comprueban permisos en PostgreSQL. No se editaron ni reiniciaron migraciones anteriores.
+- Migrado Auth de registro/login/recuperación de Turnstile a hCaptcha. El E2E usa el passcode oficial solo en origen loopback y valida el rechazo del token falso con Auth local; no comprueba configuración remota.
+- Verificación local: lint, typecheck, 28 archivos/126 pruebas Vitest, 22 archivos/1,043 checks pgTAP, E2E local 9 PASS/1 SKIP intencional y E2E CAPTCHA inválido 1 PASS. `db lint` termina con exit 0 y conserva tres avisos `extra` preexistentes.
+- GitHub push y deployment de este bloque: pendientes hasta publicar el commit. Auth hCaptcha/SMTP remoto y smoke autenticado Vercel siguen sin verificarse.
+
+## 2026-11-29 — Migración local de Auth a hCaptcha
+
+- Se reemplazó el widget Turnstile por hCaptcha en registro, login y recuperación; Supabase Auth local ahora declara `provider: "hcaptcha"`.
+- El helper local usa claves oficiales de prueba. Su validación E2E quedó registrada en el bloque 2026-11-30; Auth remoto continúa sin comprobarse.
+- La Site Key pública de hCaptcha aparece en el ambiente Production de Vercel. Configuración de Auth y correo remoto sigue pendiente; no se consultaron valores secretos.
+
 ## 2026-11-29 — Push a main y sincronización de producción
 
 - Se publicaron por fast-forward los commits `3cc54b3` y `1399ece` a `origin/main`; el SHA remoto quedó verificado en `1399ecea3d62927cd23b7a4c909176f2492a6277`.

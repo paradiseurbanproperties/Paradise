@@ -7,17 +7,16 @@ import type { AuthActionState } from "@/features/auth/action-state";
 
 declare global {
   interface Window {
-    turnstile?: {
+    hcaptcha?: {
       render: (container: HTMLElement, options: {
         sitekey: string;
-        language?: string;
-        theme?: "auto" | "light" | "dark";
+        hl?: string;
+        theme?: "light" | "dark";
         callback: (token: string) => void;
-        "error-callback": () => void;
+        "error-callback": (error?: string) => void;
         "expired-callback": () => void;
       }) => string;
       reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
     };
   }
 }
@@ -62,30 +61,29 @@ export function CaptchaField({
     if (resetSignal.status === "idle") return;
     if (tokenRef.current) tokenRef.current.value = "";
     if (errorRef.current) errorRef.current.textContent = "";
-    if (widgetIdRef.current && window.turnstile) window.turnstile.reset(widgetIdRef.current);
+    if (widgetIdRef.current && window.hcaptcha) window.hcaptcha.reset(widgetIdRef.current);
   }, [resetSignal]);
 
   useEffect(() => () => {
-    if (widgetIdRef.current && window.turnstile) window.turnstile.remove(widgetIdRef.current);
+    if (widgetIdRef.current && window.hcaptcha) window.hcaptcha.reset(widgetIdRef.current);
   }, []);
 
   function renderWidget() {
-    if (!siteKey || !window.turnstile || !containerRef.current || widgetIdRef.current) return;
-    widgetIdRef.current = window.turnstile.render(containerRef.current, {
+    if (!siteKey || !window.hcaptcha || !containerRef.current || widgetIdRef.current) return;
+    widgetIdRef.current = window.hcaptcha.render(containerRef.current, {
       sitekey: siteKey,
-      language: "es",
-      theme: "auto",
+      hl: "es",
       callback: (nextToken) => {
         if (tokenRef.current) tokenRef.current.value = nextToken;
         if (errorRef.current) errorRef.current.textContent = "";
       },
       "error-callback": () => {
         if (tokenRef.current) tokenRef.current.value = "";
-        if (errorRef.current) errorRef.current.textContent = "No se pudo cargar la verificación. Actualiza la página e inténtalo de nuevo.";
+        if (errorRef.current) errorRef.current.textContent = "No se pudo cargar hCaptcha. Revisa tu conexión e inténtalo de nuevo.";
       },
       "expired-callback": () => {
         if (tokenRef.current) tokenRef.current.value = "";
-        if (errorRef.current) errorRef.current.textContent = "La verificación venció. Completa una nueva.";
+        if (errorRef.current) errorRef.current.textContent = "La verificación venció. Completa hCaptcha de nuevo.";
       },
     });
   }
@@ -95,19 +93,19 @@ export function CaptchaField({
       <legend>Verificación antiabuso</legend>
       {siteKey ? (
         <>
-          <div aria-label="Verificación Turnstile" ref={containerRef} />
+          <div aria-label="Verificación hCaptcha" ref={containerRef} />
           <Script
             onError={() => {
-              if (errorRef.current) errorRef.current.textContent = "No se pudo cargar la verificación. Revisa tu conexión e inténtalo de nuevo.";
+              if (errorRef.current) errorRef.current.textContent = "No se pudo cargar hCaptcha. Revisa tu conexión e inténtalo de nuevo.";
             }}
             onReady={renderWidget}
-            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            src="https://js.hcaptcha.com/1/api.js?hl=es&render=explicit"
             strategy="afterInteractive"
           />
           <p className="field-hint">Completa el control antes de continuar.</p>
         </>
       ) : (
-        <p className="field-error" role="alert">La verificación antiabuso aún no está configurada en este entorno.</p>
+        <p className="field-error" role="alert">hCaptcha aún no está configurado en este entorno.</p>
       )}
       <p aria-live="polite" className="field-error" ref={errorRef} />
       <input name="captchaToken" ref={tokenRef} type="hidden" />

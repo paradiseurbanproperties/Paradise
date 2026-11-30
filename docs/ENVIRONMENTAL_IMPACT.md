@@ -2,7 +2,7 @@
 
 ## Estado
 
-No se publican métricas ambientales en esta fase. No se han configurado factores ni fuentes verificadas.
+No se publican métricas ambientales. `/admin/sostenibilidad` permite capturar y revisar factores versionados con fuente, metodología, alcance e incertidumbre, pero el catálogo remoto inicia vacío. No se han aprobado factores y la aplicación aún no calcula eventos o indicadores.
 
 ## Metodología requerida
 

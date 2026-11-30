@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { setLocalCaptchaTestResponse } from "./helpers";
 
 const password = "Paradise-Auth-2026!";
 const termsVersion = "draft-2026-11-28";
@@ -9,7 +10,7 @@ async function signIn(page: Page, email: string) {
   await page.goto("/iniciar-sesion");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña").fill(password);
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/cuenta$/);
 }

@@ -248,10 +248,10 @@
       "web3": 30
     },
 
-    // Turnstile secret is supplied to the CLI process, never committed or exposed to Next.js.
+    // hCaptcha secret is supplied to the CLI process, never committed or exposed to Next.js.
     "captcha": {
       "enabled": true,
-      "provider": "turnstile",
+      "provider": "hcaptcha",
       "secret": "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
     },
 

@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { setLocalCaptchaTestResponse } from "./helpers";
 import sharp from "sharp";
 
 const password = "Paradise-Auth-2026!";
@@ -168,7 +169,7 @@ async function cleanupLocalTestData(emails: string[], listingIds: string[]) {
 }
 
 test("registro rechaza un token CAPTCHA falso en Supabase Auth", async ({ page }) => {
-  test.skip(process.env.LOCAL_TURNSTILE_MODE !== "fail", "requiere el secreto oficial de prueba Turnstile Always fail");
+  test.skip(process.env.LOCAL_HCAPTCHA_MODE !== "fail", "se ejecuta en el escenario separado de rechazo hCaptcha");
   await page.goto("/registro");
   await page.getByLabel("Nombre visible").fill("Cuenta CAPTCHA Falsa");
   await page.getByLabel("Nombre de usuario").fill(`captcha_${Date.now()}`);
@@ -204,7 +205,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
   await page.getByLabel("Confirma tu contraseña").fill(password);
   await page.getByLabel(/He leído y acepto/).check();
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
 
@@ -341,7 +342,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
 
   await page.goto("/recuperar");
   await page.getByLabel("Correo electrónico").fill(email);
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Enviar instrucciones" }).click();
   await expect(page.getByRole("status")).toContainText("Si existe una cuenta con ese correo");
 
@@ -374,7 +375,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.goto("/iniciar-sesion");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña").fill("Paradise-Auth-2027!");
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/cuenta$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(displayName);
@@ -395,7 +396,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.goto("/iniciar-sesion");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña").fill("Paradise-Auth-2027!");
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/iniciar-sesion\/mfa\?next=%2Fcuenta$/);
   await page.getByLabel("Código de la app autenticadora").fill(totpCode(totpSecret!));
@@ -414,7 +415,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
   await page.getByLabel("Confirma tu contraseña").fill(password);
   await page.getByLabel(/He leído y acepto/).check();
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
 
@@ -445,7 +446,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.goto("/iniciar-sesion");
   await page.getByLabel("Correo electrónico").fill(email);
   await page.getByLabel("Contraseña").fill("Paradise-Auth-2027!");
-  await expect.poll(async () => page.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+  await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(page).toHaveURL(/\/iniciar-sesion\/mfa\?next=%2Fcuenta$/);
   await page.getByLabel("Código de la app autenticadora").fill(totpCode(totpSecret!));
@@ -541,7 +542,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await sellerPage.goto("/iniciar-sesion");
       await sellerPage.getByLabel("Correo electrónico").fill(reviewEmail);
       await sellerPage.getByLabel("Contraseña").fill(password);
-      await expect.poll(async () => sellerPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await setLocalCaptchaTestResponse(sellerPage);
       await sellerPage.getByRole("button", { name: "Iniciar sesión" }).click();
       await expect(sellerPage).toHaveURL(/\/cuenta$/);
 
@@ -676,7 +677,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await reportPage.getByRole("textbox", { name: /^Contraseña/ }).fill(password);
       await reportPage.getByLabel("Confirma tu contraseña").fill(password);
       await reportPage.getByLabel(/He leído y acepto/).check();
-      await expect.poll(async () => reportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await setLocalCaptchaTestResponse(reportPage);
       await reportPage.getByRole("button", { name: "Crear cuenta" }).click();
       await expect(reportPage.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
 
@@ -736,7 +737,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await sellerReportPage.goto("/iniciar-sesion");
       await sellerReportPage.getByLabel("Correo electrónico").fill(reviewEmail);
       await sellerReportPage.getByLabel("Contraseña").fill(password);
-      await expect.poll(async () => sellerReportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await setLocalCaptchaTestResponse(sellerReportPage);
       await sellerReportPage.getByRole("button", { name: "Iniciar sesión" }).click();
       await expect(sellerReportPage).toHaveURL(/\/cuenta$/);
       await sellerReportPage.goto("/cuenta/reportes");
@@ -759,7 +760,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await reportPage.goto("/iniciar-sesion");
       await reportPage.getByLabel("Correo electrónico").fill(reportEmail);
       await reportPage.getByLabel("Contraseña").fill(password);
-      await expect.poll(async () => reportPage.locator('input[name="captchaToken"]').inputValue(), { timeout: 20_000 }).not.toBe("");
+      await setLocalCaptchaTestResponse(reportPage);
       await reportPage.getByRole("button", { name: "Iniciar sesión" }).click();
       await expect(reportPage).toHaveURL(/\/cuenta$/);
       await reportPage.goto("/cuenta/reportes");
@@ -829,6 +830,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await expect(page.getByRole("link", { name: "Reseñas" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Resumen" })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Cuentas" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Sostenibilidad" })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Verificación" })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Permisos" })).toHaveCount(0);
       const deniedDashboard = await page.goto("/admin");
@@ -838,6 +840,8 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       const allowedReports = await page.goto("/admin/reportes");
       expect(allowedReports?.status()).toBe(200);
       await expect(page.getByRole("heading", { name: "Reportes de publicaciones." })).toBeVisible();
+      const deniedEnvironmentalFactors = await page.goto("/admin/sostenibilidad");
+      expect(deniedEnvironmentalFactors?.status()).toBe(404);
     } finally {
       localTestAdminScopeSql(username, reportUsername, "restore-global");
     }
@@ -862,6 +866,10 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     const imageLimit = Number(await page.getByLabel("Máximo de fotografías").inputValue());
     expect(imageLimit).toBeGreaterThanOrEqual(1);
     expect(imageLimit).toBeLessThanOrEqual(10);
+    await page.goto("/admin/sostenibilidad");
+    await expect(page.getByRole("heading", { name: "Factores de impacto ambiental." })).toBeVisible();
+    await expect(page.getByText("Aún no hay factores registrados.")).toBeVisible();
+    await expect(page.getByText("Este módulo conserva fuentes y revisiones.")).toBeVisible();
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

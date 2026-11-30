@@ -1,10 +1,14 @@
 # Despliegue
 
-## Estado verificado el 2026-11-29
+## Estado verificado el 2026-11-30
 
 El 2026-11-29 se ejecutó y verificó el reset de los esquemas de aplicación del Supabase `fqrzfulabbjvcdusrvhu` con las 22 migraciones locales hasta `20261129191502`. Ya no existen sus tablas inmobiliarias; el conteo de usuarios Auth es 0. Storage conserva el bucket privado antiguo `property-images` con 18 objetos. El corte puede dejar inoperante el sitio inmobiliario que todavía dependa de esas tablas.
 
 El 2026-11-29 se publicó `1399ecea3d62927cd23b7a4c909176f2492a6277` a `main`. Vercel creó el deployment de producción `dpl_J1yMrVwGXXkmJgaW2ZADeKW9qphW` y MCP confirmó `READY`. Una comprobación HTTP fue redirigida al login/SSO de Vercel; no se verificó una sesión autenticada ni el flujo de usuario.
+
+Después se publicó `a3cc2528ad6f4419b9bd975724ea5df9d14f6389` a `main`; Vercel registró el deployment de producción `dpl_6rnhzsRTAkXtMC77VpvnLuCzMK4a` como `READY`. La comprobación HTTP siguió protegida por login/SSO. El siguiente bloque funcional ya está validado localmente y su push/deployment está pendiente; PROGRESO.txt registra cuándo se confirme.
+
+El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production de Vercel. No se desplegó código. La configuración del proveedor y su secreto nuevo aún debe completarse en Supabase Auth Production después de rotar el secreto compartido accidentalmente.
 
 ## Separación pendiente
 
@@ -16,9 +20,10 @@ El 2026-11-29 se publicó `1399ecea3d62927cd23b7a4c909176f2492a6277` a `main`. V
 
 ## Variables de Auth
 
-- Next.js recibe `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` por ambiente. Son configuración pública del cliente.
-- `SUPABASE_AUTH_CAPTCHA_SECRET` pertenece a la configuración de la CLI Supabase local (`supabase/.env.example`) y no al entorno público de Next.js. El secreto dummy está permitido solo en la pila local de pruebas. Un proyecto remoto requiere su propia configuración Turnstile y correo SMTP; no se han configurado ni verificado.
+- Next.js recibe `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` por ambiente. Son configuración pública del cliente.
+- `SUPABASE_AUTH_CAPTCHA_SECRET` pertenece a la configuración de la CLI Supabase local (`supabase/.env.example`) y no al entorno público de Next.js. El secreto dummy está permitido solo en la pila local de pruebas. En cada proyecto remoto, configura hCaptcha y su secreto directamente en Auth > Bot and Abuse Protection; el secreto no va en Vercel, `.env.local` ni variables `NEXT_PUBLIC_`. Correo SMTP remoto sigue sin verificarse.
 - `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` verifican que el API objetivo sea `127.0.0.1:54321`, ocultan las claves generadas por la CLI y conservan el volumen de datos al reiniciar Auth. Next.js carga `.env.local` durante el build como parte de su mecanismo estándar; el helper no lo inspecciona ni modifica, y pasa las variables públicas necesarias explícitamente para que los tests usen la instancia local.
+- hCaptcha local está verificado con pruebas E2E y claves oficiales de prueba. No se pudo verificar mediante MCP la configuración del proveedor/Secret Key de Supabase Auth Production ni SMTP; la presencia de Site Key en Vercel no acredita Auth.
 
 ## Verificación y retención (configuración local, no desplegada)
 
@@ -38,4 +43,4 @@ El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una 
 
 ### Configuración administrativa de fotografías
 
-La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, aplicadas también a Production mediante MCP como `admin_listing_image_limit` y `remove_unused_listing_image_limit_variables`; Production registra 47 migraciones y el límite inicial es 10. El SHA `1399ece` se desplegó automáticamente en Vercel y quedó `READY`; login/SSO impidió verificar las rutas con una sesión de usuario.
+La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 48 migraciones. El resultado del deployment para el nuevo commit se actualizará tras el push; login/SSO ha impedido verificar rutas con una sesión de usuario.

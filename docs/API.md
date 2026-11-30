@@ -13,6 +13,12 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - Las acciones de cuentas, verificación y moderación son Server Actions; cada una valida su formulario con Zod y vuelve a comprobar sesión/alcance en la capa de aplicación, mientras RLS/RPC/Storage repiten el control en PostgreSQL.
 - No se expone REST propio para conceder privilegios. Soporte y finanzas no son alcances implementados. Production recibió las dos migraciones por `db push`; no se ejecutaron acciones API remotas ni se desplegó la app.
 
+## Fase 13 — catálogo de factores ambientales
+
+- `/admin/sostenibilidad` consulta `admin_list_environmental_factor_catalog` desde un repositorio `server-only`. Las Server Actions `submitEnvironmentalFactorAction` y `reviewEnvironmentalFactorAction` validan entradas con Zod y vuelven a comprobar sesión, admin global y AAL2.
+- Los datos se escriben exclusivamente con `admin_submit_environmental_factor` y `admin_review_environmental_factor`. PostgreSQL vuelve a validar correo confirmado, cuenta activa, MFA, fuente HTTPS, versión e idempotencia; la persona autora no puede revisar su propuesta.
+- No existe endpoint REST público para factores. El catálogo puede guardar fuentes y decisiones auditadas, pero no hay factores aprobados precargados ni API de cálculo ambiental.
+
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
 - `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.
@@ -148,4 +154,4 @@ Los contratos y métodos disponibles se actualizarán cuando se implemente cada 
 - `/admin/configuracion/publicaciones` permite a admin global+AAL2 cambiar el máximo entre 1 y 10. Server Action y esquema Zod validan el formulario; el RPC vuelve a validar actor, correo confirmado, estado de cuenta, MFA, rango e idempotencia.
 - `admin_get_listing_image_settings` devuelve el límite, `updatedAt` y hasta 20 cambios con alias público; `admin_set_listing_image_limit` mantiene request UUID y auditoría privada append-only. `get_listing_image_limit` es una proyección autenticada de un solo entero.
 - El Route Handler deshabilita cargas si no logra leer la configuración y compara el recuento antes de procesar la imagen. `register_listing_image` serializa el límite con los cambios de configuración antes de insertar metadata. Bajar el valor no elimina imágenes previas ni impide ordenarlas o quitarlas.
-- Las migraciones `20261130043357` y `20261130044334` y la prueba pgTAP se aplicaron solo a Supabase local; no están en Production. La E2E verifica acceso autenticado al módulo; las mutaciones SQL y concurrencia se cubren con pgTAP.
+- Las migraciones `20261130043357` y `20261130044334` están registradas en Production como `20261130052254` y `20261130052258`. La E2E verifica acceso autenticado en local; mutaciones SQL y concurrencia se cubren con pgTAP, no con cuentas remotas.

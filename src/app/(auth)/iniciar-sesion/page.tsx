@@ -9,5 +9,5 @@ export default async function SignInPage({
 }) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : "/cuenta";
-  return <SignInForm next={next} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""} />;
+  return <SignInForm next={next} siteKey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? ""} />;
 }

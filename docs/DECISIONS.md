@@ -1,5 +1,18 @@
 # Decisiones técnicas
 
+## 2026-11-29 — hCaptcha para Supabase Auth
+
+- El proveedor de CAPTCHA cambia de Cloudflare Turnstile a hCaptcha porque el Site Key entregado pertenece a hCaptcha.
+- El cliente carga el SDK de hCaptcha y envía su token una sola vez mediante `captchaToken` a Supabase Auth. La aplicación no realiza una segunda verificación.
+- Las pruebas locales usan únicamente la pareja oficial de claves hCaptcha de prueba. Producción requiere configurar la Secret Key correspondiente directamente en Supabase Auth; nunca guardarla en Next.js, Vercel ni Git.
+- El cambio pasó pruebas E2E en Supabase Auth local con passcode oficial de prueba y rechazo de token falso. La Site Key pública existe en Vercel Production según lectura sin descifrar; Auth hCaptcha y SMTP Production siguen sin verificarse. Las pruebas no se ejecutan contra Production.
+
+## 2026-11-30 — Catálogo de factores ambientales
+
+- Se separa la propuesta de un factor de su aprobación: la persona que lo propone no puede revisarlo, y una segunda persona con admin+AAL2 decide usando un motivo catalogado.
+- El catálogo conserva versiones, fuente HTTPS, fecha de consulta, metodología, alcance, vigencia e incertidumbre. La primera migración crea solo estructura; no se agregan coeficientes sin una fuente aplicable verificada.
+- Los factores aprobados aún no alimentan cálculos. La Fase 14 queda pendiente de metodología, eventos elegibles, agregación y reversión sin doble conteo.
+
 ## Catálogo: administración auditable y desactivación controlada (2026-11-30)
 
 - Las categorías no se eliminan desde el panel: transacciones guardan snapshots y publicaciones pueden referenciarlas históricamente. El administrador puede crear/editar/ordenar y desactivar; PostgreSQL impide desactivar si existen publicaciones activas, en revisión o reservadas.

@@ -2,7 +2,7 @@
 
 ## Estado
 
-La cuenta local permite registrarse con email y contraseña (el formulario solicita confirmar la contraseña y el servidor comprueba que coincida), confirmar el correo desde Mailpit, iniciar/cerrar sesión, recuperar y cambiar la contraseña, editar un perfil y consultar una vista pública que omite el correo. La confirmación se valida en servidor y no se envía ni se almacena en Auth. El CAPTCHA se valida con el Turnstile dummy de pruebas, solo en la pila local. Los términos y el aviso son borradores académicos.
+La cuenta local permite registrarse con email y contraseña (el formulario solicita confirmar la contraseña y el servidor comprueba que coincida), confirmar el correo desde Mailpit, iniciar/cerrar sesión, recuperar y cambiar la contraseña, editar un perfil y consultar una vista pública que omite el correo. La confirmación se valida en servidor y no se envía ni se almacena en Auth. El CAPTCHA usa hCaptcha con claves de prueba solo en la pila local. Los términos y el aviso son borradores académicos.
 
 En Fase 07, la sesión puede crear, editar y duplicar borradores en `/cuenta/publicaciones`; la copia conserva campos del artículo, crea un título «Copia de…» y no copia las fotos. En el editor, la vista previa y el historial de precios son privados para la persona dueña. Se pueden subir hasta diez fotos, reordenarlas o eliminarlas; el servidor acepta JPEG/PNG/WebP, quita metadatos y guarda WebP. Para enviar a revisión hay que aceptar la versión vigente de la [Política de publicaciones](/politica-de-publicaciones), tener correo confirmado, identidad aprobada y cuenta activa. La pantalla no publica directamente ni vende: una persona administradora con MFA revisa y decide.
 

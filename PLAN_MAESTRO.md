@@ -8,12 +8,12 @@
 
 ## Principios de ejecución
 
-- Trabajar en rebuild/paradise-circular. Mantener backup/paradise-inmobiliaria-2026-11-28 y main sin cambios remotos.
+- Trabajar en `rebuild/paradise-circular` y mantener `backup/paradise-inmobiliaria-2026-11-28`. El propietario autorizó publicar cada bloque verificado por fast-forward a `main`; comprueba Vercel después de cada push.
 - El respaldo inicial del árbol de trabajo y las ramas deben verificarse antes de eliminar legacy. Las variables secretas y .env.local quedan fuera de los respaldos y Git.
-- No ejecutar migraciones ni seeds del marketplace en el Supabase conectado actualmente: fqrzfulabbjvcdusrvhu contiene datos y Storage inmobiliarios. Usar un proyecto Supabase nuevo y aislado.
+- El propietario eligió conservar el mismo Supabase Paradise `fqrzfulabbjvcdusrvhu`, autorizó reemplazar una vez el esquema inmobiliario (reset ya realizado el 2026-11-29) y aplicar nuevas migraciones incrementales validadas. No repetir el reset; las pruebas con escritura siguen limitadas a localhost.
 - No escribir en una base de Preview o producción desde pruebas. Separar proyectos/variables por ambiente antes de habilitar escrituras.
 - No recopilar identificaciones reales ni aceptar pagos reales. Usar archivos ficticios claramente marcados y proveedor de pagos simulado.
-- No hacer push, alterar producción, incurrir en costos ni borrar recursos remotos sin autorización específica. No asumir que un MCP ejecutó algo si la llamada no lo confirmó.
+- El propietario autorizó el push fast-forward de cada bloque funcional verificado a `main`; comprobar SHA remoto antes y deployment Vercel después. No usar force push ni inferir éxito sin respuesta confirmada. Cambios destructivos adicionales y costos necesitan autorización específica.
 - Cada fase depende de la anterior y tiene una puerta de salida. Fallos críticos de seguridad, integridad o compilación bloquean la fase dependiente.
 - Actualizar PROGRESO.txt antes y después de cada bloque sustancial. CHANGELOG.md y documentación temática se actualizan junto al cambio funcional correspondiente.
 - Estados permitidos: PENDIENTE, EN PROGRESO, BLOQUEADO, IMPLEMENTADO y VERIFICADO. La interfaz por sí sola solo permite IMPLEMENTADO, nunca VERIFICADO.
@@ -87,7 +87,7 @@
 - **Criterios de aceptación:** mensajes no enumeran usuarios; roles no dependen de metadata cliente; correo confirmado como requisito Auth; consentimientos validados y guardados atómicamente; correo oculto del perfil público; sesión verificada por servidor; rutas de retorno internas seguras; secretos no llegan al navegador. Verificados en pruebas locales y pgTAP.
 - **Pruebas/evidencia:** lint, typecheck, 15 unitarias, build de 13 rutas, E2E Mailpit/Auth 4/4 escenarios PASS y uno SKIP por ejecución separada; CAPTCHA Always fail 1/1; pgTAP total de proyecto 65/65; `db lint public` sin errores. Detalle en PROGRESO.txt y docs/TESTING.md.
 - **Riesgos:** SMTP y CAPTCHA de proyecto remoto no configurados; no se probó proveedor de correo externo ni MFA/admin. No habilitar operaciones comerciales con esta fase.
-- **Estado:** VERIFICADO localmente el 2026-11-28. La configuración usa Supabase local/Mailpit y claves dummy; ningún cambio remoto. El helper de pruebas preserva los volúmenes y comprueba endpoint loopback.
+- **Estado:** hCaptcha reemplazó Turnstile. Registro, login y recuperación se verificaron con passcode oficial de pruebas mediante Supabase Auth local; el token falso se rechazó en E2E separado. La variable pública de site key existe en Vercel Production, pero Auth hCaptcha/SMTP remoto no se verificó. No afirmar que Auth Production funciona hasta comprobar configuración y smoke test autenticado.
 
 ### FASE 06 — Verificación INE y administración de solicitudes
 
@@ -170,7 +170,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** EN PROGRESO — dashboard `/admin`, directorio `/admin/usuarios`, bitácora `/admin/auditoria`, permisos `/admin/permisos`, finanzas `/admin/finanzas`, categorías, identidad pública y límite de fotografías en `/admin/configuracion/publicaciones` implementados localmente. Los scopes `accounts`, `verification` y `moderation` se revalidan en Server Actions, RPC, RLS y Storage; no existe scope financiero delegable. La configuración de fotos admite 1–10, requiere admin global+AAL2, usa historial append-only e idempotencia y se aplica desde API y PostgreSQL sin borrar imágenes existentes. Production conserva 45 migraciones al último chequeo; las dos migraciones del límite de imágenes son solo locales. Local: pgTAP 21/985, Vitest 27/122, lint/typecheck, build incluido en E2E de 36 rutas y E2E 9 PASS/1 SKIP intencional; `db lint` exit 0 con tres avisos `extra` previos. F13 permanece abierta para la matriz de aceptación y sostenibilidad. Sin cambios remotos, push o deployment.
+- **Estado:** EN PROGRESO — administración de usuarios, bitácora, permisos, finanzas, categorías, identidad pública, límite de fotos y catálogo ambiental implementados. `/admin/sostenibilidad` requiere admin global+AAL2 y revisión independiente; su catálogo está versionado, auditado e idempotente. Las cinco tablas privadas tienen RLS y ningún grant directo. No hay factores precargados ni cálculos. La migración local `20261130053130` se aplicó a Production como `20261130061258`; ambas bases registran 48 migraciones. Local: pgTAP 22/1,043, Vitest 28/126, lint/typecheck, build de 37 rutas; E2E 9 PASS/1 SKIP y rechazo hCaptcha 1 PASS. `db lint` exit 0 con tres avisos `extra` previos. Los asesores mantienen tres vistas `SECURITY DEFINER` existentes y reportan las tres RPC ambientales autenticadas, que verifican admin+AAL2 internamente. F13 sigue abierta para matriz de aceptación y auditoría.
 
 ### FASE 14 — Impacto ambiental
 
@@ -180,7 +180,7 @@
 - **Criterios de aceptación:** métricas sin fuente muestran no disponible; estimación y demostración están etiquetadas; cancelaciones/reembolsos se ajustan; un evento computa una vez.
 - **Pruebas/evidencia:** factores versionados, doble conteo, reversión y categorías sin factor.
 - **Riesgos:** afirmaciones ambientales no sustentadas o falsa equivalencia con producción evitada.
-- **Estado:** PENDIENTE.
+- **Estado:** PENDIENTE — la Fase 13 habilitó catálogo administrativo de factores con fuente, vigencia, alcance e incertidumbre, pero no hay factores aprobados ni eventos elegibles, agregaciones o cálculos. Antes de publicar métricas, verificar metodología aplicable; mientras tanto se muestra que los datos no están disponibles.
 
 ### FASE 15 — Reportes, disputas, privacidad y endurecimiento
 
@@ -225,12 +225,12 @@
 ### FASE 19 — Despliegue autorizado, documentación final y entrega
 
 - **Objetivo:** publicar solo después de validación y autorización expresa del propietario.
-- **Dependencias:** Fase 18 VERIFICADA y variables separadas por ambiente. El propietario autorizó el 2026-11-29 un corte puntual de la base de producción actual; esto no habilita el despliegue de Vercel.
-- **Tareas:** revisar CI, permisos de GitHub, proyecto Vercel correcto, preview aislado, Auth URLs, secretos, rollback y observabilidad; la publicación fast-forward a `main` de bloques validados está autorizada por el propietario desde 2026-11-29; mantener aprobación separada antes de sustituir producción o desplegar Vercel; entregar guías operativas y estado de pendientes.
+- **Dependencias:** Fase 18 VERIFICADA y variables separadas por ambiente.
+- **Tareas:** revisar CI, permisos de GitHub, proyecto Vercel correcto, preview aislado, Auth URLs, secretos, rollback y observabilidad; publicar bloques funcionales verificados por fast-forward a `main` según la autorización del propietario y comprobar el deployment automático; entregar guías y pendientes.
 - **Criterios de aceptación:** preview comprobada y sin acceso de escritura a producción; deployment Ready verificado por MCP/CLI; rutas críticas comprobadas; plan de rollback probado; changelog y guías actualizados.
 - **Pruebas/evidencia:** logs de deployment, smoke checks, estado de Auth y configuración por ambiente sin revelar secretos.
 - **Riesgos:** despliegue al proyecto inmobiliario, exposición de secretos o costos no autorizados.
-- **Estado:** PENDIENTE. La sustitución del esquema Supabase actual se autorizó como operación independiente; la app alojada en Vercel y la rama de GitHub no se han cambiado.
+- **Estado:** PENDIENTE. La publicación incremental a `main` está autorizada y ya se ha usado; los deployments automáticos se inspeccionan después de cada push. Smoke test autenticado, configuración remota de Auth/SMTP y rollback de producción siguen pendientes.
 
 ## Puertas de salida y decisiones pendientes
 

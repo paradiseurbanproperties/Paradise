@@ -15,7 +15,7 @@
 - Mantén un monolito modular. La UI compone casos de uso en src/features; validación, autorización y reglas de negocio viven en servidor; repositorios encapsulan acceso a datos.
 - Cada artículo y metadata de imágenes viven en PostgreSQL. Binarios van a Supabase Storage según sus políticas. Documentos privados nunca viven en buckets públicos.
 - El alta de Auth crea perfil, preferencias, rol base `user` y consentimientos versionados mediante trigger DB; nunca derive roles desde metadata del cliente.
-- Auth local usa Turnstile nativo de Supabase Auth y correo de confirmación en Mailpit. Claves dummy son solo para desarrollo/pruebas; antes de desplegar hay que configurar CAPTCHA y SMTP por ambiente.
+- Auth local usa hCaptcha nativo de Supabase Auth y correo de confirmación en Mailpit. Las claves oficiales de prueba solo se aceptan en el helper E2E con endpoint loopback; Auth local valida el passcode. La configuración real de hCaptcha/SMTP de Production sigue sin comprobarse.
 - No habilites operaciones comerciales solo porque el usuario inició sesión: exige correo confirmado y, desde la Fase 06, identidad aprobada y cuenta activa.
 - Un usuario puede comprar y vender con la misma cuenta. Rol, estado de verificación y estado de cuenta son conceptos distintos.
 - Antes de escribir código Next.js, lee la guía pertinente en node_modules/next/dist/docs/. Respeta las convenciones de la versión instalada.
@@ -23,7 +23,7 @@
 
 ## Seguridad, privacidad y finanzas
 
-- El propietario confirmó y completó el 2026-11-29 un reset único del esquema de aplicación del Supabase existente `fqrzfulabbjvcdusrvhu`, aplicando las migraciones locales hasta `20261129191502`. No repitas un reset remoto ni lo extiendas a otros recursos; no autoriza despliegue de Vercel ni pagos reales.
+- El propietario confirmó y completó el 2026-11-29 un reset único del esquema de aplicación del Supabase existente `fqrzfulabbjvcdusrvhu` y autorizó aplicar ahí migraciones locales validadas. El historial actual tiene 48 migraciones. No repitas reset ni uses `DROP`, `TRUNCATE` o borres usuarios/Storage sin autorización específica.
 - En el corte del 2026-11-29, el esquema circular quedó aplicado y el conteo remoto de `auth.users` pasó de 7 a 0; confirma siempre el estado observado, no infieras el comportamiento de otros resets. Storage conservó `property-images` con 18 objetos. No borres estos objetos/buckets mediante SQL directo.
 - Nunca expongas service_role ni secretos en el navegador, NEXT_PUBLIC, logs, tests, documentación o commits.
 - El flujo de verificación de Fase 06 solo puede procesar `public/demo/verificacion-ficticia.png` por SHA-256 exacto. El modo demo requiere backend loopback y flag explícito; se apaga en `PARADISE_DEPLOYMENT_ENV=production` y en Vercel. No agregar uploads reales sin autorización independiente y revisión de privacidad.
@@ -41,9 +41,9 @@
 
 - La rama de trabajo local es rebuild/paradise-circular; la versión previa está en backup/paradise-inmobiliaria-2026-11-28 y en el archivo local descrito en PROGRESO.txt.
 - No uses git reset --hard, git clean destructivo ni force push. No sobrescribas cambios locales ajenos.
-- No hagas push, cambies producción, elimines recursos remotos ni generes costos sin autorización explícita específica.
-- Desde el 2026-11-29, el propietario autoriza subir cada bloque de código validado a `origin/main`. Antes de cada push, revisa el SHA remoto y exige avance fast-forward; nunca uses force push. Si GitHub no autentica, conserva el commit local y registra el bloqueo en PROGRESO.txt; no inventes ni copies credenciales.
-- Esa autorización de GitHub no autoriza despliegues de Vercel ni escrituras nuevas en Supabase Production. El reset de Supabase del 2026-11-29 ya se ejecutó; cualquier nueva migración de Production requiere autorización específica para ese bloque y verificación del ref `fqrzfulabbjvcdusrvhu`. Nunca ejecutes pruebas con escritura contra Preview conectado a producción.
+- No elimines recursos remotos ni generes costos sin autorización específica. El propietario autorizó reutilizar el Supabase `fqrzfulabbjvcdusrvhu`, reemplazar el esquema inmobiliario con el local y aplicar migraciones incrementales verificadas; no repitas el reset inicial.
+- El propietario requiere publicar cada bloque funcional verificado mediante fast-forward a `origin/main`. Antes de cada push revisa el SHA remoto; nunca uses force push. El push puede iniciar el deployment automático de Vercel conectado; inspecciona y registra su estado real.
+- El propietario autorizó migraciones incrementales verificadas en el mismo Supabase `fqrzfulabbjvcdusrvhu`. Verifica ref e historial antes de aplicar cada una. Nunca ejecutes pruebas con escritura contra Preview conectado a Production. Pagos reales y borrados remotos de Auth/Storage requieren autorización específica.
 - MCP instalado no significa conectado ni autorizado: inspecciona herramientas, project_ref, permisos y resultados de cada llamada.
 - No afirmes que Vercel, GitHub, Auth, correo, backups o despliegues funcionan sin comprobarlo.
 - `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` solo deben apuntar al endpoint `127.0.0.1` comprobado por el script; no cambies esos controles para aceptar destinos remotos.

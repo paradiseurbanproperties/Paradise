@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
 
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "categories": {
                   Row: {
@@ -1029,11 +1011,17 @@ isOneToOne: false
 "admin_list_category_configuration":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_list_environmental_factor_catalog":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_list_permission_assignments":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: Json
                            },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
+"admin_review_environmental_factor":
+{ Args: { "p_client_request_id": string,"p_decision": string,"p_factor_id": string,"p_reason_code": string }; Returns: Json
                            },
 "admin_set_account_status":
 { Args: { "p_new_status": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
@@ -1049,6 +1037,9 @@ isOneToOne: false
                            },
 "admin_set_user_permission":
 { Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
+"admin_submit_environmental_factor":
+{ Args: { "p_category_id": string,"p_client_request_id": string,"p_factor_value": number,"p_indicator_code": string,"p_methodology": string,"p_scope_description": string,"p_source_title": string,"p_source_url": string,"p_uncertainty_basis": string,"p_uncertainty_percent": number,"p_unit": string,"p_valid_from": string,"p_valid_to": string }; Returns: Json
                            },
 "admin_update_category":
 { Args: { "p_category_id": string,"p_client_request_id": string,"p_description": string,"p_is_active": boolean,"p_name": string,"p_slug": string,"p_sort_order": number }; Returns: Json
@@ -1326,11 +1317,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-
-          }
-        },"public": {
+  "public": {
           Enums: {
 
           }

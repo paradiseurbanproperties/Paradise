@@ -3409,6 +3409,72 @@ select {
   gap: 0.85rem;
 }
 
+.admin-environmental-factors {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-environmental-factors__form {
+  margin-block-start: 1rem;
+}
+
+.admin-environmental-factors__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-environmental-factors__card {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-environmental-factors__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.admin-environmental-factors__details > div {
+  min-width: 0;
+}
+
+.admin-environmental-factors__details dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.admin-environmental-factors__details dd {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-environmental-factors__details a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.admin-environmental-factors__actions,
+.admin-environmental-factors__review-form,
+.admin-environmental-factors__retire-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-environmental-factors__review-form .form-field,
+.admin-environmental-factors__retire-form .form-field {
+  min-width: min(100%, 18rem);
+}
+
+.admin-environmental-factors__actions button,
+.admin-environmental-factors__retire-form button {
+  min-height: 2.75rem;
+}
+
 .admin-category-config__form .form-field {
   min-width: 0;
   margin: 0;
@@ -3614,7 +3680,8 @@ select {
   .admin-finance__settings,
   .admin-finance__rate-form,
   .admin-category-config__form,
-  .admin-platform-settings__form {
+  .admin-platform-settings__form,
+  .admin-environmental-factors__details {
     grid-template-columns: 1fr;
   }
 

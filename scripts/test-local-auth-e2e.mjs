@@ -2,8 +2,7 @@ import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 
 const baseUrl = "http://127.0.0.1:3200";
-const passSecret = "1x0000000000000000000000000000000AA";
-const failSecret = "2x0000000000000000000000000000000AA";
+const hcaptchaTestSecret = "0x0000000000000000000000000000000000000000";
 const argumentsFromCli = process.argv.slice(2).filter((argument, index) => !(index === 0 && argument === "--"));
 const failureMode = argumentsFromCli.includes("--captcha-fail");
 const testArguments = argumentsFromCli.filter((argument) => argument !== "--captcha-fail");
@@ -13,10 +12,10 @@ const baseEnv = {
   SUPABASE_NO_UPDATE_NOTIFIER: "1",
 };
 
-function runCli(argumentsForCli, secret = passSecret, visible = false) {
+function runCli(argumentsForCli, visible = false) {
   const result = spawnSync("pnpm", ["dlx", "supabase@3.4.0", ...argumentsForCli], {
     encoding: "utf8",
-    env: { ...baseEnv, SUPABASE_AUTH_CAPTCHA_SECRET: secret },
+    env: { ...baseEnv, SUPABASE_AUTH_CAPTCHA_SECRET: hcaptchaTestSecret },
     stdio: visible ? "inherit" : "pipe",
   });
   if (result.status !== 0) {
@@ -57,13 +56,13 @@ function runBuildAndE2E(values) {
     NEXT_PUBLIC_SITE_URL: baseUrl,
     NEXT_PUBLIC_SUPABASE_URL: values.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: values.PUBLISHABLE_KEY,
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+    NEXT_PUBLIC_HCAPTCHA_SITE_KEY: "10000000-ffff-ffff-ffff-000000000001",
     SUPABASE_SERVICE_ROLE_KEY: values.SERVICE_ROLE_KEY,
     PARADISE_IDENTITY_DEMO_ENABLED: "true",
     PARADISE_DEPLOYMENT_ENV: "development",
     CRON_SECRET: randomBytes(32).toString("hex"),
     LOCAL_MAILPIT_URL: values.MAILPIT_URL,
-    LOCAL_TURNSTILE_MODE: failureMode ? "fail" : "pass",
+    LOCAL_HCAPTCHA_MODE: failureMode ? "fail" : "pass",
   };
   process.stdout.write("Validando build y E2E contra Supabase local y Mailpit; las claves quedan filtradas.\n");
   const build = spawnSync("pnpm", ["build"], { stdio: "inherit", env: testEnv });
@@ -80,13 +79,13 @@ function runBuildAndE2E(values) {
 let exitCode = 1;
 try {
   if (failureMode) {
-    process.stdout.write("Preparando el escenario local Turnstile Always fail; la base de datos se conserva.\n");
+    process.stdout.write("Preparando el escenario local de rechazo hCaptcha; la base de datos se conserva.\n");
     runCli(["stop"]);
-    runCli(["start", "--exclude", "logflare,vector"], failSecret);
+    runCli(["start", "--exclude", "logflare,vector"]);
   } else {
-    process.stdout.write("Preparando Auth local con Turnstile Always pass; la base de datos se conserva.\n");
+    process.stdout.write("Preparando Auth local con claves hCaptcha de prueba; la base de datos se conserva.\n");
     runCli(["stop"]);
-    runCli(["start", "--exclude", "logflare,vector"], passSecret);
+    runCli(["start", "--exclude", "logflare,vector"]);
   }
 
   const values = getLocalValues();
@@ -97,9 +96,9 @@ try {
 } finally {
   if (failureMode) {
     try {
-      process.stdout.write("Restaurando Auth local al escenario Turnstile Always pass; la base de datos se conserva.\n");
-      runCli(["stop"], failSecret);
-      runCli(["start", "--exclude", "logflare,vector"], passSecret);
+      process.stdout.write("Restaurando Auth local con las claves hCaptcha de prueba; la base de datos se conserva.\n");
+      runCli(["stop"]);
+      runCli(["start", "--exclude", "logflare,vector"]);
     } catch (error) {
       process.stderr.write(`${error instanceof Error ? error.message : "No se pudo restaurar Auth local."}\n`);
       exitCode = 1;

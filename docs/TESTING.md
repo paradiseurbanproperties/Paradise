@@ -8,6 +8,16 @@ Antes de la reconstrucción, el código anterior pasó pnpm lint, pnpm typecheck
 
 Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo datos ficticios y Supabase aislado. Nunca conectar pruebas de escritura a Production o a una Preview que use claves de Production.
 
+### Último bloque validado — 2026-11-30
+
+- `pnpm lint` y `pnpm typecheck`: PASS.
+- `pnpm test`: 28 archivos/126 pruebas PASS.
+- `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,043 aserciones pgTAP PASS.
+- `pnpm dlx supabase@3.4.0 db lint --schema public,private --fail-on error`: exit 0; tres avisos `extra` preexistentes en RPC de imágenes y pagos.
+- `pnpm test:e2e:local`: 9 PASS, 1 SKIP intencional; build Next.js 16.3.0 de 37 rutas PASS.
+- `pnpm test:e2e:local:captcha-fail`: 1 PASS (Auth local rechaza token falso).
+- Todos los tests usaron Supabase loopback y datos sintéticos. No acreditan el funcionamiento de Supabase Auth Production, Storage remoto, SMTP ni acceso autenticado a Vercel.
+
 ### Fase 03
 
 - Vitest comprueba las preferencias admitidas y resuelve claro/oscuro/sistema.
@@ -45,6 +55,12 @@ Comandos existentes:
 - `supabase test db`: 3 archivos/65 aserciones pgTAP pasaron desde la base reconstruida localmente. `supabase db lint --schema public --fail-on error` terminó sin errores.
 - Cobertura observada: confirmación de correo, sesión/callback PKCE, perfil privado/público, privacidad del correo, recuperación, actualización de contraseña, logout/login, metadata de rol no confiable, consentimientos versionados y CAPTCHA inválido.
 - Límites: no se probó SMTP/Turnstile remoto, alta con cuenta externa real, MFA/admin, verificación de identidad, lector físico ni notificaciones externas. Los tests no acreditan producción.
+
+#### Actualización de proveedor — 2026-11-30 (verificada localmente)
+
+- La integración y Supabase local usan hCaptcha nativo de Auth. El helper E2E solo se activa con `LOCAL_HCAPTCHA_MODE=pass`, origen exacto `http://127.0.0.1:3200` e iframe del widget visible; después inserta el passcode oficial de prueba en el input oculto. El backend Supabase Auth local valida el token.
+- `pnpm test:e2e:local` pasó 9 escenarios y omitió 1 de forma intencional; `pnpm test:e2e:local:captcha-fail` pasó 1 y confirmó el rechazo de token falso. Ninguna prueba apuntó a servicios remotos.
+- La ejecución del test no verifica configuración hCaptcha/SMTP en Supabase Production. La Site Key pública está en Vercel Production, pero la configuración del proveedor Auth remoto y un smoke autenticado siguen pendientes.
 
 ### Fase 06 — Verificación ficticia (verificada localmente)
 
