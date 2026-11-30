@@ -6,7 +6,7 @@
 - Migración `20261130053130_environmental_factor_catalog.sql` aplicada a Supabase Production como `20261130061258`; crea cinco tablas `private` con RLS y sin grants directos. Los RPC comprueban permisos en PostgreSQL. No se editaron ni reiniciaron migraciones anteriores.
 - Migrado Auth de registro/login/recuperación de Turnstile a hCaptcha. El E2E usa el passcode oficial solo en origen loopback y valida el rechazo del token falso con Auth local; no comprueba configuración remota.
 - Verificación local: lint, typecheck, 28 archivos/126 pruebas Vitest, 22 archivos/1,043 checks pgTAP, E2E local 9 PASS/1 SKIP intencional y E2E CAPTCHA inválido 1 PASS. `db lint` termina con exit 0 y conserva tres avisos `extra` preexistentes.
-- GitHub push y deployment de este bloque: pendientes hasta publicar el commit. Auth hCaptcha/SMTP remoto y smoke autenticado Vercel siguen sin verificarse.
+- Commit `7b3c00516115e37cbe3a45b1344c643025d81878` publicado por fast-forward a `main`. Deployment Production `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` quedó `READY` con build de 37 rutas. La portada y `/registro` respondieron 200; el formulario contiene confirmación de contraseña y widget hCaptcha. `/admin/sostenibilidad` redirigió a login sin sesión. No se probó signup ni autenticación remota; SMTP y hCaptcha Auth Production siguen sin verificar.
 
 ## 2026-11-29 — Migración local de Auth a hCaptcha
 

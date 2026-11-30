@@ -6,7 +6,9 @@ El 2026-11-29 se ejecutó y verificó el reset de los esquemas de aplicación de
 
 El 2026-11-29 se publicó `1399ecea3d62927cd23b7a4c909176f2492a6277` a `main`. Vercel creó el deployment de producción `dpl_J1yMrVwGXXkmJgaW2ZADeKW9qphW` y MCP confirmó `READY`. Una comprobación HTTP fue redirigida al login/SSO de Vercel; no se verificó una sesión autenticada ni el flujo de usuario.
 
-Después se publicó `a3cc2528ad6f4419b9bd975724ea5df9d14f6389` a `main`; Vercel registró el deployment de producción `dpl_6rnhzsRTAkXtMC77VpvnLuCzMK4a` como `READY`. La comprobación HTTP siguió protegida por login/SSO. El siguiente bloque funcional ya está validado localmente y su push/deployment está pendiente; PROGRESO.txt registra cuándo se confirme.
+Después se publicó `a3cc2528ad6f4419b9bd975724ea5df9d14f6389` a `main`; Vercel registró el deployment de producción `dpl_6rnhzsRTAkXtMC77VpvnLuCzMK4a` como `READY`. La comprobación HTTP siguió protegida por login/SSO.
+
+El 2026-11-30 se publicó `7b3c00516115e37cbe3a45b1344c643025d81878` a `main`. El deployment `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` terminó `READY`; sus logs muestran Next.js 16.3.0, TypeScript y generación de 37 rutas completas. El fetch autenticado del MCP devolvió la portada y `/registro` con HTTP 200; se confirmó el campo “Confirma tu contraseña” y el widget hCaptcha. `/admin/sostenibilidad` redirigió a `/iniciar-sesion`, confirmando la guarda sin sesión, pero no se probó con un administrador autenticado. Auth/CAPTCHA/SMTP no se probaron contra Production.
 
 El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production de Vercel. No se desplegó código. La configuración del proveedor y su secreto nuevo aún debe completarse en Supabase Auth Production después de rotar el secreto compartido accidentalmente.
 
@@ -43,4 +45,4 @@ El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una 
 
 ### Configuración administrativa de fotografías
 
-La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 48 migraciones. El resultado del deployment para el nuevo commit se actualizará tras el push; login/SSO ha impedido verificar rutas con una sesión de usuario.
+La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, registradas en Production como `20261130052254` y `20261130052258`; el límite inicial es 10. El catálogo ambiental `20261130053130` aparece como `20261130061258`. Ambas bases registran 48 migraciones. El deployment más reciente está descrito arriba y en PROGRESO.txt.

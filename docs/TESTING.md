@@ -17,6 +17,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 - `pnpm test:e2e:local`: 9 PASS, 1 SKIP intencional; build Next.js 16.3.0 de 37 rutas PASS.
 - `pnpm test:e2e:local:captcha-fail`: 1 PASS (Auth local rechaza token falso).
 - Todos los tests usaron Supabase loopback y datos sintéticos. No acreditan el funcionamiento de Supabase Auth Production, Storage remoto, SMTP ni acceso autenticado a Vercel.
+- Smoke remoto posterior al push: Vercel deployment `dpl_4UdsYpPuAadyHAN5MjnzXNrA1oaD` `READY`; portada y `/registro` HTTP 200; el registro contiene el campo de confirmación y widget hCaptcha; `/admin/sostenibilidad` redirige a login sin sesión. No se intentó crear una cuenta ni se probó sesión/Auth remota.
 
 ### Fase 03
 
