@@ -6,8 +6,9 @@ import {
   MAX_LISTING_IMAGE_INPUT_BYTES,
   MAX_LISTING_IMAGE_OUTPUT_BYTES,
   MAX_LISTING_IMAGE_REQUEST_BYTES,
-  MAX_LISTING_IMAGES,
+  HARD_MAX_LISTING_IMAGES,
 } from "@/features/listings/image-constants";
+import { readListingImageLimit } from "@/features/listings/image-settings-repository";
 import { sanitizeListingImage } from "@/features/listings/image-validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
@@ -25,7 +26,7 @@ type EditableContext = {
 const uuidSchema = z.string().uuid();
 const altTextSchema = z.string().trim().max(250);
 const imageOrderSchema = z.object({
-  imageIds: z.array(uuidSchema).max(MAX_LISTING_IMAGES),
+  imageIds: z.array(uuidSchema).max(HARD_MAX_LISTING_IMAGES),
 }).refine(({ imageIds }) => new Set(imageIds).size === imageIds.length, "duplicate_image_ids");
 const imageIdSchema = z.object({ imageId: uuidSchema });
 const maxControlBodyBytes = 16 * 1024;
@@ -179,25 +180,28 @@ export async function POST(request: Request, context: RouteContext) {
     return response(413, "La imagen debe pesar hasta 4 MiB.");
   }
 
+  const { supabase, userId } = editable.data;
+  const imageLimit = await readListingImageLimit(supabase);
+  if (imageLimit === null) return response(503, "No se pudo consultar el límite de fotos.");
+
+  const { data: currentImages, error: imageQueryError } = await supabase
+    .from("listing_images")
+    .select("position")
+    .eq("listing_id", parsedListingId.data);
+  if (imageQueryError || !currentImages) return response(503, "No se pudieron consultar las fotos.");
+  if (currentImages.length >= imageLimit) return response(409, `Esta publicación alcanzó el límite configurado de ${imageLimit} fotos.`);
+
+  const usedPositions = new Set(currentImages.map((image) => image.position));
+  const nextPosition = Array.from({ length: imageLimit }, (_, position) => position)
+    .find((position) => !usedPositions.has(position));
+  if (nextPosition === undefined) return response(409, `Esta publicación alcanzó el límite configurado de ${imageLimit} fotos.`);
+
   let sanitized: Awaited<ReturnType<typeof sanitizeListingImage>>;
   try {
     sanitized = await sanitizeListingImage(Buffer.from(await file.arrayBuffer()));
   } catch {
     return response(400, "Usa una fotografía JPEG, PNG o WebP válida de hasta 4,000 × 4,000 px.");
   }
-
-  const { supabase, userId } = editable.data;
-  const { data: currentImages, error: imageQueryError } = await supabase
-    .from("listing_images")
-    .select("position")
-    .eq("listing_id", parsedListingId.data);
-  if (imageQueryError || !currentImages) return response(503, "No se pudieron consultar las fotos.");
-  if (currentImages.length >= MAX_LISTING_IMAGES) return response(409, "Una publicación puede tener hasta diez fotos.");
-
-  const usedPositions = new Set(currentImages.map((image) => image.position));
-  const nextPosition = Array.from({ length: MAX_LISTING_IMAGES }, (_, position) => position)
-    .find((position) => !usedPositions.has(position));
-  if (nextPosition === undefined) return response(409, "Una publicación puede tener hasta diez fotos.");
 
   const imageId = randomUUID();
   const storagePath = `${userId}/${parsedListingId.data}/${imageId}.webp`;
@@ -224,7 +228,7 @@ export async function POST(request: Request, context: RouteContext) {
 
   if (registerError || position === null) {
     await service.storage.from("listing-images").remove([storagePath]);
-    if (registerError?.code === "23514") return response(409, "Una publicación puede tener hasta diez fotos.");
+    if (registerError?.code === "23514") return response(409, "La publicación alcanzó el límite configurado de fotografías.");
     if (registerError?.code === "42501") return response(409, "La publicación dejó de ser editable.");
     return response(503, "No se pudo registrar la foto de forma segura.");
   }

@@ -74,11 +74,15 @@ test("la portada permite saltar al contenido y cabe en viewport móvil", async (
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
 
-test("las rutas anteriores no se publican en el scaffold circular", async ({ page }) => {
-  for (const path of ["/propiedades", "/premium", "/agentes", "/admin"]) {
+test("las rutas inmobiliarias no existen y la administración exige sesión", async ({ page }) => {
+  for (const path of ["/propiedades", "/premium", "/agentes"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }
+
+  const adminResponse = await page.goto("/admin");
+  expect(adminResponse?.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe("/iniciar-sesion");
 });
 
 test("la política de publicaciones es pública, versionada y accesible desde el footer", async ({ page }) => {

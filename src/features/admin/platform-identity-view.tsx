@@ -41,6 +41,7 @@ export function AdminPlatformIdentityView({
       <nav aria-label="Configuración de Paradise" className="admin-platform-settings__nav">
         <Link aria-current="page" className="quiet-link" href="/admin/configuracion/general">Identidad general</Link>
         <Link className="quiet-link" href="/admin/configuracion">Categorías</Link>
+        <Link className="quiet-link" href="/admin/configuracion/publicaciones">Límites de publicaciones</Link>
       </nav>
 
       {notice ? <p className={notice.kind === "success" ? "form-feedback form-feedback--success" : "form-feedback form-feedback--error"} role={notice.kind === "success" ? "status" : "alert"}>{notice.text}</p> : null}

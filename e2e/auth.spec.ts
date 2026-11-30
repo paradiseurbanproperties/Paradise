@@ -857,6 +857,11 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     await expect(page.getByRole("heading", { name: "Identidad pública." })).toBeVisible();
     await expect(page.getByLabel("Nombre de la plataforma")).toHaveValue("Paradise");
     await expect(page.getByLabel("Eslogan")).toHaveValue("Dale una segunda vida. Construye un mejor planeta.");
+    await page.goto("/admin/configuracion/publicaciones");
+    await expect(page.getByRole("heading", { name: "Límites de publicaciones." })).toBeVisible();
+    const imageLimit = Number(await page.getByLabel("Máximo de fotografías").inputValue());
+    expect(imageLimit).toBeGreaterThanOrEqual(1);
+    expect(imageLimit).toBeLessThanOrEqual(10);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

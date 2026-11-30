@@ -1017,6 +1017,9 @@ isOneToOne: false
 "admin_finance_report":
 { Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
                            },
+"admin_get_listing_image_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_get_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1037,6 +1040,9 @@ isOneToOne: false
                            },
 "admin_set_commission_rate":
 { Args: { "p_client_request_id": string,"p_rate_bps": number }; Returns: Json
+                           },
+"admin_set_listing_image_limit":
+{ Args: { "p_client_request_id": string,"p_max_listing_images": number }; Returns: Json
                            },
 "admin_set_platform_identity":
 { Args: { "p_client_request_id": string,"p_site_name": string,"p_support_email": string,"p_tagline": string }; Returns: Json
@@ -1090,6 +1096,9 @@ isOneToOne: false
 { Args: { "p_conversation_id": string }; Returns: {
               "can_respond": boolean,"can_review": boolean,"received_at": string,"received_comment": string,"received_rating": number,"received_response": string,"received_response_at": string,"received_review_id": string,"received_reviewer_display_name": string,"received_reviewer_username": string,"review_window_ends_at": string,"transaction_id": string,"your_comment": string,"your_rating": number,"your_review_id": string,"your_review_status": string,"your_review_visible": boolean
             }[]
+                           },
+"get_listing_image_limit":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_my_admin_access":
 { Args: Record<PropertyKey, never>; Returns: Json

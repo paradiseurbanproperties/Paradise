@@ -4,7 +4,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
-import { MAX_LISTING_IMAGE_INPUT_BYTES, MAX_LISTING_IMAGES } from "@/features/listings/image-constants";
+import { MAX_LISTING_IMAGE_INPUT_BYTES } from "@/features/listings/image-constants";
 
 type ListingImage = {
   id: string;
@@ -21,15 +21,18 @@ export function ListingImageManager({
   listingId,
   images,
   editable,
+  imageLimit,
 }: {
   listingId: string;
   images: ListingImage[];
   editable: boolean;
+  imageLimit: number | null;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [working, setWorking] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const canAddImage = imageLimit !== null && images.length < imageLimit;
 
   async function uploadPhoto(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -105,18 +108,22 @@ export function ListingImageManager({
   return (
     <section aria-labelledby="listing-images-title" className="listing-image-manager">
       <h2 id="listing-images-title">Fotografías del artículo</h2>
-      <p className="field-hint">Hasta {MAX_LISTING_IMAGES} fotos. Cada archivo se valida y se convierte a WebP al guardarse.</p>
+      {imageLimit === null ? (
+        <p className="field-error" role="alert">No pudimos consultar el límite de fotos. La carga está deshabilitada hasta confirmar la configuración.</p>
+      ) : (
+        <p className="field-hint">{images.length > imageLimit ? `Esta publicación ya tiene ${images.length} fotos y el límite actual es ${imageLimit}. Elimina fotos antes de añadir otras.` : `Hasta ${imageLimit} fotos. Cada archivo se valida y se convierte a WebP al guardarse.`}</p>
+      )}
       {editable ? (
         <form className="listing-image-upload" onSubmit={uploadPhoto} ref={formRef}>
           <label className="form-field" htmlFor="listingImage">
             <span>Selecciona una foto</span>
-            <input accept="image/jpeg,image/png,image/webp" disabled={working || images.length >= MAX_LISTING_IMAGES} id="listingImage" name="image" required type="file" />
+            <input accept="image/jpeg,image/png,image/webp" disabled={working || !canAddImage} id="listingImage" name="image" required type="file" />
           </label>
           <label className="form-field" htmlFor="listingImageAltText">
             <span>Texto alternativo <span className="field-hint">(opcional)</span></span>
-            <input autoComplete="off" disabled={working || images.length >= MAX_LISTING_IMAGES} id="listingImageAltText" maxLength={250} name="altText" type="text" />
+            <input autoComplete="off" disabled={working || !canAddImage} id="listingImageAltText" maxLength={250} name="altText" type="text" />
           </label>
-          <button className="button button--secondary" disabled={working || images.length >= MAX_LISTING_IMAGES} type="submit">
+          <button className="button button--secondary" disabled={working || !canAddImage} type="submit">
             {working ? "Guardando…" : "Añadir foto"}
           </button>
         </form>

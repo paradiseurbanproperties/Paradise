@@ -9,6 +9,7 @@ import { ListingImageManager } from "@/features/listings/listing-image-manager";
 import { ListingLocationManager } from "@/features/listings/listing-location-manager";
 import { canCurrentUserPublishListings, getActiveCategories, getSellerListing, getSellerListingApproximateLocation, getSellerListingImages, getSellerListingPriceHistory } from "@/features/listings/repository";
 import { getCurrentIdentity } from "@/features/auth/dal";
+import { getListingImageLimit } from "@/features/listings/image-settings-repository";
 
 type EditListingPageProps = {
   params: Promise<{ listingId: string }>;
@@ -64,12 +65,13 @@ export default async function EditListingPage({ params, searchParams }: EditList
   const identity = await getCurrentIdentity();
   if (!identity) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/publicaciones/${listingId}/editar`)}`);
 
-  const [listing, categories, canPublish, images, priceHistory] = await Promise.all([
+  const [listing, categories, canPublish, images, priceHistory, imageLimit] = await Promise.all([
     getSellerListing(listingId, identity.userId),
     getActiveCategories(),
     canCurrentUserPublishListings(),
     getSellerListingImages(listingId),
     getSellerListingPriceHistory(listingId),
+    getListingImageLimit(),
   ]);
   if (!listing) notFound();
   const approximateLocation = listing.status === "active"
@@ -95,7 +97,7 @@ export default async function EditListingPage({ params, searchParams }: EditList
         <p className="auth-card__intro">Este artículo no admite cambios mientras está {statusLabels[listing.status]?.toLocaleLowerCase("es-MX") ?? "en su estado actual"}.</p>
       )}
 
-      <ListingImageManager editable={canEdit} images={images} listingId={listing.id} />
+      <ListingImageManager editable={canEdit} imageLimit={imageLimit} images={images} listingId={listing.id} />
 
       {listing.status === "active" ? (
         <ListingLocationManager
