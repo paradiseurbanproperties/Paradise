@@ -1,3 +1,9 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, estado del Preview y causa del bloqueo local
+- Vercel confirmó `READY` para Preview `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6` (commit `9c37652`, rama `redesign/paradise-circular`). Home, `/impacto` y `/registro`: HTTP 200. `/publicaciones` y `/admin`: HTTP 500; runtime logs precisan `Supabase no está configurado`. No se añadieron variables ni se conectó a Production.
+- GitHub commit status para `9c37652`: `success` (Vercel); `origin/redesign/paradise-circular` y SHA confirmados. `main` sigue en `12618e1c` y no cambió.
+- El error Podman `Disk quota exceeded` se precisó: el UID 1000 alcanzó `201/200` keyrings (`/proc/key-users`); el contenedor efímero falla en `crun join keyctl`. El filesystem tiene 128 GB libres. La sesión no tiene sudo para elevar temporalmente el límite. No se detuvo el stack existente ni se limpiaron keyrings.
+- Siguiente tarea exacta: resolver el límite de keyrings con asistencia de administrador del sistema o reutilizar una instancia Supabase aislada aprobada; después configurar exclusivamente ese backend en Preview y capturar catálogo/detalle y vistas con sesión. No apuntar Preview a Production.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, manual del proyecto y publicación de rediseño
 - El README fue reconstruido como manual de producto, uso, arquitectura, desarrollo local, pruebas, seguridad y límites de la demostración. Explica el flujo de registro con confirmación de contraseña, catálogo, publicaciones, operaciones simuladas, roles y documentación temática.
 - Commit `ad96365` (`feat(ui): redesign Paradise Circular frontend`) publicado y verificado en `origin/redesign/paradise-circular`. `main` no se modificó ni se desplegó Production; queda pendiente validación visual que necesita DB/sesión aislada.

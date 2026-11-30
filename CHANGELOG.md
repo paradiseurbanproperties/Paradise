@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Preview y diagnóstico de backend aislado
+
+- Vercel creó `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6` para `redesign/paradise-circular`; estado `READY`. La portada, `/impacto` y `/registro` respondieron HTTP 200. Runtime logs confirman que `/publicaciones` y `/admin` fallan porque Preview no tiene Supabase configurado. No se conectó a Production.
+- Se documentó el estado en README y `docs/DEPLOYMENT.md`. Production no se promovió ni cambió.
+- La cuota de Podman no es espacio general del disco: `/proc/key-users` muestra el UID local en `201/200` keyrings. Un contenedor desechable también falla en `crun join keyctl`; `sudo sysctl` no está disponible en la sesión. No se detuvo el stack existente ni se vaciaron keyrings.
+
 ## 2026-11-30 — Manual de proyecto
 
 - Se reescribió `README.md` como manual de Paradise Circular: propósito, recorridos de usuario y administración, arquitectura, responsabilidades por directorio, desarrollo local, comandos, pruebas, seguridad y límites de los pagos e indicadores ambientales.

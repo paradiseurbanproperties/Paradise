@@ -83,3 +83,10 @@ ACTUALIZACIÓN — 2026-11-30, manual y publicación en GitHub
 - Commit `ad96365` (`feat(ui): redesign Paradise Circular frontend`) publicado y confirmado en `origin/redesign/paradise-circular`. No hubo merge a `main`, cambio de DB ni despliegue de producción. Se conserva el bloqueo de visualización de páginas que dependen de Supabase.
 - Porcentaje: 60%; el manual de producto/proyecto ya está implementado. El resto depende de capturas válidas de catálogo/ficha y una sesión para las vistas privadas, más revisión visual final.
 - Archivos del bloque: `README.md`, `PROGRESO.txt`, `CHANGELOG.md`, `REDESIGN_PROGRESS.txt`.
+
+ACTUALIZACIÓN — 2026-11-30, Preview Vercel y backend
+- Vercel Preview del commit `9c37652` quedó READY: [Paradise Circular Preview](https://paradise-ha200w059-paradise-0f94.vercel.app/). Verificado por MCP: `/`, `/impacto`, `/registro` HTTP 200; `/publicaciones` y `/admin` HTTP 500.
+- Los runtime logs confirman que los dos 500 ocurren porque Preview no tiene configuración Supabase. No se añadieron variables, no se usó la DB compartida y no hubo promoción a Production.
+- Causa del bloqueo local: Podman no puede iniciar otro contenedor porque el kernel indica que el UID 1000 usa `201/200` keyrings (`crun join keyctl: Disk quota exceeded`); el disco tiene espacio libre. La sesión no tiene sudo. No se detuvo ni limpió ningún proceso o keyring existente.
+- Avance continúa en 60%: el build/preview público se comprobó, pero siguen sin capturas válidas de vistas dependientes de datos y sesión.
+- Próxima tarea: contar con asistencia del administrador para resolver la cuota keyring o con un backend aislado aprobado; luego configurar Preview aislado y validar catálogo, detalle y áreas privadas.

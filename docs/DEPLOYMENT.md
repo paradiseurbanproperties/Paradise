@@ -1,5 +1,11 @@
 # Despliegue
 
+## Preview de la rama de rediseño — 2026-11-30
+
+El commit `9c3765237cc318c2e19a041cf496499b4ed6768e` de `redesign/paradise-circular` generó el deployment `dpl_ELR6CxXbWQvRa5C2XEqTLH8sB5y6`, estado `READY`, en [Preview](https://paradise-ha200w059-paradise-0f94.vercel.app/). La verificación remota por MCP obtuvo HTTP 200 en `/`, `/impacto` y `/registro`. `/publicaciones` y `/admin` devolvieron HTTP 500; los logs runtime confirman `Supabase no está configurado`. No se configuró Supabase en Preview porque aún no hay un backend aislado disponible para ese ambiente. No se promovió este deployment a Production y los aliases Production existentes no se modificaron.
+
+Para habilitar las rutas dinámicas del Preview, configura una base Supabase aislada para Preview y sus variables Auth/Storage adecuadas. No apuntes las pruebas de escritura de Preview a Production.
+
 ## SEO y ambientes
 
 `src/app/sitemap.ts` solo devuelve URLs en Vercel Production. Incluye páginas públicas estáticas; no agrega catálogo dinámico hasta que pueda filtrar publicaciones publicables desde datos actuales. `src/app/robots.ts` permite rastreo en Production y referencia el sitemap; en desarrollo y Preview bloquea todo el rastreo. Cuenta, Auth y administración emiten `noindex`. El `metadataBase` y los canonical por ruta usan el helper de URL pública; evita configurar `NEXT_PUBLIC_SITE_URL` como localhost en Production.
