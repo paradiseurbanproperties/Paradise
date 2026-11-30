@@ -103,7 +103,7 @@ La dirección visual “Objetos con historia” usa fotografía editorial de rep
 
 El rediseño visual está aplicado a la portada, impacto, navegación pública, layouts de cuenta y administración, páginas legales y estilos del catálogo, ficha y perfil. La portada y varias páginas estáticas se verificaron con Playwright en distintos tamaños y temas. La revisión visual con datos de catálogo, una sesión real y una cuenta admin+AAL2 sigue pendiente: este worktree no tiene `.env.local`, y no se usó el stack de otra sesión porque consultaba tablas inmobiliarias. La pila aislada temporal no arrancó debido a `Disk quota exceeded` de Podman. El detalle actualizado está en `REDESIGN_PROGRESS.txt`.
 
-El rediseño fue integrado a `main` y Vercel desplegó Production como `READY` (`dpl_BNnUs34ngwzWoiLoF9DBFLjPHZrK`, commit `9d92342`). El alias vigente es [paradise-kappa-gray.vercel.app](https://paradise-kappa-gray.vercel.app/); portada, catálogo e impacto respondieron HTTP 200. Production usa el proyecto Supabase `fqrzfulabbjvcdusrvhu`. El Preview de la rama sigue sin Supabase y no debe conectarse a Production.
+El rediseño y el ajuste de sesión están integrados a `main`; Vercel Production `dpl_QEidsRYZfyjUp2L55Ng8Sy6wxMJO` está `READY` en el commit `dcbc495`. El alias vigente es [paradise-kappa-gray.vercel.app](https://paradise-kappa-gray.vercel.app/); portada, catálogo e inicio de sesión respondieron HTTP 200. Production usa el proyecto Supabase `fqrzfulabbjvcdusrvhu`. El Preview de la rama sigue sin Supabase y no debe conectarse a Production.
 
 ## Seguridad y límites de la demostración
 

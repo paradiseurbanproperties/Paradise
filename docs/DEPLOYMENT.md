@@ -1,5 +1,9 @@
 # Despliegue
 
+## Production vigente — 2026-11-30
+
+El commit `dcbc4958e752add77620f90bc739d7e50e193218` está en `main`; Vercel deployment `dpl_QEidsRYZfyjUp2L55Ng8Sy6wxMJo` terminó `READY` y quedó ligado a `paradise-kappa-gray.vercel.app`. `/`, `/publicaciones` y `/iniciar-sesion` respondieron HTTP 200 mediante lectura anónima. No se probó una sesión autenticada ni se escribieron datos. Production usa el proyecto Supabase `fqrzfulabbjvcdusrvhu`; el Preview de rediseño sigue sin conexión Supabase.
+
 ## Preview de la rama de rediseño — 2026-11-30
 
 El commit `5693ccdb5fd65a5ee9ca875e850424d41f9b6a02` de `redesign/paradise-circular` generó el deployment `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk`, estado `READY`, en [Preview](https://paradise-f9amg7ew1-paradise-0f94.vercel.app/). La verificación remota por MCP obtuvo HTTP 200 en `/`, `/impacto` y `/registro`. `/publicaciones` y `/admin` devolvieron HTTP 500; los logs runtime del Preview anterior confirman `Supabase no está configurado`, y un segundo smoke al deployment actual obtuvo el mismo estado. No se configuró Supabase en Preview porque aún no hay un backend aislado disponible para ese ambiente. No se promovió este deployment a Production y los aliases Production existentes no se modificaron.

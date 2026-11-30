@@ -2,9 +2,10 @@
 
 ## 2026-11-30 — Estado de sesión en navegación pública
 
-- El encabezado consulta la sesión verificada de Supabase: las cuentas activas ven “Mi cuenta” y “Cerrar sesión”; visitantes ven “Iniciar sesión”. La página de inicio de sesión redirige a cuentas que ya tienen sesión al destino interno solicitado.
+- El encabezado consulta la sesión verificada de Supabase: las sesiones vigentes ven “Mi cuenta” y “Cerrar sesión”; visitantes ven “Iniciar sesión”. La página de inicio de sesión redirige las sesiones vigentes al destino interno solicitado.
 - Se actualizó la guía administrativa: el rol global requiere un bootstrap privilegiado y auditado; `/admin/permisos` solo gestiona permisos delegados.
-- Verificación del bloque antes de publicar: lint, typecheck y build PASS. No se hicieron cambios a Supabase ni escrituras de Auth/negocio; el recorrido con una cuenta real queda pendiente de verificar en Production.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Commit `dcbc495` llegó a `main`; GitHub status success y Vercel Production `dpl_QEidsRYZfyjUp2L55Ng8Sy6wxMJo` `READY`. `/`, `/publicaciones` y `/iniciar-sesion` respondieron HTTP 200; el smoke anónimo mostró el enlace de inicio de sesión esperado. El recorrido con una sesión real aún no se verificó.
+- Sin cambios a Supabase, Auth, roles ni datos de negocio. `/admin/permisos` es para alcances delegados; el rol global requiere un bootstrap privilegiado y auditado.
 
 ## 2026-11-30 — Smoke del último Preview
 

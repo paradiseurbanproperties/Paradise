@@ -1,3 +1,12 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, navegación de sesión y Production
+- Estado: IMPLEMENTADO; el commit `dcbc4958e752add77620f90bc739d7e50e193218` se publicó por fast-forward a `main`. Vercel Production `dpl_QEidsRYZfyjUp2L55Ng8Sy6wxMJo` quedó `READY` con ese SHA.
+- La barra pública comprueba los claims validados por Supabase SSR/Proxy. Visitantes ven “Iniciar sesión”; cuentas con sesión vigente ven “Mi cuenta” y “Cerrar sesión”. `/iniciar-sesion` redirige al destino interno si la sesión ya está activa. El logout sigue usando `signOutAction` y la eliminación de cookies de Auth.
+- `/`, `/publicaciones` y `/iniciar-sesion` en el alias Production respondieron HTTP 200; smoke anónimo confirmó que el encabezado muestra “Iniciar sesión”. No se inició sesión con la cuenta del propietario, así que la persistencia completa tras autenticación y logout no se marca como VERIFICADA en navegador.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `git diff --check` PASS; GitHub status del SHA PASS; Vercel Production READY. Build con warning no fatal preexistente `module.register()` y aviso de Vercel sobre el rango abierto de Node en `engines`.
+- No hubo migración ni cambios de Auth, datos, Storage o variables. No se usaron servicios Supabase locales ni se hicieron escrituras de producto en Production.
+- Administración: `/admin/permisos` asigna alcances delegados, no el rol global. El primer administrador global requiere bootstrap privilegiado y auditado después de que la cuenta exista y confirme el correo; no se asignó ningún rol.
+- Siguiente tarea: si se quiere habilitar una cuenta admin global, indicar la cuenta objetivo para preparar el bootstrap auditable; después probar el inicio de sesión de la cuenta del propietario en Production y confirmar el encabezado/logout con esa sesión, sin fixtures de escritura.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, smoke del Preview posterior a los pushes
 - El commit documental `5693ccd` también generó un Preview `READY`: `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk`, URL https://paradise-f9amg7ew1-paradise-0f94.vercel.app/.
 - MCP Vercel obtuvo home, `/impacto` y `/registro` HTTP 200; `/publicaciones` y `/admin` HTTP 500. Runtime logs del preview anterior confirmaron que Supabase no está configurado; el nuevo smoke presenta la misma respuesta. No se configuró DB ni se tocó Production.
