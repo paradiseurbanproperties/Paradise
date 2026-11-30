@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-29 — Fase 12, opiniones verificadas y reputación
+
+- Añadidas tablas de reseñas, reportes y auditoría de moderación mediante migraciones locales forward-only y sincronizadas con Paradise Production. Solo participantes de una compra interna completada pueden opinar una vez dentro de 14 días; la calificación y el comentario son inmutables.
+- Implementada publicación de doble ciego: las opiniones se revelan juntas cuando ambas partes envían o cuando termina el plazo. El perfil público expone estadísticas por rol sin identificadores de transacción.
+- Añadidos respuesta única de la persona reseñada, reportes con límite temporal y moderación admin+AAL2 con exclusión de conflictos y eventos append-only. Una cuarta migración agrega conteos públicos de compras/ventas internas completadas, sin IDs.
+- Añadido historial privado de compras y ventas en `/cuenta/operaciones`, filtrado por RLS y con enlaces a conversaciones para revisar/completar acciones.
+- Integrados Server Actions Zod, DAL `server-only`, pantalla de opiniones en conversaciones, perfiles públicos y cola `/admin/resenas`.
+- Validación local observada: pgTAP 14 archivos/642 aserciones; Vitest 19 archivos/82 pruebas; lint/typecheck y build PASS. Después del historial privado, `pnpm test:e2e:local` pasó 9/1 SKIP intencional y el E2E focal posterior de pagos pasó 1/1. La suite completa emitió una vez un log no fatal `The destination stream closed early` tras el test de ofertas; no se reprodujo en el test focal de pagos. Los fixtures locales quedaron en cero.
+- MCP verificó en Production las cuatro migraciones F12 con versiones `20261130001443`, `20261130001444`, `20261130001445` y `20261130001510`; hay 37 tablas públicas, todas con RLS. Las 13 categorías ya coincidían y no había datos de negocio locales que transferir. No se añadieron fixtures ni cuentas; Storage, Auth, Vercel y GitHub no cambiaron, y no hubo push/deploy.
+
 ## 2026-11-29 — Fase 11, flujo de pagos académicos
 
 - Añadido esquema SQL versionado para reglas/snapshots de comisión, intentos simulados, eventos idempotentes, reembolsos y ledger append-only balanceado. Tasa inicial 10%; todos los importes usan centavos enteros.

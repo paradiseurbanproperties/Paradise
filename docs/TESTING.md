@@ -114,6 +114,15 @@ Comandos existentes:
 - `src/types/database.types.ts` se compara con los tipos CLI sin formato del workflow, solo quitando trailing whitespace, para que `database.yml` pueda reproducirlo.
 - Las migraciones F11 están aplicadas al proyecto Paradise Production; allí solo se verificaron esquema/grants y recuentos con MCP/SQL read-only. No se ejecutó E2E ni escritura de datos de negocio en remoto. El advisor informa un warning `extra` adicional por variable no leída en el RPC de refund; no bloquea lint SQL y queda registrado para corrección posterior.
 
+### Fase 12 — reseñas y reputación
+
+- `pnpm dlx supabase@3.4.0 test db`: PASS, 14 archivos/642 aserciones. Incluye autoría de comprador/vendedor, ratings y comentarios inválidos, no duplicación, transacciones incompletas/externas, revelado simultáneo, ventana de 14 días, respuestas únicas, reportes repetidos, límite temporal, conflictos de moderación AAL2, ocultamiento, estadísticas y auditoría append-only. Comprueba también conteos públicos de compras/ventas y que no expongan IDs.
+- `pnpm test`: PASS, 19 archivos/82 pruebas; los esquemas Zod verifican datos válidos, límites, código de resolución y descripciones de “otro”. `pnpm lint` y `pnpm typecheck` pasaron después de añadir los flujos de servidor e interfaz.
+- Build local Next.js 16.3.0: PASS; incluye `/admin/resenas`, perfil público y conversación. El E2E focal `pnpm test:e2e:local -- e2e/payments.spec.ts` pasó 1/1: compra local, primera opinión no visible aún, publicación cuando la contraparte opina, estadísticas y respuesta. El primer intento expiró por un perfil de prueba mal dirigido; el fixture se limpió y el test se corrigió antes del PASS.
+- Todas las escrituras de E2E apuntan a `127.0.0.1`; el E2E actualizado comprueba `/cuenta/operaciones` para comprador y vendedor. La regresión completa final, después del historial privado, pasó 9/1 SKIP intencional; el E2E focal posterior pasó 1/1. Después se verificaron cero perfiles/listings/transacciones/reseñas sintéticos. La corrida completa emitió una vez un log Next.js `The destination stream closed early` tras ofertas; no se reprodujo en el E2E focal y no cambió el resultado PASS. No hay fixtures ni escrituras de prueba remotos.
+- `db lint --schema public --fail-on error`: exit 0. La advertencia nueva de volatilidad de `get_conversation_review_state` se corrigió con migración forward-only. Quedan cuatro avisos `extra` previos: tres variables de bloqueo en funciones de imagen y una variable local en refund.
+- Sincronización de esquema verificada por MCP: cuatro migraciones F12 presentes por nombre en `fqrzfulabbjvcdusrvhu`, 37 tablas públicas con RLS, grants de vistas/RPC y cero filas de negocio o fixtures. Esto fue una comprobación de metadatos/SELECT; no equivale a E2E remoto.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

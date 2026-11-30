@@ -119,3 +119,19 @@
 - «Duplicar como borrador» crea una publicación nueva para la persona dueña de la fuente y copia sus campos comerciales; no copia imágenes, por lo que se vuelven a cargar y revisar. Los artículos nunca se cambian a reservado/vendido fuera del flujo transaccional futuro.
 - La preview y el historial de precios son privados del dueño. El catálogo público, búsqueda y enlace de denuncia desde la ficha pertenecen a Fase 08.
 - Fase 07 se verificó solo en Supabase local con datos sintéticos. No hubo proyecto remoto nuevo, migración remota, push ni deployment.
+
+## 2026-11-29 — Contrato de reseñas de transacción Fase 12
+
+- Cada participante de una transacción interna `completed` puede enviar una reseña dentro de los 14 días del evento `completed` del historial comercial. La base deriva quién escribe y quién recibe desde `buyer_id`/`seller_id`; el cliente no elige esos participantes.
+- Cada parte puede dejar una reseña por transacción. La calificación (1–5) y el comentario son inmutables tras el envío; no se permiten auto-reseñas ni reseñas de transacciones canceladas, externas o no completadas.
+- Para reducir represalias, ambas reseñas se vuelven visibles juntas al recibirse la segunda; si solo se envía una, se publica al cerrar la ventana de 14 días. Una moderación que oculta una reseña no revela el comentario privado de la otra.
+- La persona reseñada puede publicar una respuesta de 5–500 caracteres una sola vez después de que la reseña sea pública. La respuesta y el cuerpo se ocultan cuando la moderación oculta la reseña.
+- Una cuenta comercial elegible puede reportar una reseña pública con motivo codificado y detalles acotados. Reportes y eventos de moderación son privados y append-only donde corresponda. Resolver requiere `admin` + AAL2 y excluye al reportante, al autor y a la persona reseñada.
+- El catálogo público de reseñas y métricas expone únicamente nombres de usuario/nombre público, rol comercial, estrellas, comentario, respuesta y conteos/promedio por rol. No expone IDs de transacción, correo o estados comerciales privados. Los promedios se derivan de vistas; no hay campos editables de reputación en perfiles.
+- Este contrato es una decisión técnica del marketplace y no sustituye políticas legales de moderación, retención o derecho de réplica; revisar esas políticas antes de operar comercialmente.
+
+## 2026-11-29 — Sincronización del esquema Fase 12
+
+- Se aplicaron al mismo proyecto Paradise Production (`fqrzfulabbjvcdusrvhu`) las cuatro migraciones F12 forward-only, en orden y sin reset ni fixture. MCP confirmó los nombres y registró versiones `20261130001443`, `20261130001444`, `20261130001445` y `20261130001510`; no coinciden con los prefijos locales, por lo que futuras sincronizaciones deben revisar `list_migrations` y evitar un `db push` que intente duplicarlas.
+- Verificación posterior de solo lectura: 37 tablas públicas con RLS, vistas/grants de reputación presentes, grants mínimos de las RPC y cero usuarios Auth/datos de negocio. La semilla de 13 categorías ya coincidía; no había filas locales de negocio que transferir.
+- No se probaron flujos de negocio remotos ni se modificaron Auth, Storage, Vercel o GitHub; no hubo push o deploy. El cambio de esquema no publica la nueva interfaz.

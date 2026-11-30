@@ -160,7 +160,7 @@
 - **Criterios de aceptación:** solo participantes de transacción completada opinan una vez; promedios no editables; compras verificadas y reglas de edición visibles.
 - **Pruebas/evidencia:** reseña ajena, repetida, propia, transacción inválida, promedio y moderación.
 - **Riesgos:** reseñas manipuladas y divulgación de actividad privada.
-- **Estado:** EN PROGRESO — auditoría local inicial confirma que aún no hay tablas ni flujos de reseñas; `transactions` ya permite `completed` y su historial registra transiciones. El perfil público muestra un marcador provisional. Definir primero la ventana de publicación, política anti-represalia, respuesta, reporte y moderación.
+- **Estado:** VERIFICADO — cuatro migraciones forward-only añaden RLS, RPC, auditoría, publicación doble ciego, respuesta única, reportes, moderación AAL2 sin conflictos, conteos agregados de compras/ventas y estadísticas minimizadas. DAL/acciones/UI conectan el hilo de compra, perfil, historial privado `/cuenta/operaciones` y `/admin/resenas`. PgTAP 14 archivos/642 aserciones; Vitest 19/82; lint/typecheck/build pasan. La regresión E2E final después del historial privado pasó 9/1 SKIP intencional y el E2E focal de pagos posterior pasó 1/1. Una ejecución completa emitió una vez el log no fatal `The destination stream closed early` tras ofertas; no se reprodujo en la prueba focal y queda registrada como observación. MCP aplicó las cuatro migraciones a `fqrzfulabbjvcdusrvhu` y verificó historial, 37 tablas públicas con RLS, vistas/grants y conteos sin escritura de negocio. La paridad se verificó por nombres/esquema; MCP asignó timestamps diferentes a los cuatro archivos locales.
 
 ### FASE 13 — Panel administrativo integral
 
