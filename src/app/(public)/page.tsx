@@ -1,71 +1,86 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
+import { getActiveCategories } from "@/features/listings/repository";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const categories = await getActiveCategories().catch(() => []);
+
   return (
-    <main className="site-main" id="contenido">
-      <section aria-labelledby="home-title" className="container hero">
-        <div className="hero__content">
-          <p className="eyebrow"><span aria-hidden="true" className="eyebrow__dot" /> Marketplace de economía circular</p>
-          <h1 id="home-title">Dale una segunda vida.</h1>
-          <p className="hero__description">
-            Construye un mejor planeta. Encuentra artículos reutilizados, restaurados y recuperados
-            para que sigan siendo útiles.
+    <main className="site-main circular-home" id="contenido">
+      <section aria-labelledby="home-title" className="container circular-hero">
+        <div className="circular-hero__copy">
+          <h1 id="home-title">Marketplace de artículos <em>reutilizados</em></h1>
+          <p className="circular-hero__lead">
+            Compra y vende artículos usados o restaurados en México. Busca por categoría,
+            condición, precio y zona aproximada.
           </p>
-          <form action="/publicaciones" className="hero-search" method="get" role="search">
-            <label className="form-field" htmlFor="home-search">
-              <span>¿Qué te gustaría encontrar?</span>
-              <input autoComplete="off" id="home-search" maxLength={100} name="q" placeholder="Busca muebles, libros, herramientas…" />
+          <form action="/publicaciones" className="circular-search" method="get" role="search">
+            <label className="circular-search__field" htmlFor="home-search">
+              <span>¿Qué estás buscando?</span>
+              <input autoComplete="off" id="home-search" maxLength={100} name="q" placeholder="Muebles, libros, herramientas…" />
             </label>
             <button className="button button--primary" type="submit">Buscar artículos</button>
           </form>
-          <Link className="hero__browse-link" href="/publicaciones">Explorar todo el catálogo <span aria-hidden="true">→</span></Link>
+          <Link className="circular-hero__link" href="/publicaciones">Ver todos los artículos <span aria-hidden="true">↗</span></Link>
+        </div>
+        <figure className="circular-hero__visual">
+          <Image
+            alt="Silla de madera reparada en un taller con libros usados, cerámica y un textil reutilizado"
+            className="circular-hero__image"
+            height={1024}
+            preload
+            src="/images/brand/paradise-circular-workshop.webp"
+            width={1536}
+          />
+        </figure>
+      </section>
+
+      {categories.length > 0 ? (
+        <nav aria-label="Categorías de artículos" className="container circular-categories">
+          <span className="circular-categories__label">Busca por categoría</span>
+          <ul>
+            {categories.map((category) => (
+              <li key={category.id}>
+                <Link href={`/publicaciones?category=${category.id}`}>{category.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
+      <section aria-labelledby="how-title" className="circular-how" id="como-funciona">
+        <div className="container circular-how__inner">
+          <div className="circular-how__intro">
+            <h2 id="how-title">Compra y venta en Paradise.</h2>
+            <p>El catálogo, los mensajes y las ofertas viven en un mismo lugar.</p>
+          </div>
+          <div className="circular-how__steps">
+            <article>
+              <h3>Encuentra artículos</h3>
+              <p>Filtra por precio, estado físico, tipo de reutilización o ubicación aproximada.</p>
+            </article>
+            <article>
+              <h3>Habla con la comunidad</h3>
+              <p>Pregunta por una publicación y acuerda detalles directamente en Paradise.</p>
+            </article>
+            <article>
+              <h3>Continúa su uso</h3>
+              <p>Compra, vende o entrega artículos para que sigan siendo útiles.</p>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="principios-title" className="section section--soft" id="principios">
-        <div className="container">
-          <div className="section-heading">
-            <p className="eyebrow">Una idea sencilla</p>
-            <h2 id="principios-title">Los objetos merecen más de una historia.</h2>
-            <p>El marketplace reúne artículos publicados por la comunidad y promueve prácticas que extienden su vida útil.</p>
-          </div>
-          <div className="principles-grid">
-            <article className="principle-card">
-              <span className="principle-card__number">01</span>
-              <h3>Reutilizar</h3>
-              <p>Encontrar un nuevo hogar para artículos que todavía pueden ser útiles.</p>
-            </article>
-            <article className="principle-card">
-              <span className="principle-card__number">02</span>
-              <h3>Restaurar</h3>
-              <p>Dar valor al cuidado, la reparación y el trabajo de recuperar objetos.</p>
-            </article>
-            <article className="principle-card">
-              <span className="principle-card__number">03</span>
-              <h3>Recuperar</h3>
-              <p>Impulsar el aprovechamiento responsable de materiales y recursos.</p>
-            </article>
-          </div>
+      <section aria-labelledby="impact-title" className="container circular-impact" id="impacto">
+        <div>
+          <h2 id="impact-title">Impacto ambiental.</h2>
+          <p>Separamos las operaciones verificables de las estimaciones ambientales y explicamos la metodología detrás de cada dato.</p>
         </div>
-      </section>
-
-      <section aria-labelledby="project-title" className="section" id="proyecto">
-        <div className="container">
-          <div className="project-note">
-            <div>
-              <p className="eyebrow">Construcción por etapas</p>
-              <h2 id="project-title">Primero, una base confiable.</h2>
-              <p>
-                Las publicaciones visibles se consultan desde el catálogo real. Puedes conversar,
-                hacer ofertas y completar una operación con pagos simulados.
-              </p>
-            </div>
-            <span aria-label="Desarrollo en progreso" className="project-note__stamp">En<br />proceso</span>
-          </div>
-        </div>
+        <Link className="button button--secondary" href="/impacto">Ver cómo medimos el impacto</Link>
       </section>
     </main>
   );

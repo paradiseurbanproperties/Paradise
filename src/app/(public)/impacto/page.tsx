@@ -7,31 +7,63 @@ export default async function ImpactPage() {
   const summary = await getPublicImpactSummary();
 
   return (
-    <main className="site-main" id="contenido">
-      <section className="section container" aria-labelledby="impact-title">
-        <p className="eyebrow">Paradise Circular</p>
-        <h1 id="impact-title">Nuestro impacto</h1>
-        <p>Estos conteos proceden de ventas internas completadas. Cada venta se cuenta una vez en el total de la plataforma.</p>
-        {summary ? (
-          <>
-            <div className="principles-grid" aria-label="Conteos de la plataforma">
-              <article className="principle-card"><h2>{summary.completedCircularTransactions}</h2><p>Ventas circulares completadas</p></article>
-              <article className="principle-card"><h2>{summary.reusedListings}</h2><p>Artículos clasificados como reutilizados</p></article>
-              <article className="principle-card"><h2>{summary.restoredListings}</h2><p>Artículos clasificados como restaurados</p></article>
-              <article className="principle-card"><h2>{summary.reportedWeightGrams === null ? "No disponible" : `${summary.reportedWeightGrams} g`}</h2><p>Peso aproximado declarado en {summary.reportedWeightItems} artículos</p></article>
+    <main className="site-main impact-page" id="contenido">
+      <header className="container impact-page__header">
+        <h1 id="impact-title">Impacto de Paradise</h1>
+        <p>Registramos las ventas internas completadas y explicamos qué significan los datos ambientales.</p>
+      </header>
+
+      {summary ? (
+        <section aria-label="Conteos de Paradise" className="container impact-summary">
+          <dl>
+            <div><dt>Ventas circulares completadas</dt><dd>{summary.completedCircularTransactions}</dd></div>
+            <div><dt>Artículos reutilizados</dt><dd>{summary.reusedListings}</dd></div>
+            <div><dt>Artículos restaurados</dt><dd>{summary.restoredListings}</dd></div>
+            <div>
+              <dt>Peso aproximado declarado</dt>
+              <dd>{summary.reportedWeightGrams === null ? "No disponible" : `${summary.reportedWeightGrams} g`}</dd>
+              <p>En {summary.reportedWeightItems} artículos</p>
             </div>
-            <h2>Por categoría</h2>
-            {summary.byCategory.length ? (
-              <ul>{summary.byCategory.map((item) => <li key={item.category}>{item.category}: {item.completedCount}</li>)}</ul>
-            ) : <p>Aún no hay ventas completadas para mostrar.</p>}
-            <h2>Por mes (UTC)</h2>
-            {summary.byMonth.length ? (
-              <ul>{summary.byMonth.map((item) => <li key={item.monthUtc}>{item.monthUtc}: {item.completedCount}</li>)}</ul>
-            ) : <p>Aún no hay meses con ventas completadas.</p>}
-          </>
-        ) : <p role="status">Los conteos no están disponibles en este momento.</p>}
-        <p>El peso lo declaran los vendedores y no equivale a residuos evitados. Las estimaciones de CO₂, agua y residuos no están disponibles hasta contar con factores aprobados y una metodología aplicable.</p>
-        <Link href="/publicaciones">Explorar artículos</Link>
+          </dl>
+        </section>
+      ) : (
+        <p className="container impact-page__unavailable" role="status">Los conteos no están disponibles en este momento.</p>
+      )}
+
+      <div className="container impact-breakdowns">
+        <section aria-labelledby="impact-category-title">
+          <h2 id="impact-category-title">Ventas por categoría</h2>
+          {summary?.byCategory.length ? (
+            <div className="impact-table-scroll">
+              <table className="impact-table">
+                <caption className="sr-only">Ventas internas completadas por categoría</caption>
+                <thead><tr><th scope="col">Categoría</th><th scope="col">Ventas completadas</th></tr></thead>
+                <tbody>{summary.byCategory.map((item) => <tr key={item.category}><th scope="row">{item.category}</th><td>{item.completedCount}</td></tr>)}</tbody>
+              </table>
+            </div>
+          ) : <p className="impact-empty">Aún no hay ventas completadas para mostrar.</p>}
+        </section>
+        <section aria-labelledby="impact-month-title">
+          <h2 id="impact-month-title">Ventas por mes</h2>
+          <p className="impact-breakdowns__note">Fechas agrupadas en UTC.</p>
+          {summary?.byMonth.length ? (
+            <div className="impact-table-scroll">
+              <table className="impact-table">
+                <caption className="sr-only">Ventas internas completadas por mes UTC</caption>
+                <thead><tr><th scope="col">Mes</th><th scope="col">Ventas completadas</th></tr></thead>
+                <tbody>{summary.byMonth.map((item) => <tr key={item.monthUtc}><th scope="row">{item.monthUtc}</th><td>{item.completedCount}</td></tr>)}</tbody>
+              </table>
+            </div>
+          ) : <p className="impact-empty">Aún no hay meses con ventas completadas.</p>}
+        </section>
+      </div>
+
+      <section aria-labelledby="impact-method-title" className="container impact-method">
+        <div>
+          <h2 id="impact-method-title">Cómo interpretar estos datos</h2>
+          <p>El peso lo declaran los vendedores y no equivale a residuos evitados. Las estimaciones de CO₂, agua y residuos siguen sin estar disponibles hasta contar con factores aprobados y una metodología aplicable.</p>
+        </div>
+        <Link className="button button--secondary" href="/publicaciones">Ver artículos disponibles</Link>
       </section>
     </main>
   );

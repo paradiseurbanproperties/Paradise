@@ -8,14 +8,13 @@ export function PublicHeader({ siteName }: { siteName: string }) {
       <div className="container site-header__inner">
         <SiteBrand siteName={siteName} />
         <nav aria-label="Navegación principal" className="site-nav">
-          <Link href="/publicaciones">Explorar</Link>
-          <Link href="/impacto">Nuestro impacto</Link>
-          <Link href="/#principios">Principios</Link>
-          <Link href="/#proyecto">El proyecto</Link>
+          <Link href="/publicaciones">Artículos</Link>
+          <Link href="/impacto">Impacto</Link>
+          <Link href="/#como-funciona">Cómo funciona</Link>
           <Link href="/iniciar-sesion">Iniciar sesión</Link>
         </nav>
         <div className="site-header__actions">
-          <Link className="button button--primary button--small" href="/registro">Crear cuenta</Link>
+          <Link className="button button--primary button--small" href="/cuenta/publicaciones">Publicar artículo</Link>
           <ThemePreferenceSelect />
         </div>
       </div>

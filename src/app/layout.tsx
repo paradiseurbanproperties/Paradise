@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "@/styles/tokens.css";
+import "@/styles/redesign.css";
 import { getPublicSiteUrl } from "@/lib/supabase/config";
 
 const themeBootstrapScript =

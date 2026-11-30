@@ -18,30 +18,36 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   return (
-    <div className="private-shell">
-      <header className="private-header">
+    <div className="private-shell admin-shell">
+      <aside className="admin-sidebar">
         <SiteBrand />
-        <div className="site-header__actions">
-          <p className="private-header__label">Administración</p>
-          {context.isAdmin ? <Link className="quiet-link" href="/admin">Resumen</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/finanzas">Finanzas</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/configuracion">Configuración</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/configuracion/general">Identidad</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/configuracion/publicaciones">Límites</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/sostenibilidad">Sostenibilidad</Link> : null}
-          {canManageAccounts ? <Link className="quiet-link" href="/admin/usuarios">Cuentas</Link> : null}
-          {canManageAccounts ? <Link className="quiet-link" href="/admin/eliminaciones">Eliminaciones</Link> : null}
-          {canManageAccounts ? <Link className="quiet-link" href="/admin/auditoria">Auditoría</Link> : null}
-          {canReviewIdentity ? <Link className="quiet-link" href="/admin/verificaciones">Verificación</Link> : null}
-          {canModerate ? <Link className="quiet-link" href="/admin/publicaciones">Publicaciones</Link> : null}
-          {canModerate ? <Link className="quiet-link" href="/admin/reportes">Reportes</Link> : null}
-          {canModerate ? <Link className="quiet-link" href="/admin/resenas">Reseñas</Link> : null}
-          {canModerate ? <Link className="quiet-link" href="/admin/disputas">Disputas</Link> : null}
-          {context.isAdmin ? <Link className="quiet-link" href="/admin/permisos">Permisos</Link> : null}
-          <Link className="quiet-link" href="/">Volver al inicio</Link>
-        </div>
-      </header>
-      <main className="admin-main">{children}</main>
+        <p className="private-header__label">Administración</p>
+        <nav aria-label="Navegación administrativa" className="admin-sidebar__nav">
+          {context.isAdmin ? <Link href="/admin">Resumen</Link> : null}
+          {canModerate ? <Link href="/admin/publicaciones">Publicaciones</Link> : null}
+          {canReviewIdentity ? <Link href="/admin/verificaciones">Verificaciones</Link> : null}
+          {canManageAccounts ? <Link href="/admin/usuarios">Cuentas</Link> : null}
+          {canModerate ? <Link href="/admin/reportes">Reportes</Link> : null}
+          {canModerate ? <Link href="/admin/resenas">Reseñas</Link> : null}
+          {canModerate ? <Link href="/admin/disputas">Disputas</Link> : null}
+          {context.isAdmin ? <Link href="/admin/finanzas">Finanzas</Link> : null}
+          {context.isAdmin ? <Link href="/admin/sostenibilidad">Sostenibilidad</Link> : null}
+          {context.isAdmin ? <Link href="/admin/configuracion">Configuración</Link> : null}
+          {context.isAdmin ? <Link href="/admin/configuracion/general">Identidad</Link> : null}
+          {context.isAdmin ? <Link href="/admin/configuracion/publicaciones">Límites de publicación</Link> : null}
+          {canManageAccounts ? <Link href="/admin/eliminaciones">Eliminaciones</Link> : null}
+          {canManageAccounts ? <Link href="/admin/auditoria">Auditoría</Link> : null}
+          {context.isAdmin ? <Link href="/admin/permisos">Permisos</Link> : null}
+        </nav>
+        <Link className="admin-sidebar__back" href="/">Volver al marketplace</Link>
+      </aside>
+      <div className="admin-workspace">
+        <header className="admin-topbar">
+          <span className="private-header__label">Paradise · Operación</span>
+          <Link className="quiet-link" href="/">Ver marketplace</Link>
+        </header>
+        <main className="admin-main">{children}</main>
+      </div>
     </div>
   );
 }

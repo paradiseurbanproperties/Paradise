@@ -1,59 +1,128 @@
-# Paradise
+# Paradise Circular
 
-Paradise se reconstruye como un marketplace de economía circular en español de México. El objetivo es facilitar la compra, venta, reutilización, restauración y reciclaje de artículos.
+Marketplace académico para dar una segunda vida a artículos mediante compra, venta, reutilización, restauración y reciclaje.
 
-**Dale una segunda vida. Construye un mejor planeta.**
+> **Dale una segunda vida. Construye un mejor planeta.**
 
-## Estado actual
+La experiencia y la documentación están en español de México; los importes se expresan en MXN. Este repositorio conserva la aplicación inmobiliaria en una rama de respaldo separada. La aplicación activa de esta rama es Paradise Circular.
 
-Las Fases 00–12 están verificadas en el alcance documentado. Las Fases 13–17 siguen en progreso. La Fase 15 ya incluye un flujo local de cierre con confirmación, anonimización y limpieza retryable; las migraciones aún no se han aplicado a Production y Storage/Auth Admin no se han probado con llamadas reales. La Fase 14 muestra conteos en `/impacto` y `/cuenta/impacto`, sin factores científicos aprobados. Auth/correo de Production no se han verificado y no hay cobros reales. Consulta PROGRESO.txt para evidencia y tareas pendientes.
+## Qué puedes hacer
 
-Las migraciones y documentos anteriores se conservan en archive/real-estate. No forman parte de la aplicación activa. Paradise Production (`fqrzfulabbjvcdusrvhu`) registra 66 migraciones circulares; el cierre de cuenta y los contadores agregados de detalle están desplegados como esquema, sin procesar usuarios ni eventos remotos. El último inventario MCP mostró 13 categorías, 2 perfiles, 1 publicación y cero transacciones/ofertas; no se leyeron datos personales ni se copiaron fixtures. Storage mantiene cuatro buckets y objetos legacy en `property-images`; su limpieza sigue pendiente. Consulta DEPLOYMENT y PROGRESO para SHA, Auth y smoke test.
+### Como visitante
 
-## Stack
+- Explorar la portada y sus categorías.
+- Abrir el catálogo, buscar artículos y aplicar filtros cuando la conexión Supabase está configurada.
+- Consultar políticas, términos, privacidad e información de impacto.
+- Cambiar entre tema claro y oscuro; también se respeta la preferencia del sistema.
 
-- Next.js App Router, React y TypeScript estricto.
-- Tailwind CSS, tokens semánticos y preferencia de tema.
-- Supabase PostgreSQL, Auth y Storage; la pila local se usa para pruebas y el esquema PostgreSQL activo de Production corresponde a Paradise Circular. La aplicación usa hCaptcha; la Secret Key/proveedor de Auth, SMTP y las policies de Storage remotas aún no se han verificado para esta aplicación.
-- pnpm, Vitest y Playwright.
+### Como usuario
 
-Las versiones y scripts exactos están en package.json y pnpm-lock.yaml. El entorno auditado usa Node 26.13.1 y pnpm 12.19.0.
+1. Regístrate con correo y contraseña. El formulario solicita **confirmar la contraseña**.
+2. Confirma el correo desde el mensaje de Auth. En desarrollo local, los mensajes se consultan en Mailpit.
+3. Completa tu perfil y solicita la verificación de identidad usando únicamente el fixture ficticio documentado. No se admiten documentos reales en el flujo de demostración.
+4. Tras la aprobación, podrás administrar borradores, enviar publicaciones a revisión, buscar artículos, guardar favoritos y conversar desde las fichas.
+5. Las ofertas aceptadas pueden crear una reserva y una operación. El flujo de pago es simulado y permite completar una demostración sin procesar dinero real.
+6. Cuando la operación es elegible, comprador y vendedor pueden dejar reseñas. Las estadísticas ambientales distinguen actividad registrada de beneficios ambientales estimados.
 
-## Desarrollo local
+Las rutas más usadas son `/`, `/publicaciones`, `/impacto`, `/registro`, `/iniciar-sesion`, `/cuenta`, `/cuenta/publicaciones`, `/cuenta/favoritos`, `/cuenta/mensajes` y `/cuenta/operaciones`. Algunas requieren sesión, correo confirmado, identidad aprobada o permisos administrativos con MFA.
 
-1. Instala Node y pnpm compatibles con el repositorio.
-2. Instala dependencias con pnpm install --frozen-lockfile.
-3. No conectes `.env.local` a Production. El registro local requiere la pila Supabase loopback y las claves oficiales de prueba de hCaptcha.
-4. Para pruebas integrales, inicia la pila local con el secreto dummy oficial de hCaptcha y ejecuta `pnpm test:e2e:local`. `pnpm test:e2e:local:captcha-fail` comprueba el rechazo de un token falso; ambos comandos conservan los datos de la base local.
-5. `.env.local` debe permanecer apuntando a localhost. Production y Preview requieren variables y CAPTCHA/SMTP configurados por ambiente; nunca agregues secretos a Git o variables `NEXT_PUBLIC_`.
+### Como administrador
 
-Comandos disponibles:
+El área `/admin` reúne los módulos habilitados para administración: revisión de identidad ficticia, moderación de publicaciones y reportes, usuarios, transacciones simuladas, comisiones, sostenibilidad, reseñas, disputas, configuración y auditoría. El acceso a acciones sensibles requiere el rol y nivel MFA correspondientes. No se debe crear un administrador de prueba en Production.
 
-- pnpm dev
-- pnpm lint
-- pnpm typecheck
-- pnpm test
-- pnpm build
-- pnpm test:e2e
-- pnpm test:e2e:local
-- pnpm test:e2e:local:captcha-fail
+Consulta el [manual de usuario](docs/USER_GUIDE.md) y la [guía administrativa](docs/ADMIN_GUIDE.md) para los pasos detallados.
 
-`pnpm test:e2e` utiliza un build local. El helper `test:e2e:local` obtiene la clave publicable solo del estado de Supabase local, compila el sitio contra ese endpoint y oculta las claves CLI de su salida. Next.js carga `.env.local` mediante su mecanismo estándar; el helper no lo inspecciona ni modifica y entrega explícitamente las variables públicas de Supabase/hCaptcha para que el test apunte a loopback.
+## Cómo está construida
 
-## Estructura
+Paradise es un monolito modular: Next.js presenta las rutas y compone módulos de dominio; las reglas sensibles se validan en servidor y PostgreSQL vuelve a aplicar autorización mediante restricciones, RPC y RLS.
 
-- src/app: rutas y composición Next.js.
-- src/features: módulos de negocio, que se incorporan por fase.
-- src/components: componentes compartidos.
-- src/lib: integraciones y seguridad.
-- supabase/migrations: migraciones nuevas y reproducibles aplicadas localmente antes de cualquier cambio remoto autorizado.
-- docs: arquitectura, operación, seguridad, privacidad y guías.
-- archive/real-estate: documentación y migraciones históricas, fuera de las rutas activas.
+| Ruta | Responsabilidad |
+| --- | --- |
+| `src/app/` | Páginas App Router, layouts, metadata y endpoints HTTP. Los grupos `(public)`, `(auth)`, `(account)` y `(admin)` organizan áreas por audiencia. |
+| `src/features/` | Casos de uso y módulos de dominio: Auth, publicaciones, búsqueda, conversaciones, ofertas, operaciones, pagos, reseñas, sostenibilidad y administración. |
+| `src/components/` | Navegación, formularios y componentes compartidos de interfaz. |
+| `src/lib/` | Clientes Supabase, validación, seguridad y utilidades compartidas. |
+| `src/styles/` | Tokens semánticos, temas y estilos globales del sistema visual. |
+| `supabase/migrations/` | Historial SQL versionado para reconstruir el esquema y sus políticas. |
+| `supabase/tests/` | Pruebas pgTAP de permisos, restricciones y reglas transaccionales. |
+| `e2e/` | Recorridos Playwright con usuarios y datos ficticios. |
+| `docs/` | Decisiones técnicas, operación y manuales temáticos. |
+| `archive/real-estate/` | Material histórico de la versión inmobiliaria, fuera de la aplicación activa. |
 
-## Seguridad y operación
+### Piezas principales
 
-Usa solamente datos ficticios. No incluyas documentos reales de identidad ni información financiera. Las comisiones parten de una regla de diseño del 10%, pero no hay cobros reales. El propietario autorizó publicar cada bloque verificado por fast-forward en `main` y aplicar migraciones incrementales al mismo Supabase; no repitas el reset. La configuración hCaptcha/SMTP de Auth, el smoke test autenticado de producción y la revisión legal siguen pendientes.
+- **Interfaz:** Next.js App Router, React, TypeScript estricto y Tailwind CSS. Los tokens centralizan colores y temas; DM Sans se usa para lectura e Instrument Serif para titulares editoriales.
+- **Datos y autenticación:** Supabase PostgreSQL, Auth y Storage. Las migraciones describen el esquema; RLS limita las filas; Storage separa imágenes de contenido y archivos sensibles.
+- **Validación:** Zod en límites de formularios y operaciones de servidor. El navegador no decide roles, importes, propiedad de artículos ni estado financiero.
+- **Operaciones comerciales:** ofertas y reservas usan transiciones acotadas en la base; el precio, la moneda y la comisión se guardan como snapshot para conservar el historial.
+- **Pagos:** proveedor académico simulado. La comisión inicial es 10%; se calcula con unidades menores enteras y reglas versionadas. No se cobran tarjetas, no se mueve dinero y no se ofrece escrow.
+- **Impacto:** la plataforma puede contar operaciones y peso declarado elegible. No atribuye automáticamente CO₂, agua o residuos evitados; esos valores permanecen no disponibles hasta contar con factores y metodología aprobados.
 
-## Contribución
+Para detalles del modelo consulta [arquitectura](docs/ARCHITECTURE.md), [base de datos](docs/DATABASE.md), [API](docs/API.md), [pagos y comisiones](docs/PAYMENTS_AND_COMMISSIONS.md) e [impacto ambiental](docs/ENVIRONMENTAL_IMPACT.md).
 
-Trabaja en `rebuild/paradise-circular`. Actualiza PROGRESO.txt, CHANGELOG.md y la documentación temática. Publica cada bloque verificado por fast-forward a `main` según la autorización del propietario y comprueba el deployment automático de Vercel.
+## Ejecutar en desarrollo
+
+### Requisitos
+
+- Node.js compatible con `engines` en `package.json`.
+- pnpm 12.19.0, indicado en `package.json` y `pnpm-lock.yaml`.
+- Para recorridos integrales: Supabase local aislado y Docker/Podman compatible con Supabase CLI.
+
+```bash
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+```
+
+Configura `.env.local` con un proyecto Supabase **local o aislado de desarrollo**, nunca con producción. Las variables públicas necesarias son `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`. La clave `SUPABASE_SERVICE_ROLE_KEY` es solo de servidor y no debe llevar prefijo `NEXT_PUBLIC_`, compartirse ni entrar en Git.
+
+La configuración local de Supabase está en `supabase/config.jsonc`. Usa únicamente las claves de prueba indicadas para hCaptcha/Supabase local. No copies secretos de otros worktrees. Si no existe un backend local aislado operativo, la portada y las páginas estáticas pueden abrirse, pero las rutas que consultan Supabase pueden mostrar error de configuración o no cargar datos; no agregues datos falsos para disimularlo.
+
+```bash
+pnpm dev
+```
+
+Abre <http://localhost:3000>. Para datos reales de desarrollo, primero inicia y valida la instancia aislada con las instrucciones de [despliegue y ambientes](docs/DEPLOYMENT.md); preserva sus volúmenes y aplica migraciones de forma incremental. Mailpit recibe el correo de confirmación local.
+
+## Comandos
+
+```bash
+pnpm lint                         # ESLint
+pnpm typecheck                    # TypeScript sin emitir archivos
+pnpm test                         # pruebas unitarias con Vitest
+pnpm build                        # build de Next.js
+pnpm test:e2e                     # Playwright contra el build configurado
+pnpm test:e2e:local               # E2E usando Supabase/Auth/Mailpit en loopback
+pnpm test:e2e:local:captcha-fail  # comprueba rechazo de CAPTCHA inválido en local
+```
+
+Los helpers `test:e2e:local` verifican que Supabase apunte a `127.0.0.1`, ocultan las claves generadas por la CLI y conservan el volumen. No cambies sus barreras para aceptar URLs remotas. Lee [pruebas](docs/TESTING.md) antes de correr pruebas con backend. La matriz y resultados específicos del rediseño están en `REDESIGN_PROGRESS.txt`.
+
+## Diseño de producto
+
+La dirección visual “Objetos con historia” usa fotografía editorial de reparación y reutilización, verde bosque, crema, salvia y tierra, con tipografía contrastada y componentes de bordes finos. Los tokens están centralizados; la fotografía de portada es conceptual y no representa una publicación real. Consulta [DESIGN.md](DESIGN.md) y [PRODUCT.md](PRODUCT.md).
+
+El rediseño visual está aplicado a la portada, impacto, navegación pública, layouts de cuenta y administración, páginas legales y estilos del catálogo, ficha y perfil. La portada y varias páginas estáticas se verificaron con Playwright en distintos tamaños y temas. La revisión visual con datos de catálogo, una sesión real y una cuenta admin+AAL2 sigue pendiente: este worktree no tiene `.env.local`, y no se usó el stack de otra sesión porque consultaba tablas inmobiliarias. La pila aislada temporal no arrancó debido a `Disk quota exceeded` de Podman. El detalle actualizado está en `REDESIGN_PROGRESS.txt`.
+
+La rama tiene un [preview de Vercel](https://paradise-f9amg7ew1-paradise-0f94.vercel.app/) en estado `READY`. La portada, impacto y registro responden HTTP 200. Catálogo y administración devuelven HTTP 500 porque ese ambiente no tiene configuración Supabase; requieren un backend Preview aislado para funcionar. Production no se modificó.
+
+## Seguridad y límites de la demostración
+
+- Usa datos ficticios. El flujo de identidad solo admite el fixture de demostración local aprobado por hash; no cargues INE reales.
+- Los documentos sensibles permanecen privados y se sirven mediante handlers autorizados y auditados.
+- Los pagos y reembolsos son simulaciones. No introduzcas datos de tarjeta ni presentes un estado simulado como dinero recibido.
+- Nunca ejecutes tests de escritura contra Production o Preview conectado a producción.
+- No publiques una build a Production hasta completar las validaciones y revisar el resultado.
+- Términos y aviso de privacidad son documentación académica y necesitan revisión profesional antes de operar comercialmente.
+
+Lee [seguridad](docs/SECURITY.md), [privacidad](docs/PRIVACY.md) y [despliegue](docs/DEPLOYMENT.md) antes de configurar un ambiente compartido.
+
+## Documentación y continuidad
+
+- [Plan maestro](PLAN_MAESTRO.md): fases, dependencias y criterios de aceptación.
+- [Progreso técnico](PROGRESO.txt): registro de continuidad de backend y servicios.
+- [Progreso del rediseño](REDESIGN_PROGRESS.txt): capturas, cambios visuales, pruebas y bloqueos.
+- [Changelog](CHANGELOG.md): cambios por bloque.
+- [Decisiones de arquitectura](docs/DECISIONS.md).
+- [Manual de usuario](docs/USER_GUIDE.md) y [manual de administración](docs/ADMIN_GUIDE.md).
+
+Estado actual: Paradise Circular está implementado como aplicación con flujos locales documentados. Este rediseño no migra datos ni reconfigura Supabase/Vercel; el preview confirma el build y las rutas públicas estáticas, pero las rutas que consultan datos necesitan una conexión de desarrollo aislada.

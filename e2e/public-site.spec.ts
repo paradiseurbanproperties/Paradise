@@ -13,10 +13,10 @@ type AxeApi = {
 test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-MX");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dale una segunda vida.");
-  await expect(page.locator(".hero__description")).toContainText("Construye un mejor planeta.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketplace de artículos reutilizados");
+  await expect(page.locator(".circular-hero__lead")).toContainText("Compra y vende artículos usados o restaurados en México.");
   await expect(page.getByRole("search")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explorar todo el catálogo" })).toHaveAttribute("href", "/publicaciones");
+  await expect(page.getByRole("link", { name: "Ver todos los artículos" })).toHaveAttribute("href", "/publicaciones");
 
   const theme = page.getByLabel("Preferencia de apariencia");
   await expect(theme).toHaveValue("system");
@@ -44,6 +44,8 @@ test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", asy
   expect(lightViolations, JSON.stringify(lightViolations, null, 2)).toEqual([]);
 
   await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => page.locator(".site-nav a").first().evaluate((link) => getComputedStyle(link).color)).toBe("rgb(196, 208, 195)");
   const darkViolations = await audit();
   expect(darkViolations, JSON.stringify(darkViolations, null, 2)).toEqual([]);
 });

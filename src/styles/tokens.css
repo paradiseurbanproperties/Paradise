@@ -1,62 +1,98 @@
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-400-italic-latin.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light;
-  --background: #f3f0e5;
-  --foreground: #343a35;
+  --background: #f5f1e8;
+  --foreground: #252d27;
   --primary: #234b37;
-  --primary-foreground: #ffffff;
-  --secondary: #78a886;
-  --secondary-foreground: #173522;
-  --muted: #dce8d9;
-  --muted-foreground: #46574a;
-  --accent: #c49a6c;
-  --accent-foreground: #342313;
-  --border: #c8d0c5;
+  --primary-foreground: #fffdf7;
+  --secondary: #d7e0d2;
+  --secondary-foreground: #26392b;
+  --muted: #e8ebe2;
+  --muted-foreground: #536056;
+  --accent: #b77953;
+  --accent-foreground: #27180f;
+  --border: #cdd3c8;
   --card: #fffdf7;
-  --card-foreground: #343a35;
-  --input: #ffffff;
+  --card-foreground: #252d27;
+  --input: #fffdf7;
   --ring: #234b37;
   --destructive: #9f312a;
   --destructive-foreground: #ffffff;
   --success: #28633d;
   --warning: #79520b;
   --chart-1: #234b37;
-  --chart-2: #78a886;
-  --chart-3: #c49a6c;
+  --chart-2: #6c8a70;
+  --chart-3: #b77953;
   --chart-4: #526c87;
   --chart-5: #9a6948;
-  --font-body: "Segoe UI", Arial, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
-  --content-width: 76rem;
-  --radius-card: 1.25rem;
-  --radius-control: 0.75rem;
+  --font-body: "DM Sans", Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --content-width: 80rem;
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --surface: #eeeae0;
+  --surface-raised: #fffdf7;
+  --surface-deep: #234b37;
+  --on-surface-deep: #fffdf7;
+  --text-soft: #526056;
+  --line: #cdd3c8;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #1b241f;
-  --foreground: #f3f0e5;
-  --primary: #8ec19a;
-  --primary-foreground: #16221a;
-  --secondary: #426a4c;
-  --secondary-foreground: #f3f0e5;
-  --muted: #28382e;
-  --muted-foreground: #c8d7cb;
-  --accent: #d4ad80;
-  --accent-foreground: #2c2115;
-  --border: #45564a;
-  --card: #24312a;
-  --card-foreground: #f3f0e5;
-  --input: #202c24;
-  --ring: #a6d3ae;
+  --background: #18221c;
+  --foreground: #f3f0e8;
+  --primary: #aec8ac;
+  --primary-foreground: #17231b;
+  --secondary: #354a3a;
+  --secondary-foreground: #f3f0e8;
+  --muted: #26352b;
+  --muted-foreground: #c4d0c3;
+  --accent: #d49a72;
+  --accent-foreground: #24180f;
+  --border: #405044;
+  --card: #202d24;
+  --card-foreground: #f3f0e8;
+  --input: #202d24;
+  --ring: #aec8ac;
   --destructive: #f0a09a;
   --destructive-foreground: #301716;
   --success: #9bd6a7;
   --warning: #f1ca78;
-  --chart-1: #8ec19a;
-  --chart-2: #d4ad80;
+  --chart-1: #aec8ac;
+  --chart-2: #d49a72;
   --chart-3: #a6bdd2;
   --chart-4: #c1a2cf;
   --chart-5: #f0a184;
+  --surface: #202d24;
+  --surface-raised: #26352b;
+  --surface-deep: #25392b;
+  --on-surface-deep: #edf4e7;
+  --text-soft: #c4d0c3;
+  --line: #405044;
 }
 
 @theme inline {
