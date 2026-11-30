@@ -1,11 +1,17 @@
 # Changelog
 
+## 2026-11-29 — Push a main y sincronización de producción
+
+- Se publicaron por fast-forward los commits `3cc54b3` y `1399ece` a `origin/main`; el SHA remoto quedó verificado en `1399ecea3d62927cd23b7a4c909176f2492a6277`.
+- El push inició automáticamente el deployment de producción Vercel `dpl_J1yMrVwGXXkmJgaW2ZADeKW9qphW`, confirmado `READY` para el mismo SHA. La respuesta HTTP de las rutas públicas fue redirigida a login/SSO de Vercel, por lo que el render de usuario no quedó comprobado.
+- Se verificó Supabase Production `fqrzfulabbjvcdusrvhu` y se aplicaron las dos migraciones que faltaban para empatar el esquema local de 47 migraciones. La configuración inicial quedó en 10 imágenes, RLS activa, lectura autenticada y sin lectura anónima. No se reinició la base ni se modificaron Auth, Storage, variables o datos de negocio.
+
 ## 2026-11-29 — Fase 13, límite configurable de fotografías
 
 - Se añadió `/admin/configuracion/publicaciones` para que admin global con cuenta activa, correo confirmado y MFA AAL2 configure entre 1 y 10 fotos por publicación.
 - La configuración queda en schema privado con RLS/grants mínimos, historial append-only, requests UUID idempotentes y no-op sin nueva versión. El servidor y PostgreSQL aplican el límite a cada carga; reducirlo conserva las fotos existentes y bloquea nuevas cargas hasta quedar bajo el valor vigente.
 - Local: dos migraciones forward-only aplicadas sin reset; pgTAP 21 archivos/985 aserciones, Vitest 27 archivos/122 pruebas, lint, typecheck, build Next de 36 rutas incluido en E2E, y E2E 9 PASS/1 SKIP intencional. `db lint` exit 0 con tres avisos `extra` previos de otras funciones.
-- Supabase remoto permanece con las 45 migraciones del último chequeo; las nuevas migraciones solo existen en localhost. Sin escrituras Supabase ni cambios Vercel. El push autorizado a `main` no se pudo autenticar; una lectura posterior confirmó que la rama remota sigue intacta. No hubo PR o deployment.
+- Supabase Production recibió las dos migraciones faltantes y quedó con 47 versiones. El push fast-forward del checkpoint a `main` se verificó; Vercel desplegó ese SHA en estado `READY`.
 
 ## 2026-11-30 — Fase 13, identidad pública configurable
 

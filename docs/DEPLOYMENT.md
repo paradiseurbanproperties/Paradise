@@ -4,12 +4,12 @@
 
 El 2026-11-29 se ejecutó y verificó el reset de los esquemas de aplicación del Supabase `fqrzfulabbjvcdusrvhu` con las 22 migraciones locales hasta `20261129191502`. Ya no existen sus tablas inmobiliarias; el conteo de usuarios Auth es 0. Storage conserva el bucket privado antiguo `property-images` con 18 objetos. El corte puede dejar inoperante el sitio inmobiliario que todavía dependa de esas tablas.
 
-El proyecto Vercel `paradise` sigue siendo el despliegue del sitio anterior; no se ha cambiado ni desplegado la reconstrucción. El reset de Supabase no configura Vercel, Auth CAPTCHA, SMTP ni URL de redirects. No se ha hecho push a GitHub.
+El 2026-11-29 se publicó `1399ecea3d62927cd23b7a4c909176f2492a6277` a `main`. Vercel creó el deployment de producción `dpl_J1yMrVwGXXkmJgaW2ZADeKW9qphW` y MCP confirmó `READY`. Una comprobación HTTP fue redirigida al login/SSO de Vercel; no se verificó una sesión autenticada ni el flujo de usuario.
 
 ## Separación pendiente
 
 - Development y Preview deben usar bases separadas de Production; previews no tendrán escritura en Production.
-- La base principal de Paradise usa el ref existente confirmado por el propietario. El permiso de reset no autoriza un despliegue de Vercel.
+- La base principal de Paradise usa el ref existente confirmado por el propietario. El push autorizado a `main` inició automáticamente el deployment vinculado de Vercel.
 - Antes de publicar la app, completar las fases de validación, configurar Auth/SMTP/CAPTCHA por ambiente y comprobar el rollback.
 - Revisar Site URL y Redirect URLs de Auth por ambiente.
 - No mostrar valores secretos al inspeccionar variables.
@@ -30,12 +30,12 @@ El proyecto Vercel `paradise` sigue siendo el despliegue del sitio anterior; no 
 
 ## Publicación
 
-Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. El propietario autorizó desde el 2026-11-29 el push fast-forward de cada bloque validado a `origin/main`; se verifica el SHA remoto antes de escribir y nunca se hace force push. Esta autorización no incluye migraciones nuevas de Supabase Production ni el despliegue de Vercel.
+Antes de cada bloque publicado se revisan CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto. El propietario autorizó desde el 2026-11-29 el push fast-forward de cada bloque funcional a `origin/main`; se verifica el SHA remoto antes de escribir y nunca se hace force push. El push a la rama conectada puede iniciar el deployment de producción de Vercel.
 
 ### Carga de imágenes de publicaciones
 
 El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una sola imagen, decodifica y vuelve a codificar el archivo antes de Storage. Esto se verificó en build y E2E local; no se ha comprobado contra límites, variables ni deployment de Vercel. Mantener Supabase de Preview aislado de Production y volver a verificar el flujo en un proyecto de prueba antes de habilitarlo en un ambiente remoto.
 
-### Configuración administrativa de fotografías (localhost)
+### Configuración administrativa de fotografías
 
-La Fase 13 añade `20261130043357` y `20261130044334` para ajustar el máximo entre 1 y 10. Ambas migraciones se aplicaron solo al stack local, que ahora tiene 47 versiones; Production conserva 45 versiones al último chequeo y aún no contiene esta configuración. No se cambiaron variables, settings, despliegues ni dominios del proyecto Vercel `paradise`; Production sigue apuntando al sitio inmobiliario de `main`. Verificar una Preview aislada y revisar Auth/Storage antes de considerar una publicación.
+La Fase 13 añade las migraciones locales `20261130043357` y `20261130044334`, aplicadas también a Production mediante MCP como `admin_listing_image_limit` y `remove_unused_listing_image_limit_variables`; Production registra 47 migraciones y el límite inicial es 10. El SHA `1399ece` se desplegó automáticamente en Vercel y quedó `READY`; login/SSO impidió verificar las rutas con una sesión de usuario.
