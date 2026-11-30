@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/navigation/public-header";
+import { hasAuthenticatedSession } from "@/features/auth/dal";
 import { getPublicPlatformIdentity } from "@/features/admin/platform-identity-repository";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,11 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const identity = await getPublicPlatformIdentity();
+  const [identity, isAuthenticated] = await Promise.all([
+    getPublicPlatformIdentity(),
+    hasAuthenticatedSession(),
+  ]);
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
-      <PublicHeader siteName={identity.siteName} />
+      <PublicHeader isAuthenticated={isAuthenticated} siteName={identity.siteName} />
       {children}
       <PublicFooter identity={identity} />
     </>

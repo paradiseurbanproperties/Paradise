@@ -2,6 +2,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const profileFields = "id, username, display_name, bio, municipality, created_at" as const;
 
+export async function hasAuthenticatedSession() {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.getClaims();
+    return !error && typeof data?.claims.sub === "string";
+  } catch {
+    return false;
+  }
+}
+
 export type PublicProfile = {
   id: string;
   username: string;

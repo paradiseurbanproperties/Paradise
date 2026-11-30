@@ -60,6 +60,7 @@ body {
 }
 
 .site-nav a,
+.site-nav__logout,
 .quiet-link {
   color: var(--text-soft);
   font-size: 0.9rem;
@@ -70,8 +71,22 @@ body {
 }
 
 .site-nav a:hover,
+.site-nav__logout:hover,
 .quiet-link:hover {
   color: var(--primary);
+}
+
+.site-nav__form {
+  display: flex;
+  margin: 0;
+}
+
+.site-nav__logout {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .site-header__actions {
@@ -1128,7 +1143,8 @@ th {
     display: none;
   }
 
-  .site-nav a {
+  .site-nav a,
+  .site-nav__logout {
     flex: 0 0 auto;
     font-size: 0.81rem;
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Estado de sesión en navegación pública
+
+- El encabezado consulta la sesión verificada de Supabase: las cuentas activas ven “Mi cuenta” y “Cerrar sesión”; visitantes ven “Iniciar sesión”. La página de inicio de sesión redirige a cuentas que ya tienen sesión al destino interno solicitado.
+- Se actualizó la guía administrativa: el rol global requiere un bootstrap privilegiado y auditado; `/admin/permisos` solo gestiona permisos delegados.
+- Verificación del bloque antes de publicar: lint, typecheck y build PASS. No se hicieron cambios a Supabase ni escrituras de Auth/negocio; el recorrido con una cuenta real queda pendiente de verificar en Production.
+
 ## 2026-11-30 — Smoke del último Preview
 
 - El último commit publicado `5693ccd` construyó correctamente en Vercel Preview como `dpl_3qu8xQ3NP8kBhDWnTCH9N4Kkrjxk` (`READY`). El smoke MCP confirmó `/`, `/impacto`, `/registro` en HTTP 200; `/publicaciones` y `/admin` siguen en HTTP 500 al faltar la configuración Supabase del ambiente. Production sigue sin cambios.
