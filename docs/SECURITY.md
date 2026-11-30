@@ -72,7 +72,7 @@ Los reportes de publicaciones activas se insertan mediante `submit_listing_repor
 
 ## Verificación
 
-Las migraciones limitan el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Los roles no son escribibles por `anon` ni `authenticated`; `user_consents` los crea el trigger de alta Auth y `listing_policy_acceptances` solo la RPC server-only, con `accepted_at` generado por PostgreSQL. El schema `private` no se expone a la API.
+Las migraciones limitan el cliente a crear/editar su propio perfil, administrar sus preferencias, leer sus consentimientos y asignaciones de rol y consultar categorías activas. Una cuenta puede conservar el rol base `user` y tener además `admin`; las consultas de identidad filtran por rol específico en vez de asumir una sola fila por cuenta. Los roles no son escribibles por `anon` ni `authenticated`; `user_consents` los crea el trigger de alta Auth y `listing_policy_acceptances` solo la RPC server-only, con `accepted_at` generado por PostgreSQL. El schema `private` no se expone a la API.
 
 Las 581 aserciones pgTAP de trece archivos cubren grants/RLS fundacionales, verificación ficticia, publicaciones, catálogo, mensajería, transacciones y finanzas simuladas. F11 prueba todos los escenarios simulados, idempotencia/reintentos, redondeo, snapshots, balance y reversión append-only, refund antes/después de entrega, permisos de comprador/vendedor y acceso denegado. E2E local recorre pendiente→éxito, entrega, finalización y reembolso en un segundo artículo; los fixtures sintéticos se retiran al final. No se usaron documentos reales ni datos remotos; las pruebas locales no sustituyen configuración operativa del proveedor o de Vercel.
 

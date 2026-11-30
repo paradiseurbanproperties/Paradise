@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Bucle entre login y cuenta para admin
+
+- `getCurrentIdentity()` ya no asume que cada cuenta tiene una sola fila de rol. Busca el rol global `admin` de forma específica y conserva `user` como rol base cuando esa fila no existe.
+- La causa se confirmó en Production: la cuenta admin tiene los roles `user` y `admin`; `.maybeSingle()` sobre ambas filas rompía la carga del perfil y producía un ciclo de redirección. `pnpm lint`, typecheck (repetido después del build) y build pasan. Publicación pendiente.
+
 ## 2026-11-30 — Bootstrap del primer administrador global en Production
 
 - Se otorgó el rol `admin` a la cuenta Production que indicó el propietario, después de comprobar correo confirmado, cuenta activa y ausencia previa de administradores globales. La verificación posterior confirmó un solo admin global.

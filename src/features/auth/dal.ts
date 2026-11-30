@@ -29,10 +29,10 @@ export async function getCurrentIdentity() {
 
   const [{ data: profile, error: profileError }, { data: role, error: roleError }] = await Promise.all([
     supabase.from("profiles").select(profileFields).eq("id", userId).maybeSingle(),
-    supabase.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
   ]);
   if (profileError || roleError || !profile) return null;
-  return { userId, profile: profile as PublicProfile, role: role?.role ?? "user" };
+  return { userId, profile: profile as PublicProfile, role: role ? "admin" : "user" };
 }
 
 export async function getPublicProfileByUsername(username: string): Promise<PublicProfile | null> {
