@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 — Fase 13, límite configurable de fotografías
+
+- Se añadió `/admin/configuracion/publicaciones` para que admin global con cuenta activa, correo confirmado y MFA AAL2 configure entre 1 y 10 fotos por publicación.
+- La configuración queda en schema privado con RLS/grants mínimos, historial append-only, requests UUID idempotentes y no-op sin nueva versión. El servidor y PostgreSQL aplican el límite a cada carga; reducirlo conserva las fotos existentes y bloquea nuevas cargas hasta quedar bajo el valor vigente.
+- Local: dos migraciones forward-only aplicadas sin reset; pgTAP 21 archivos/985 aserciones, Vitest 27 archivos/122 pruebas, lint, typecheck, build Next de 36 rutas incluido en E2E, y E2E 9 PASS/1 SKIP intencional. `db lint` exit 0 con tres avisos `extra` previos de otras funciones.
+- Supabase remoto permanece con las 45 migraciones del último chequeo; las nuevas migraciones solo existen en localhost. Sin escrituras Supabase ni cambios Vercel. El push autorizado a `main` no se pudo autenticar; una lectura posterior confirmó que la rama remota sigue intacta. No hubo PR o deployment.
+
 ## 2026-11-30 — Fase 13, identidad pública configurable
 
 - Se añadió `/admin/configuracion/general` para editar el nombre público, eslogan y correo oficial opcional. El pie del sitio, la marca visible y metadata de las páginas públicas leen la configuración guardada; sin dirección de contacto, no se muestra un enlace ficticio.

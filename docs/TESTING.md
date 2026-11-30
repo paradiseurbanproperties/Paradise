@@ -167,6 +167,13 @@ Comandos existentes:
 - Vitest valida el esquema de formulario y el DTO público estricto. E2E local inicia sesión con administrador sintético+AAL2, abre `/admin/configuracion/general` y comprueba los valores por defecto sin modificarlos. La primera pasada detectó el UUID interno sobrante en el RPC; la migración forward-only `minimize_admin_platform_identity_dto` lo elimina y la regresión E2E final pasó 1/1.
 - Suite tras el arreglo: pgTAP 20 archivos/931 checks y Vitest 26 archivos/115 pruebas PASS. Lint, typecheck y build de 35 rutas PASS. `db lint` termina sin errores y conserva cuatro avisos `extra` preexistentes.
 
+### Límite configurable de fotografías (Fase 13, solo localhost)
+
+- pgTAP `admin_listing_image_limit.test.sql`: 54 aserciones de RLS/grants, denegación a anon/usuario/AAL1, autorización admin+AAL2, rango 1–10, idempotencia, no-op sin evento ni cambio de timestamp, registro de fotos por service role, límite DB, reducción sin borrar metadata y denegación de cargas posteriores al nuevo máximo.
+- Vitest: 27 archivos/122 pruebas PASS; incluye esquema de configuración y límites del formulario. La regresión Playwright completa local pasó 9 pruebas, 1 SKIP intencional; su build produjo 36 rutas.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e:local`, `pnpm dlx supabase@3.4.0 test db` (21 archivos/985 aserciones) y `pnpm dlx supabase@3.4.0 db lint --schema public --fail-on error` pasaron. Este último conserva tres advertencias `extra` en funciones previas de reordenado, borrado de metadata y reembolso.
+- Las migraciones se aplicaron solo en localhost. No se probaron mutaciones ni cargas remotas.
+
 ## Cobertura progresiva
 
 Se requieren pruebas de validación, autorización, RLS, almacenamiento privado, concurrencia e idempotencia, pagos simulados, prevención de doble conteo ambiental, accesibilidad, responsive y flujo E2E. Cada resultado se registrará en PROGRESO.txt con comando y conteo observados.

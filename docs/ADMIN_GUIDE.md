@@ -26,6 +26,8 @@ La descarga CSV usa los mismos filtros y autorización, contiene solo usernames 
 
 `/admin/configuracion/general` permite a admin global+AAL2 cambiar el nombre público, eslogan y correo oficial de contacto. Ese correo se publica como enlace en el pie del sitio; déjalo vacío hasta tener una dirección oficial aprobada. La marca, el pie y metadata de páginas públicas consultan estos valores desde una RPC que solo expone la proyección pública. Los cambios quedan en snapshots append-only, con idempotencia UUID; repetir valores crea un no-op sin nueva versión. La base vuelve a validar autorización, formato y límites.
 
+`/admin/configuracion/publicaciones` permite a admin global con correo confirmado, cuenta activa y AAL2 configurar entre 1 y 10 fotografías por publicación. La RPC de lectura solo entrega el valor y hasta 20 cambios recientes; la mutación repite la autorización en PostgreSQL y registra snapshots anteriores/nuevos de forma append-only. Requests UUID son idempotentes y repetir el valor vigente no crea otro evento. El nuevo límite se aplica a las cargas siguientes desde la interfaz, Route Handler y PostgreSQL. Bajar el límite nunca borra fotos existentes; una publicación que lo supera puede conservarlas, quitar algunas y después añadir nuevas cuando esté por debajo. El máximo técnico sigue siendo 10. Esta migración está aplicada solo en Supabase local.
+
 ## Reglas previstas
 
 El acceso administrativo se autoriza en servidor y base de datos. Se aplicará mínimo privilegio, MFA para acciones sensibles, auditoría minimizada y separación de funciones. Un administrador no puede aprobar su propia identidad ni modificar unilateralmente una transacción en beneficio propio.

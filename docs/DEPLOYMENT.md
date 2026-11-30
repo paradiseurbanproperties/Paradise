@@ -30,8 +30,12 @@ El proyecto Vercel `paradise` sigue siendo el despliegue del sitio anterior; no 
 
 ## Publicación
 
-Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. Cualquier cambio de producción o push requiere autorización específica del propietario.
+Antes de cualquier publicación se revisarán CI, logs, variables por ambiente, rutas críticas, rollback y destino exacto del proyecto. El propietario autorizó desde el 2026-11-29 el push fast-forward de cada bloque validado a `origin/main`; se verifica el SHA remoto antes de escribir y nunca se hace force push. Esta autorización no incluye migraciones nuevas de Supabase Production ni el despliegue de Vercel.
 
 ### Carga de imágenes de publicaciones
 
 El Route Handler aplica un límite propio de 4 MiB + 64 KiB al multipart de una sola imagen, decodifica y vuelve a codificar el archivo antes de Storage. Esto se verificó en build y E2E local; no se ha comprobado contra límites, variables ni deployment de Vercel. Mantener Supabase de Preview aislado de Production y volver a verificar el flujo en un proyecto de prueba antes de habilitarlo en un ambiente remoto.
+
+### Configuración administrativa de fotografías (localhost)
+
+La Fase 13 añade `20261130043357` y `20261130044334` para ajustar el máximo entre 1 y 10. Ambas migraciones se aplicaron solo al stack local, que ahora tiene 47 versiones; Production conserva 45 versiones al último chequeo y aún no contiene esta configuración. No se cambiaron variables, settings, despliegues ni dominios del proyecto Vercel `paradise`; Production sigue apuntando al sitio inmobiliario de `main`. Verificar una Preview aislada y revisar Auth/Storage antes de considerar una publicación.
