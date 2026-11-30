@@ -1,6 +1,6 @@
 # Guía administrativa
 
-La cola `/admin/eliminaciones` muestra solicitudes de eliminación pendientes a personal con permiso de cuentas y MFA AAL2. Solo expone nombre público, usuario y fecha; no procesa ni borra automáticamente cuentas. El procedimiento final de resolución y retención sigue pendiente.
+La cola `/admin/eliminaciones` muestra solicitudes pendientes/en proceso al personal con permiso de cuentas y MFA AAL2. Solo expone nombre público, usuario y fecha. Para un registro `processing`, “Reintentar cierre” reanuda limpieza de Storage/Auth mediante un servicio server-only; no permite seleccionar ni cambiar el usuario objetivo. La RPC de administración bloquea la autorrevisión. El esquema ya está aplicado en Production, pero no se han procesado solicitudes reales ni probado las APIs Storage/Auth Admin con cuentas remotas.
 
 ## Estado
 
@@ -19,6 +19,8 @@ El rol global `admin` y los permisos delegados son distintos. `/admin/permisos` 
 El personal delegado debe tener AAL2 y cuenta activa. Solo ve el módulo de su alcance: `accounts` gestiona cuentas que no sean staff; `verification` revisa identidades ficticias; `moderation` atiende publicaciones, reportes y reseñas. No puede abrir el dashboard global, consultar la bitácora general ni asignar permisos. `/admin/usuarios` muestra al personal delegado como equipo y no permite cambiar su estado desde el mismo flujo. El acceso se comprueba otra vez en Server Actions, repositorios server-only y RPC/RLS. Los alcances financieros y soporte todavía no existen y no pueden asignarse.
 
 `private.account_controls` conserva RLS y nunca debe leerse o mutarse directamente desde el navegador. `/admin/finanzas` es exclusivo de admin global con AAL2 y cuenta/correo elegibles; no existe alcance financiero delegable. El reporte filtra hasta 366 días por operación, canal, categoría y texto; los agregados por vendedor/categoría incluyen solo ventas internas completadas. Distingue cierres externos, pagos simulados, snapshots y asientos netos; nunca presenta cobros reales.
+
+El cierre de cuenta no es una acción administrativa unilateral: solo reintenta una solicitud iniciada por la cuenta titular y ya confirmada en la app. El titular debe tener estado `closed` y el request `processing`; el servicio elimina solo rutas registradas para `avatars`, `listing-images` e `identity-documents`, llama Auth Admin soft-delete y conserva la trazabilidad financiera. Los fallos quedan en proceso para otro intento. No uses SQL directo ni elimines usuarios/objetos manualmente para resolver estos casos.
 
 La configuración de tasa admite 0–100% en puntos base, efectiva inmediatamente según PostgreSQL y versionada como regla nueva. Una tasa previa no modifica transacciones históricas. La clave de solicitud UUID hace idempotente el cambio; una repetición igual devuelve el mismo resultado y una tasa idéntica queda registrada como no-op sin nueva versión ni evento de cambio. Cada modificación real queda en `private.admin_audit_events` con tasa anterior/nueva y razón catalogada.
 

@@ -999,6 +999,9 @@ isOneToOne: false
 "admin_finance_report":
 { Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
                            },
+"admin_get_account_closure_subject":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
 "admin_get_listing_image_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1053,6 +1056,9 @@ isOneToOne: false
 "admin_update_category":
 { Args: { "p_category_id": string,"p_client_request_id": string,"p_description": string,"p_is_active": boolean,"p_name": string,"p_slug": string,"p_sort_order": number }; Returns: Json
                            },
+"begin_my_account_closure":
+{ Args: { "p_confirmation": string }; Returns: Json
+                           },
 "begin_verification_document_access":
 { Args: { "p_actor_id": string,"p_request_id": string }; Returns: Json
                            },
@@ -1105,6 +1111,9 @@ isOneToOne: false
                            },
 "get_listing_image_limit":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_my_account_closure_assets":
+{ Args: { "p_request_id": string }; Returns: Json
                            },
 "get_my_account_deletion_request":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1235,6 +1244,15 @@ isOneToOne: false
 { Args: { "p_body": string,"p_client_message_id": string,"p_conversation_id": string }; Returns: {
               "message_id": string,"rate_limited": boolean,"sent_at": string
             }[]
+                           },
+"service_complete_account_closure":
+{ Args: { "p_actor_id": string,"p_request_id": string,"p_user_id": string }; Returns: Json
+                           },
+"service_get_account_closure_assets":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"service_mark_account_closure_assets_deleted":
+{ Args: { "p_request_id": string }; Returns: number
                            },
 "set_conversation_archived":
 { Args: { "p_archived": boolean,"p_conversation_id": string }; Returns: boolean

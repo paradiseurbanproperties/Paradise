@@ -25,11 +25,12 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - `GET /api/cuenta/datos` requiere una sesión validada con `auth.getUser()` y devuelve JSON como descarga. Las consultas filtran por ID de cuenta y respetan RLS; no hay Service Role. Respuestas 401/503 y descarga usan `Cache-Control: private, no-store`.
 - El archivo contiene las secciones principales documentadas en `docs/PRIVACY.md`; no contiene binarios ni credenciales. Un límite de 5,000 filas por sección evita exportaciones parciales silenciosas: ante exceso la ruta responde 503 y requiere atención manual. Reseñas propias se obtienen mediante `get_my_reviews_for_export` sin conceder SELECT directo a clientes. Verificado en local con dos cuentas ficticias: 401 sin sesión y 200 solo con datos propios; Auth Production no probado.
 
-## Fase 15 — Solicitudes de eliminación
+## Fase 15 — Solicitudes y cierre de cuenta
 
-- `get_my_account_deletion_request`, `request_account_deletion` y `cancel_account_deletion_request` no reciben ID de usuario: usan `auth.uid()`, tablas privadas sin grants directos y eventos de auditoría. Las mutaciones se exponen como Server Actions en `/cuenta/seguridad`; el alta repetida devuelve la solicitud pendiente existente.
-- La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
-- `admin_list_account_deletion_requests(p_limit, p_offset)` exige alcance de cuentas y AAL2, valida página y devuelve solo username/nombre público/fecha de solicitudes pendientes. La página `/admin/eliminaciones` la consulta desde un repositorio `server-only`. Es solo lectura y no incluye correo ni documentos.
+- `request_account_deletion`, `cancel_account_deletion_request` y `get_my_account_deletion_request` usan `auth.uid()`; las tablas privadas no tienen grants API. `begin_my_account_closure('CERRAR')` exige una solicitud pendiente y la confirmación literal, bloquea operaciones abiertas y pone la cuenta en `closed` antes de limpiar datos.
+- `service_get_account_closure_assets`, `service_mark_account_closure_assets_deleted` y `service_complete_account_closure` solo son ejecutables con `service_role`. El servicio `server-only` borra objetos permitidos, aplica Auth Admin soft-delete y completa la solicitud; un fallo conserva `processing` para reintento. No exponer estas RPC en el navegador ni ejecutar contra cuentas reales sin el flujo de autorización de producto.
+- `admin_list_account_deletion_requests(p_limit, p_offset)` requiere permiso de cuentas y AAL2; devuelve solo nombre/username público, fecha y estado (`pending`/`processing`). `admin_get_account_closure_subject` valida AAL2, permiso y evita autorrevisión para reintento administrativo.
+- Se conserva historial transaccional/auditoría; por diseño Auth usa soft-delete irreversible, no borrado físico. PgTAP local focal: `account_closure.test.sql`, 20 aserciones. No se probaron llamadas reales a Storage/Auth Admin ni se procesaron solicitudes remotas.
 
 ## Fase 16 — Resumen administrativo por categoría
 

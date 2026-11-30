@@ -6,6 +6,10 @@ Estado verificado el 2026-11-30: Supabase Production (`fqrzfulabbjvcdusrvhu`) y 
 
 Production mantiene 13 categorías, la regla inicial de comisión de 1,000 bps y la identidad pública Paradise; en el último chequeo no había usuarios Auth ni filas comerciales. No se copiaron fixtures E2E ni eventos sintéticos. Storage conserva cuatro buckets y 18 objetos privados legacy `property-images`; no se modificó.
 
+### F15 — cierre de cuenta (local, pendiente remoto)
+
+Las migraciones `20261130133102_account_closure_processing.sql`, `20261130133945_fix_account_closure_username.sql` y `20261130134203_prevent_closed_account_deletion_reopen.sql` agregan estados `processing/completed`, bitácora de assets y RPC separadas para titular, administración AAL2 y `service_role`. El inicio bloquea transacciones/disputas abiertas y ofertas pendientes, pseudonimiza el perfil, archiva listings, redacta mensajes y limpia datos efímeros. El finalizador exige cuenta cerrada y todos los objetos marcados como borrados; elimina metadata de documentos/fotos y conserva transacciones y auditoría. Auth se deshabilita mediante soft-delete irreversible. Aplicadas localmente sin reset; MCP aplicó incrementalmente a `fqrzfulabbjvcdusrvhu` como `20261130134637`, `20261130134708` y `20261130134719` (Production: 65 migraciones). Verificados RLS y grants: anon no ejecuta, `authenticated` no finaliza, solo `service_role` puede finalizar. pgTAP local `account_closure.test.sql` PASS 20. No se procesaron solicitudes ni archivos reales remotos.
+
 Storage no se elimina al reconstruir las tablas: siguen existiendo cuatro buckets, incluido el bucket privado legacy `property-images` con 18 objetos. Su limpieza es una operación separada y no se hizo.
 
 ### Identidad pública general

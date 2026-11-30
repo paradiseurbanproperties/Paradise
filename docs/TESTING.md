@@ -10,6 +10,8 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 ### Último bloque validado — 2026-11-30
 
+- F15 cierre de cuenta: migraciones `20261130133102`, `20261130133945` y `20261130134203` aplicadas en localhost sin reset y en Production como `20261130134637`, `20261130134708`, `20261130134719`. `account_closure.test.sql` local PASS 1 archivo/20 aserciones; verifica confirmación, grants, estado, pseudonimización, auditoría, idempotencia y bloqueo de reabrir. `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS; `supabase db lint --schema public --fail-on error` termina sin errores y conserva tres warnings previos. No se probaron Storage/Auth Admin reales ni se procesó una cuenta remota.
+
 - F17 SEO técnico inicial: `pnpm lint`, `pnpm typecheck` y `pnpm build` PASS. Next.js genera `/robots.txt` y `/sitemap.xml`. La primera ejecución de typecheck se solapó con el build y reportó archivos `.next/types` transitoriamente ausentes; repetida después del build pasó. No se ejecutaron pruebas automatizadas adicionales en este bloque.
 - GitHub Actions Quality y Database PASS en `2a0cbe6` y en el checkpoint documental `01232b4`. El deployment de Production para ambos SHA terminó `READY`; MCP comprobó `/robots.txt` y `/sitemap.xml` HTTP 200 en el deployment funcional.
 

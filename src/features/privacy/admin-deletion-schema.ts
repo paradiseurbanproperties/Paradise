@@ -5,6 +5,7 @@ export const adminDeletionQueueSchema = z.object({
   items: z.array(z.object({
     requestId: z.uuid(),
     requestedAt: z.iso.datetime({ offset: true }),
+    status: z.enum(["pending", "processing"]),
     username: z.string(),
     displayName: z.string(),
   })),

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdminDeletionQueue } from "@/features/privacy/admin-deletion-repository";
+import { retryAccountClosureAction } from "@/features/privacy/admin-deletion-actions";
 
 export const metadata = { title: "Solicitudes de eliminación" };
 
@@ -23,15 +24,21 @@ export default async function AdminDeletionQueuePage({ searchParams }: { searchP
       </header>
       {result.error || !result.queue ? <p role="alert">No se pudo consultar la cola.</p> : (
         <>
-          <p>Solicitudes pendientes: {result.queue.total}</p>
-          {result.queue.items.length === 0 ? <p>No hay solicitudes pendientes en esta página.</p> : (
+          <p>Solicitudes pendientes o en proceso: {result.queue.total}</p>
+          {result.queue.items.length === 0 ? <p>No hay solicitudes para revisar en esta página.</p> : (
             <ul className="listing-report-list">
               {result.queue.items.map((item) => (
                 <li className="listing-report-card" key={item.requestId}>
                   <h2>{item.displayName}</h2>
                   <p>Usuario: {item.username}</p>
                   <p>Solicitada: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(new Date(item.requestedAt))}</p>
-                  <Link href={`/admin/usuarios?q=${encodeURIComponent(item.username)}`}>Consultar cuenta</Link>
+                  <p>Estado: {item.status === "processing" ? "Cierre en proceso" : "Pendiente de confirmación del titular"}</p>
+                  {item.status === "processing" ? (
+                    <form action={retryAccountClosureAction}>
+                      <input name="requestId" type="hidden" value={item.requestId} />
+                      <button className="button button--secondary" type="submit">Reintentar cierre</button>
+                    </form>
+                  ) : <Link href={`/admin/usuarios?q=${encodeURIComponent(item.username)}`}>Consultar cuenta</Link>}
                 </li>
               ))}
             </ul>
