@@ -6,10 +6,10 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, cierre voluntario de cuenta F15 (r
 - Migraciones: las tres aplicadas al stack localhost `127.0.0.1:54322`, sin reset; MCP las aplicó en Paradise Production `fqrzfulabbjvcdusrvhu` como `20261130134637`, `20261130134708`, `20261130134719` (65 total). MCP confirmó tabla privada con RLS, anon sin EXECUTE, authenticated sin finalización, service_role con finalización. No se procesaron usuarios/archivos reales. Auth Admin y Storage no fueron invocados por pruebas.
 - Verificación: pgTAP focal `account_closure.test.sql` PASS 1/20; `pnpm typecheck`, `pnpm lint`, `pnpm build` PASS. `supabase db lint --schema public --fail-on error` PASS con tres warnings existentes (`v_listing` en dos funciones y `v_commission` en una).
 - Errores y correcciones: pgTAP detectó alias fuera del CHECK de username; se corrigió mediante migración posterior forward-only, sin editar una migración ya aplicada localmente. La prueba de service_role se ajustó para pasar el UUID sin leer tabla privada.
-- MCP/servicios: Supabase project URL verificada como `https://fqrzfulabbjvcdusrvhu.supabase.co`; esquema actualizado solo con DDL/RPC y sin filas de negocio insertadas. GitHub Actions y Vercel aún requieren comprobación después del push.
+- MCP/servicios: Supabase project URL verificada como `https://fqrzfulabbjvcdusrvhu.supabase.co`; esquema actualizado solo con DDL/RPC y sin filas de negocio insertadas. Commit `5410feb` publicado fast-forward a `main`; GitHub Quality `46432399563` y Database `46432399679` PASS. Vercel Production `dpl_8MjKZ64zSJxmxaNAuVVcdLWZLvrv` READY para `5410feb`; no se hizo smoke autenticado.
 - Riesgos: Storage/Auth Admin reales no verificados; no afirmar borrado físico de historial. Auth soft-delete es irreversible y retiene identidad en forma no reversible. Textos legales siguen en borrador; no usar documentos reales.
-- Siguiente tarea exacta: revisar diff, confirmar que `main` no avanzó, publicar este bloque por fast-forward autorizado y comprobar CI/Vercel para el SHA exacto. Después retomar pendientes F14/F16/F17. Nunca ejecutar cierre sobre usuarios remotos.
-- Commit correspondiente: PENDIENTE.
+- Siguiente tarea exacta: publicar este checkpoint documental, luego avanzar con F14 (solo factores ambientales respaldados) y medir la siguiente brecha funcional de F16/F17. Nunca ejecutar cierre sobre usuarios remotos.
+- Commit funcional correspondiente: `5410feb`; checkpoint documental: PENDIENTE.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, inicio SEO técnico F17
 - Fase actual: F17 EN PROGRESO; F14–F16 siguen EN PROGRESO; F18–F19 PENDIENTES. Avance global: 65% por fases verificadas, no por volumen de código.

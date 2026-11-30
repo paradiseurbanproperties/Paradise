@@ -5,6 +5,7 @@
 - Se implementa confirmación `CERRAR`, bloqueo de nuevas operaciones abiertas, anonimización del perfil, archivo de publicaciones, redacción de mensajes, revocación de verificación y limpieza privada de assets. Supabase Auth usa soft-delete server-only; el historial comercial/auditoría se conserva. La cola AAL2 puede reintentar procesos incompletos.
 - Migraciones locales aplicadas en localhost y en Production vía MCP como versiones `20261130134637`, `20261130134708` y `20261130134719`. No se procesaron usuarios ni assets remotos. pgTAP focal 20/20; typecheck, lint y build PASS. La prueba no llama APIs reales de Storage/Auth Admin.
 - El primer pgTAP detectó incompatibilidad del alias con el formato de username; se corrigió con migración posterior forward-only. `db lint` pasa con tres warnings existentes de variables no utilizadas en otras funciones.
+- Publicado como `5410feb` fast-forward a `main`. GitHub Quality/Database PASS y Vercel Production READY para el SHA. No se hizo smoke autenticado.
 
 ## 2026-11-30 — Inicio de SEO técnico F17
 
