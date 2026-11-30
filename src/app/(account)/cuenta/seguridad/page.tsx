@@ -19,6 +19,11 @@ export default async function AccountSecurityPage() {
       <p className="eyebrow">Acceso a la cuenta</p>
       <h1 id="security-title">Cambia tu contraseña.</h1>
       <NewPasswordForm />
+      <section className="security-section" aria-labelledby="export-title">
+        <h2 id="export-title">Tus datos</h2>
+        <p>Descarga una copia JSON de los datos principales de tu cuenta y actividad.</p>
+        <a className="button button--secondary" href="/api/cuenta/datos">Descargar mis datos</a>
+      </section>
       <section className="security-section" aria-labelledby="mfa-title">
         <h2 id="mfa-title">Autenticación de dos factores</h2>
         <p className="auth-card__intro">Las acciones administrativas de identidad requieren una sesión verificada con una app autenticadora.</p>

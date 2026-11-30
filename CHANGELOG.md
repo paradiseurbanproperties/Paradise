@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Descarga inicial de datos de cuenta
+
+- Se añadió `GET /api/cuenta/datos` y un enlace en Seguridad de la cuenta para descargar datos principales de la propia persona en JSON. Consultas con cliente SSR y RLS, límite de 5,000 filas por sección, sin binarios ni Service Role.
+- El build, lint y tipos pasaron. Una petición sin sesión devolvió HTTP 401 con `private, no-store`; la descarga autenticada queda pendiente de prueba local. Se actualizaron textos de privacidad y guía de usuario que describían ofertas como futuras.
+
 ## 2026-11-30 — Impacto personal y páginas de conteo
 
 - `get_my_circular_impact_summary()` calcula compras, ventas y participación por tipo de circularidad solo para la sesión autenticada; excluye cierres externos. Migración local `20261130070629`, remota `20261130070711`.

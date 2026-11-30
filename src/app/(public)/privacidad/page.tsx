@@ -9,13 +9,13 @@ export default function PrivacyPage() {
       <h2>Datos tratados en esta fase</h2>
       <p>Para crear una cuenta se usa un correo para autenticación y confirmación, además de nombre visible, nombre de usuario y las aceptaciones de este aviso y los términos. El perfil puede incluir una biografía y municipio o zona aproximada que serán públicos.</p>
       <h2>Propósitos</h2>
-      <p>Los datos de cuenta se usan para acceso, seguridad y presentación del perfil. Quienes publican también almacenan descripción, categoría, precio, zona aproximada e imágenes del artículo. La plataforma aún no ofrece operaciones de compraventa.</p>
+      <p>Los datos de cuenta se usan para acceso, seguridad y presentación del perfil. Quienes publican también almacenan descripción, categoría, precio, zona aproximada e imágenes del artículo. Las conversaciones, ofertas y operaciones académicas guardan su historial; los pagos son exclusivamente simulados.</p>
       <h2>Reportes de publicaciones</h2>
       <p>Al denunciar una publicación se conservan el motivo, detalles y una copia del título para que puedas consultar el caso. Solo tú y el equipo autorizado de moderación con MFA pueden leer el reporte. El vendedor no ve tu identidad ni los detalles. El plazo de conservación y el procedimiento final para solicitudes de eliminación están pendientes de revisión legal antes de cualquier operación comercial.</p>
       <h2>Documentos de identidad y pagos</h2>
       <p>La carga de identificaciones y el procesamiento de pagos reales no están habilitados. No envíes una INE, datos bancarios ni números de tarjeta durante el desarrollo.</p>
       <h2>Seguridad y solicitudes</h2>
-      <p>Se aplican controles de acceso en la aplicación y la base de datos. Las solicitudes para consultar, rectificar o eliminar información deberán contar con un procedimiento y contacto oficial antes de cualquier lanzamiento comercial.</p>
+      <p>Se aplican controles de acceso en la aplicación y la base de datos. Desde Seguridad de la cuenta puedes descargar una copia JSON de los datos principales de tu cuenta. La descarga no incluye archivos binarios. Las solicitudes de eliminación y la política final de conservación deberán contar con un procedimiento y contacto oficial antes de cualquier lanzamiento comercial.</p>
       <h2>Conservación y cambios</h2>
       <p>La aceptación de este borrador se registra con su versión y fecha para pruebas. El plazo de conservación y las finalidades definitivas están pendientes de revisión legal; se actualizarán antes de recopilar datos sensibles.</p>
     </main>

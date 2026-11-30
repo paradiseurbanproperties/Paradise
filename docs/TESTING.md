@@ -10,6 +10,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 ### Último bloque validado — 2026-11-30
 
+- F15 exportación: `pnpm typecheck`, `pnpm lint` y `pnpm build` PASS; `curl` sin sesión a `/api/cuenta/datos` en `next start` local devolvió HTTP 401 y `Cache-Control: private, no-store, max-age=0`. No se probó aún descarga autenticada, cobertura exhaustiva de tablas ni archivo grande.
 - F14 impacto personal/UI básica: pgTAP focal `admin_finance_reporting.test.sql` PASS (1 archivo/72 aserciones), `pnpm lint` PASS, `pnpm typecheck` PASS y `pnpm build` PASS (39 páginas estáticas generadas). No se repitió E2E completo ni se probaron escrituras remotas. El RPC personal tiene grant solo para `authenticated`; MCP verificó ACL y `search_path` remoto.
 - F14 conteos reales: `pnpm dlx supabase@3.4.0 test db supabase/tests/database/admin_finance_reporting.test.sql` PASS (1 archivo/66 aserciones). La RPC en Production respondió con cero conteos y listas vacías mediante lectura MCP. No se repitieron suites generales por este cambio SQL acotado.
 - `pnpm lint` y `pnpm typecheck`: PASS.

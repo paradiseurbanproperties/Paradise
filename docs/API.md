@@ -20,6 +20,11 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - No existe endpoint REST público para factores. El catálogo puede guardar fuentes y decisiones auditadas, pero no hay factores aprobados precargados ni API de estimaciones científicas. F14 añadió `get_circular_impact_summary()` para conteos públicos de transacciones internas completadas, reutilizados/restaurados y agrupaciones por categoría/mes UTC; no devuelve datos personales ni atribuye ahorros sin fuente.
 - `get_my_circular_impact_summary()` no acepta ID de usuario y exige sesión; devuelve compras, ventas y circularidad por participación de la cuenta. Las páginas `/impacto` y `/cuenta/impacto` validan la respuesta con Zod y muestran estado no disponible ante error.
 
+## Fase 15 — Exportación inicial de datos propios
+
+- `GET /api/cuenta/datos` requiere una sesión validada con `auth.getUser()` y devuelve JSON como descarga. Las consultas filtran por ID de cuenta y respetan RLS; no hay Service Role. Respuestas 401/503 y descarga usan `Cache-Control: private, no-store`.
+- El archivo contiene las secciones principales documentadas en `docs/PRIVACY.md`; no contiene binarios ni credenciales. Un límite de 5,000 filas por sección evita exportaciones parciales silenciosas: ante exceso la ruta responde 503 y requiere atención manual. Verificado en local únicamente sin sesión (401); descarga autenticada pendiente.
+
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
 - `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.

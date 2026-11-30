@@ -192,7 +192,7 @@
 - **Criterios de aceptación:** derechos y flujos documentados; evidencia sensible protegida; admin accede por caso justificado; textos legales marcados borrador hasta revisión profesional.
 - **Pruebas/evidencia:** IDOR, límites, XSS/CSRF aplicables, acceso a evidencia, exportación y eliminación/anonimización.
 - **Riesgos:** política legal no revisada, retener más datos de los necesarios.
-- **Estado:** PENDIENTE.
+- **Estado:** EN PROGRESO — reportes y bloqueo dentro de conversaciones ya estaban implementados. `GET /api/cuenta/datos` añade una exportación JSON inicial de datos propios con sesión/RLS, sin caché y sin binarios; se verificó el rechazo 401 sin sesión. Quedan por probar descarga autenticada y completar eliminación/anonimización, disputas y procedimiento de privacidad.
 
 ### FASE 16 — Analítica, gráficos, reportes y exportaciones
 
