@@ -31,6 +31,11 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - La solicitud no borra datos. Cancelar cambia su estado; una solicitud posterior crea un nuevo registro. Al eliminar finalmente un usuario, los IDs de actor/cuenta pueden quedar en `NULL` sin modificar el contenido del evento. No existe aún un flujo administrativo de aprobación/eliminación real.
 - `admin_list_account_deletion_requests(p_limit, p_offset)` exige alcance de cuentas y AAL2, valida página y devuelve solo username/nombre público/fecha de solicitudes pendientes. La página `/admin/eliminaciones` la consulta desde un repositorio `server-only`. Es solo lectura y no incluye correo ni documentos.
 
+## Fase 15 — Disputas transaccionales
+
+- `open_transaction_dispute(transaction_id, reason_code, details)` exige que la sesión sea comprador o vendedor de una transacción interna en estado `paid`, `awaiting_delivery`, `delivered` o `completed`. Bloquea la fila comercial para evitar casos abiertos duplicados y devuelve el caso existente ante reintento. No cambia estado de transacción, pago o comisión.
+- `get_my_transaction_disputes()` devuelve como máximo 50 casos abiertos por la sesión, con detalle del propio autor. Las tablas de disputas y eventos son privadas con RLS y sin grants de acceso directo a clientes. `/cuenta/disputas` usa Server Action y validación Zod; falta cola y resolución administrativa.
+
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 
 - `POST /api/verificaciones/documento`: requiere sesión y correo confirmado, flag de demo local, exactamente un multipart file y fixture PNG de checksum aprobado. El servidor decodifica y reescribe con Sharp, carga el JPEG privado con Service Role y llama el RPC autenticado `submit_identity_verification`. Límite de archivo 4 MiB; la respuesta usa `no-store`.

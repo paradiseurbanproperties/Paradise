@@ -285,5 +285,29 @@ reset role;
 
 select ok(not has_function_privilege('anon', 'public.get_my_circular_impact_summary()', 'EXECUTE'), 'personal impact summary is unavailable to visitors');
 
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is(public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'status', 'open', 'buyer can open a case on a completed internal transaction');
+select is(public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'disputeId', public.get_my_transaction_disputes() #>> '{0,disputeId}', 'retry returns the same open dispute');
+select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 1, 'buyer reads only their dispute case');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
+select throws_ok(
+  $$select public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'other', 'Soy un tercero y no participé en la venta ficticia.')$$,
+  '42501', null, 'nonparticipant admin cannot open a transaction dispute'
+);
+select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 0, 'admin cannot read a participant case through the personal RPC');
+reset role;
+
+select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'opening a dispute does not mutate commercial status');
+select is((select pg_catalog.count(*) from private.transaction_dispute_events), 1::bigint, 'one dispute event is recorded despite retry');
+select ok(not has_function_privilege('anon', 'public.open_transaction_dispute(uuid,text,text)', 'EXECUTE'), 'visitors cannot open disputes');
+
 select * from finish();
 rollback;

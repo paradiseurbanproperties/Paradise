@@ -192,7 +192,7 @@
 - **Criterios de aceptación:** derechos y flujos documentados; evidencia sensible protegida; admin accede por caso justificado; textos legales marcados borrador hasta revisión profesional.
 - **Pruebas/evidencia:** IDOR, límites, XSS/CSRF aplicables, acceso a evidencia, exportación y eliminación/anonimización.
 - **Riesgos:** política legal no revisada, retener más datos de los necesarios.
-- **Estado:** EN PROGRESO — reportes y bloqueo dentro de conversaciones ya estaban implementados. `GET /api/cuenta/datos` ofrece una exportación JSON inicial de datos propios con sesión/RLS, sin caché y sin binarios; E2E local verificó 401/200 y ausencia de datos de otra cuenta. Una RPC acotada exporta reseñas propias sin abrir SELECT directo. El usuario puede registrar y cancelar una solicitud de eliminación con historial privado; pgTAP/E2E local verificaron idempotencia, aislamiento y anonimización de referencias. `/admin/eliminaciones` ofrece una cola de solo lectura limitada a personal de cuentas AAL2. Faltan resolución/borrado real, disputas y procedimiento de privacidad.
+- **Estado:** EN PROGRESO — reportes y bloqueo dentro de conversaciones ya estaban implementados. `GET /api/cuenta/datos` exporta JSON propio con sesión/RLS; E2E local verificó 401/200. Una RPC acotada exporta reseñas propias. El usuario registra/cancela solicitudes de eliminación y `/admin/eliminaciones` ofrece cola de solo lectura AAL2. Ya se pueden abrir disputas privadas sobre operaciones internas elegibles desde `/cuenta/disputas`, con idempotencia y estado comercial intacto comprobados por pgTAP. Faltan resolución/borrado real de cuenta, cola y resolución de disputas y procedimiento de privacidad.
 
 ### FASE 16 — Analítica, gráficos, reportes y exportaciones
 

@@ -1,3 +1,22 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, disputas iniciales (registro autoritativo)
+- Fase actual: 15 — privacidad y disputas, EN PROGRESO. Avance global verificable: 65%; fases 14–15 siguen abiertas. Prioridad: backend funcional para entrega escolar, interfaz básica y pruebas focales.
+- Objetivo del bloque: permitir abrir un caso privado por una operación interna pagada o completada, sin alterar estados comerciales ni financieros.
+- Tareas terminadas: tablas privadas `transaction_disputes` y `transaction_dispute_events`, RPC de apertura idempotente y lectura de casos propios, formulario y lista básica en `/cuenta/disputas`; documentación temática actualizada. No se creó cola ni resolución administrativa.
+- Tareas en ejecución: cierre documental, revisión del diff y publicación fast-forward de este bloque.
+- Tareas pendientes: cola/resolución admin de disputas; eliminación/anonimización efectiva de cuenta; factores/eventos ambientales con fuentes; F16–F19; prueba E2E del formulario y Auth/SMTP remoto cuando corresponda.
+- Archivos creados: migración `20261130074438_transaction_dispute_requests.sql`, `src/features/disputes/{schema,repository,actions}.ts`, `src/app/(account)/cuenta/disputas/page.tsx`. Modificados: cuenta, tipos generados, pgTAP financiero, PROGRESO, PLAN_MAESTRO, README, CHANGELOG y docs API/DATABASE/PRIVACY/TESTING/USER_GUIDE. Eliminados: ninguno.
+- Migraciones aplicadas: localhost `20261130074438`; Paradise Production `fqrzfulabbjvcdusrvhu` registra el mismo cambio como `20261130074541`. Ambos tienen 56 migraciones. No hubo reset ni datos de negocio escritos remotamente.
+- Resultados reales: pgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/80 aserciones; `pnpm lint`, `pnpm typecheck`, `pnpm build` PASS. Sin E2E del formulario. MCP Supabase confirmó RLS, grant autenticado, denegación anon y cero casos remotos.
+- Errores y soluciones: ninguno en este bloque.
+- MCP/servicios: Supabase Production ref y migración confirmados; Vercel y GitHub siguen en el último commit publicado `21ead16` hasta realizar este push. Preview no conecta a Production.
+- Riesgos: resolución administrativa aún PENDIENTE; un caso abierto no pausa pagos ni entrega automáticamente. Auth/CAPTCHA/SMTP de Production no tienen smoke funcional. No recolectar identidad real ni activar pagos reales.
+- Cambios remotos realizados: migración incremental Supabase indicada; push/deployment de este bloque PENDIENTE.
+- Acciones que requieren autorización específica: pagos reales, identidad real, borrado de usuarios/Storage, cambios remotos con costo. El push fast-forward y las migraciones incrementales en este proyecto ya están autorizados.
+- Siguiente tarea exacta: finalizar y publicar el módulo de apertura de disputas; después implementar cola y resolución administrativa con permisos y auditoría, sin mutación arbitraria de pagos/transacciones.
+- Commit correspondiente: PENDIENTE para este bloque.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30 (America/Mexico_City; registro autoritativo)
 - Fase actual: 15 — privacidad y disputas, EN PROGRESO; F14 queda EN PROGRESO para factores/eventos científicos pendientes. Avance global verificable: 65% (13/20 fases con módulos principales implementados; fases 14–15 abiertas). El propietario priorizó backend y flujo escolar con pruebas puntuales e interfaz básica.
 - Objetivo del bloque DevOps: inspeccionar la configuración Auth remota en modo de solo lectura y hacer smoke de rutas clave en el deployment READY.

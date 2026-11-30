@@ -35,6 +35,7 @@ export default async function AccountPage() {
         <Link className="account-link" href="/cuenta/perfil"><span>Perfil público</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/publicaciones"><span>Mis publicaciones</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/operaciones"><span>Mis compras y ventas</span><span aria-hidden="true">→</span></Link>
+        <Link className="account-link" href="/cuenta/disputas"><span>Mis disputas</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/impacto"><span>Mi impacto</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/favoritos"><span>Mis favoritos</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/mensajes"><span>Mis mensajes</span><span aria-hidden="true">→</span></Link>

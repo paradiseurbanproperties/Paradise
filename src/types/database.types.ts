@@ -1136,6 +1136,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_my_transaction_disputes":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_public_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1168,6 +1171,9 @@ isOneToOne: false
                            },
 "moderate_transaction_review_report":
 { Args: { "p_report_id": string,"p_resolution_code": string }; Returns: Json
+                           },
+"open_transaction_dispute":
+{ Args: { "p_details": string,"p_reason_code": string,"p_transaction_id": string }; Returns: Json
                            },
 "process_simulated_payment":
 { Args: { "p_actor_user_id": string,"p_client_request_id": string,"p_scenario": string,"p_transaction_id": string }; Returns: Json

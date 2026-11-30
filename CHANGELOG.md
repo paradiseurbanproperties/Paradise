@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Inicio de disputas transaccionales
+
+- Una venta interna pagada o completada admite un caso privado mediante `open_transaction_dispute`; se conserva motivo, descripción y evento de apertura. Los reintentos usan el caso abierto existente. La transacción, pago y comisión no cambian al abrirlo.
+- `/cuenta/disputas` ofrece formulario y lista básica para la persona que abrió el caso. Migración local `20261130074438`, remota `20261130074541`. PgTAP focal financiero 1 archivo/80 aserciones PASS; lint, typecheck y build PASS. Resolución administrativa y E2E del formulario quedan pendientes.
+
 ## 2026-11-30 — Lectura de Auth remoto y smoke Vercel
 
 - Supabase CLI autenticada confirmó acceso de solo lectura al proyecto `fqrzfulabbjvcdusrvhu`; `config pull --dry-run` no modificó archivos. Auth Site URL apunta a `https://paradise-paradise-0f94.vercel.app/` y tiene Redirect URLs de la app, junto con algunas rutas legacy. Minimum password length remoto es 6 y secure password change remoto está desactivado; la app valida al menos 12 caracteres localmente.
