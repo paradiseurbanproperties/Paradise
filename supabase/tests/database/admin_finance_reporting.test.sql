@@ -266,5 +266,24 @@ select is(public.get_circular_impact_summary()->>'restoredListings', '0', 'the e
 select is(public.get_circular_impact_summary() #>> '{byCategory,0,completedCount}', '1', 'category aggregation uses completed internal sales only');
 reset role;
 
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000002';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select is(public.get_my_circular_impact_summary()->>'completedSales', '1', 'seller receives one completed circular sale');
+select is(public.get_my_circular_impact_summary()->>'completedPurchases', '0', 'seller has no completed circular purchase');
+select is(public.get_my_circular_impact_summary()->>'reusedTransactions', '1', 'seller reused count excludes the external closure');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is(public.get_my_circular_impact_summary()->>'completedPurchases', '1', 'buyer receives one completed circular purchase');
+select is(public.get_my_circular_impact_summary()->>'completedSales', '0', 'buyer has no completed circular sale');
+reset role;
+
+select ok(not has_function_privilege('anon', 'public.get_my_circular_impact_summary()', 'EXECUTE'), 'personal impact summary is unavailable to visitors');
+
 select * from finish();
 rollback;

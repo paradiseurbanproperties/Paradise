@@ -2,7 +2,9 @@
 
 ## Estado
 
-El backend ya ofrece `get_circular_impact_summary()` con conteos reales de transacciones internas completadas, artículos clasificados como reutilizados o restaurados y agrupaciones por categoría y mes UTC. La consulta usa el snapshot de la venta y el evento de finalización, por lo que cada transacción cuenta una vez; cierres externos, cancelaciones y reembolsos quedan fuera. En Production los conteos verificados son cero. Todavía no hay una página pública conectada a esta RPC.
+El backend ofrece `get_circular_impact_summary()` con conteos reales de transacciones internas completadas, artículos clasificados como reutilizados o restaurados y agrupaciones por categoría y mes UTC. La consulta usa el snapshot de la venta y el evento de finalización, por lo que cada transacción cuenta una vez; cierres externos, cancelaciones y reembolsos quedan fuera. En Production los conteos verificados son cero. `/impacto` muestra estos datos, o un estado no disponible si falla la consulta.
+
+`get_my_circular_impact_summary()` agrega compras y ventas completadas de la sesión actual sin permitir consultar otra cuenta; `/cuenta/impacto` presenta esos conteos como participación personal. La suma de participaciones de compradores y vendedores no equivale al total colectivo, pues ambos participan en una misma transacción.
 
 `/admin/sostenibilidad` permite capturar y revisar factores versionados con fuente, metodología, alcance e incertidumbre, pero el catálogo remoto inicia vacío. No se han aprobado factores: CO₂, agua, residuos y materiales recuperados siguen no disponibles. No se han creado eventos ambientales estimados.
 

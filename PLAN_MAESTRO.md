@@ -172,7 +172,7 @@
 - **Criterios de aceptación:** mínimo privilegio, MFA para acciones sensibles, separación de funciones donde exista conflicto; admin no se aprueba a sí mismo; sin acceso general a mensajes/documentos; CSV minimizado.
 - **Pruebas/evidencia:** matriz de permisos negativa/positiva, auditoría, MFA, self-review y exportación.
 - **Riesgos:** escalamiento, acciones financieras unilaterales y exposición excesiva.
-- **Estado:** EN PROGRESO — administración de usuarios, bitácora, permisos, finanzas, categorías, identidad pública, límite de fotos y catálogo ambiental implementados. `/admin/sostenibilidad` requiere admin global+AAL2 y revisión independiente; su catálogo está versionado, auditado e idempotente. Las cinco tablas privadas tienen RLS y ningún grant directo. No hay factores precargados ni cálculos. La migración local `20261130053130` se aplicó a Production como `20261130061258`; la corrección local `20261130064409` figura como `20261130064514`; ambas bases registran 49 migraciones. Local: pgTAP 22/1,062, Vitest 28/126, lint/typecheck, build de 37 rutas; E2E 9 PASS/1 SKIP y rechazo hCaptcha 1 PASS. `db lint` exit 0 con tres avisos `extra` previos. Las tres vistas públicas y las tres RPC anon tuvieron revisión focal; F13 sigue abierta para evidencia de MFA, flujos de aprobación independiente y el resto de su matriz de aceptación.
+- **Estado:** IMPLEMENTADO — módulos principales de cuentas, bitácora, permisos, finanzas, categorías, identidad pública, límite de fotos y catálogo ambiental. `/admin/sostenibilidad` requiere admin global+AAL2 y revisión independiente. La matriz extensa de aceptación, historial financiero detallado y pruebas autenticadas en Production quedan pendientes; no se presentan como VERIFICADOS. El propietario priorizó completar el flujo escolar y backend con pruebas focales antes de esos pulidos.
 
 ### FASE 14 — Impacto ambiental
 
@@ -182,7 +182,7 @@
 - **Criterios de aceptación:** métricas sin fuente muestran no disponible; estimación y demostración están etiquetadas; cancelaciones/reembolsos se ajustan; un evento computa una vez.
 - **Pruebas/evidencia:** factores versionados, doble conteo, reversión y categorías sin factor.
 - **Riesgos:** afirmaciones ambientales no sustentadas o falsa equivalencia con producción evitada.
-- **Estado:** EN PROGRESO — el catálogo administrativo de factores existe y `get_circular_impact_summary()` agrega transacciones internas completadas por circularidad, categoría y mes UTC sin doble conteo. Production responde cero; no hay factores aprobados, eventos estimados, estadísticas personales ni UI pública conectada. Los indicadores científicos siguen no disponibles.
+- **Estado:** EN PROGRESO — el catálogo administrativo de factores existe; `get_circular_impact_summary()` agrega transacciones internas completadas por circularidad, categoría y mes UTC sin doble conteo, y `get_my_circular_impact_summary()` agrega participación de la cuenta autenticada. `/impacto` y `/cuenta/impacto` muestran conteos reales. Production respondió cero para el resumen público; no hay factores aprobados ni eventos estimados. Los indicadores científicos siguen no disponibles.
 
 ### FASE 15 — Reportes, disputas, privacidad y endurecimiento
 

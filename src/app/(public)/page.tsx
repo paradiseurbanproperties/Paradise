@@ -56,8 +56,8 @@ export default function HomePage() {
               <p className="eyebrow">Construcción por etapas</p>
               <h2 id="project-title">Primero, una base confiable.</h2>
               <p>
-                Las publicaciones visibles se consultan desde el catálogo real. Las funciones de compra y venta
-                se habilitarán después de construir y verificar sus flujos transaccionales.
+                Las publicaciones visibles se consultan desde el catálogo real. Puedes conversar,
+                hacer ofertas y completar una operación con pagos simulados.
               </p>
             </div>
             <span aria-label="Desarrollo en progreso" className="project-note__stamp">En<br />proceso</span>

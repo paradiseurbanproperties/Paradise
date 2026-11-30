@@ -9,6 +9,7 @@ export function PublicHeader({ siteName }: { siteName: string }) {
         <SiteBrand siteName={siteName} />
         <nav aria-label="Navegación principal" className="site-nav">
           <Link href="/publicaciones">Explorar</Link>
+          <Link href="/impacto">Nuestro impacto</Link>
           <Link href="/#principios">Principios</Link>
           <Link href="/#proyecto">El proyecto</Link>
           <Link href="/iniciar-sesion">Iniciar sesión</Link>

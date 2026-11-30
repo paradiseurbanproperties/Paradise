@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-30 — Impacto personal y páginas de conteo
+
+- `get_my_circular_impact_summary()` calcula compras, ventas y participación por tipo de circularidad solo para la sesión autenticada; excluye cierres externos. Migración local `20261130070629`, remota `20261130070711`.
+- Las páginas `/impacto` y `/cuenta/impacto` muestran conteos reales y declaran no disponibles las estimaciones sin factores. Se añadió navegación básica y se actualizó el texto de la portada para reflejar los flujos existentes.
+- PgTAP focal 1 archivo/72 aserciones, lint, typecheck y build Next.js de 39 páginas estáticas generadas: PASS. No se ejecutaron pruebas de escritura sobre Production.
+
 ## 2026-11-30 — Conteos ambientales reales
 
 - Añadida `get_circular_impact_summary()`: agrega transacciones internas completadas una sola vez y ofrece conteos de artículos reutilizados/restaurados, categorías y meses UTC. Excluye cierres externos y estados no completados; no infiere CO₂, agua ni residuos sin factores aprobados.

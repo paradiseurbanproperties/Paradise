@@ -1083,6 +1083,9 @@ isOneToOne: false
 "finish_verification_document_purge":
 { Args: { "p_document_id": string }; Returns: boolean
                            },
+"get_circular_impact_summary":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_conversation_review_state":
 { Args: { "p_conversation_id": string }; Returns: {
               "can_respond": boolean,"can_review": boolean,"received_at": string,"received_comment": string,"received_rating": number,"received_response": string,"received_response_at": string,"received_review_id": string,"received_reviewer_display_name": string,"received_reviewer_username": string,"review_window_ends_at": string,"transaction_id": string,"your_comment": string,"your_rating": number,"your_review_id": string,"your_review_status": string,"your_review_visible": boolean
@@ -1092,6 +1095,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "get_my_admin_access":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_my_circular_impact_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_my_listing_approximate_location":
