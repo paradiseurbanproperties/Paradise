@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-30 — Conteos ambientales reales
+
+- Añadida `get_circular_impact_summary()`: agrega transacciones internas completadas una sola vez y ofrece conteos de artículos reutilizados/restaurados, categorías y meses UTC. Excluye cierres externos y estados no completados; no infiere CO₂, agua ni residuos sin factores aprobados.
+- Migración local `20261130070051_public_circular_impact_summary.sql`, registrada en Paradise Supabase como `20261130070157`. Prueba focal pgTAP 1 archivo/66 aserciones PASS. Lectura MCP en Production devuelve cero conteos y listas vacías; no se insertaron datos.
+
 ## 2026-11-30 — Auditoría de RPC públicas
 
 - Auditadas en Production las tres funciones `SECURITY DEFINER` con `EXECUTE` para `anon`: `get_public_platform_identity()`, `is_public_listing_seller_verified(uuid)` y `search_marketplace_nearby(...)`. Las tres fijan `search_path=''`; identidad devuelve nombre/eslogan/correo oficial y búsqueda devuelve IDs y distancia entera, con radio, coordenadas y página acotados.

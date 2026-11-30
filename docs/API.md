@@ -17,7 +17,7 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 
 - `/admin/sostenibilidad` consulta `admin_list_environmental_factor_catalog` desde un repositorio `server-only`. Las Server Actions `submitEnvironmentalFactorAction` y `reviewEnvironmentalFactorAction` validan entradas con Zod y vuelven a comprobar sesión, admin global y AAL2.
 - Los datos se escriben exclusivamente con `admin_submit_environmental_factor` y `admin_review_environmental_factor`. PostgreSQL vuelve a validar correo confirmado, cuenta activa, MFA, fuente HTTPS, versión e idempotencia; la persona autora no puede revisar su propuesta.
-- No existe endpoint REST público para factores. El catálogo puede guardar fuentes y decisiones auditadas, pero no hay factores aprobados precargados ni API de cálculo ambiental.
+- No existe endpoint REST público para factores. El catálogo puede guardar fuentes y decisiones auditadas, pero no hay factores aprobados precargados ni API de estimaciones científicas. F14 añadió `get_circular_impact_summary()` para conteos públicos de transacciones internas completadas, reutilizados/restaurados y agrupaciones por categoría/mes UTC; no devuelve datos personales ni atribuye ahorros sin fuente.
 
 ## Fase 06 — Verificación ficticia local (VERIFICADA EN LOCAL)
 

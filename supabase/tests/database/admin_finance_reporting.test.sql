@@ -256,5 +256,15 @@ select is((public.admin_recent_audit_events(50::smallint, 0)->'items'->0->>'newR
 
 reset role;
 
+set local role anon;
+set local request.jwt.claim.role = 'anon';
+set local request.jwt.claims = '{"role":"anon"}';
+select ok(has_function_privilege('anon', 'public.get_circular_impact_summary()', 'EXECUTE'), 'public impact count is available to visitors');
+select is(public.get_circular_impact_summary()->>'completedCircularTransactions', '1', 'the completed internal sale is counted once and the external close is excluded');
+select is(public.get_circular_impact_summary()->>'reusedListings', '1', 'completed reused article is counted by its immutable snapshot');
+select is(public.get_circular_impact_summary()->>'restoredListings', '0', 'the externally closed restored article is not counted');
+select is(public.get_circular_impact_summary() #>> '{byCategory,0,completedCount}', '1', 'category aggregation uses completed internal sales only');
+reset role;
+
 select * from finish();
 rollback;

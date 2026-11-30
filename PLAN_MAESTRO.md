@@ -182,7 +182,7 @@
 - **Criterios de aceptación:** métricas sin fuente muestran no disponible; estimación y demostración están etiquetadas; cancelaciones/reembolsos se ajustan; un evento computa una vez.
 - **Pruebas/evidencia:** factores versionados, doble conteo, reversión y categorías sin factor.
 - **Riesgos:** afirmaciones ambientales no sustentadas o falsa equivalencia con producción evitada.
-- **Estado:** PENDIENTE — la Fase 13 habilitó catálogo administrativo de factores con fuente, vigencia, alcance e incertidumbre, pero no hay factores aprobados ni eventos elegibles, agregaciones o cálculos. Antes de publicar métricas, verificar metodología aplicable; mientras tanto se muestra que los datos no están disponibles.
+- **Estado:** EN PROGRESO — el catálogo administrativo de factores existe y `get_circular_impact_summary()` agrega transacciones internas completadas por circularidad, categoría y mes UTC sin doble conteo. Production responde cero; no hay factores aprobados, eventos estimados, estadísticas personales ni UI pública conectada. Los indicadores científicos siguen no disponibles.
 
 ### FASE 15 — Reportes, disputas, privacidad y endurecimiento
 

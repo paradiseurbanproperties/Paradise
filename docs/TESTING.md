@@ -10,6 +10,7 @@ Las pruebas del marketplace se incorporarán junto con cada fase. Usar solo dato
 
 ### Último bloque validado — 2026-11-30
 
+- F14 conteos reales: `pnpm dlx supabase@3.4.0 test db supabase/tests/database/admin_finance_reporting.test.sql` PASS (1 archivo/66 aserciones). La RPC en Production respondió con cero conteos y listas vacías mediante lectura MCP. No se repitieron suites generales por este cambio SQL acotado.
 - `pnpm lint` y `pnpm typecheck`: PASS.
 - `pnpm test`: 28 archivos/126 pruebas PASS.
 - `pnpm dlx supabase@3.4.0 test db`: 22 archivos/1,062 aserciones pgTAP PASS (incluye 15 comprobaciones nuevas de reputación y 4 de visibilidad/validación de las RPC públicas).
