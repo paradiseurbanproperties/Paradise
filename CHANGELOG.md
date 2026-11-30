@@ -2,7 +2,7 @@
 
 ## 2026-11-30 — Participación ambiental en flujo de compra F14/F18
 
-- El E2E de pago ahora verifica en las cuentas compradora y vendedora la venta reutilizada completada con 2,500 g declarados, sin duplicar la compra/venta y manteniendo CO₂, agua y residuos no disponibles. `pnpm test:e2e:local -- e2e/payments.spec.ts` PASS 1/1 en 19.2 s sobre loopback/Mailpit. No hubo datos remotos.
+- El E2E de pago ahora verifica en las cuentas compradora y vendedora la venta reutilizada completada con 2,500 g declarados, sin duplicar la compra/venta y manteniendo CO₂, agua y residuos no disponibles. `pnpm test:e2e:local -- e2e/payments.spec.ts` PASS 1/1 en 22.4 s sobre loopback/Mailpit; verifica exactamente 1 compra y 1 venta en las cuentas respectivas. No hubo datos remotos.
 
 ## 2026-11-30 — Manifest instalable F17
 

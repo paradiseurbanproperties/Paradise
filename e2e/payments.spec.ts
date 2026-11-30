@@ -178,7 +178,9 @@ test("el comprador resuelve un intento pendiente, completa la entrega y puede re
     await expect(buyer.getByText(/CO₂, agua y residuos: no disponibles/)).toBeVisible();
     await seller.goto("/cuenta/impacto");
     await expect(seller.locator(".account-status")).toContainText("Ventas completadas");
+    await expect(seller.locator(".account-status > div").filter({ hasText: "Ventas completadas" })).toContainText("1");
     await expect(seller.locator(".account-status")).toContainText("2500 g");
+
     await buyer.goto(conversationPath);
 
     const buyerReview = "La compra fue clara y la entrega se completó en buen estado.";
