@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Criterio metodológico de impacto F14
+
+- Se documentó por qué una venta reutilizada no demuestra por sí sola producción desplazada ni emisiones evitadas. EPA WARM v16 y un estudio revisado por pares se usan como guía sobre escenarios, uso y sustitución, no como factores trasladables a México. CO₂, agua y residuos/materiales evitados siguen no disponibles hasta respaldar una metodología local aplicable. Sin cambios de código, migraciones o datos.
+
 ## 2026-11-30 — Métrica agregada de vistas y ventas F16
 
 - Las páginas públicas incrementan un contador por producto y hora UTC, sin identificar visitantes ni contar vistas del propio vendedor. El panel admin muestra vistas de detalle, ventas internas completadas y el cociente en 7/30/90 días; la etiqueta aclara que son solicitudes, no personas únicas.

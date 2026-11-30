@@ -1,5 +1,12 @@
 # Decisiones técnicas
 
+## 2026-11-30 — No importar factores genéricos de reutilización
+
+- La revisión de EPA WARM v16 confirma que la estimación de reducción en la fuente se calcula comparando escenarios y factores específicos de material; se conserva como referencia metodológica, no como factor mexicano de Paradise.
+- El estudio de André (2024) sobre chaquetas reutilizadas demuestra que funcionalidad, frecuencia real de uso, desplazamiento imperfecto y rebote pueden cambiar el resultado. Ese caso sueco tampoco se extrapola a las categorías del marketplace.
+- Decisión: mantener CO₂ equivalente, agua ahorrada y residuos/materiales evitados como no disponibles hasta contar con metodología y fuente compatibles con México y datos suficientes para seleccionar el escenario. Los conteos internos y el peso declarado siguen siendo métricas de actividad, no beneficios ambientales. No registrar eventos estimados por defecto.
+- Referencias: [EPA WARM v16](https://www.epa.gov/system/files/documents/2024-01/warm_management_practices_v16_dec.pdf); [André 2024, Journal of Industrial Ecology](https://link.springer.com/article/10.1111/jiec.13475). El detalle y alcance están en `docs/ENVIRONMENTAL_IMPACT.md`.
+
 ## 2026-11-29 — hCaptcha para Supabase Auth
 
 - El proveedor de CAPTCHA cambia de Cloudflare Turnstile a hCaptcha porque el Site Key entregado pertenece a hCaptcha.

@@ -1,3 +1,16 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, F14 criterio de factores y F16 publicado
+- Estado: decisión metodológica de F14 IMPLEMENTADA en documentación; F16 IMPLEMENTADO y publicado. F14–F17 EN PROGRESO; F18–F19 PENDIENTES. Avance global: 65% por fases con módulos principales verificables.
+- Objetivo: cerrar el reporte de F16 y definir criterio sustentable para no reportar factores ambientales sin base aplicable.
+- F16: conteo agregado por publicación/hora UTC y conversión de solicitudes de detalle a ventas completadas. CI Quality y Database del SHA `5163357e7196f16a06f4b083fa91396adc6f199b` PASS (runs `46434780300`, `46434780479`); deployment Production Vercel aparece READY en `https://paradise-3h901kft9-paradise-0f94.vercel.app`.
+- F14: se revisaron EPA WARM v16 y un caso revisado por pares de reutilización. Se concluyó que no son factores automáticamente transferibles a las categorías/uso de Paradise en México. Conteos internos y gramos declarados se mantienen como actividad/declaración; CO₂e, agua y residuos/materiales evitados continúan no disponibles.
+- Archivos modificados: `docs/ENVIRONMENTAL_IMPACT.md`, `docs/DECISIONS.md`, `PLAN_MAESTRO.md`, `CHANGELOG.md`, `PROGRESO.txt`. Ningún archivo de aplicación, migración, dependencia ni dato remoto.
+- Pruebas: revisión de fuentes/documentación y `git diff --check`; sin suite de código porque el cambio es solo documental.
+- Errores/soluciones: ninguno. No se crearon factores ni eventos ficticios.
+- MCP/cambios remotos: GitHub CI PASS y Vercel READY verificados para `5163357`; ninguna operación nueva en Supabase, Vercel o Production durante este bloque.
+- Riesgos pendientes: falta una fuente/modelo ambiental compatible con México y datos suficientes sobre escenario, desplazamiento y uso para activar métricas científicas.
+- Siguiente tarea exacta: revisar diff y publicar este checkpoint fast-forward a `main`; luego seleccionar la próxima brecha entregable de F16/F17, con prioridad de backend y una validación focal. F14 permanece EN PROGRESO hasta sustentar y probar factores/eventos.
+- Commit correspondiente: PENDIENTE.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, conteo agregado de detalle y ventas F16
 - Estado: IMPLEMENTADO localmente y esquema aplicado en Production; publicación del código pendiente. Fases 14–17 siguen EN PROGRESO; F18–F19 PENDIENTES.
 - Objetivo cumplido: dar una métrica de actividad verificable sin recolectar identidad de visitantes y mantener conversiones no disponibles cuando no hay vistas.
