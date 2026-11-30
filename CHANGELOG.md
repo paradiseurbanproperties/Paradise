@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Visibilidad compartida de disputas
+
+- Ambos participantes de una venta interna ven el mismo caso y su resolución desde `/cuenta/disputas`. La tabla sigue privada y la RPC limita lectura a comprador y vendedor. Migración local `20261130075741`, remota `20261130075822`; pgTAP focal 96/96.
+
 ## 2026-11-30 — Cola y decisión administrativa de disputas
 
 - `/admin/disputas` muestra casos abiertos a moderación con MFA AAL2 y excluye las operaciones propias. La decisión queda en el caso y su evento; no modifica venta, pago ni comisión. Migraciones locales `20261130075110` y `20261130075200` (remotas `20261130075310` y `20261130075311`). La segunda corrige el título mostrado sin editar la migración ya aplicada. PgTAP focal 93 aserciones, lint/typecheck/build PASS.

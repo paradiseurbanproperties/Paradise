@@ -1,3 +1,22 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, visibilidad de disputas (registro autoritativo)
+- Fase actual: 15 EN PROGRESO; F14 EN PROGRESO. Avance global verificable: 65%. El propietario pidió priorizar backend funcional con UI básica y pruebas focales.
+- Objetivo del bloque: que comprador y vendedor vean el mismo caso y decisión de disputa de su operación, manteniendo la tabla privada.
+- Tareas terminadas: lectura RPC acotada a participantes, ajuste de texto de la página, pgTAP focal. El bloque de cola/resolución se publicó en `7341971`; Vercel confirmó `dpl_212V8C1szTGUhzebGk1N5q1bnSPd` READY para ese SHA.
+- Tareas en ejecución: revisión del diff y push fast-forward de este ajuste.
+- Tareas pendientes: notificación automática de cierre de disputa; eliminación/anonimización efectiva de cuenta; factores/eventos de impacto con fuente; F16–F19. E2E de formularios de disputa y Auth/SMTP Production siguen pendientes.
+- Archivos creados: `supabase/migrations/20261130075741_participant_dispute_visibility.sql`. Modificados: página `/cuenta/disputas`, pgTAP financiero, PROGRESO, PLAN_MAESTRO, README, CHANGELOG y docs API/DATABASE/PRIVACY/TESTING/USER_GUIDE. Eliminados: ninguno.
+- Migraciones: localhost `20261130075741`, Paradise Production `fqrzfulabbjvcdusrvhu` versión `20261130075822`; total 59 en ambos. Sin datos remotos de negocio ni reset.
+- Pruebas: pgTAP focal `admin_finance_reporting.test.sql` PASS 1 archivo/96 aserciones, con lectura del vendedor y estado resuelto. El bloque anterior pasó lint/typecheck/build y se desplegó READY; este ajuste SQL/texto no ha repetido build/E2E.
+- MCP/servicios: Supabase MCP confirmó migración remota; Vercel confirmó `7341971` READY exacto. Preview continúa sin conexión de escritura Production.
+- Errores y soluciones: se detectó que el caso abierto por un comprador era invisible para el vendedor; la nueva RPC filtra por ambos participantes de la transacción.
+- Riesgos: la decisión de disputa se registra, sin cambiar pago/venta ni aviso automático. La integración Auth/CAPTCHA/SMTP en Production sigue sin verificación funcional.
+- Cambios remotos: push `7341971` y migración incremental; push de este bloque PENDIENTE.
+- Acciones de autorización específica: pagos/identidad reales, borrados de usuarios/Storage y recursos con costo. Push fast-forward y migraciones incrementales del Supabase existente ya autorizados.
+- Siguiente tarea exacta: publicar este ajuste, verificar Vercel READY y continuar el backend ambiental o privacidad sin inventar factores científicos.
+- Commit correspondiente: previo `7341971`, actual PENDIENTE.
+
+Los registros que siguen son históricos y no describen el estado operativo actual cuando contradicen esta actualización.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, resolución inicial de disputas (registro autoritativo)
 - Fase actual: 15 — privacidad y disputas, EN PROGRESO. Avance global verificable: 65%; F14 también EN PROGRESO. Prioridad actual: backend funcional de entrega escolar, UI básica y pruebas puntuales.
 - Objetivo del bloque: permitir al personal de moderación AAL2 revisar y resolver disputas sin acceso a casos propios ni mutar ventas, pagos o comisiones.

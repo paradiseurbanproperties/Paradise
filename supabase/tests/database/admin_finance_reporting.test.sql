@@ -295,6 +295,14 @@ select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 1
 reset role;
 
 set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000002';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 1, 'seller sees the same case opened by buyer');
+select is(public.get_my_transaction_disputes() #>> '{0,reasonCode}', 'item_not_received', 'seller sees the issue reason');
+reset role;
+
+set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
@@ -348,6 +356,13 @@ reset role;
 select is((select status from public.transactions where id = (select transaction_id from finance_report_test_state)), 'completed', 'resolving a case leaves commercial status unchanged');
 select is((select pg_catalog.count(*) from private.transaction_dispute_events), 2::bigint, 'resolution creates one additional event');
 select ok(not has_function_privilege('anon', 'public.admin_resolve_transaction_dispute(uuid,text)', 'EXECUTE'), 'anon cannot resolve disputes');
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000002';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal1"}';
+select is(public.get_my_transaction_disputes() #>> '{0,status}', 'resolved', 'seller can see the resolution');
+reset role;
 
 select * from finish();
 rollback;

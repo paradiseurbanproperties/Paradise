@@ -50,8 +50,8 @@ export default async function MyDisputesPage({ searchParams }: { searchParams: P
           <button className="button button--primary" type="submit">Registrar disputa</button>
         </form>
       )}
-      <h2>Casos enviados</h2>
-      {cases.disputes.length === 0 ? <p>Aún no has registrado disputas.</p> : (
+      <h2>Casos de mis operaciones</h2>
+      {cases.disputes.length === 0 ? <p>Aún no hay disputas en tus operaciones.</p> : (
         <ul className="listing-report-list">
           {cases.disputes.map((item) => <li className="listing-report-card" key={item.disputeId}>
             <strong>{disputeReasonLabels[item.reasonCode]}</strong>
