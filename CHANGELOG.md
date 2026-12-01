@@ -4,6 +4,7 @@
 
 - Las etiquetas de sección y el título superior de los paneles usan fondo blanco con texto negro en claro y fondo negro con texto blanco en oscuro; conservan peso alto.
 - `pnpm lint`, `pnpm build` y `git diff --check` PASS. Impeccable solo reporta la advertencia tipográfica ya existente sobre Instrument Serif. Se restauró `next-env.d.ts` tras generarlo el build.
+- Publicado en `main` como `beea3c3`; Vercel inició Production `dpl_2Zr3rNhrF5Em4JubYDpmv4TL7cxB` (BUILDING, no se esperó READY).
 
 ## 2026-12-01 — Quitar subrayados y reforzar encabezados de panel
 

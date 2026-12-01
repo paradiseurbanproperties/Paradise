@@ -837,7 +837,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, enlaces sin subrayado y etiquetas 
 - Vercel confirmó el deployment Production `dpl_F2e7dU6uMxDnSAoVbvKMr8ytT3Jh` en BUILDING para este commit; no se esperó READY.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezados blanco y negro en paneles
-- Estado: IMPLEMENTADO; rótulos de navegación y títulos superiores usan fondo blanco/texto negro en tema claro y fondo negro/texto blanco en tema oscuro, con peso alto.
+- Estado: IMPLEMENTADO y publicado por fast-forward a `main` como `beea3c3470b0cd51dd0e8b3fbe241479ee058bd7`; rótulos de navegación y títulos superiores usan fondo blanco/texto negro en tema claro y fondo negro/texto blanco en tema oscuro, con peso alto.
 - Archivos: `src/styles/tokens.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm build` y `git diff --check` PASS. El build mostró el aviso no fatal conocido de Node `module.register()`; Impeccable reporta solo su advertencia tipográfica previa sobre Instrument Serif. Se restauró `next-env.d.ts` generado por el build.
-- Pendiente: publicar por fast-forward a `main` y consultar el deployment inicial de Production sin esperar READY.
+- Vercel confirmó Production `dpl_2Zr3rNhrF5Em4JubYDpmv4TL7cxB` en BUILDING para este commit; no se esperó READY.
