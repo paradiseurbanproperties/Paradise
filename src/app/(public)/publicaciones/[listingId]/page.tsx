@@ -101,61 +101,65 @@ export default async function PublicListingPage({ params, searchParams }: Listin
         </div>
 
         <div className="listing-detail__secondary">
-          <section aria-labelledby="listing-description-title" className="listing-detail__section">
-            <h2 id="listing-description-title">Descripción</h2>
-            <p className="listing-detail__description">{listing.description}</p>
-          </section>
+          <div className="listing-detail__primary-info">
+            <section aria-labelledby="listing-description-title" className="listing-detail__section">
+              <h2 id="listing-description-title">Descripción</h2>
+              <p className="listing-detail__description">{listing.description}</p>
+            </section>
 
-          <section aria-labelledby="listing-facts-title" className="listing-detail__section">
-            <h2 id="listing-facts-title">Detalles del artículo</h2>
-            <dl className="listing-detail__facts">
-              <div><dt>Estado físico</dt><dd>{conditionLabels[listing.physical_condition] ?? listing.physical_condition}</dd></div>
-              <div><dt>Circularidad</dt><dd>{circularityLabels[listing.circularity_type] ?? listing.circularity_type}</dd></div>
-              {listing.brand ? <div><dt>Marca</dt><dd>{listing.brand}</dd></div> : null}
-              {listing.weight_grams ? <div><dt>Peso aproximado</dt><dd>{new Intl.NumberFormat("es-MX").format(listing.weight_grams)} g</dd></div> : null}
-              <div><dt>Entrega</dt><dd>{listing.delivery_options.map((option) => option === "pickup" ? "Entrega en punto acordado" : option === "shipping" ? "Envío" : "Entrega local").join(", ")}</dd></div>
-              <div><dt>Publicado</dt><dd>{formatListingDate(listing.created_at)}</dd></div>
-            </dl>
-          </section>
+            <section aria-labelledby="listing-facts-title" className="listing-detail__section">
+              <h2 id="listing-facts-title">Detalles del artículo</h2>
+              <dl className="listing-detail__facts">
+                <div><dt>Estado físico</dt><dd>{conditionLabels[listing.physical_condition] ?? listing.physical_condition}</dd></div>
+                <div><dt>Circularidad</dt><dd>{circularityLabels[listing.circularity_type] ?? listing.circularity_type}</dd></div>
+                {listing.brand ? <div><dt>Marca</dt><dd>{listing.brand}</dd></div> : null}
+                {listing.weight_grams ? <div><dt>Peso aproximado</dt><dd>{new Intl.NumberFormat("es-MX").format(listing.weight_grams)} g</dd></div> : null}
+                <div><dt>Entrega</dt><dd>{listing.delivery_options.map((option) => option === "pickup" ? "Entrega en punto acordado" : option === "shipping" ? "Envío" : "Entrega local").join(", ")}</dd></div>
+                <div><dt>Publicado</dt><dd>{formatListingDate(listing.created_at)}</dd></div>
+              </dl>
+            </section>
+          </div>
 
-          <section aria-labelledby="listing-seller-title" className="listing-seller-card">
-            <div aria-hidden="true" className="listing-seller-card__avatar">
-              {listing.sellerAvatarUrl ? <img alt="" height="56" src={listing.sellerAvatarUrl} width="56" /> : <span>{listing.seller_display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX") || "P"}</span>}
-            </div>
-            <h2 id="listing-seller-title">
-              <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
-            </h2>
-            {listing.seller_verified ? <p className="verified-badge">Identidad verificada</p> : null}
-            {location ? <p>{location}</p> : <p>Ubicación aproximada no indicada.</p>}
-          </section>
+          <aside aria-label="Información del vendedor y contacto" className="listing-detail__aside">
+            <section aria-labelledby="listing-seller-title" className="listing-seller-card">
+              <div aria-hidden="true" className="listing-seller-card__avatar">
+                {listing.sellerAvatarUrl ? <img alt="" height="56" src={listing.sellerAvatarUrl} width="56" /> : <span>{listing.seller_display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX") || "P"}</span>}
+              </div>
+              <h2 id="listing-seller-title">
+                <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
+              </h2>
+              {listing.seller_verified ? <p className="verified-badge">Identidad verificada</p> : null}
+              {location ? <p>{location}</p> : <p>Ubicación aproximada no indicada.</p>}
+            </section>
 
-          <section aria-labelledby="listing-location-title" className="listing-detail__section listing-location-card">
-            <div className="listing-location-card__heading">
-              <h2 id="listing-location-title">Zona aproximada</h2>
-              <p>{listing.approximateLocation?.is_reference_location
-                ? "Punto de referencia compartido en Ciudad de México para publicaciones anteriores."
-                : location ? "La ubicación se redondea a una zona de aproximadamente 1 km." : "El vendedor no indicó una zona para el mapa."}</p>
-            </div>
-            {listing.approximateLocation ? (
-              <ApproximateLocationMap
-                coordinates={{ latitude: listing.approximateLocation.latitude, longitude: listing.approximateLocation.longitude }}
-                label={`Mapa con la zona aproximada de ${listing.title}`}
-              />
-            ) : <p className="listing-location-card__empty">No hay un mapa para esta publicación.</p>}
-            <p className="listing-location-card__attribution">Mapa de OpenFreeMap · Datos de OpenStreetMap y OpenMapTiles</p>
-          </section>
+            <section aria-labelledby="listing-location-title" className="listing-detail__section listing-location-card">
+              <div className="listing-location-card__heading">
+                <h2 id="listing-location-title">Zona aproximada</h2>
+                <p>{listing.approximateLocation?.is_reference_location
+                  ? "Punto de referencia compartido en Ciudad de México para publicaciones anteriores."
+                  : location ? "La ubicación se redondea a una zona de aproximadamente 1 km." : "El vendedor no indicó una zona para el mapa."}</p>
+              </div>
+              {listing.approximateLocation ? (
+                <ApproximateLocationMap
+                  coordinates={{ latitude: listing.approximateLocation.latitude, longitude: listing.approximateLocation.longitude }}
+                  label={`Mapa con la zona aproximada de ${listing.title}`}
+                />
+              ) : <p className="listing-location-card__empty">No hay un mapa para esta publicación.</p>}
+              <p className="listing-location-card__attribution">Mapa de OpenFreeMap · Datos de OpenStreetMap y OpenMapTiles</p>
+            </section>
 
-          <ListingContact
-            canMessage={contactState.canMessage}
-            conversationId={contactState.conversationId}
-            feedback={conversationStatus}
-            isAuthenticated={Boolean(identity)}
-            isOwnListing={isOwnListing}
-            listingId={listing.id}
-            listingTitle={listing.title}
-            wholesaleMinQuantity={listing.wholesale_min_quantity}
-          />
-          <Link className="quiet-link listing-detail__report" href={`/publicaciones/${listing.id}/denunciar`}>Denunciar esta publicación</Link>
+            <ListingContact
+              canMessage={contactState.canMessage}
+              conversationId={contactState.conversationId}
+              feedback={conversationStatus}
+              isAuthenticated={Boolean(identity)}
+              isOwnListing={isOwnListing}
+              listingId={listing.id}
+              listingTitle={listing.title}
+              wholesaleMinQuantity={listing.wholesale_min_quantity}
+            />
+            <Link className="quiet-link listing-detail__report" href={`/publicaciones/${listing.id}/denunciar`}>Denunciar esta publicación</Link>
+          </aside>
         </div>
       </article>
     </main>

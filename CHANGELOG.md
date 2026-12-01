@@ -8,6 +8,8 @@
 - Las fichas reorganizan fotos, precio, datos del vendedor y contacto; las publicaciones aceptan una zona aproximada seleccionada en mapa.
 - Las fichas anteriores muestran un punto de referencia común en Ciudad de México, identificado explícitamente. Los mapas usan OpenFreeMap con datos de OpenStreetMap y OpenMapTiles.
 - El mapa conserva calles legibles también en modo oscuro; las fichas distribuyen descripción, detalles, vendedor y ubicación en una cuadrícula adaptable y sin desbordes en móvil.
+- El mapa ya no desaparece por errores aislados de teselas: solo muestra el estado de recuperación si el estilo no termina de iniciar.
+- La ficha separa descripción y detalles de vendedor, mapa y contacto en dos columnas alineadas; en pantallas pequeñas vuelve a una sola columna.
 
 ## Versión de demostración · 1 de diciembre de 2026
 

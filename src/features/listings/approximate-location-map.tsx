@@ -31,6 +31,7 @@ export function ApproximateLocationMap({
   }, [coordinates, onCoordinatesChange]);
 
   useEffect(() => {
+    if (!interactive) return;
     const container = containerRef.current;
     if (!container) return;
     let cancelled = false;
@@ -38,6 +39,7 @@ export function ApproximateLocationMap({
     let marker: MapLibreMarker | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let visibilityObserver: IntersectionObserver | null = null;
+    let styleLoadTimer: ReturnType<typeof setTimeout> | null = null;
 
     void import("maplibre-gl").then(({ Map, Marker, NavigationControl }) => {
       if (cancelled || !containerRef.current) return;
@@ -51,7 +53,17 @@ export function ApproximateLocationMap({
         dragRotate: false,
         pitchWithRotate: false,
       });
-      map.on("error", () => setMapError(true));
+      setMapError(false);
+      map.once("style.load", () => {
+        if (styleLoadTimer) clearTimeout(styleLoadTimer);
+        setMapError(false);
+      });
+      // MapLibre emits errors for individual tiles too. Those should not cover
+      // a map whose style loaded; only show the recovery state if initialization
+      // never completed.
+      styleLoadTimer = setTimeout(() => {
+        if (map && !map.isStyleLoaded()) setMapError(true);
+      }, 20_000);
       map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
       resizeObserver = new ResizeObserver(() => {
         map?.resize();
@@ -111,6 +123,7 @@ export function ApproximateLocationMap({
 
     return () => {
       cancelled = true;
+      if (styleLoadTimer) clearTimeout(styleLoadTimer);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       marker?.remove();
@@ -142,7 +155,7 @@ export function ApproximateLocationMap({
 
   return (
     <div aria-label={label} className={`approximate-location-map${interactive ? " approximate-location-map--interactive" : ""}`} ref={containerRef} role="region">
-      {mapError ? <p className="approximate-location-map__error" role="status">No se pudo cargar el mapa. Actualiza la página para intentarlo de nuevo.</p> : null}
+      {mapError ? <p className="approximate-location-map__error" role="status">No se pudo iniciar el mapa. Recarga la página para volver a intentarlo.</p> : null}
     </div>
   );
 }
