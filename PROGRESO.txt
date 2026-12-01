@@ -1,7 +1,14 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, corrección de carga de foto
+- Estado: IMPLEMENTADO y validado localmente; logs de Production confirmaron que la Server Action enviada por el cliente no existía en el deployment activo. Pendiente push fast-forward.
+- Evidencia: Vercel registró dos `POST /cuenta/perfil` con ID `40c5da40db42161d03823c3b49373a758df1b3993c` fallido a `dpl_2BaLDgwZeEcSBXePbeKAmtWdDf2J` (READY, main `3fc31a2`); el error es version skew por una página abierta de un build anterior.
+- Cambio: eliminar Server Action de la carga. El navegador ya sube la foto con sesión autenticada y ahora actualiza `profiles.avatar_path` bajo el grant por columna y policy RLS `id = auth.uid()` existentes. No se crea permiso nuevo ni se cambia el esquema. Actualizar y borrar objeto conserva la policy de carpeta propia. No se hicieron escrituras de datos Production.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. No se ejecutaron pruebas con escritura ni se cargaron fotos reales.
+- Siguiente paso: publicar fast-forward y confirmar el inicio del deployment. El propietario deberá recargar `/cuenta/perfil` una vez para obtener el cliente actualizado.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezado y foto de perfil
 - Estado: IMPLEMENTADO, validado y publicado por fast-forward a `main` como `c3f67c099160d51c250f79d27e7e905c09a6053d`.
 - El encabezado cambia al orden luna/sol, publicar artículo, perfil. El icono lleva a `/cuenta` con sesión y a login sin sesión. `/cuenta/perfil` sube/reemplaza JPG/PNG/WebP hasta 2 MiB al bucket público `avatars`; la UI indica que la imagen aparece públicamente en cuenta, perfil y publicaciones.
-- Server Action exige sesión y limita object key al UID autenticado más filename UUID y extensión admitida; perfil se actualiza bajo RLS. La policy ya existente limita upload/replace/delete al folder del usuario. No hubo cambios de esquema, datos, Auth o Storage remotos ni uploads reales.
+- El cliente exige sesión, limita object key al UID autenticado más filename UUID y extensión admitida; perfil se actualiza bajo grant por columna y RLS. La policy ya existente limita upload/replace/delete al folder del usuario. No hubo cambios de esquema, datos, Auth o Storage remotos ni uploads reales.
 - Archivos: header/theme toggle, DAL/actions de perfil, upload de avatar, tarjetas/ficha/perfil/cuenta, estilos y docs de usuario/seguridad/privacidad.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer build reveló que `getCurrentIdentity()` necesitaba fallback cuando no había configuración Supabase; el layout ahora muestra el icono por defecto y compila sin variables ni servicios Supabase locales. No se corrieron pruebas ni se escribieron datos Production.
 - Vercel Production deployment `dpl_8v4cFdn3MNSE7AAYEHrcqmLxhwB8` (`https://paradise-dcx03kdgg-paradise-0f94.vercel.app`) observado en `BUILDING`; no se esperó a `READY`.

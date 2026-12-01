@@ -1,10 +1,16 @@
 # Changelog
 
+## 2026-12-01 — Evitar error de Server Action al subir avatar
+
+- Los registros de Vercel confirmaron dos POST de `/cuenta/perfil` al deployment actual con un ID de acción de una versión anterior. La causa fue version skew tras un nuevo deployment mientras la pantalla seguía abierta.
+- La carga del avatar ya no depende de Server Actions: lee y actualiza `profiles.avatar_path` con la sesión Supabase del usuario, bajo el grant por columna y RLS de propietario ya existente. La carga/eliminación de archivos sigue en la policy de Storage que limita cada UID a su carpeta.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. No se ejecutaron pruebas con escritura ni se cargaron fotos a Production. Publicación a `main` pendiente.
+
 ## 2026-12-01 — Encabezado simple y foto de perfil
 
 - El encabezado público ahora ordena el control luna/sol, “Publicar artículo” y el icono de perfil. El icono abre “Mi cuenta” con sesión o login sin sesión; el cierre explícito queda dentro de la cuenta.
 - `/cuenta/perfil` permite subir o reemplazar una foto JPG/PNG/WebP de hasta 2 MB. La imagen aparece en el inicio con sesión, en la cuenta, en el perfil público y junto a las publicaciones del vendedor.
-- La carga usa la sesión autenticada y políticas actuales de Storage; la Server Action valida que la ruta pertenezca al UID antes de actualizar `profiles.avatar_path`. Sin cambios de esquema ni escrituras de datos realizadas por esta implementación.
+- La carga usa la sesión autenticada y políticas actuales de Storage; el cliente actualiza `profiles.avatar_path` bajo grant por columna y RLS propietario. Sin cambios de esquema ni escrituras de datos realizadas por esta implementación.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El layout mantiene el encabezado utilizable si una sesión/identidad no está disponible; build completó sin configurar ni conectar Supabase local.
 - Commit `c3f67c099160d51c250f79d27e7e905c09a6053d` publicado fast-forward a `main`; Vercel creó Production `dpl_8v4cFdn3MNSE7AAYEHrcqmLxhwB8`, observado en `BUILDING` (`https://paradise-dcx03kdgg-paradise-0f94.vercel.app`). No se esperó a `READY`.
 

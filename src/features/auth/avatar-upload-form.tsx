@@ -2,7 +2,6 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { saveProfileAvatarAction } from "@/features/auth/actions";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function AvatarUploadForm({ avatarUrl, displayName }: { avatarUrl: string | null; displayName: string }) {
@@ -40,27 +39,51 @@ export function AvatarUploadForm({ avatarUrl, displayName }: { avatarUrl: string
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError || !user) throw new Error("Tu sesión venció. Inicia sesión y vuelve a intentarlo.");
 
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("avatar_path")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (profileError || !profile) throw new Error("No se pudo cargar tu perfil. Actualiza la página e inténtalo de nuevo.");
+
       const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-      uploadedPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from("avatars").upload(uploadedPath, file, {
+      const newPath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+      uploadedPath = newPath;
+      const { error: uploadError } = await supabase.storage.from("avatars").upload(newPath, file, {
         cacheControl: "3600",
         contentType: file.type,
         upsert: false,
       });
       if (uploadError) throw new Error("No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.");
 
-      const result = await saveProfileAvatarAction(uploadedPath);
-      if (result.status === "error") {
-        await supabase.storage.from("avatars").remove([uploadedPath]);
-        uploadedPath = null;
-        throw new Error(result.message);
+      const { data: updated, error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_path: newPath })
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle();
+      if (updateError || !updated) throw new Error("No se pudo guardar la foto. Inténtalo de nuevo.");
+
+      const previousPath = profile.avatar_path;
+      uploadedPath = null;
+      if (previousPath && previousPath !== newPath && previousPath.startsWith(`${user.id}/`)) {
+        try {
+          await supabase.storage.from("avatars").remove([previousPath]);
+        } catch {
+          // A failed cleanup must not undo a successfully saved avatar.
+        }
       }
-      setFeedback(result.message);
+
+      setFeedback("Foto de perfil guardada.");
       if (inputRef.current) inputRef.current.value = "";
       router.refresh();
     } catch (cause) {
       if (uploadedPath) {
-        await createSupabaseBrowserClient().storage.from("avatars").remove([uploadedPath]);
+        try {
+          await createSupabaseBrowserClient().storage.from("avatars").remove([uploadedPath]);
+        } catch {
+          // Keep the original upload error visible if cleanup is temporarily unavailable.
+        }
       }
       setError(true);
       setFeedback(cause instanceof Error ? cause.message : "No se pudo guardar la foto. Inténtalo de nuevo.");

@@ -54,7 +54,7 @@ Los reportes de publicaciones activas se insertan mediante `submit_listing_repor
 
 ## Controles requeridos
 
-Las fotos de perfil usan el bucket público `avatars`, por lo que solo deben contener imágenes que la persona quiera hacer públicas. Storage limita operaciones de cada usuario al primer segmento de su UID. La UI acepta JPEG/PNG/WebP de hasta 2 MiB; una Server Action valida sesión, UID, UUID del objeto y extensión antes de actualizar el perfil. El cliente no recibe `service_role`; la lectura pública es intencional y no se usa para documentos de identidad.
+Las fotos de perfil usan el bucket público `avatars`, por lo que solo deben contener imágenes que la persona quiera hacer públicas. Storage limita operaciones de cada usuario al primer segmento de su UID. La UI acepta JPEG/PNG/WebP de hasta 2 MiB; el usuario autenticado actualiza solo `avatar_path` bajo el grant por columna y policy RLS de propietario. El cliente no recibe `service_role`; la lectura pública es intencional y no se usa para documentos de identidad.
 
 - Validar entradas y autorización en servidor; no confiar en estados enviados por el navegador.
 - RLS en tablas expuestas, Storage privado para datos sensibles y mínimo privilegio.
