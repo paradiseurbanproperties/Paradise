@@ -29,6 +29,16 @@ Abre una ficha para contactar a quien vende. La conversación permite enviar men
 
 Los pagos y reembolsos son simulados. No introduzcas datos de tarjeta ni interpretes un pago exitoso en pantalla como dinero recibido. Cuando la operación elegible queda completada, comprador y vendedor pueden dejar una reseña.
 
+## Mayoreo y cotizaciones
+
+Abre **Mayoreo** para ver publicaciones con precio por volumen. Cada vendedor indica una cantidad mínima y un precio unitario preferencial. Desde la ficha, escribe la cantidad requerida en **Solicitar cotización de mayoreo**; el mensaje llega al chat privado y el vendedor puede responder con una oferta. Acepta el precio final solo después de acordar cantidad, entrega y condiciones. Paradise no procesa pagos reales.
+
+## Donaciones
+
+Abre **Donaciones** para consultar necesidades publicadas por instituciones aprobadas. En cada solicitud puedes indicar la cantidad que ofreces y una nota. Desde **Mi cuenta → Donaciones** consulta tus ofertas: la institución puede aceptarlas o rechazarlas; si acepta, marca la entrega y pide que confirme la recepción.
+
+Las escuelas, organizaciones, instituciones públicas y comunidades registran su perfil desde **Mi cuenta → Donaciones**. Un administrador revisa el perfil antes de permitir que publique solicitudes. La página pública muestra el nombre, tipo y localidad de la institución; no incluyas datos personales de estudiantes o beneficiarios.
+
 ## Reportes, disputas y privacidad
 
 Denuncia una publicación desde su ficha. Consulta el estado desde **Mi cuenta → Reportes**. Para un problema en una operación elegible, abre una disputa desde **Mi cuenta → Disputas**.

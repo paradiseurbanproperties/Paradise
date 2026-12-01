@@ -129,6 +129,26 @@ export function ListingFormFields({
         <input defaultChecked={listing?.is_price_negotiable ?? false} name="isPriceNegotiable" type="checkbox" />
         <span>El precio es negociable</span>
       </label>
+      <fieldset className="listing-option-group">
+        <legend>Ventas al mayoreo</legend>
+        <label className="consent-field">
+          <input defaultChecked={listing?.wholesale_min_quantity !== null && listing?.wholesale_min_quantity !== undefined} name="isWholesale" type="checkbox" />
+          <span>Ofrecer precio preferencial por volumen</span>
+        </label>
+        <div className="listing-form-grid">
+          <label className="form-field" htmlFor="wholesaleMinQuantity">
+            <span>Cantidad mínima</span>
+            <input defaultValue={listing?.wholesale_min_quantity ?? ""} id="wholesaleMinQuantity" inputMode="numeric" max="1000000" min="2" name="wholesaleMinQuantity" type="number" />
+            <FieldError name="wholesaleMinQuantity" state={state} />
+          </label>
+          <label className="form-field" htmlFor="wholesalePriceMxn">
+            <span>Precio por unidad desde esa cantidad (MXN)</span>
+            <input defaultValue={toPriceInput(listing?.wholesale_price_mxn_minor ?? undefined)} id="wholesalePriceMxn" inputMode="decimal" name="wholesalePriceMxn" placeholder="0.00" type="text" />
+            <FieldError name="wholesalePriceMxn" state={state} />
+          </label>
+        </div>
+        <p className="field-hint">Los compradores pueden solicitar una cotización por mensaje. El precio final se acuerda entre ambas partes.</p>
+      </fieldset>
     </>
   );
 }

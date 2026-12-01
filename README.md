@@ -26,7 +26,7 @@ Paradise Circular reúne búsqueda, publicaciones, mensajes y operaciones en una
 
 La versión académica implementa los flujos principales de un marketplace: cuentas, publicaciones, catálogo, favoritos, mensajería, ofertas, operaciones, reseñas y herramientas administrativas. La interfaz funciona en escritorio y móvil, con modo claro y oscuro.
 
-Los pagos y reembolsos son simulados. Paradise no cobra ni transfiere dinero. Las métricas ambientales muestran actividad registrada; no atribuyen CO₂, agua o residuos evitados sin una metodología aplicable. Los términos y el aviso de privacidad requieren revisión profesional antes de cualquier operación comercial.
+Los pagos y reembolsos son simulados. Paradise no cobra ni transfiere dinero. Las métricas ambientales muestran actividad registrada; el peso orgánico procede de cantidades declaradas en donaciones recibidas y no equivale a residuos o emisiones evitados. Los términos y el aviso de privacidad requieren revisión profesional antes de cualquier operación comercial.
 
 ## Funciones
 
@@ -34,6 +34,8 @@ Los pagos y reembolsos son simulados. Paradise no cobra ni transfiere dinero. La
 - **Publicar**: administrar artículos, imágenes, borradores y solicitudes de revisión
 - **Conversar**: contactar a vendedores, enviar ofertas y recibir notificaciones privadas
 - **Completar operaciones**: registrar pagos simulados, entrega, finalización, reembolsos de demostración y reseñas verificadas
+- **Comprar al mayoreo**: consultar publicaciones con precios preferenciales por cantidad y solicitar una cotización privada al vendedor
+- **Donar recursos**: ofrecer productos y materiales a instituciones aprobadas y confirmar entregas desde la cuenta
 - **Administrar**: revisar publicaciones, reportes, verificaciones y operaciones; gestionar categorías, comisiones y permisos
 - **Proteger cuentas y datos**: sesión persistente, verificación por correo, autenticación multifactor para acciones administrativas y políticas de acceso en servidor y base de datos
 

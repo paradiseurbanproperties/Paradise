@@ -10,6 +10,7 @@ Las migraciones de `supabase/migrations` definen el esquema vigente. PostgreSQL 
 - **Operaciones**: ofertas, transacciones, pagos simulados, comisiones y ledger
 - **Administración**: permisos delegados, auditoría, verificaciones, reportes y configuración
 - **Impacto**: actividad declarada y catálogo de factores, sin cálculo ambiental automático no sustentado
+- **Mayoreo y donaciones**: precio preferencial por cantidad en publicaciones; perfiles institucionales revisados, solicitudes, ofrecimientos y transiciones de entrega
 
 Los tipos de las tablas expuestas se mantienen en `src/types/database.types.ts`. Regenera ese archivo cuando cambie el esquema y revisa el diff junto con la migración.
 

@@ -48,4 +48,21 @@ describe("validación de publicaciones", () => {
     expect(parseListingFormData(makeForm({ weightGrams: "0" })).success).toBe(false);
     expect(parseListingFormData(makeForm({ categoryId: "not-a-uuid" })).success).toBe(false);
   });
+
+  it("guarda un precio de volumen menor al precio individual", () => {
+    const parsed = parseListingFormData(makeForm({
+      isWholesale: "on",
+      wholesaleMinQuantity: "12",
+      wholesalePriceMxn: "900.00",
+    }));
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.wholesale_min_quantity).toBe(12);
+    expect(parsed.data.wholesale_price_mxn_minor).toBe(90000);
+  });
+
+  it("rechaza cantidad mínima baja o precio de volumen mayor que el individual", () => {
+    expect(parseListingFormData(makeForm({ isWholesale: "on", wholesaleMinQuantity: "1", wholesalePriceMxn: "900" })).success).toBe(false);
+    expect(parseListingFormData(makeForm({ isWholesale: "on", wholesaleMinQuantity: "10", wholesalePriceMxn: "2000" })).success).toBe(false);
+  });
 });

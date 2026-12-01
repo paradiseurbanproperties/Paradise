@@ -5,6 +5,24 @@ export type Database = {
 
   "public": {
           Tables: {
+            "organizations": {
+              Row: { id: string; owner_id: string; name: string; organization_type: string; website: string | null; municipality: string; state: string; verification_status: string; reviewed_at: string | null; reviewed_by: string | null; created_at: string; updated_at: string };
+              Insert: { id?: string; owner_id: string; name: string; organization_type: string; website?: string | null; municipality: string; state: string; verification_status?: string; reviewed_at?: string | null; reviewed_by?: string | null; created_at?: string; updated_at?: string };
+              Update: { id?: string; owner_id?: string; name?: string; organization_type?: string; website?: string | null; municipality?: string; state?: string; verification_status?: string; reviewed_at?: string | null; reviewed_by?: string | null; created_at?: string; updated_at?: string };
+              Relationships: [];
+            },
+            "donation_requests": {
+              Row: { id: string; organization_id: string; title: string; description: string; material_type: string; quantity: number; unit: string; status: string; created_at: string; updated_at: string };
+              Insert: { id?: string; organization_id: string; title: string; description: string; material_type: string; quantity: number; unit: string; status?: string; created_at?: string; updated_at?: string };
+              Update: { id?: string; organization_id?: string; title?: string; description?: string; material_type?: string; quantity?: number; unit?: string; status?: string; created_at?: string; updated_at?: string };
+              Relationships: [];
+            },
+            "donation_offers": {
+              Row: { id: string; request_id: string; donor_id: string; offered_quantity: number; note: string | null; status: string; reported_utilized_quantity: number; created_at: string; updated_at: string };
+              Insert: { id?: string; request_id: string; donor_id: string; offered_quantity: number; note?: string | null; status?: string; reported_utilized_quantity?: number; created_at?: string; updated_at?: string };
+              Update: { id?: string; request_id?: string; donor_id?: string; offered_quantity?: number; note?: string | null; status?: string; reported_utilized_quantity?: number; created_at?: string; updated_at?: string };
+              Relationships: [];
+            },
             "categories": {
                   Row: {
                     "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"parent_id": string | null,"slug": string,"sort_order": number,"updated_at": string
@@ -385,14 +403,14 @@ isOneToOne: false
                   ]
                 },"listings": {
                   Row: {
-                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"search_document": unknown,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null
+                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[] ,"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"search_document": unknown,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null,"wholesale_min_quantity": number | null,"wholesale_price_mxn_minor": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand"?: string | null,"category_id": string,"circularity_type": string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description": string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition": string,"price_mxn_minor": number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"weight_grams"?: number | null
+                    "brand"?: string | null,"category_id": string,"circularity_type": string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description": string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition": string,"price_mxn_minor": number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"weight_grams"?: number | null,"wholesale_min_quantity"?: number | null,"wholesale_price_mxn_minor"?: number | null
                   }
                   Update: {
-                    "brand"?: string | null,"category_id"?: string,"circularity_type"?: string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description"?: string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition"?: string,"price_mxn_minor"?: number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"weight_grams"?: number | null
+                    "brand"?: string | null,"category_id"?: string,"circularity_type"?: string,"created_at"?: string,"currency"?: string,"delivery_options"?: (string)[],"description"?: string,"id"?: string,"is_price_negotiable"?: boolean,"municipality"?: string | null,"physical_condition"?: string,"price_mxn_minor"?: number,"search_document"?: never,"seller_id"?: string,"state"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"weight_grams"?: number | null,"wholesale_min_quantity"?: number | null,"wholesale_price_mxn_minor"?: number | null
                   }
                   Relationships: [
                     {
@@ -948,7 +966,7 @@ isOneToOne: false
           Views: {
             "marketplace_listings": {
                   Row: {
-                    "brand": string | null,"category_id": string,"category_name": string,"category_slug": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"primary_image_alt": string | null,"primary_image_height": number | null,"primary_image_path": string | null,"primary_image_width": number | null,"search_document": unknown,"seller_avatar_path": string | null,"seller_display_name": string,"seller_username": string,"seller_verified": boolean | null,"state": string | null,"title": string,"updated_at": string,"weight_grams": number | null
+                    "brand": string | null,"category_id": string,"category_name": string,"category_slug": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"primary_image_alt": string | null,"primary_image_height": number | null,"primary_image_path": string | null,"primary_image_width": number | null,"search_document": unknown,"seller_avatar_path": string | null,"seller_display_name": string,"seller_username": string,"seller_verified": boolean | null,"state": string | null,"title": string,"updated_at": string,"weight_grams": number | null,"wholesale_min_quantity": number | null,"wholesale_price_mxn_minor": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -987,6 +1005,9 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "get_my_organization": { Args: Record<PropertyKey, never>; Returns: { id: string; name: string; organization_type: string; website: string | null; municipality: string; state: string; verification_status: string; created_at: string }[] };
+            "submit_donation_offer": { Args: { p_request_id: string; p_quantity: number; p_note?: string | null }; Returns: string };
+            "transition_donation_offer": { Args: { p_offer_id: string; p_action: string; p_utilized_quantity?: number | null }; Returns: string };
             "accept_current_listing_policy":
 { Args: { "p_user_id": string }; Returns: undefined
                            },

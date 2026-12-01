@@ -27,7 +27,10 @@ export function MarketplaceListingCard({ listing, isAuthenticated, isFavorite, i
       <div className="marketplace-card__body">
         <Link className="marketplace-card__category" href={`/publicaciones?category=${listing.category_id}`}>{listing.category_name}</Link>
         <h2><Link href={`/publicaciones/${listing.id}`}>{listing.title}</Link></h2>
-        <p className="marketplace-card__price">{formatMxn(listing.price_mxn_minor)}</p>
+        <p className="marketplace-card__price">{formatMxn(listing.price_mxn_minor)} <span>por unidad</span></p>
+        {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
+          <p className="marketplace-card__wholesale">Mayoreo desde {listing.wholesale_min_quantity}: {formatMxn(listing.wholesale_price_mxn_minor)} por unidad</p>
+        ) : null}
         <p className="marketplace-card__condition">{conditionLabels[listing.physical_condition] ?? listing.physical_condition} · {circularityLabels[listing.circularity_type] ?? listing.circularity_type}</p>
         {location ? <p className="marketplace-card__location">{location}</p> : null}
         {distanceKm !== undefined ? <p className="marketplace-card__location">{distanceKm < 1 ? "A menos de 1 km" : `Aproximadamente ${distanceKm} km`}</p> : null}

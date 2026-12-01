@@ -8,6 +8,8 @@ Supabase Auth conserva correo y credenciales de acceso. El perfil puede incluir 
 
 Las publicaciones, conversaciones, ofertas, operaciones, reseñas, reportes y notificaciones contienen la información necesaria para sus funciones. Los mensajes y notificaciones son privados para las cuentas participantes; la administración no tiene un inbox general.
 
+Los perfiles institucionales pueden mostrar el nombre, tipo de organización, sitio web y municipio/estado después de su aprobación. Las solicitudes abiertas son públicas; las notas de una oferta y su estado solo se muestran a quien dona y a la institución destinataria. No incluyas datos personales de estudiantes, pacientes u otros beneficiarios.
+
 ## Fotos y documentos
 
 Las fotos de artículos se guardan en Storage privado y se sirven mediante URLs temporales según la visibilidad del artículo. Las fotos de perfil se guardan en el bucket público `avatars`; cualquier persona puede verlas junto al perfil o publicación.

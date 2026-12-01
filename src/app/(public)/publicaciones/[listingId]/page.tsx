@@ -78,6 +78,10 @@ export default async function PublicListingPage({ params, searchParams }: Listin
           <p className="eyebrow">{listing.category_name}</p>
           <h1>{listing.title}</h1>
           <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
+          <p className="field-hint">Precio por unidad</p>
+          {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
+            <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
+          ) : null}
           {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
           {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
           {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
@@ -130,6 +134,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
             isOwnListing={isOwnListing}
             listingId={listing.id}
             listingTitle={listing.title}
+          wholesaleMinQuantity={listing.wholesale_min_quantity}
           />
           <Link className="quiet-link listing-detail__report" href={`/publicaciones/${listing.id}/denunciar`}>Denunciar esta publicación</Link>
         </div>

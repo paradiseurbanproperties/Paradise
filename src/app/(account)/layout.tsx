@@ -15,6 +15,7 @@ const accountNavigation: PanelNavigationItem[] = [
   { href: "/cuenta/favoritos", icon: "star", label: "Favoritos" },
   { href: "/cuenta/notificaciones", icon: "bell", label: "Notificaciones" },
   { href: "/cuenta/impacto", icon: "leaf", label: "Mi impacto" },
+  { href: "/cuenta/donaciones", icon: "users", label: "Donaciones" },
   { href: "/cuenta/perfil", icon: "user", label: "Perfil público" },
   { href: "/cuenta/verificacion", icon: "badge-check", label: "Verificación" },
   { href: "/cuenta/seguridad", icon: "shield", label: "Seguridad" },

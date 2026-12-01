@@ -10,7 +10,7 @@ export default async function ImpactPage() {
     <main className="site-main impact-page" id="contenido">
       <header className="container impact-page__header">
         <h1 id="impact-title">Impacto de Paradise</h1>
-        <p>Registramos las ventas internas completadas y explicamos qué significan los datos ambientales.</p>
+        <p>Registramos operaciones y entregas confirmadas. Las cantidades de materiales provienen de lo declarado por sus participantes.</p>
       </header>
 
       {summary ? (
@@ -19,10 +19,19 @@ export default async function ImpactPage() {
             <div><dt>Ventas circulares completadas</dt><dd>{summary.completedCircularTransactions}</dd></div>
             <div><dt>Artículos reutilizados</dt><dd>{summary.reusedListings}</dd></div>
             <div><dt>Artículos restaurados</dt><dd>{summary.restoredListings}</dd></div>
+            <div><dt>Donaciones completadas</dt><dd>{summary.completedDonations}</dd></div>
+            <div><dt>Escuelas beneficiadas</dt><dd>{summary.benefitedSchools}</dd></div>
             <div>
               <dt>Peso aproximado declarado</dt>
               <dd>{summary.reportedWeightGrams === null ? "No disponible" : `${summary.reportedWeightGrams} g`}</dd>
               <p>En {summary.reportedWeightItems} artículos</p>
+            </div>
+            <div>
+              <dt>Residuos orgánicos declarados como aprovechados</dt>
+              <dd>{summary.reportedOrganicWasteKg === null && summary.reportedOrganicWasteGrams === null
+                ? "No disponible"
+                : `${summary.reportedOrganicWasteKg ?? "0"} kg y ${summary.reportedOrganicWasteGrams ?? "0"} g reportados`}</dd>
+              <p>Cantidad reportada por la institución al confirmar la recepción; se acumula en kg o g.</p>
             </div>
           </dl>
         </section>
@@ -61,9 +70,12 @@ export default async function ImpactPage() {
       <section aria-labelledby="impact-method-title" className="container impact-method">
         <div>
           <h2 id="impact-method-title">Cómo interpretar estos datos</h2>
-          <p>El peso lo declaran los vendedores y no equivale a residuos evitados. Las estimaciones de CO₂, agua y residuos siguen sin estar disponibles hasta contar con factores aprobados y una metodología aplicable.</p>
+          <p>Las donaciones se cuentan cuando la institución confirma la recepción. Para recursos orgánicos, la institución también declara cuánto aprovechó. Esa cantidad no es una medición independiente ni una estimación de residuos evitados. No publicamos CO₂, agua ahorrada u otros beneficios ambientales sin factores aprobados y una metodología aplicable.</p>
         </div>
-        <Link className="button button--secondary" href="/publicaciones">Ver artículos disponibles</Link>
+        <div className="impact-method__actions">
+          <Link className="button button--secondary" href="/publicaciones">Ver artículos disponibles</Link>
+          <Link className="button button--primary" href="/donaciones">Ver donaciones</Link>
+        </div>
       </section>
     </main>
   );

@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const adminNavigation: PanelNavigationItem[] = [
     ...(context.isAdmin ? [{ href: "/admin", icon: "grid" as const, label: "Resumen" }] : []),
     ...(canModerate ? [{ href: "/admin/publicaciones", icon: "archive" as const, label: "Publicaciones" }] : []),
+    ...(canModerate ? [{ href: "/admin/instituciones", icon: "users" as const, label: "Instituciones" }] : []),
     ...(canReviewIdentity ? [{ href: "/admin/verificaciones", icon: "badge-check" as const, label: "Verificaciones" }] : []),
     ...(canManageAccounts ? [{ href: "/admin/usuarios", icon: "users" as const, label: "Cuentas" }] : []),
     ...(canModerate ? [{ href: "/admin/reportes", icon: "flag" as const, label: "Reportes" }] : []),

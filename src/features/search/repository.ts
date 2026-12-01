@@ -12,7 +12,7 @@ export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_l
 export type MarketplaceListingWithAssets = MarketplaceListing & { imageUrl: string | null; sellerAvatarUrl: string | null };
 export type NearbyMarketplaceListing = MarketplaceListingWithAssets & { distanceKm: number };
 
-export const marketplaceListingSelect = "id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height" as const;
+export const marketplaceListingSelect = "id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height, wholesale_min_quantity, wholesale_price_mxn_minor" as const;
 
 const pageSize = 24;
 
@@ -37,6 +37,27 @@ export async function getLatestMarketplaceListings(limit = 10) {
     .limit(safeLimit);
 
   if (error || !data) throw new Error("No fue posible cargar los artículos recientes.");
+  const [signedUrls, avatarUrls] = await Promise.all([
+    signListingImages(data),
+    getPublicAvatarUrls(data.map((listing) => listing.seller_avatar_path)),
+  ]);
+  return data.map((listing) => ({
+    ...listing,
+    imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+    sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
+  }));
+}
+
+export async function getWholesaleMarketplaceListings(limit = 24) {
+  const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 48) : 24;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("marketplace_listings")
+    .select(marketplaceListingSelect)
+    .not("wholesale_min_quantity", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(safeLimit);
+  if (error || !data) throw new Error("No fue posible cargar las ofertas de mayoreo.");
   const [signedUrls, avatarUrls] = await Promise.all([
     signListingImages(data),
     getPublicAvatarUrls(data.map((listing) => listing.seller_avatar_path)),

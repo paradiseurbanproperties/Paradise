@@ -10,6 +10,11 @@ export const startConversationSchema = z.object({
   listingId: z.string().uuid(),
   body: z.string().trim().min(1).max(2000),
   clientMessageId: z.string().uuid(),
+  quoteQuantity: z.union([z.literal(""), z.string().regex(/^[1-9]\d{0,6}$/)]).optional().default(""),
+}).superRefine((value, context) => {
+  if (value.quoteQuantity && value.body.length > 1800) {
+    context.addIssue({ code: "custom", path: ["body"], message: "Acorta el mensaje para incluir la solicitud de cotización." });
+  }
 });
 
 export const conversationIdSchema = z.string().uuid();
@@ -48,6 +53,7 @@ export function parseStartConversationFormData(formData: FormData) {
     listingId: formData.get("listingId"),
     body: formData.get("body"),
     clientMessageId: formData.get("clientMessageId"),
+    quoteQuantity: formData.get("quoteQuantity") ?? "",
   });
 }
 

@@ -32,6 +32,20 @@ export async function startListingConversationAction(formData: FormData): Promis
     redirect(`/iniciar-sesion?next=${encodeURIComponent(listingPath)}`);
   }
 
+  let messageBody = parsed.data.body;
+  if (parsed.data.quoteQuantity) {
+    const { data: listing, error: listingError } = await supabase
+      .from("marketplace_listings")
+      .select("wholesale_min_quantity")
+      .eq("id", parsed.data.listingId)
+      .maybeSingle();
+    const quantity = Number(parsed.data.quoteQuantity);
+    if (listingError || listing?.wholesale_min_quantity === null || listing?.wholesale_min_quantity === undefined || quantity < listing.wholesale_min_quantity) {
+      redirect(`${listingPath}?conversacion=cotizacion-invalida`);
+    }
+    messageBody = `Solicitud de cotización de mayoreo.\nCantidad solicitada: ${quantity} unidades.\n\n${messageBody}`;
+  }
+
   const { data: existing, error: existingError } = await supabase
     .from("conversations")
     .select("id")
@@ -39,12 +53,22 @@ export async function startListingConversationAction(formData: FormData): Promis
     .eq("buyer_id", user.id)
     .maybeSingle();
   if (!existingError && existing) {
+    if (parsed.data.quoteQuantity) {
+      const { error: sendError } = await supabase.rpc("send_conversation_message", {
+        p_conversation_id: existing.id,
+        p_body: messageBody,
+        p_client_message_id: parsed.data.clientMessageId,
+      });
+      if (sendError) redirect(`${listingPath}?conversacion=error`);
+      revalidatePath("/cuenta/mensajes");
+      revalidatePath(`/cuenta/mensajes/${existing.id}`);
+    }
     redirect(`/cuenta/mensajes/${existing.id}`);
   }
 
   const { data, error } = await supabase.rpc("start_listing_conversation", {
     p_listing_id: parsed.data.listingId,
-    p_body: parsed.data.body,
+    p_body: messageBody,
     p_client_message_id: parsed.data.clientMessageId,
   });
   if (error?.code === "42501") redirect(`${listingPath}?conversacion=no-disponible`);

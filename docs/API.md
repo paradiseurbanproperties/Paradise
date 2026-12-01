@@ -7,9 +7,11 @@ Paradise usa Next.js App Router. Las páginas componen módulos de producto y la
 | Área | Rutas principales |
 | --- | --- |
 | Catálogo | `/`, `/publicaciones`, `/publicaciones/[listingId]` |
+| Mayoreo y donaciones | `/mayoreo`, `/donaciones`, `/cuenta/donaciones` |
 | Acceso | `/registro`, `/iniciar-sesion`, `/recuperar`, `/nueva-contrasena` |
 | Cuenta | `/cuenta`, `/cuenta/publicaciones`, `/cuenta/favoritos`, `/cuenta/mensajes`, `/cuenta/operaciones` |
 | Administración | `/admin`, `/admin/publicaciones`, `/admin/verificaciones`, `/admin/finanzas`, `/admin/reportes` |
+| Revisión de instituciones | `/admin/instituciones` |
 
 Las páginas de cuenta requieren sesión. Las rutas administrativas requieren rol global o permiso delegado, cuenta activa, correo confirmado y el nivel de autenticación multifactor que corresponda.
 
@@ -33,5 +35,6 @@ Los contratos detallados y sus validadores viven junto a cada módulo en `src/fe
 - Obtén la identidad desde la sesión del servidor; nunca aceptes un actor enviado por el cliente.
 - Comprueba propiedad, rol, alcance y estado antes de mutar datos.
 - Usa RPC para transiciones que deben ser atómicas o volver a comprobar autorización en PostgreSQL.
+- Los ofrecimientos de donación y sus transiciones pasan por `submit_donation_offer` y `transition_donation_offer`; las cantidades solo se cuentan cuando la institución confirma la recepción.
 - Responde `no-store` a información privada y minimiza cada DTO.
 - Mantén secretos y clientes privilegiados en módulos `server-only`.

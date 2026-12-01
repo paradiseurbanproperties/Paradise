@@ -2,6 +2,8 @@
 
 Paradise cuenta actividad comercial completada y peso declarado por vendedores. Estos registros no demuestran por sí solos que se hayan evitado emisiones, agua, residuos o fabricación de artículos nuevos.
 
+La página `/impacto` también muestra donaciones completadas, escuelas con al menos una entrega confirmada y cantidades de residuos orgánicos que la institución declara haber aprovechado en kg o g. Una donación se cuenta después de que la institución confirma la recepción. El sistema no comprueba de forma independiente el peso o el aprovechamiento; son datos declarados, no residuos evitados.
+
 ## Métricas disponibles
 
 - Las compras y ventas internas completadas se cuentan una vez en los agregados colectivos.

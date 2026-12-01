@@ -9,6 +9,8 @@ export function PublicHeader({ siteName, isAuthenticated, avatarUrl }: { siteNam
         <SiteBrand siteName={siteName} />
         <nav aria-label="Navegación principal" className="site-nav">
           <Link href="/publicaciones">Artículos</Link>
+          <Link href="/mayoreo">Mayoreo</Link>
+          <Link href="/donaciones">Donaciones</Link>
           <Link href="/impacto">Impacto</Link>
           <Link href="/#como-funciona">Cómo funciona</Link>
         </nav>

@@ -13,6 +13,7 @@ La aplicación no tiene una acción para crear otro administrador global. Esa as
 ## Revisar colas
 
 - **Publicaciones**: revisa artículos pendientes de otras cuentas y aprueba o rechaza con un motivo.
+- **Instituciones**: revisa el nombre, tipo y localidad declarados por escuelas, organizaciones, instituciones públicas y comunidades. Aprobar habilita sus solicitudes públicas de donación.
 - **Verificaciones**: el personal con permiso `verification` puede revisar los datos y el documento pendiente mediante una ruta privada auditada. No puede revisar su propia solicitud.
 - **Reportes y reseñas**: consulta el contenido necesario para resolver el caso. Los reportes no muestran la conversación completa.
 - **Disputas**: registra la resolución del caso; el módulo no cambia por sí mismo un pago u operación.

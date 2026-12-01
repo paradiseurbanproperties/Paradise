@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## Próxima actualización
+
+- Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.
+- Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.
+- Las estadísticas públicas suman donaciones confirmadas, escuelas beneficiadas y cantidad orgánica declarada en gramos o kilogramos, sin afirmar emisiones o residuos evitados.
+
 ## Versión de demostración · 1 de diciembre de 2026
 
 Paradise Circular reúne en una aplicación los flujos de marketplace y administración.

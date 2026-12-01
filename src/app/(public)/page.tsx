@@ -64,6 +64,11 @@ export default async function HomePage() {
         </nav>
       ) : null}
 
+      <section aria-label="Otras formas de participar" className="container home-community-links">
+        <Link href="/mayoreo"><span className="eyebrow">Para comprar en volumen</span><strong>Ventas al mayoreo</strong><span>Precios preferenciales y cotización directa.</span></Link>
+        <Link href="/donaciones"><span className="eyebrow">Para compartir recursos</span><strong>Donaciones</strong><span>Responde a solicitudes de escuelas e instituciones.</span></Link>
+      </section>
+
       {listings.length > 0 ? (
         <section aria-labelledby="home-listings-title" className="container home-listings">
           <div className="home-listings__heading">
@@ -113,11 +118,11 @@ export default async function HomePage() {
 
       <section aria-labelledby="impact-title" className="container circular-impact" id="impacto">
         <div>
-          <h2 id="impact-title">Impacto ambiental.</h2>
-          <p>Cuando un artículo se reutiliza o se repara, puede seguir siendo útil por más tiempo. Paradise ayuda a encontrar publicaciones, revisar su estado y conversar con quien las ofrece.</p>
-          <p>Compartimos la actividad registrada por la comunidad y explicamos cómo se calcula cada indicador. El peso o una operación, por sí solos, no demuestran emisiones ni residuos evitados; si no hay una fuente y una metodología adecuadas, mostramos el impacto como no disponible.</p>
+          <h2 id="impact-title">Impacto ambiental y social.</h2>
+          <p>Además de las ventas circulares, contamos donaciones recibidas por instituciones y escuelas beneficiadas. También mostramos el material orgánico que las personas declaran haber entregado cuando se confirma la recepción.</p>
+          <p>Las cifras describen actividad registrada; no prueban por sí solas emisiones o residuos evitados. Si no hay una fuente y una metodología adecuadas, mostramos esas estimaciones como no disponibles.</p>
         </div>
-        <Link className="button button--secondary" href="/impacto">Ver cómo medimos el impacto</Link>
+        <Link className="button button--secondary" href="/impacto">Consultar las estadísticas</Link>
       </section>
     </main>
   );

@@ -30,6 +30,9 @@ const listingFieldsSchema = z.object({
   circularityType: z.enum(circularityTypes),
   priceMxn: priceSchema,
   weightGrams: z.string().trim().regex(/^\d{0,7}$/, "Ingresa el peso en gramos usando números enteros."),
+  wholesaleMinQuantity: z.string().trim().regex(/^\d{0,7}$/),
+  wholesalePriceMxn: z.string().trim(),
+  isWholesale: z.boolean(),
   municipality: z.string().trim().max(120),
   state: z.string().trim().max(120),
   deliveryOptions: z.array(z.enum(deliveryOptions)).min(1, "Selecciona al menos una opción de entrega.").max(3)
@@ -40,6 +43,17 @@ const listingFieldsSchema = z.object({
     const weight = Number(fields.weightGrams);
     if (!Number.isSafeInteger(weight) || weight < 1 || weight > 2_500_000) {
       context.addIssue({ code: "custom", path: ["weightGrams"], message: "El peso debe estar entre 1 y 2,500,000 gramos." });
+    }
+  }
+  if (fields.isWholesale) {
+    const minimum = Number(fields.wholesaleMinQuantity);
+    const wholesalePrice = toMinorUnits(fields.wholesalePriceMxn);
+    const regularPrice = toMinorUnits(fields.priceMxn);
+    if (!Number.isSafeInteger(minimum) || minimum < 2 || minimum > 1_000_000) {
+      context.addIssue({ code: "custom", path: ["wholesaleMinQuantity"], message: "Indica un mínimo entre 2 y 1,000,000 unidades." });
+    }
+    if (wholesalePrice === null || wholesalePrice > (regularPrice ?? 0)) {
+      context.addIssue({ code: "custom", path: ["wholesalePriceMxn"], message: "El precio de mayoreo debe ser válido y menor o igual al precio individual." });
     }
   }
 });
@@ -57,6 +71,8 @@ export const listingInputSchema = listingFieldsSchema.transform((fields) => ({
   state: fields.state || null,
   delivery_options: fields.deliveryOptions,
   is_price_negotiable: fields.isPriceNegotiable,
+  wholesale_min_quantity: fields.isWholesale ? Number(fields.wholesaleMinQuantity) : null,
+  wholesale_price_mxn_minor: fields.isWholesale ? toMinorUnits(fields.wholesalePriceMxn) : null,
 }));
 
 function readText(formData: FormData, key: string): string {
@@ -79,6 +95,9 @@ export function parseListingFormData(formData: FormData) {
     state: readText(formData, "state"),
     deliveryOptions: options.length ? options : ["pickup"],
     isPriceNegotiable: formData.get("isPriceNegotiable") === "on",
+    isWholesale: formData.get("isWholesale") === "on",
+    wholesaleMinQuantity: readText(formData, "wholesaleMinQuantity"),
+    wholesalePriceMxn: readText(formData, "wholesalePriceMxn"),
   });
 }
 
