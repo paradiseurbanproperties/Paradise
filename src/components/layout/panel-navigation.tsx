@@ -29,6 +29,7 @@ export function PanelNavigation({
           aria-current={activeHref === href ? "page" : undefined}
           href={href}
           key={href}
+          prefetch={false}
           style={{ "--panel-nav-delay": `${Math.min(index, 10) * 22}ms` } as CSSProperties}
         >
           <LineIcon className="panel-navigation__icon" name={icon} />

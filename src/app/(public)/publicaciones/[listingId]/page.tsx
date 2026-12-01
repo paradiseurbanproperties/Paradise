@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { FavoriteControl } from "@/features/favorites/favorite-control";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { getPublicMarketplaceListing } from "@/features/search/repository";
@@ -40,7 +40,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
 
   const [listing, identity, rawParams] = await Promise.all([
     getPublicMarketplaceListing(parsedId.data),
-    getCurrentIdentity(),
+    getCurrentPublicIdentity(),
     searchParams,
   ]);
   if (!listing) notFound();

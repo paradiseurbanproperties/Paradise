@@ -27,6 +27,15 @@ export type PublicProfile = {
   created_at: string;
 };
 
+export const getCurrentPublicIdentity = cache(async function getCurrentPublicIdentity() {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data: profile, error } = await supabase.from("profiles").select(profileFields).eq("id", userId).maybeSingle();
+  if (error || !profile) return null;
+  return { userId, profile: profile as PublicProfile };
+});
+
 export const getCurrentIdentity = cache(async function getCurrentIdentity() {
   const userId = await getAuthenticatedUserId();
   if (!userId) return null;

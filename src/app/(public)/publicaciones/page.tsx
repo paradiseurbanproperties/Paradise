@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getActiveCategories } from "@/features/listings/repository";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
 import { NearbySearch } from "@/features/search/nearby-search";
@@ -45,7 +45,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const [categories, result, identity] = await Promise.all([
     getActiveCategories(),
     searchMarketplaceListings(parsed.filters),
-    getCurrentIdentity(),
+    getCurrentPublicIdentity(),
   ]);
   const favoriteIds = identity
     ? await getFavoriteListingIds(identity.userId, result.listings.map(({ id }) => id))

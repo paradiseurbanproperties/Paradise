@@ -16,6 +16,7 @@ Paradise aplica autenticación en servidor y políticas de base de datos para se
 - Mantén documentos de identidad en un bucket privado; el navegador no debe leerlos ni cargarlos directamente.
 - Sirve los documentos mediante handlers de servidor con autorización, auditoría y caché deshabilitada.
 - Las fotos de artículos permanecen privadas y se procesan en servidor. Los avatares son públicos y no deben contener información sensible.
+- Solo se pueden reutilizar enlaces firmados de fotos obtenidas desde publicaciones públicas vigentes; nunca almacenes en caché enlaces de documentos de identidad, mensajes ni fotos de borradores o moderación. Las URL firmadas públicas duran cinco minutos y su caché de servidor se revalida cada minuto.
 - Minimiza datos de API, notificaciones y auditoría. No copies mensajes privados, documentos o secretos a logs.
 
 ## Secretos y operaciones

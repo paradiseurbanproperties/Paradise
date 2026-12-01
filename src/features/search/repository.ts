@@ -1,11 +1,14 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import type { Database } from "@/types/database.types";
 import type { MarketplaceFilters } from "@/features/search/schemas";
 import type { ApproximateCoordinates } from "@/features/search/geolocation";
 import { roundCoordinatesForSharing } from "@/features/search/geolocation";
 import { mexicoCityDateStartUtc, mexicoCityDayAfterStartUtc } from "@/features/search/dates";
+import { getSupabasePublicConfig, type SupabasePublicConfig } from "@/lib/supabase/config";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicAvatarUrls } from "@/features/auth/avatar";
 
@@ -17,14 +20,28 @@ export const marketplaceListingSelect = "id, category_id, category_name, categor
 
 const pageSize = 24;
 
+const getCachedSignedListingImageUrls = unstable_cache(async (config: SupabasePublicConfig, paths: string[]) => {
+  const supabase = createSupabasePublicClient(config);
+  const { data, error } = await supabase.storage.from("listing-images").createSignedUrls(paths, 300);
+  if (error || !data) throw error ?? new Error("No fue posible firmar las fotografías públicas.");
+  return data.flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []);
+}, ["public-listing-image-urls"], { revalidate: 60 });
+
+async function getPublicSignedListingImageUrls(paths: string[]) {
+  const uniquePaths = [...new Set(paths)].sort();
+  if (!uniquePaths.length) return new Map<string, string>();
+  const config = getSupabasePublicConfig();
+  if (!config) return new Map<string, string>();
+  try {
+    return new Map(await getCachedSignedListingImageUrls(config, uniquePaths));
+  } catch {
+    return new Map<string, string>();
+  }
+}
+
 export async function signListingImages(rows: MarketplaceListing[]) {
   const paths = rows.flatMap((row) => row.primary_image_path ? [row.primary_image_path] : []);
-  if (!paths.length) return new Map<string, string>();
-
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.storage.from("listing-images").createSignedUrls(paths, 300);
-  if (error || !data) return new Map<string, string>();
-  return new Map(data.flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
+  return getPublicSignedListingImageUrls(paths);
 }
 
 export async function getLatestMarketplaceListings(limit = 10) {
@@ -196,10 +213,7 @@ export const getPublicMarketplaceListing = cache(async function getPublicMarketp
   const { data: images, error: imagesError } = imagesResult;
   if (imagesError || !images) throw new Error("No fue posible cargar las fotografías del artículo.");
 
-  const signed = images.length
-    ? await supabase.storage.from("listing-images").createSignedUrls(images.map((image) => image.storage_path), 300)
-    : { data: [], error: null };
-  const urls = new Map((signed.data ?? []).flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
+  const urls = await getPublicSignedListingImageUrls(images.map((image) => image.storage_path));
   const avatarUrls = await getPublicAvatarUrls([listing.seller_avatar_path]);
 
   return {

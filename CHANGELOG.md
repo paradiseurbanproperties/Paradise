@@ -2,6 +2,7 @@
 
 ## Próxima actualización
 
+- La identidad pública, las categorías activas y los enlaces temporales de fotos visibles se reutilizan durante 60 segundos entre solicitudes. Las páginas públicas ya no consultan el rol administrativo y los paneles y el menú evitan precargar rutas costosas sin una acción del usuario. Las funciones de Vercel se ejecutan en `sfo1`, más cerca del proyecto Supabase.
 - Se redujeron las consultas repetidas de identidad y fichas dentro de una misma solicitud; la ficha registra las visitas después de responder y los archivos públicos dejan de pasar por la renovación de sesión.
 - Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.
 - Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.

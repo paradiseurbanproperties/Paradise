@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { createDonationOfferAction } from "@/features/donations/actions";
 import { donationMaterialLabels, getPublicDonationRequests, organizationTypeLabels } from "@/features/donations/repository";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ estado?: string | string[] }> }) {
   const [requests, identity, params] = await Promise.all([
     getPublicDonationRequests().catch(() => []),
-    getCurrentIdentity().catch(() => null),
+    getCurrentPublicIdentity().catch(() => null),
     searchParams,
   ]);
   const status = Array.isArray(params.estado) ? params.estado[0] : params.estado;

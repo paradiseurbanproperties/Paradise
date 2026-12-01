@@ -18,6 +18,8 @@ Las rutas componen vistas de `src/features`. Los módulos de servidor validan la
 
 En las rutas públicas, `src/proxy.ts` renueva la sesión solo para rutas de la aplicación, no para fuentes, imágenes ni otros archivos públicos. `getCurrentIdentity` y la consulta de una ficha comparten su resultado durante una misma solicitud con `React.cache`; no comparten datos entre usuarios ni solicitudes. El registro de una visita a una ficha se ejecuta después de enviar la respuesta, para que una demora en esa métrica no bloquee el contenido.
 
+La identidad pública del sitio, las categorías activas y las URL firmadas de imágenes de publicaciones visibles usan una caché de servidor de 60 segundos. Las consultas con sesión, permisos, mensajes y datos privados quedan fuera. Las páginas públicas consultan el perfil del usuario sin solicitar su rol administrativo; las rutas privadas sí verifican ese rol. Al guardar la identidad del sitio o una categoría desde administración, la acción invalida su etiqueta de caché para que el cambio sea inmediato.
+
 ## Límites de los módulos
 
 | Ubicación | Responsabilidad |

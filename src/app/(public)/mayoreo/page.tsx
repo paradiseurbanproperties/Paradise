@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
 import { getWholesaleMarketplaceListings } from "@/features/search/repository";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function WholesalePage() {
   const [listings, identity] = await Promise.all([
     getWholesaleMarketplaceListings().catch(() => []),
-    getCurrentIdentity().catch(() => null),
+    getCurrentPublicIdentity().catch(() => null),
   ]);
   const favoriteIds = identity && listings.length
     ? await getFavoriteListingIds(identity.userId, listings.map(({ id }) => id)).catch(() => new Set<string>())

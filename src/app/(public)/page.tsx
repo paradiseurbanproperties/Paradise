@@ -3,7 +3,7 @@ import { LineIcon } from "@/components/ui/line-icon";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getActiveCategories } from "@/features/listings/repository";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
 import { getLatestMarketplaceListings } from "@/features/search/repository";
@@ -15,7 +15,7 @@ export default async function HomePage() {
   const [categories, listings, identity] = await Promise.all([
     getActiveCategories().catch(() => []),
     getLatestMarketplaceListings(8).catch(() => []),
-    getCurrentIdentity().catch(() => null),
+    getCurrentPublicIdentity().catch(() => null),
   ]);
   const favoriteIds = identity && listings.length
     ? await getFavoriteListingIds(identity.userId, listings.map(({ id }) => id)).catch(() => new Set<string>())

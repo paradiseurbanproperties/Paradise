@@ -51,3 +51,5 @@ No conectes Preview a Production para habilitar una vista dinámica. No asumas q
 ## Diagnóstico de lentitud
 
 Revisa los errores y tiempos de las funciones en Vercel junto con el estado y los registros de Data API, Auth y Storage en Supabase. Una función lenta puede estar esperando una consulta o la firma de imágenes; el estado del despliegue por sí solo no identifica ese origen. La renovación de sesión debe ejecutarse en rutas de aplicación, no al solicitar fuentes o imágenes públicas.
+
+`vercel.json` ubica las funciones en `sfo1` porque el proyecto Supabase de Production responde desde `us-west-2`. Si cambia la región de la base, revisa esta configuración para conservar la cercanía entre aplicación y datos.

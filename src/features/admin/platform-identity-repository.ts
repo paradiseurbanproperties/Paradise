@@ -1,7 +1,9 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabasePublicConfig, type SupabasePublicConfig } from "@/lib/supabase/config";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { getAdminAal2Context } from "@/features/admin/authorization";
 import { adminPlatformIdentitySchema, publicPlatformIdentitySchema } from "@/features/admin/platform-identity-schema";
 
@@ -11,13 +13,19 @@ export const defaultPublicPlatformIdentity = {
   supportEmail: null,
 } as const;
 
+const getCachedPublicPlatformIdentity = unstable_cache(async (config: SupabasePublicConfig) => {
+  const supabase = createSupabasePublicClient(config);
+  const { data, error } = await supabase.rpc("get_public_platform_identity");
+  if (error) throw error;
+  const parsed = publicPlatformIdentitySchema.safeParse(data);
+  if (!parsed.success) throw new Error("La identidad pública no tiene el formato esperado.");
+  return parsed.data;
+}, ["public-platform-identity"], { revalidate: 60, tags: ["public-platform-identity"] });
+
 export const getPublicPlatformIdentity = cache(async function getPublicPlatformIdentity() {
   try {
-    const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("get_public_platform_identity");
-    if (error) return defaultPublicPlatformIdentity;
-    const parsed = publicPlatformIdentitySchema.safeParse(data);
-    return parsed.success ? parsed.data : defaultPublicPlatformIdentity;
+    const config = getSupabasePublicConfig();
+    return config ? await getCachedPublicPlatformIdentity(config) : defaultPublicPlatformIdentity;
   } catch {
     return defaultPublicPlatformIdentity;
   }

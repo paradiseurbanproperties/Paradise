@@ -8,16 +8,16 @@ export function PublicHeader({ siteName, isAuthenticated, avatarUrl }: { siteNam
       <div className="container site-header__inner">
         <SiteBrand siteName={siteName} />
         <nav aria-label="Navegación principal" className="site-nav">
-          <Link href="/publicaciones">Artículos</Link>
-          <Link href="/mayoreo">Mayoreo</Link>
-          <Link href="/donaciones">Donaciones</Link>
+          <Link href="/publicaciones" prefetch={false}>Artículos</Link>
+          <Link href="/mayoreo" prefetch={false}>Mayoreo</Link>
+          <Link href="/donaciones" prefetch={false}>Donaciones</Link>
           <Link href="/impacto">Impacto</Link>
           <Link href="/#como-funciona">Cómo funciona</Link>
         </nav>
         <div className="site-header__actions">
           <ThemeToggle />
-          <Link className="button button--primary button--small" href="/cuenta/publicaciones">Publicar artículo</Link>
-          <Link aria-label={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"} className="profile-action" href={isAuthenticated ? "/cuenta" : "/iniciar-sesion"} title={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"}>
+          <Link className="button button--primary button--small" href="/cuenta/publicaciones" prefetch={false}>Publicar artículo</Link>
+          <Link aria-label={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"} className="profile-action" href={isAuthenticated ? "/cuenta" : "/iniciar-sesion"} prefetch={false} title={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"}>
             {isAuthenticated && avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- Public avatar is served from the Supabase Storage bucket.
               <img alt="" height="40" src={avatarUrl} width="40" />

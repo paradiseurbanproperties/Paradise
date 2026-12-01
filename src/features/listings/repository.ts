@@ -1,10 +1,13 @@
 import type { Database } from "@/types/database.types";
+import { unstable_cache } from "next/cache";
+import { getSupabasePublicConfig, type SupabasePublicConfig } from "@/lib/supabase/config";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type ListingRow = Database["public"]["Tables"]["listings"]["Row"];
 
-export async function getActiveCategories() {
-  const supabase = await createSupabaseServerClient();
+const getCachedActiveCategories = unstable_cache(async (config: SupabasePublicConfig) => {
+  const supabase = createSupabasePublicClient(config);
   const { data, error } = await supabase
     .from("categories")
     .select("id, name, slug")
@@ -13,6 +16,12 @@ export async function getActiveCategories() {
 
   if (error) throw new Error("No fue posible cargar las categorías.");
   return data;
+}, ["active-categories"], { revalidate: 60, tags: ["active-categories"] });
+
+export async function getActiveCategories() {
+  const config = getSupabasePublicConfig();
+  if (!config) throw new Error("Supabase no está configurado. Revisa .env.local.");
+  return getCachedActiveCategories(config);
 }
 
 export async function getSellerListings(sellerId: string) {

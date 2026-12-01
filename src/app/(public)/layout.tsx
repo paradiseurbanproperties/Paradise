@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/navigation/public-header";
-import { getCurrentIdentity, hasAuthenticatedSession } from "@/features/auth/dal";
+import { getCurrentPublicIdentity, hasAuthenticatedSession } from "@/features/auth/dal";
 import { getPublicAvatarUrl } from "@/features/auth/avatar";
 import { getPublicPlatformIdentity } from "@/features/admin/platform-identity-repository";
 
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const [platformIdentity, currentIdentity] = await Promise.all([
     getPublicPlatformIdentity(),
-    getCurrentIdentity().catch(() => null),
+    getCurrentPublicIdentity().catch(() => null),
   ]);
   const [isAuthenticated, avatarUrl] = await Promise.all([
     currentIdentity ? Promise.resolve(true) : hasAuthenticatedSession(),

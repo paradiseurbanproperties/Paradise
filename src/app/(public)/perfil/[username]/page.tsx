@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
-import { getCurrentIdentity, getPublicProfileByUsername } from "@/features/auth/dal";
+import { getCurrentPublicIdentity, getPublicProfileByUsername } from "@/features/auth/dal";
 import { getPublicAvatarUrl } from "@/features/auth/avatar";
 import { reportTransactionReviewAction, respondToTransactionReviewAction } from "@/features/reviews/actions";
 import { getPublicProfileReviews } from "@/features/reviews/repository";
@@ -29,7 +29,7 @@ export default async function PublicProfilePage({ params, searchParams }: Profil
   const [profile, reviewData, identity] = await Promise.all([
     getPublicProfileByUsername(username),
     getPublicProfileReviews(username),
-    getCurrentIdentity(),
+    getCurrentPublicIdentity(),
   ]);
   if (!profile) notFound();
 

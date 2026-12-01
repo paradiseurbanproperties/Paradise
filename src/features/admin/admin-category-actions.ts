@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminAal2Context } from "@/features/admin/authorization";
 import {
@@ -48,6 +48,7 @@ export async function saveAdminCategoryAction(formData: FormData): Promise<never
   const result = adminCategoryMutationResultSchema.safeParse(data);
   if (error || !result.success) redirect("/admin/configuracion?category=error");
 
+  updateTag("active-categories");
   revalidatePath("/admin/configuracion");
   revalidatePath("/admin/finanzas");
   revalidatePath("/publicaciones");

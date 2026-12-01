@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { getCurrentIdentity } from "@/features/auth/dal";
+import { getCurrentPublicIdentity } from "@/features/auth/dal";
 import { getFavoriteListingIds } from "@/features/favorites/repository";
 import { roundCoordinatesForSharing } from "@/features/search/geolocation";
 import { searchMarketplaceListingsNearby, type NearbyMarketplaceListing } from "@/features/search/repository";
@@ -38,7 +38,7 @@ export async function searchNearbyAction(input: unknown): Promise<NearbySearchAc
     const coordinates = roundCoordinatesForSharing(parsedInput.data.latitude, parsedInput.data.longitude);
     const [result, identity] = await Promise.all([
       searchMarketplaceListingsNearby(parsedFilters.filters, coordinates, parsedInput.data.radiusKm),
-      getCurrentIdentity(),
+      getCurrentPublicIdentity(),
     ]);
     const favoriteIds = identity
       ? await getFavoriteListingIds(identity.userId, result.listings.map(({ id }) => id))

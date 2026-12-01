@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAdminAal2Context } from "@/features/admin/authorization";
 import {
@@ -33,6 +33,7 @@ export async function savePlatformIdentityAction(formData: FormData): Promise<ne
   const result = adminPlatformIdentityMutationResultSchema.safeParse(data);
   if (error || !result.success) redirect("/admin/configuracion/general?settings=error");
 
+  updateTag("public-platform-identity");
   revalidatePath("/");
   revalidatePath("/admin/configuracion/general");
   revalidatePath("/admin/configuracion");
