@@ -1,10 +1,11 @@
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezado y foto de perfil
-- Estado: IMPLEMENTADO y validado localmente; pendiente publicar este bloque por fast-forward a `main`.
+- Estado: IMPLEMENTADO, validado y publicado por fast-forward a `main` como `c3f67c099160d51c250f79d27e7e905c09a6053d`.
 - El encabezado cambia al orden luna/sol, publicar artículo, perfil. El icono lleva a `/cuenta` con sesión y a login sin sesión. `/cuenta/perfil` sube/reemplaza JPG/PNG/WebP hasta 2 MiB al bucket público `avatars`; la UI indica que la imagen aparece públicamente en cuenta, perfil y publicaciones.
 - Server Action exige sesión y limita object key al UID autenticado más filename UUID y extensión admitida; perfil se actualiza bajo RLS. La policy ya existente limita upload/replace/delete al folder del usuario. No hubo cambios de esquema, datos, Auth o Storage remotos ni uploads reales.
 - Archivos: header/theme toggle, DAL/actions de perfil, upload de avatar, tarjetas/ficha/perfil/cuenta, estilos y docs de usuario/seguridad/privacidad.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer build reveló que `getCurrentIdentity()` necesitaba fallback cuando no había configuración Supabase; el layout ahora muestra el icono por defecto y compila sin variables ni servicios Supabase locales. No se corrieron pruebas ni se escribieron datos Production.
-- Siguiente paso: revisar diff, publicar por fast-forward a `main` y consultar el estado inicial de Vercel sin esperar `READY`.
+- Vercel Production deployment `dpl_8v4cFdn3MNSE7AAYEHrcqmLxhwB8` (`https://paradise-dcx03kdgg-paradise-0f94.vercel.app`) observado en `BUILDING`; no se esperó a `READY`.
+- Siguiente paso: el propietario puede revisar el deployment cuando Vercel termine y probar el cambio con su cuenta; no se cargó foto de prueba ni se hizo una escritura remota.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, paleta neutra con acento verde
 - Estado: IMPLEMENTADO, validado y publicado fast-forward a `main` como `b97186fa55ef98faf6a1c091e2a20845bd94d3c3`.

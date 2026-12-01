@@ -6,6 +6,7 @@
 - `/cuenta/perfil` permite subir o reemplazar una foto JPG/PNG/WebP de hasta 2 MB. La imagen aparece en el inicio con sesión, en la cuenta, en el perfil público y junto a las publicaciones del vendedor.
 - La carga usa la sesión autenticada y políticas actuales de Storage; la Server Action valida que la ruta pertenezca al UID antes de actualizar `profiles.avatar_path`. Sin cambios de esquema ni escrituras de datos realizadas por esta implementación.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El layout mantiene el encabezado utilizable si una sesión/identidad no está disponible; build completó sin configurar ni conectar Supabase local.
+- Commit `c3f67c099160d51c250f79d27e7e905c09a6053d` publicado fast-forward a `main`; Vercel creó Production `dpl_8v4cFdn3MNSE7AAYEHrcqmLxhwB8`, observado en `BUILDING` (`https://paradise-dcx03kdgg-paradise-0f94.vercel.app`). No se esperó a `READY`.
 
 ## 2026-12-01 — Paleta neutra con acento verde
 
