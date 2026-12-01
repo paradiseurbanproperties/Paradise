@@ -6,7 +6,7 @@
 - Se añadió una RPC protegida por permiso `moderation`+MFA AAL2 que expone solo el mensaje señalado, y una RPC de decisión con auditoría privada append-only y exclusión de autorrevisión.
 - Las fotos de las fichas del marketplace ahora son circulares y la portada limita sus publicaciones recientes a ocho. Las acciones principales usan verde bosque con texto contrastado, los botones quedan por encima del contenido cercano y las superficies de categoría dan más presencia al acento.
 - Se añadieron comprobaciones pgTAP para alcance, AAL2, lectura limitada al mensaje reportado y registro de decisiones; no se ejecutaron porque requieren datos sintéticos locales. `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Impeccable solo marca la fuente Instrument Serif preexistente.
-- Migración aplicada en Supabase Production `fqrzfulabbjvcdusrvhu` como versión remota `20261201044612`; metadatos confirmaron RPC ejecutables solo por `authenticated` (no `anon`), tabla de auditoría con RLS y sin lectura autenticada. El reporte abierto permanece en la cola. Push y deployment de Vercel pendientes.
+- Migración aplicada en Supabase Production `fqrzfulabbjvcdusrvhu` como versión remota `20261201044612`; metadatos confirmaron RPC ejecutables solo por `authenticated` (no `anon`), tabla de auditoría con RLS y sin lectura autenticada. El reporte abierto permanece en la cola. Commit `18d4c45976b7336a53915acd9c7c70a0a9cc75f6` publicado por fast-forward a `main`; Vercel Production `dpl_5P8oakpdqLULUdYpFxeq1XvbRsUA` se observó `BUILDING`, sin esperar `READY`.
 
 ## 2026-12-01 — Evitar error de Server Action al subir avatar
 
