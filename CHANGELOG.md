@@ -4,6 +4,7 @@
 
 - Se eliminaron subrayados de enlaces y estados hover en la interfaz. “Mi cuenta” y “Administración” destacan con DM Sans en negrita, texto verde y fondo verde suave; las etiquetas superiores también ganan contraste.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. No quedan reglas CSS de subrayado en `src/`.
+- Publicado en `main` como `8fa85f0`; Vercel inició Production `dpl_F2e7dU6uMxDnSAoVbvKMr8ytT3Jh` (BUILDING, no se esperó READY).
 
 ## 2026-12-01 — Refinar los paneles de cuenta y notificaciones
 

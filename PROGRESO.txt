@@ -831,7 +831,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, legibilidad de acciones y navegaci
 - Vercel inició el deployment Production `dpl_HQinaKt6sbXP3Dp3kwqK9MG2mEdp` para este commit y se observó BUILDING; no se esperó READY. La vista autenticada corregida no se capturó en navegador en esta sesión.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, enlaces sin subrayado y etiquetas de panel visibles
-- Estado: IMPLEMENTADO; se eliminaron los estilos de subrayado en estados normales y hover, y se reforzaron con peso, contraste y fondo suave los rótulos “Mi cuenta” y “Administración”.
+- Estado: IMPLEMENTADO y publicado por fast-forward a `main` como `8fa85f03df5bfe03fa450ae3b5df3d5aabebbd1b`; se eliminaron los estilos de subrayado en estados normales y hover, y se reforzaron con peso, contraste y fondo suave los rótulos “Mi cuenta” y “Administración”.
 - Archivos: `src/app/globals.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable, `git diff --check` y búsqueda de reglas de subrayado en `src/` PASS. Build mostró el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts` regenerado por build.
-- Pendiente: publicar por fast-forward a `main` y confirmar el estado inicial de Vercel sin esperar READY.
+- Vercel confirmó el deployment Production `dpl_F2e7dU6uMxDnSAoVbvKMr8ytT3Jh` en BUILDING para este commit; no se esperó READY.
