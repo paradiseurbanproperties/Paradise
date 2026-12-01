@@ -12,7 +12,7 @@
 - El primer deployment de identidad falló porque Vercel Hobby no admite cron horario. Se eliminó `crons` de `vercel.json` y se trasladó la programación horaria a Supabase Production con `pg_cron` y `pg_net`; el endpoint protegido y la elegibilidad de purga a 24 horas se mantienen.
 - `CRON_SECRET` se rotó como valor sensible Production-only de Vercel y se guardó también en Supabase Vault, sin exponerlo. La migración incremental `20261201020000_schedule_verification_purge_in_supabase.sql` instala las extensiones y el job.
 - Migración `20261201020000_schedule_verification_purge_in_supabase` aplicada a Production. MCP confirmó `pg_cron` y `pg_net` activos, el secreto nombrado en Vault y el job `paradise-purge-verifications` activo con horario `0 * * * *`. No se invocó manualmente el endpoint ni se modificaron documentos.
-- El deployment inicial `dpl_54VDDPid5L1nhkbXxqSusSvMQppq` falló porque Vercel Hobby rechaza cron horario; `vercel.json` ya no solicita Cron de Vercel. Pendiente publicar la corrección por fast-forward y confirmar únicamente que Vercel inició el siguiente deployment.
+- El deployment inicial `dpl_54VDDPid5L1nhkbXxqSusSvMQppq` falló porque Vercel Hobby rechaza cron horario; `vercel.json` ya no solicita Cron de Vercel. Commit `aed7a246114124692f6d549894d4a9ce13908d62` se publicó por fast-forward a `main`; Vercel creó el Production `dpl_7wXoSfUwHprkxUFt4eS1PqHjpjp7`, observado en `BUILDING`. No se esperó `READY`, según la preferencia del propietario.
 
 ## 2026-11-30 — Acceso visible al panel admin
 
