@@ -2,12 +2,23 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getActiveCategories } from "@/features/listings/repository";
+import { getCurrentIdentity } from "@/features/auth/dal";
+import { getFavoriteListingIds } from "@/features/favorites/repository";
+import { MarketplaceListingCard } from "@/features/search/marketplace-listing-card";
+import { getLatestMarketplaceListings } from "@/features/search/repository";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const categories = await getActiveCategories().catch(() => []);
+  const [categories, listings, identity] = await Promise.all([
+    getActiveCategories().catch(() => []),
+    getLatestMarketplaceListings(10).catch(() => []),
+    getCurrentIdentity().catch(() => null),
+  ]);
+  const favoriteIds = identity && listings.length
+    ? await getFavoriteListingIds(identity.userId, listings.map(({ id }) => id)).catch(() => new Set<string>())
+    : new Set<string>();
 
   return (
     <main className="site-main circular-home" id="contenido">
@@ -52,6 +63,30 @@ export default async function HomePage() {
         </nav>
       ) : null}
 
+      {listings.length > 0 ? (
+        <section aria-labelledby="home-listings-title" className="container home-listings">
+          <div className="home-listings__heading">
+            <div>
+              <p className="eyebrow">Lo más reciente de la comunidad</p>
+              <h2 id="home-listings-title">Artículos recién publicados.</h2>
+            </div>
+            <Link className="quiet-link" href="/publicaciones">Ver todos los artículos <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="marketplace-grid">
+            {listings.map((listing) => (
+              <MarketplaceListingCard
+                isAuthenticated={Boolean(identity)}
+                isFavorite={favoriteIds.has(listing.id)}
+                isOwnListing={identity?.profile.username === listing.seller_username}
+                key={listing.id}
+                listing={listing}
+                returnTo="/"
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section aria-labelledby="how-title" className="circular-how" id="como-funciona">
         <div className="container circular-how__inner">
           <div className="circular-how__intro">
@@ -78,7 +113,8 @@ export default async function HomePage() {
       <section aria-labelledby="impact-title" className="container circular-impact" id="impacto">
         <div>
           <h2 id="impact-title">Impacto ambiental.</h2>
-          <p>Separamos las operaciones verificables de las estimaciones ambientales y explicamos la metodología detrás de cada dato.</p>
+          <p>Cuando un artículo se reutiliza o se repara, puede seguir siendo útil por más tiempo. Paradise ayuda a encontrar publicaciones, revisar su estado y conversar con quien las ofrece.</p>
+          <p>Compartimos la actividad registrada por la comunidad y explicamos cómo se calcula cada indicador. El peso o una operación, por sí solos, no demuestran emisiones ni residuos evitados; si no hay una fuente y una metodología adecuadas, mostramos el impacto como no disponible.</p>
         </div>
         <Link className="button button--secondary" href="/impacto">Ver cómo medimos el impacto</Link>
       </section>

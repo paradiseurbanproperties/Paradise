@@ -24,6 +24,24 @@ export async function signListingImages(rows: MarketplaceListing[]) {
   return new Map(data.flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
 }
 
+export async function getLatestMarketplaceListings(limit = 10) {
+  const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 10) : 10;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("marketplace_listings")
+    .select(marketplaceListingSelect)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(safeLimit);
+
+  if (error || !data) throw new Error("No fue posible cargar los artículos recientes.");
+  const signedUrls = await signListingImages(data);
+  return data.map((listing) => ({
+    ...listing,
+    imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+  }));
+}
+
 export async function searchMarketplaceListings(filters: MarketplaceFilters) {
   const supabase = await createSupabaseServerClient();
   let query = supabase

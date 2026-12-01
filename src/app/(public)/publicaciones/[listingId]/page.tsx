@@ -79,6 +79,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
           <h1>{listing.title}</h1>
           <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
           {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
+          {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
           {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
           {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
           {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}

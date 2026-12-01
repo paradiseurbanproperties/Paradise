@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Artículos recientes, impacto y contacto
+
+- La portada obtiene hasta 10 artículos visibles más recientes desde la vista pública del catálogo. Se actualiza en cada visita/recarga y muestra menos cuando hay menos disponibles; las imágenes usan URLs firmadas breves y se conservan los controles de favoritos.
+- Se amplió el área de Impacto con explicación sobre reutilización y límites de los indicadores, sin convertir el peso o una venta en emisiones/residuos evitados.
+- Las fichas de publicación ahora muestran “Contactar al vendedor” junto al precio y enlazan al formulario de conversación existente.
+- Producción Supabase respondió con 2 artículos visibles en consulta de solo lectura. `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS; no hubo pruebas con escritura ni cambios de datos o esquema.
+
 ## 2026-11-30 — Pulido visual de la experiencia
 
 - La portada ahora usa el acento terracota existente para destacar el concepto, presenta la foto del taller con una entrada breve y añade navegación por categorías en chips legibles. Los tres pasos tienen una jerarquía numérica; no se agregó contenido de catálogo ni métricas.

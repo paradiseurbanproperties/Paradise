@@ -1,3 +1,12 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, artículos recientes, impacto y contacto
+- Estado: IMPLEMENTADO; pendiente publicar y revisar el smoke del deployment sin esperar `READY`.
+- La portada consulta la vista pública `marketplace_listings`, ordena por fecha descendente y muestra hasta 10 artículos disponibles. Usa la ruta dinámica existente: las publicaciones que se aprueben aparecen en la siguiente visita/recarga, sin editar la portada. Las tarjetas conservan favoritos, imagen firmada y el estado de propietario.
+- Lectura de Producción Supabase `fqrzfulabbjvcdusrvhu`: 2 publicaciones visibles al momento de esta sesión; no se escribieron datos ni se usó Supabase local.
+- Se amplió el texto del área Impacto sin atribuir ahorros ambientales no demostrados. En la ficha pública se agregó un botón “Contactar al vendedor” junto al precio que lleva al formulario de conversación existente; las reglas de sesión, correo e identidad aprobada no cambian.
+- Archivos: `src/features/search/repository.ts`, `src/app/(public)/page.tsx`, `src/app/(public)/publicaciones/[listingId]/page.tsx`, `src/styles/redesign.css`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Validación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Build confirma `/` dinámica. No se ejecutaron pruebas con escritura ni suites E2E; no se usó backend local.
+- Siguiente paso: verificar SHA remoto y publicar por fast-forward a `main`; inspeccionar estado inicial del deployment de Vercel y dejar que el propietario confirme la visualización en Production.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, pulido visual del frontend
 - Estado: IMPLEMENTADO en la rama `fix/persist-auth-session`; solo estilos compartidos, sin cambios de API/datos.
 - La portada usa el acento terracota existente para la palabra destacada, una entrada editorial de foto respetuosa con movimiento reducido, chips de categoría y mejor jerarquía para los tres pasos. Botones, navegación y fotos de tarjetas tienen respuestas breves de hover/toque; las tarjetas de artículos ganan superficie clara sin recortar el foco.
