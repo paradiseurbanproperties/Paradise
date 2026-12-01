@@ -5,6 +5,7 @@
 - Los encabezados de navegación se centran, aumentan de tamaño y peso y tienen una línea inferior fina. Cada destino de cuenta y administración lleva un icono SVG coherente; la lista aparece con una entrada breve escalonada y microinteracción sobre los iconos.
 - Las estrellas de favoritos y valoraciones pasan de caracteres a SVG; el enlace a artículos cambia su pictograma de flecha a SVG.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`, búsqueda de pictogramas, detector Impeccable y `git diff --check` PASS. Build conserva el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts`.
+- Publicado en `main` como `b6af389`; Vercel inició Production `dpl_6xp9BAHd8L3cX4yEi4rvyGemAQV9` (BUILDING, no se esperó READY).
 
 ## 2026-12-01 — Contraste monocromático en encabezados de panel
 

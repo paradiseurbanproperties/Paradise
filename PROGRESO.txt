@@ -843,7 +843,7 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezados blanco y negro en pane
 - Vercel confirmó Production `dpl_2Zr3rNhrF5Em4JubYDpmv4TL7cxB` en BUILDING para este commit; no se esperó READY.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, iconos y movimiento en los paneles
-- Estado: IMPLEMENTADO; navegación de cuenta/admin incorpora iconos SVG, títulos centrados con línea inferior y una entrada escalonada breve; estrellas de favoritos/valoraciones y flecha decorativa de la portada pasan a SVG. El movimiento respeta `prefers-reduced-motion`.
+- Estado: IMPLEMENTADO y publicado por fast-forward a `main` como `b6af38920e8f3b46446626599a1c12c01b65c8c3`; navegación de cuenta/admin incorpora iconos SVG, títulos centrados con línea inferior y una entrada escalonada breve; estrellas de favoritos/valoraciones y flecha decorativa de la portada pasan a SVG. El movimiento respeta `prefers-reduced-motion`.
 - Archivos: `src/components/ui/line-icon.tsx`, navegación y layouts de cuenta/admin, favoritos, reseñas, portada pública, `src/styles/redesign.css`, `src/app/globals.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, búsqueda de pictogramas, detector Impeccable y `git diff --check` PASS. Build conserva el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts`. No se capturó una vista autenticada en navegador.
-- Pendiente: publicar por fast-forward a `main` y consultar el estado inicial de Vercel sin esperar READY.
+- Vercel confirmó Production `dpl_6xp9BAHd8L3cX4yEi4rvyGemAQV9` en BUILDING para este commit; no se esperó READY.
