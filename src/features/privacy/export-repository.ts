@@ -27,7 +27,7 @@ export async function getMyDataExport() {
   const userId = user.id;
 
   const [profile, preferences, consents, listings, listingImages, favorites, messages,
-    offers, transactions, payments, reviews, listingReports, conversationReports, notifications] = await Promise.all([
+    offers, transactions, payments, reviews, listingReports, conversationReports, notifications, verification] = await Promise.all([
     collectRows((from, to) => supabase.from("profiles").select("*").eq("id", userId).range(from, to)),
     collectRows((from, to) => supabase.from("user_preferences").select("*").eq("user_id", userId).range(from, to)),
     collectRows((from, to) => supabase.from("user_consents").select("*").eq("user_id", userId).order("document_type").order("document_version").range(from, to)),
@@ -42,6 +42,7 @@ export async function getMyDataExport() {
     collectRows((from, to) => supabase.from("listing_reports").select("*").eq("reporter_id", userId).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("conversation_reports").select("*").eq("reporter_id", userId).order("id").range(from, to)),
     collectRows((from, to) => supabase.from("notifications").select("*").eq("user_id", userId).order("id").range(from, to)),
+    collectRows((from, to) => supabase.rpc("get_my_verification_data").range(from, to)),
   ]);
 
   return {
@@ -49,7 +50,7 @@ export async function getMyDataExport() {
     generatedAt: new Date().toISOString(),
     account: { id: userId, email: user.email, createdAt: user.created_at, emailConfirmedAt: user.email_confirmed_at },
     data: { profile, preferences, consents, listings, listingImages, favorites, messages,
-      offers, transactions, payments, reviews, listingReports, conversationReports, notifications },
+      offers, transactions, payments, reviews, listingReports, conversationReports, notifications, verification },
     note: "Las imágenes binarias y los documentos privados no se incluyen en este JSON. Los pagos son simulados.",
   };
 }

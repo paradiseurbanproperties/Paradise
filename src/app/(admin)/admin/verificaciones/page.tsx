@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
 import { reviewIdentityVerificationAction } from "@/features/verification/actions";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
+import { isRealIdentityVerificationEnabled } from "@/features/verification/real-mode";
 import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 
-export const metadata = { title: "Revisión de demostraciones" };
+export const metadata = { title: "Revisión de identidad" };
 
 const reasonLabels: Record<string, string> = {
   demo_fixture_reviewed: "Archivo ficticio revisado",
@@ -12,6 +13,9 @@ const reasonLabels: Record<string, string> = {
   missing_information: "Falta información para la demostración",
   inconsistent_demo: "La muestra no coincide con la demostración",
   other: "Otro motivo de prueba",
+  document_matches: "Datos coinciden con el documento",
+  details_mismatch: "Los datos no coinciden",
+  document_expired: "Documento vencido o no aceptable",
 };
 
 export default async function VerificationQueuePage({
@@ -19,7 +23,8 @@ export default async function VerificationQueuePage({
 }: {
   searchParams: Promise<{ review?: string; purge?: string }>;
 }) {
-  if (!isIdentityDemoEnabled()) notFound();
+  const realMode = isRealIdentityVerificationEnabled();
+  if (!realMode && !isIdentityDemoEnabled()) notFound();
 
   const query = await searchParams;
   const context = await getAdminAal2Context();
@@ -29,8 +34,14 @@ export default async function VerificationQueuePage({
     .from("verification_requests")
     .select("id, user_id, status, is_demo, created_at")
     .eq("status", "pending_review")
+    .eq("is_demo", !realMode)
     .order("created_at", { ascending: true })
-    .limit(50);
+    .limit(10);
+
+  const detailResults = realMode && requests?.length
+    ? await Promise.all(requests.map((request) => supabase.rpc("read_identity_verification_details", { p_request_id: request.id })))
+    : [];
+  const detailsByRequest = new Map((requests ?? []).map((request, index) => [request.id, detailResults[index]?.data?.[0] ?? null]));
 
   const userIds = [...new Set((requests ?? []).map((request) => request.user_id))];
   const { data: profiles } = userIds.length
@@ -40,10 +51,11 @@ export default async function VerificationQueuePage({
 
   return (
     <section className="admin-verifications" aria-labelledby="verification-queue-title">
-      <p className="eyebrow">Operación académica</p>
-      <h1 id="verification-queue-title">Revisión de archivos ficticios.</h1>
-      <p className="auth-card__intro">Cada imagen solo demuestra el flujo técnico. Una aprobación local no verifica a una persona ni habilita operaciones comerciales.</p>
-      {query.review === "saved" && query.purge !== "pending" && <p className="form-feedback form-feedback--success" role="status">La decisión quedó registrada y el archivo se eliminó.</p>}
+      <p className="eyebrow">Acceso restringido · admin + MFA</p>
+      <h1 id="verification-queue-title">{realMode ? "Revisión de identidad." : "Revisión de archivos ficticios."}</h1>
+      <p className="auth-card__intro">{realMode ? "Compara los datos capturados con la imagen. El acceso a datos e imagen queda auditado; la eliminación se programa al cumplirse 24 horas de la decisión y corre en ciclos horarios." : "Cada imagen solo demuestra el flujo técnico. Una aprobación local no verifica a una persona ni habilita operaciones comerciales."}</p>
+      {query.review === "saved" && query.purge === "scheduled" && <p className="form-feedback form-feedback--success" role="status">La decisión quedó registrada. La eliminación de los datos y la imagen se ejecutará en el ciclo horario que corresponda después de las 24 horas.</p>}
+      {query.review === "saved" && !query.purge && <p className="form-feedback form-feedback--success" role="status">La decisión quedó registrada y el archivo ficticio se eliminó.</p>}
       {query.purge === "pending" && <p className="privacy-notice" role="status">La decisión quedó registrada. La eliminación inmediata del archivo no terminó; la tarea de retención volverá a intentarlo.</p>}
       {query.review && query.review !== "saved" && <p className="field-error" role="alert">No se pudo guardar la decisión. Actualiza la cola y vuelve a intentarlo.</p>}
       {error && <p className="field-error" role="alert">No se pudo cargar la cola de revisión.</p>}
@@ -51,12 +63,18 @@ export default async function VerificationQueuePage({
       <div className="verification-queue">
         {(requests ?? []).map((request) => {
           const profile = profileById.get(request.user_id);
+          const detail = detailsByRequest.get(request.id);
           return (
             <article className="verification-card" key={request.id}>
               <div>
-                <p className="eyebrow">Solicitud ficticia</p>
-                <h2>{profile?.display_name ?? "Perfil disponible"}</h2>
+                <p className="eyebrow">{realMode ? "Solicitud de identidad" : "Solicitud ficticia"}</p>
+                <h2>{detail?.full_name ?? profile?.display_name ?? "Perfil disponible"}</h2>
                 {profile?.username && <p className="field-hint">@{profile.username}</p>}
+                {realMode && detail && <dl className="verification-details">
+                  <div><dt>Fecha de nacimiento</dt><dd>{new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: platformTimeZone }).format(new Date(`${detail.date_of_birth}T12:00:00Z`))}</dd></div>
+                  <div><dt>Domicilio declarado</dt><dd>{detail.residential_address}</dd></div>
+                </dl>}
+                {realMode && !detail && <p className="field-error" role="status">Los datos privados no están disponibles; no decidas hasta poder revisarlos.</p>}
                 <p className="field-hint">Recibida: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(request.created_at))}</p>
               </div>
               {/* La ruta autenticada sirve solo JPEG saneados y no permite caché. */}
@@ -66,25 +84,25 @@ export default async function VerificationQueuePage({
                 src={`/api/admin/verificaciones/${request.id}/documento`}
                 width={960}
                 height={600}
-                alt="Imagen ficticia de Paradise marcada FICTICIO y NO VÁLIDA"
+                alt={realMode ? "Imagen privada del documento enviado para verificación de identidad" : "Imagen ficticia de Paradise marcada FICTICIO y NO VÁLIDA"}
               />
               <form action={reviewIdentityVerificationAction} className="auth-form verification-review-form">
                 <input name="requestId" type="hidden" value={request.id} />
                 <label className="form-field" htmlFor={`decision-${request.id}`}>
                   <span>Decisión</span>
                   <select defaultValue="approved" id={`decision-${request.id}`} name="decision">
-                    <option value="approved">Aprobar demostración</option>
-                    <option value="resubmission_required">Solicitar otro archivo ficticio</option>
-                    <option value="rejected">Rechazar demostración</option>
+                    <option value="approved">{realMode ? "Aprobar identidad" : "Aprobar demostración"}</option>
+                    <option value="resubmission_required">{realMode ? "Solicitar nueva documentación" : "Solicitar otro archivo ficticio"}</option>
+                    <option value="rejected">{realMode ? "Rechazar identidad" : "Rechazar demostración"}</option>
                   </select>
                 </label>
                 <label className="form-field" htmlFor={`reason-${request.id}`}>
                   <span>Motivo</span>
-                  <select defaultValue="demo_fixture_reviewed" id={`reason-${request.id}`} name="reasonCode">
-                    {Object.entries(reasonLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <select defaultValue={realMode ? "document_matches" : "demo_fixture_reviewed"} id={`reason-${request.id}`} name="reasonCode">
+                    {Object.entries(reasonLabels).filter(([value]) => realMode ? !value.startsWith("demo_") && value !== "inconsistent_demo" : value.startsWith("demo_") || value === "inconsistent_demo").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
-                <button className="button button--primary" type="submit">Guardar decisión</button>
+                <button className="button button--primary" disabled={realMode && !detail} type="submit">Guardar decisión</button>
               </form>
             </article>
           );

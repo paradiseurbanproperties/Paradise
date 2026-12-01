@@ -3,12 +3,51 @@ import { redirect } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
 import { DemoUploadForm } from "@/features/verification/demo-upload-form";
 import { isIdentityDemoEnabled } from "@/features/verification/demo-file";
+import { isRealIdentityVerificationEnabled } from "@/features/verification/real-mode";
+import { RealIdentityUploadForm } from "@/features/verification/real-upload-form";
 import { getCurrentIdentity } from "@/features/auth/dal";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Verificación de demostración" };
+export const metadata = { title: "Verificación de identidad" };
 
 export default async function VerificationDemoPage() {
+  if (isRealIdentityVerificationEnabled()) {
+    const identity = await getCurrentIdentity();
+    if (!identity) redirect("/iniciar-sesion?next=/cuenta/verificacion");
+    const supabase = await createSupabaseServerClient();
+    const [{ data: requests, error }, { data: { user } }] = await Promise.all([
+      supabase.from("verification_requests").select("id, status, is_demo, created_at, reviewed_at")
+        .eq("user_id", identity.userId).eq("is_demo", false).order("created_at", { ascending: false }).limit(3),
+      supabase.auth.getUser(),
+    ]);
+    const latest = requests?.[0];
+    const emailConfirmed = Boolean(user?.email_confirmed_at);
+    const disableUpload = !emailConfirmed || latest?.status === "pending_review" || latest?.status === "approved";
+    return (
+      <section className="account-card" aria-labelledby="verification-title">
+        <Link className="quiet-link" href="/cuenta">← Volver a mi cuenta</Link>
+        <p className="eyebrow">Identidad y privacidad</p>
+        <h1 id="verification-title">Verifica tu identidad.</h1>
+        <div className="privacy-notice">
+          <strong>Revisión privada por el equipo autorizado.</strong>
+          <p>Tu nombre completo, fecha de nacimiento, domicilio y la imagen de tu documento estarán visibles solo para personal de verificación con MFA. No usamos OCR ni reconocimiento facial. La eliminación se programa al cumplirse 24 horas de la decisión administrativa; la limpieza automática corre cada hora y reintenta si falla. El estado y la auditoría mínima se conservan hasta 90 días.</p>
+        </div>
+        {!emailConfirmed && <p className="privacy-notice" role="status">Confirma tu correo antes de enviar la solicitud.</p>}
+        {error && <p className="field-error" role="status">No se pudo consultar el estado de tu solicitud.</p>}
+        {latest && (
+          <div className="verification-history" aria-live="polite">
+            <h2>Solicitud más reciente</h2>
+            <p><strong>Estado:</strong> {latest.status.replaceAll("_", " ")}</p>
+            <p><strong>Enviada:</strong> {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(latest.created_at))}</p>
+            {latest.reviewed_at && <p><strong>Decisión:</strong> {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(latest.reviewed_at))}</p>}
+          </div>
+        )}
+        <RealIdentityUploadForm disabled={disableUpload} />
+        <p className="field-hint">La imagen se reescribe como JPEG para eliminar metadatos incrustados y se conserva en un bucket privado. Revisa el <Link href="/privacidad">aviso de privacidad</Link> antes de autorizar el envío.</p>
+      </section>
+    );
+  }
+
   if (!isIdentityDemoEnabled()) {
     return (
       <section className="account-card" aria-labelledby="verification-title">

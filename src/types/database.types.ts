@@ -1121,6 +1121,11 @@ isOneToOne: false
 "get_my_account_deletion_request":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"read_identity_verification_details":
+{ Args: { "p_request_id": string }; Returns: {
+              "date_of_birth": string,"full_name": string,"residential_address": string
+            }[]
+                           },
 "get_my_admin_access":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1159,6 +1164,11 @@ isOneToOne: false
       } },
 "get_my_transaction_disputes":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_my_verification_data":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "consented_at": string | null,"consent_version": string | null,"created_at": string,"date_of_birth": string | null,"full_name": string | null,"is_demo": boolean,"request_id": string,"residential_address": string | null,"reviewed_at": string | null,"status": string
+            }[]
                            },
 "get_my_unread_dispute_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1276,6 +1286,9 @@ isOneToOne: false
                            },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
+                           },
+"submit_real_identity_verification":
+{ Args: { "p_byte_size": number,"p_consent_version": string,"p_date_of_birth": string,"p_full_name": string,"p_object_path": string,"p_residential_address": string }; Returns: string
                            },
 "submit_listing_report":
 { Args: { "p_details"?: string,"p_listing_id": string,"p_reason_code": string }; Returns: string

@@ -19,7 +19,7 @@ La experiencia y la documentación están en español de México; los importes s
 
 1. Regístrate con correo y contraseña. El formulario solicita **confirmar la contraseña**.
 2. Confirma el correo desde el mensaje de Auth. En desarrollo local, los mensajes se consultan en Mailpit.
-3. Completa tu perfil y solicita la verificación de identidad usando únicamente el fixture ficticio documentado. No se admiten documentos reales en el flujo de demostración.
+3. Completa tu perfil y, en Production, puedes solicitar la verificación de identidad con nombre completo, fecha de nacimiento, domicilio e imagen de un documento. La solicitud requiere autorización expresa; los datos se muestran solo al personal de verificación con MFA y se eliminan tras la decisión según el plazo indicado. La demo local sigue aceptando únicamente el fixture ficticio.
 4. Tras la aprobación, podrás administrar borradores, enviar publicaciones a revisión, buscar artículos, guardar favoritos y conversar desde las fichas.
 5. Las ofertas aceptadas pueden crear una reserva y una operación. El flujo de pago es simulado y permite completar una demostración sin procesar dinero real.
 6. Cuando la operación es elegible, comprador y vendedor pueden dejar reseñas. Las estadísticas ambientales distinguen actividad registrada de beneficios ambientales estimados.
@@ -28,7 +28,7 @@ Las rutas más usadas son `/`, `/publicaciones`, `/impacto`, `/registro`, `/inic
 
 ### Como administrador
 
-El área `/admin` reúne los módulos habilitados para administración: revisión de identidad ficticia, moderación de publicaciones y reportes, usuarios, transacciones simuladas, comisiones, sostenibilidad, reseñas, disputas, configuración y auditoría. El acceso a acciones sensibles requiere el rol y nivel MFA correspondientes. No se debe crear un administrador de prueba en Production.
+El área `/admin` reúne los módulos habilitados para administración: revisión de identidad, moderación de publicaciones y reportes, usuarios, transacciones simuladas, comisiones, sostenibilidad, reseñas, disputas, configuración y auditoría. La revisión de identidad muestra los datos declarados y la imagen solo a personal autorizado con MFA AAL2; cada lectura queda auditada. El acceso a acciones sensibles requiere el rol y nivel MFA correspondientes. No se debe crear un administrador de prueba en Production.
 
 Consulta el [manual de usuario](docs/USER_GUIDE.md) y la [guía administrativa](docs/ADMIN_GUIDE.md) para los pasos detallados.
 
@@ -107,7 +107,7 @@ El rediseño y el ajuste de sesión están integrados a `main`; Vercel Productio
 
 ## Seguridad y límites de la demostración
 
-- Usa datos ficticios. El flujo de identidad solo admite el fixture de demostración local aprobado por hash; no cargues INE reales.
+- La demo local de identidad admite solo el fixture ficticio aprobado por hash. En Production, el flujo real requiere consentimiento y retiene el documento y los campos declarados el plazo descrito en el aviso de privacidad.
 - Los documentos sensibles permanecen privados y se sirven mediante handlers autorizados y auditados.
 - Los pagos y reembolsos son simulaciones. No introduzcas datos de tarjeta ni presentes un estado simulado como dinero recibido.
 - Nunca ejecutes tests de escritura contra Production o Preview conectado a producción.

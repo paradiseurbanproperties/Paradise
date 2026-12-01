@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { isIdentityDemoEnabled, MAX_IDENTITY_FILE_BYTES } from "@/features/verification/demo-file";
+import { isRealIdentityVerificationEnabled } from "@/features/verification/real-mode";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ requestId: string }> },
 ) {
-  if (!isIdentityDemoEnabled()) return denied();
+  if (!isIdentityDemoEnabled() && !isRealIdentityVerificationEnabled()) return denied();
 
   const { requestId } = await params;
   if (!z.string().uuid().safeParse(requestId).success) return denied();
@@ -97,7 +98,7 @@ export async function GET(
         "Cache-Control": "private, no-store, max-age=0",
         "Content-Length": String(bytes.byteLength),
         "Content-Security-Policy": "default-src 'none'; sandbox",
-        "Content-Disposition": 'inline; filename="verificacion-ficticia.jpg"',
+        "Content-Disposition": 'inline; filename="documento-identidad.jpg"',
         "Content-Type": "image/jpeg",
         "X-Content-Type-Options": "nosniff",
       },

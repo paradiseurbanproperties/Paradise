@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Verificación de identidad en Production
+
+- Production captura nombre completo, fecha de nacimiento, domicilio e imagen mediante consentimiento explícito. Los datos viven fuera del perfil, bajo esquema privado y acceso admin+AAL2 auditado.
+- La demo local continúa limitada al fixture ficticio. No hay OCR ni reconocimiento facial. Documento y campos se programan para purga 24 horas después de la decisión; el Cron corre cada hora.
+- Migración `20261201003711` y bucket privado verificados en Supabase Production. Variables de habilitación y secreto de Cron configuradas solo para Production. Sin solicitudes ni documentos reales de prueba.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` pasan. Falta observar el primer Cron remoto y que el propietario pruebe el flujo con su propia sesión.
+
 ## 2026-11-30 — Acceso visible al panel admin
 
 - Las cuentas con rol global `admin` ahora ven “Panel de administración” en `/cuenta`; el acceso abre `/admin`, que conserva sus controles de correo confirmado, estado activo y MFA AAL2. Publicación pendiente.

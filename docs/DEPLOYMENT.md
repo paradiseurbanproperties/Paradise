@@ -53,12 +53,12 @@ El 2026-11-29 se agregó `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` al ambiente Production 
 - `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` verifican que el API objetivo sea `127.0.0.1:54321`, ocultan las claves generadas por la CLI y conservan el volumen de datos al reiniciar Auth. Next.js carga `.env.local` durante el build como parte de su mecanismo estándar; el helper no lo inspecciona ni modifica, y pasa las variables públicas necesarias explícitamente para que los tests usen la instancia local.
 - hCaptcha local está verificado con pruebas E2E y claves oficiales de prueba. No se pudo verificar mediante MCP la configuración del proveedor/Secret Key de Supabase Auth Production ni SMTP; la presencia de Site Key en Vercel no acredita Auth.
 
-## Verificación y retención (configuración local, no desplegada)
+## Verificación y retención
 
 - `SUPABASE_SERVICE_ROLE_KEY`: secreto exclusivamente de servidor. Nunca usar `NEXT_PUBLIC_`; el cliente de servicio se importa desde módulos `server-only`.
-- `PARADISE_DEPLOYMENT_ENV`: usar `production` en despliegues propios; Vercel también se detecta automáticamente. `PARADISE_IDENTITY_DEMO_ENABLED` solo funciona con flag explícito y backend Supabase loopback, y se apaga con `PARADISE_DEPLOYMENT_ENV=production` o en cualquier Vercel. La build local de E2E configura `development`; el servidor acepta únicamente el SHA-256 del fixture ficticio.
-- `CRON_SECRET`: secreto aleatorio requerido para `GET /api/internal/purge-verifications`; configurar en los ambientes que ejecuten la limpieza.
-- `vercel.json` registra la ruta de purga diaria. El handler se validó por HTTP contra Supabase local con secreto efímero; el Cron de Vercel no se ha configurado, desplegado ni comprobado. Frecuencia/precisión efectiva depende del plan y configuración remota.
+- `PARADISE_DEPLOYMENT_ENV=production` y `PARADISE_IDENTITY_REAL_ENABLED=true` están configurados solo para Production; la función real también exige `VERCEL_ENV=production`. Preview y desarrollo no aceptan identificaciones. `PARADISE_IDENTITY_DEMO_ENABLED` sigue limitado a loopback y la demo solo acepta el checksum ficticio.
+- `CRON_SECRET` está configurado como variable sensible únicamente para Production; no se leyó ni se expuso su valor. `vercel.json` agenda `/api/internal/purge-verifications` cada hora. La elegibilidad de eliminación comienza a las 24 horas; el siguiente ciclo horario ejecuta la purga y vuelve a intentar errores.
+- La migración `20261201003711` está aplicada a Supabase Production `fqrzfulabbjvcdusrvhu`. El bucket de identidades sigue privado y el chequeo posterior observó cero solicitudes/documentos/objetos. Falta observar el primer Cron remoto y un flujo autenticado con una cuenta real; no se usó documento de prueba en Production.
 - Auth TOTP está habilitado en `supabase/config.jsonc` para pruebas locales; enrolamiento y reto de login se probaron localmente. Site URL, redirect URLs, factores y secretos de Production no se han cambiado ni verificado.
 
 ## Publicación

@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "crons": [
-    { "path": "/api/internal/purge-verifications", "schedule": "0 5 * * *" }
+    { "path": "/api/internal/purge-verifications", "schedule": "0 * * * *" }
   ]
 }

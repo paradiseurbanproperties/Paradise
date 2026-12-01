@@ -131,6 +131,14 @@
 - Migraciones `20261129011735`, `20261129014122` y `20261129015503` quedaron aplicadas en Supabase local sin reset. La protección de concurrencia y el guard que conserva metadata si el objeto aún existe se añadieron como migraciones forward.
 - TOTP está habilitado en `supabase/config.jsonc`; Auth local se reinició preservando volumen y el E2E completó enrolamiento y reto MFA al volver a iniciar sesión.
 
+## 2026-11-30 — Verificación real en Production
+
+- A solicitud del propietario, Production incorpora un flujo separado del fixture local: recoge nombre completo, fecha de nacimiento, domicilio e imagen, con autorización electrónica explícita y propósito limitado a verificación.
+- Los datos declarados viven en `private.verification_identity_details`; no se agregan al perfil. El bucket sigue privado, la carga/lectura ocurre en servidor y el personal requiere alcance `verification` más MFA AAL2. Cada consulta de detalles y cada entrega de imagen se audita sin guardar el contenido en eventos.
+- Sin OCR, reconocimiento facial ni biometría. Documento y campos se marcan para purga 24 horas tras la decisión; Cron horario implica que la eliminación física se ejecuta en el siguiente ciclo y reintenta fallos. Metadata/auditoría mínima se conserva hasta 90 días.
+- La página de privacidad describe esta operación y conserva la advertencia de borrador pendiente de revisión profesional. La autorización de producto del propietario no se presenta como validación jurídica.
+- La migración local `20261201002536_real_identity_verification_flow.sql` se registró en Supabase Production como `20261201003711`; la verificación read-after-write observó el esquema nuevo, bucket privado y cero documentos/solicitudes. Lint, typecheck y build pasan. No se subió ningún documento real.
+
 ## 2026-11-28 — Fotos y moderación de publicaciones
 
 - Las fotos se cargan una a la vez por Route Handler con límite multipart de aplicación de 4 MiB + 64 KiB. Sharp decodifica JPEG/PNG/WebP, limita dimensiones/píxeles y reescribe WebP sin metadatos antes de almacenar en el bucket privado.
