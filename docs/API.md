@@ -36,5 +36,6 @@ Los contratos detallados y sus validadores viven junto a cada módulo en `src/fe
 - Comprueba propiedad, rol, alcance y estado antes de mutar datos.
 - Usa RPC para transiciones que deben ser atómicas o volver a comprobar autorización en PostgreSQL.
 - Los ofrecimientos de donación y sus transiciones pasan por `submit_donation_offer` y `transition_donation_offer`; las cantidades solo se cuentan cuando la institución confirma la recepción.
+- `get_public_listing_approximate_location` devuelve únicamente coordenadas redondeadas de publicaciones activas. `set_my_listing_approximate_location` verifica la propiedad y guarda solo zonas de dos decimales.
 - Responde `no-store` a información privada y minimiza cada DTO.
 - Mantén secretos y clientes privilegiados en módulos `server-only`.

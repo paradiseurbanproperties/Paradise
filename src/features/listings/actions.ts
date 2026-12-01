@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { AuthActionState } from "@/features/auth/action-state";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { parseListingFormData } from "@/features/listings/schemas";
+import { parseListingApproximateLocation, parseListingFormData } from "@/features/listings/schemas";
 import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 import { parseListingTransitionFormData } from "@/features/listings/policy-schemas";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
@@ -29,6 +29,8 @@ export async function createListingAction(
 ): Promise<AuthActionState> {
   const parsed = parseListingFormData(formData);
   if (!parsed.success) return invalidFields(parsed.error);
+  const approximateLocation = parseListingApproximateLocation(formData);
+  if (!approximateLocation.success) return { status: "error", message: "Revisa el punto del mapa: selecciona una zona válida o quítala antes de guardar." };
 
   const { supabase, user } = await getSignedInUser();
   if (!user) return { status: "error", message: "Inicia sesión para guardar un borrador." };
@@ -41,6 +43,15 @@ export async function createListingAction(
 
   if (error || !data) {
     return { status: "error", message: "No pudimos guardar el borrador. Revisa la categoría e inténtalo de nuevo." };
+  }
+
+  if (approximateLocation.data) {
+    const { error: locationError } = await supabase.rpc("set_my_listing_approximate_location", {
+      p_listing_id: data.id,
+      p_latitude: approximateLocation.data.latitude,
+      p_longitude: approximateLocation.data.longitude,
+    });
+    if (locationError) redirect(`/cuenta/publicaciones/${data.id}/editar?created=1&location=error`);
   }
 
   revalidatePath("/cuenta/publicaciones");
@@ -95,6 +106,8 @@ export async function updateListingAction(
 
   const parsed = parseListingFormData(formData);
   if (!parsed.success) return invalidFields(parsed.error);
+  const approximateLocation = parseListingApproximateLocation(formData);
+  if (!approximateLocation.success) return { status: "error", message: "Revisa el punto del mapa: selecciona una zona válida o quítala antes de guardar." };
 
   const { supabase, user } = await getSignedInUser();
   if (!user) return { status: "error", message: "Inicia sesión para editar esta publicación." };
@@ -109,6 +122,17 @@ export async function updateListingAction(
 
   if (error || !data) {
     return { status: "error", message: "No se guardaron los cambios. La publicación puede estar en revisión o ya no ser editable." };
+  }
+
+  const locationResult = approximateLocation.data
+    ? await supabase.rpc("set_my_listing_approximate_location", {
+      p_listing_id: id.data,
+      p_latitude: approximateLocation.data.latitude,
+      p_longitude: approximateLocation.data.longitude,
+    })
+    : await supabase.rpc("clear_my_listing_approximate_location", { p_listing_id: id.data });
+  if (locationResult.error) {
+    return { status: "error", message: "Los datos del artículo se guardaron, pero no se actualizó el mapa. Elige de nuevo la zona y guarda otra vez." };
   }
 
   revalidatePath("/cuenta/publicaciones");

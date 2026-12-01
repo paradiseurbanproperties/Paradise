@@ -7,6 +7,7 @@ import {
   saveListingApproximateLocationAction,
 } from "@/features/listings/location-actions";
 import { roundCoordinatesForSharing, type ApproximateCoordinates } from "@/features/search/geolocation";
+import { ApproximateLocationMap } from "@/features/listings/approximate-location-map";
 
 export function ListingLocationManager({
   listingId,
@@ -46,17 +47,28 @@ export function ListingLocationManager({
     );
   }
 
-  const hasSavedLocation = Boolean(initialLocation);
+  const hasSavedLocation = Boolean(initialLocation
+    && coordinates?.latitude === initialLocation.latitude
+    && coordinates?.longitude === initialLocation.longitude);
 
   return (
     <section aria-labelledby="listing-location-title" className="listing-manager__section listing-location-manager">
       <h2 id="listing-location-title">Zona aproximada para búsqueda por distancia</h2>
-      <p>Opcional. El navegador pide permiso solo cuando lo solicitas. Paradise redondea la ubicación a una zona de aproximadamente 1 km; no publica ni entrega coordenadas exactas. Se conserva mientras el artículo está activo y se elimina al pausarlo, rechazarlo, venderlo o archivarlo.</p>
+      <p>Marca una zona en el mapa o usa tu ubicación. Paradise guarda coordenadas redondeadas a unos 1 km y nunca publica una dirección exacta.</p>
 
-      {hasSavedLocation ? <p className="form-feedback form-feedback--success">Esta publicación tiene una zona aproximada guardada.</p> : <p className="field-hint">Aún no hay una zona aproximada guardada para esta publicación.</p>}
+      {hasSavedLocation ? <p className="form-feedback form-feedback--success">Esta publicación tiene una zona aproximada guardada.</p> : <p className="field-hint">{coordinates ? "El punto nuevo se guardará al pulsar el botón." : "Aún no hay una zona aproximada guardada para esta publicación."}</p>}
 
+      <ApproximateLocationMap
+        coordinates={coordinates}
+        interactive
+        label="Mapa para elegir la zona aproximada de la publicación"
+        onCoordinatesChange={(point) => {
+          setCoordinates(point);
+          setLocationMessage(`Zona seleccionada: ${point.latitude.toFixed(2)}, ${point.longitude.toFixed(2)}.`);
+        }}
+      />
       <button className="button button--secondary" onClick={captureApproximateLocation} type="button">
-        {hasSavedLocation ? "Cambiar zona aproximada" : "Usar mi ubicación como zona aproximada"}
+        Usar mi ubicación
       </button>
       {locationMessage ? <p aria-live="polite" className="field-hint" role="status">{locationMessage}</p> : null}
 
@@ -70,7 +82,7 @@ export function ListingLocationManager({
       </form>
       {saveState.status ? <p aria-live="polite" className={saveState.status === "error" ? "field-error" : "form-feedback form-feedback--success"} role={saveState.status === "error" ? "alert" : "status"}>{saveState.message}</p> : null}
 
-      {hasSavedLocation ? (
+      {coordinates ? (
         <form action={clearAction} className="listing-location-manager__clear">
           <input name="listingId" type="hidden" value={listingId} />
           <button className="button button--secondary" disabled={clearing} type="submit">{clearing ? "Quitando…" : "Quitar zona aproximada"}</button>

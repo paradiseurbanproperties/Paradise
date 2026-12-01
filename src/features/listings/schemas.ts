@@ -21,6 +21,13 @@ const priceSchema = z.string()
     return amount !== null && amount <= maxPriceMinorUnits;
   }, "Ingresa un precio válido de hasta $9,999,999,999.99 MXN.");
 
+const approximateLocationSchema = z.object({
+  latitude: z.string().trim().regex(/^-?\d{1,2}(?:\.\d{1,2})?$/, "La latitud debe tener hasta dos decimales.").transform(Number)
+    .refine((value) => value >= -90 && value <= 90, "La latitud está fuera de rango."),
+  longitude: z.string().trim().regex(/^-?\d{1,3}(?:\.\d{1,2})?$/, "La longitud debe tener hasta dos decimales.").transform(Number)
+    .refine((value) => value >= -180 && value <= 180, "La longitud está fuera de rango."),
+});
+
 const listingFieldsSchema = z.object({
   categoryId: z.string().uuid("Selecciona una categoría válida."),
   title: z.string().trim().min(3, "El título debe tener al menos 3 caracteres.").max(100),
@@ -99,6 +106,14 @@ export function parseListingFormData(formData: FormData) {
     wholesaleMinQuantity: readText(formData, "wholesaleMinQuantity"),
     wholesalePriceMxn: readText(formData, "wholesalePriceMxn"),
   });
+}
+
+export function parseListingApproximateLocation(formData: FormData) {
+  const latitude = readText(formData, "approximateLatitude");
+  const longitude = readText(formData, "approximateLongitude");
+  if (!latitude && !longitude) return { success: true as const, data: null };
+  if (!latitude || !longitude) return { success: false as const };
+  return approximateLocationSchema.safeParse({ latitude, longitude });
 }
 
 export type ListingInput = z.output<typeof listingInputSchema>;

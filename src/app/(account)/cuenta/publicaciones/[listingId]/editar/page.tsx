@@ -13,7 +13,7 @@ import { getListingImageLimit } from "@/features/listings/image-settings-reposit
 
 type EditListingPageProps = {
   params: Promise<{ listingId: string }>;
-  searchParams?: Promise<{ duplicated?: string }>;
+  searchParams?: Promise<{ duplicated?: string; location?: string }>;
 };
 
 export const metadata = { title: "Administrar publicación" };
@@ -74,9 +74,7 @@ export default async function EditListingPage({ params, searchParams }: EditList
     getListingImageLimit(),
   ]);
   if (!listing) notFound();
-  const approximateLocation = listing.status === "active"
-    ? await getSellerListingApproximateLocation(listing.id, identity.userId)
-    : null;
+  const approximateLocation = await getSellerListingApproximateLocation(listing.id, identity.userId);
 
   const canEdit = ["draft", "paused", "rejected"].includes(listing.status);
 
@@ -88,10 +86,11 @@ export default async function EditListingPage({ params, searchParams }: EditList
       {query.duplicated === "1" ? (
         <p className="field-hint" role="status">Se creó una copia como borrador. El contenido del artículo se copió; agrega de nuevo las fotos que quieras usar.</p>
       ) : null}
+      {query.location === "error" ? <p className="field-error" role="alert">El borrador se creó, pero no se guardó la ubicación. Elige la zona en el mapa y guarda los cambios.</p> : null}
       {canEdit ? (
         <>
           <p className="auth-card__intro">Los cambios se guardan en el borrador. El estado comercial solo cambia mediante acciones autorizadas.</p>
-          <EditListingForm categories={categories} listing={listing} />
+          <EditListingForm categories={categories} initialLocation={approximateLocation} listing={listing} />
         </>
       ) : (
         <p className="auth-card__intro">Este artículo no admite cambios mientras está {statusLabels[listing.status]?.toLocaleLowerCase("es-MX") ?? "en su estado actual"}.</p>
@@ -105,12 +104,7 @@ export default async function EditListingPage({ params, searchParams }: EditList
           key={`${listing.id}:${approximateLocation?.latitude ?? "none"}:${approximateLocation?.longitude ?? "none"}`}
           listingId={listing.id}
         />
-      ) : (
-        <section aria-labelledby="listing-location-title" className="listing-manager__section">
-          <h2 id="listing-location-title">Zona aproximada para búsqueda por distancia</h2>
-          <p>Cuando la publicación esté activa, podrás compartir voluntariamente una zona aproximada para aparecer en búsquedas cercanas.</p>
-        </section>
-      )}
+      ) : null}
 
       <details className="listing-preview">
         <summary>Vista previa privada de la ficha</summary>

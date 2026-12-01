@@ -10,6 +10,7 @@ import { recordPublicListingDetailView } from "@/features/search/view-metrics";
 import { circularityLabels, conditionLabels, formatListingDate, formatMxn } from "@/features/search/presentation";
 import { ListingContact } from "@/features/messaging/listing-contact";
 import { getListingConversationContactState } from "@/features/messaging/repository";
+import { ApproximateLocationMap } from "@/features/listings/approximate-location-map";
 
 /* eslint-disable @next/next/no-img-element -- Private product images use short-lived Storage URLs; image optimization follows in Phase 17. */
 
@@ -75,27 +76,28 @@ export default async function PublicListingPage({ params, searchParams }: Listin
         </section>
 
         <div className="listing-detail__content">
-          <p className="eyebrow">{listing.category_name}</p>
-          <h1>{listing.title}</h1>
-          <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
-          <p className="field-hint">Precio por unidad</p>
-          {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
-            <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
-          ) : null}
-          {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
-          {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
-          {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
-          {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
-          {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
-          {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
-          <FavoriteControl
-            isAuthenticated={Boolean(identity)}
-            isFavorite={favoriteIds.has(listing.id)}
-            isOwnListing={isOwnListing}
-            listingId={listing.id}
-            listingTitle={listing.title}
-            returnTo={`/publicaciones/${listing.id}`}
-          />
+          <section aria-labelledby="listing-title" className="listing-detail__summary">
+            <h1 id="listing-title">{listing.title}</h1>
+            <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
+            <p className="field-hint">Precio por unidad</p>
+            {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
+              <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
+            ) : null}
+            {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
+            {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
+            {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
+            {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
+            {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
+            {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
+            <FavoriteControl
+              isAuthenticated={Boolean(identity)}
+              isFavorite={favoriteIds.has(listing.id)}
+              isOwnListing={isOwnListing}
+              listingId={listing.id}
+              listingTitle={listing.title}
+              returnTo={`/publicaciones/${listing.id}`}
+            />
+          </section>
 
           <section aria-labelledby="listing-description-title" className="listing-detail__section">
             <h2 id="listing-description-title">Descripción</h2>
@@ -118,12 +120,27 @@ export default async function PublicListingPage({ params, searchParams }: Listin
             <div aria-hidden="true" className="listing-seller-card__avatar">
               {listing.sellerAvatarUrl ? <img alt="" height="56" src={listing.sellerAvatarUrl} width="56" /> : <span>{listing.seller_display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX") || "P"}</span>}
             </div>
-            <p className="eyebrow">Vendedor</p>
             <h2 id="listing-seller-title">
               <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>
             </h2>
             {listing.seller_verified ? <p className="verified-badge">Identidad verificada</p> : null}
-            {location ? <p>{location} <span className="field-hint">(zona aproximada)</span></p> : <p>Ubicación aproximada no indicada.</p>}
+            {location ? <p>{location}</p> : <p>Ubicación aproximada no indicada.</p>}
+          </section>
+
+          <section aria-labelledby="listing-location-title" className="listing-detail__section listing-location-card">
+            <div className="listing-location-card__heading">
+              <h2 id="listing-location-title">Zona aproximada</h2>
+              <p>{listing.approximateLocation?.is_reference_location
+                ? "Punto de referencia compartido en Ciudad de México para publicaciones anteriores."
+                : location ? "La ubicación se redondea a una zona de aproximadamente 1 km." : "El vendedor no indicó una zona para el mapa."}</p>
+            </div>
+            {listing.approximateLocation ? (
+              <ApproximateLocationMap
+                coordinates={{ latitude: listing.approximateLocation.latitude, longitude: listing.approximateLocation.longitude }}
+                label={`Mapa con la zona aproximada de ${listing.title}`}
+              />
+            ) : <p className="listing-location-card__empty">No hay un mapa para esta publicación.</p>}
+            <p className="listing-location-card__attribution">Mapa de OpenFreeMap · Datos de OpenStreetMap y OpenMapTiles</p>
           </section>
 
           <ListingContact
@@ -134,7 +151,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
             isOwnListing={isOwnListing}
             listingId={listing.id}
             listingTitle={listing.title}
-          wholesaleMinQuantity={listing.wholesale_min_quantity}
+            wholesaleMinQuantity={listing.wholesale_min_quantity}
           />
           <Link className="quiet-link listing-detail__report" href={`/publicaciones/${listing.id}/denunciar`}>Denunciar esta publicación</Link>
         </div>

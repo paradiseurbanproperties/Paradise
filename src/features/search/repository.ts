@@ -184,11 +184,15 @@ export async function getPublicMarketplaceListing(listingId: string) {
   if (listingError) throw new Error("No fue posible cargar el artículo.");
   if (!listing) return null;
 
-  const { data: images, error: imagesError } = await supabase
-    .from("listing_images")
-    .select("id, storage_path, alt_text, position, width, height")
-    .eq("listing_id", listingId)
-    .order("position", { ascending: true });
+  const [imagesResult, locationResult] = await Promise.all([
+    supabase
+      .from("listing_images")
+      .select("id, storage_path, alt_text, position, width, height")
+      .eq("listing_id", listingId)
+      .order("position", { ascending: true }),
+    supabase.rpc("get_public_listing_approximate_location", { p_listing_id: listingId }),
+  ]);
+  const { data: images, error: imagesError } = imagesResult;
   if (imagesError || !images) throw new Error("No fue posible cargar las fotografías del artículo.");
 
   const signed = images.length
@@ -199,6 +203,7 @@ export async function getPublicMarketplaceListing(listingId: string) {
 
   return {
     ...listing,
+    approximateLocation: locationResult.error ? null : locationResult.data?.[0] ?? null,
     sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
     images: images.map((image) => ({ ...image, signedUrl: urls.get(image.storage_path) ?? null })),
   };

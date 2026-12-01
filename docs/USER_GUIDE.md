@@ -11,6 +11,8 @@ Esta guía explica cómo explorar, publicar y completar operaciones en Paradise 
 
 Una cuenta puede comprar y vender. Para publicar o iniciar operaciones comerciales, Paradise puede exigir correo confirmado, identidad aprobada y cuenta activa.
 
+Al crear o editar un borrador puedes elegir la zona aproximada del artículo en el mapa o usar la ubicación del navegador. Se redondea a una zona de alrededor de 1 km y puedes quitarla antes de guardar. Las publicaciones activas anteriores muestran un punto de referencia común en Ciudad de México, indicado en la ficha.
+
 ## Encontrar y guardar artículos
 
 Abre **Publicaciones** para buscar por texto y filtrar resultados. Una ficha muestra la descripción, el estado, las fotos y el perfil público de quien vende. Puedes guardar o quitar favoritos desde la ficha o la tarjeta; tu lista está en **Mi cuenta → Favoritos**.

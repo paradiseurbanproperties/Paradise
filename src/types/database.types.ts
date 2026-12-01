@@ -1166,6 +1166,11 @@ isOneToOne: false
               "latitude": number,"longitude": number
             }[]
                            },
+"get_public_listing_approximate_location":
+{ Args: { "p_listing_id": string }; Returns: {
+              "is_reference_location": boolean,"latitude": number,"longitude": number
+            }[]
+                           },
 "get_my_reviews_for_export":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: {
               "comment": string,

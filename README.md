@@ -36,6 +36,7 @@ Los pagos y reembolsos son simulados. Paradise no cobra ni transfiere dinero. La
 - **Completar operaciones**: registrar pagos simulados, entrega, finalización, reembolsos de demostración y reseñas verificadas
 - **Comprar al mayoreo**: consultar publicaciones con precios preferenciales por cantidad y solicitar una cotización privada al vendedor
 - **Donar recursos**: ofrecer productos y materiales a instituciones aprobadas y confirmar entregas desde la cuenta
+- **Ubicar artículos**: elegir una zona aproximada en el mapa al preparar una publicación; las fichas anteriores indican el punto de referencia compartido en CDMX
 - **Administrar**: revisar publicaciones, reportes, verificaciones y operaciones; gestionar categorías, comisiones y permisos
 - **Proteger cuentas y datos**: sesión persistente, verificación por correo, autenticación multifactor para acciones administrativas y políticas de acceso en servidor y base de datos
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseListingFormData } from "@/features/listings/schemas";
+import { parseListingApproximateLocation, parseListingFormData } from "@/features/listings/schemas";
 
 const categoryId = "71000000-0000-4000-8000-000000000001";
 
@@ -59,6 +59,18 @@ describe("validación de publicaciones", () => {
     if (!parsed.success) return;
     expect(parsed.data.wholesale_min_quantity).toBe(12);
     expect(parsed.data.wholesale_price_mxn_minor).toBe(90000);
+  });
+
+  it("acepta ubicaciones aproximadas redondeadas y permite omitirlas", () => {
+    expect(parseListingApproximateLocation(makeForm()).data).toBeNull();
+    expect(parseListingApproximateLocation(makeForm({ approximateLatitude: "19.43", approximateLongitude: "-99.13" })))
+      .toMatchObject({ success: true, data: { latitude: 19.43, longitude: -99.13 } });
+  });
+
+  it("rechaza coordenadas incompletas, fuera de rango o con demasiados decimales", () => {
+    expect(parseListingApproximateLocation(makeForm({ approximateLatitude: "19.43" })).success).toBe(false);
+    expect(parseListingApproximateLocation(makeForm({ approximateLatitude: "91", approximateLongitude: "-99.13" })).success).toBe(false);
+    expect(parseListingApproximateLocation(makeForm({ approximateLatitude: "19.432", approximateLongitude: "-99.13" })).success).toBe(false);
   });
 
   it("rechaza cantidad mínima baja o precio de volumen mayor que el individual", () => {

@@ -11,6 +11,7 @@ Las migraciones de `supabase/migrations` definen el esquema vigente. PostgreSQL 
 - **Administración**: permisos delegados, auditoría, verificaciones, reportes y configuración
 - **Impacto**: actividad declarada y catálogo de factores, sin cálculo ambiental automático no sustentado
 - **Mayoreo y donaciones**: precio preferencial por cantidad en publicaciones; perfiles institucionales revisados, solicitudes, ofrecimientos y transiciones de entrega
+- **Ubicaciones aproximadas**: coordenadas con precisión de dos decimales guardadas en `private.listing_approximate_locations`; las funciones públicas solo responden para artículos activos y el mapa etiqueta puntos de referencia compartidos
 
 Los tipos de las tablas expuestas se mantienen en `src/types/database.types.ts`. Regenera ese archivo cuando cambie el esquema y revisa el diff junto con la migración.
 

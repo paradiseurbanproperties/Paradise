@@ -4040,6 +4040,77 @@ select {
   }
 }
 
+.approximate-location-map {
+  position: relative;
+  min-height: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  isolation: isolate;
+}
+
+.approximate-location-map--interactive {
+  cursor: crosshair;
+}
+
+.approximate-location-map[data-map-error="true"]::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  content: "No se pudo cargar el mapa. Intenta actualizar la página.";
+  font-size: 0.9rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid var(--line) !important;
+  border-radius: 0.6rem !important;
+  background: var(--card) !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 14%) !important;
+}
+
+.maplibregl-ctrl-group button {
+  background-color: var(--card) !important;
+}
+
+.listing-location-picker {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.listing-location-picker legend {
+  padding-inline: 0.35rem;
+  font-weight: 700;
+}
+
+.listing-location-picker > p,
+.listing-location-picker__status {
+  margin: 0;
+}
+
+.listing-location-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.listing-location-picker__attribution,
+.listing-location-card__attribution {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
 @media (max-width: 40rem) {
   .offer-history__item {
     align-items: flex-start;

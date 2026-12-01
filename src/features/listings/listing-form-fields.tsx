@@ -2,6 +2,8 @@ import type { Database } from "@/types/database.types";
 import { circularityTypes, deliveryOptions, physicalConditions } from "@/features/listings/schemas";
 import { FieldError } from "@/features/auth/form-ui";
 import type { AuthActionState } from "@/features/auth/action-state";
+import type { ApproximateCoordinates } from "@/features/search/geolocation";
+import { ListingLocationPicker } from "@/features/listings/listing-location-picker";
 
 type CategoryOption = Pick<Database["public"]["Tables"]["categories"]["Row"], "id" | "name">;
 type Listing = Database["public"]["Tables"]["listings"]["Row"];
@@ -38,10 +40,12 @@ function toPriceInput(minorUnits?: number) {
 export function ListingFormFields({
   categories,
   listing,
+  initialLocation,
   state,
 }: {
   categories: CategoryOption[];
   listing?: Listing;
+  initialLocation?: ApproximateCoordinates | null;
   state: AuthActionState;
 }) {
   return (
@@ -110,6 +114,7 @@ export function ListingFormFields({
           <FieldError name="state" state={state} />
         </label>
       </div>
+      <ListingLocationPicker initialLocation={initialLocation} />
       <fieldset className="listing-option-group">
         <legend>Opciones de entrega</legend>
         {deliveryOptions.map((option) => (

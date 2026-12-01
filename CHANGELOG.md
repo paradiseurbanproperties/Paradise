@@ -5,6 +5,8 @@
 - Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.
 - Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.
 - Las estadísticas públicas suman donaciones confirmadas, escuelas beneficiadas y cantidad orgánica declarada en gramos o kilogramos, sin afirmar emisiones o residuos evitados.
+- Las fichas reorganizan fotos, precio, datos del vendedor y contacto; las publicaciones aceptan una zona aproximada seleccionada en mapa.
+- Las fichas anteriores muestran un punto de referencia común en Ciudad de México, identificado explícitamente. Los mapas usan OpenFreeMap con datos de OpenStreetMap y OpenMapTiles.
 
 ## Versión de demostración · 1 de diciembre de 2026
 
