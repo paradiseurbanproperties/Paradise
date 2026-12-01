@@ -2,6 +2,7 @@
 
 ## Próxima actualización
 
+- Se redujeron las consultas repetidas de identidad y fichas dentro de una misma solicitud; la ficha registra las visitas después de responder y los archivos públicos dejan de pasar por la renovación de sesión.
 - Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.
 - Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.
 - Las estadísticas públicas suman donaciones confirmadas, escuelas beneficiadas y cantidad orgánica declarada en gramos o kilogramos, sin afirmar emisiones o residuos evitados.

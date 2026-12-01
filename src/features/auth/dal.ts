@@ -1,12 +1,17 @@
+import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const profileFields = "id, username, display_name, bio, avatar_path, municipality, created_at" as const;
 
+const getAuthenticatedUserId = cache(async () => {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getClaims();
+  return !error && typeof data?.claims.sub === "string" ? data.claims.sub : null;
+});
+
 export async function hasAuthenticatedSession() {
   try {
-    const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.auth.getClaims();
-    return !error && typeof data?.claims.sub === "string";
+    return Boolean(await getAuthenticatedUserId());
   } catch {
     return false;
   }
@@ -22,11 +27,10 @@ export type PublicProfile = {
   created_at: string;
 };
 
-export async function getCurrentIdentity() {
+export const getCurrentIdentity = cache(async function getCurrentIdentity() {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) return null;
   const supabase = await createSupabaseServerClient();
-  const { data, error: claimsError } = await supabase.auth.getClaims();
-  const userId = typeof data?.claims.sub === "string" ? data.claims.sub : null;
-  if (claimsError || !userId) return null;
 
   const [{ data: profile, error: profileError }, { data: role, error: roleError }] = await Promise.all([
     supabase.from("profiles").select(profileFields).eq("id", userId).maybeSingle(),
@@ -34,7 +38,7 @@ export async function getCurrentIdentity() {
   ]);
   if (profileError || roleError || !profile) return null;
   return { userId, profile: profile as PublicProfile, role: role ? "admin" : "user" };
-}
+});
 
 export async function getPublicProfileByUsername(username: string): Promise<PublicProfile | null> {
   const supabase = await createSupabaseServerClient();

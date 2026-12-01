@@ -16,6 +16,8 @@ flowchart LR
 
 Las rutas componen vistas de `src/features`. Los módulos de servidor validan la entrada y la autorización antes de consultar repositorios o invocar una función de base de datos.
 
+En las rutas públicas, `src/proxy.ts` renueva la sesión solo para rutas de la aplicación, no para fuentes, imágenes ni otros archivos públicos. `getCurrentIdentity` y la consulta de una ficha comparten su resultado durante una misma solicitud con `React.cache`; no comparten datos entre usuarios ni solicitudes. El registro de una visita a una ficha se ejecuta después de enviar la respuesta, para que una demora en esa métrica no bloquee el contenido.
+
 ## Límites de los módulos
 
 | Ubicación | Responsabilidad |

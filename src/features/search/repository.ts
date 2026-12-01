@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import type { Database } from "@/types/database.types";
 import type { MarketplaceFilters } from "@/features/search/schemas";
 import type { ApproximateCoordinates } from "@/features/search/geolocation";
@@ -173,7 +174,7 @@ export async function searchMarketplaceListingsNearby(
   };
 }
 
-export async function getPublicMarketplaceListing(listingId: string) {
+export const getPublicMarketplaceListing = cache(async function getPublicMarketplaceListing(listingId: string) {
   const supabase = await createSupabaseServerClient();
   const { data: listing, error: listingError } = await supabase
     .from("marketplace_listings")
@@ -207,4 +208,4 @@ export async function getPublicMarketplaceListing(listingId: string) {
     sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
     images: images.map((image) => ({ ...image, signedUrl: urls.get(image.storage_path) ?? null })),
   };
-}
+});

@@ -19,12 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [platformIdentity, isAuthenticated, currentIdentity] = await Promise.all([
+  const [platformIdentity, currentIdentity] = await Promise.all([
     getPublicPlatformIdentity(),
-    hasAuthenticatedSession(),
     getCurrentIdentity().catch(() => null),
   ]);
-  const avatarUrl = await getPublicAvatarUrl(currentIdentity?.profile.avatar_path);
+  const [isAuthenticated, avatarUrl] = await Promise.all([
+    currentIdentity ? Promise.resolve(true) : hasAuthenticatedSession(),
+    getPublicAvatarUrl(currentIdentity?.profile.avatar_path),
+  ]);
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>

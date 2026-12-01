@@ -47,3 +47,7 @@ Las migraciones de PostgreSQL se aplican de forma incremental y controlada. GitH
 - **Production**: variables, Auth, Storage y base exclusivos del ambiente real
 
 No conectes Preview a Production para habilitar una vista dinámica. No asumas que el estado `READY` de Vercel confirma Auth, correo, CAPTCHA, Storage o una sesión autenticada; valida cada integración por separado.
+
+## Diagnóstico de lentitud
+
+Revisa los errores y tiempos de las funciones en Vercel junto con el estado y los registros de Data API, Auth y Storage en Supabase. Una función lenta puede estar esperando una consulta o la firma de imágenes; el estado del despliegue por sí solo no identifica ese origen. La renovación de sesión debe ejecutarse en rutas de aplicación, no al solicitar fuentes o imágenes públicas.

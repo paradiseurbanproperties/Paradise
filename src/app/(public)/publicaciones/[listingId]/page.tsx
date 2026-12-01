@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { getCurrentIdentity } from "@/features/auth/dal";
 import { FavoriteControl } from "@/features/favorites/favorite-control";
@@ -44,7 +45,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
   ]);
   if (!listing) notFound();
   const isOwnListing = identity?.profile.username === listing.seller_username;
-  if (!isOwnListing) await recordPublicListingDetailView(listing.id);
+  if (!isOwnListing) after(() => recordPublicListingDetailView(listing.id));
   const [favoriteIds, contactState] = await Promise.all([
     identity ? getFavoriteListingIds(identity.userId, [listing.id]) : Promise.resolve(new Set<string>()),
     identity && !isOwnListing
