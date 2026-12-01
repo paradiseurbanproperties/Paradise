@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAdminDisputeQueue } from "@/features/disputes/admin-repository";
-import { resolveTransactionDisputeAction } from "@/features/disputes/admin-actions";
-import { disputeResolutionLabels } from "@/features/disputes/admin-schema";
+import { settleProtectedPurchaseDisputeAction } from "@/features/disputes/admin-actions";
 import { disputeReasonLabels } from "@/features/disputes/schema";
 
-export const metadata = { title: "Disputas comerciales" };
+export const metadata = { title: "Transacciones y reclamaciones" };
 
 export default async function AdminDisputesPage({ searchParams }: { searchParams: Promise<{ page?: string; resultado?: string }> }) {
   const query = await searchParams;
@@ -18,9 +17,11 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
   return (
     <section className="admin-users" aria-labelledby="admin-disputes-title">
       <p className="eyebrow">Administración · MFA AAL2</p>
-      <h1 id="admin-disputes-title">Disputas comerciales</h1>
-      <p>Revisa casos abiertos ajenos a tus propias operaciones. La decisión no cambia el pago ni el estado de la venta.</p>
-      {query.resultado === "guardado" && <p role="status">Decisión registrada.</p>}
+      <h1 id="admin-disputes-title">Transacciones y reclamaciones</h1>
+      <p>Revisa el artículo, su importe y el motivo. Las decisiones actualizan el estado de la operación; Paradise no realiza transferencias ni cargos.</p>
+      <p><Link className="quiet-link" href="/admin/finanzas">Consultar resumen financiero</Link></p>
+      {query.resultado === "liberado" && <p role="status">La operación quedó completada.</p>}
+      {query.resultado === "reembolsado" && <p role="status">La operación quedó reembolsada al comprador.</p>}
       {query.resultado === "no-disponible" && <p role="status">El caso ya cambió o no está disponible para tu cuenta.</p>}
       {(query.resultado === "invalido" || query.resultado === "error") && <p role="alert">No se pudo guardar la decisión.</p>}
       {result.error || !result.queue ? <p role="alert">No se pudo consultar la cola.</p> : <>
@@ -30,16 +31,21 @@ export default async function AdminDisputesPage({ searchParams }: { searchParams
             <h2>{item.itemTitle}</h2>
             <p>Motivo: {disputeReasonLabels[item.reasonCode]}</p>
             <p>{item.details}</p>
+            <p>Importe: {new Intl.NumberFormat("es-MX", { style: "currency", currency: item.currency }).format(item.amountMxnMinor / 100)}</p>
+            <p>Estado de la operación: {item.transactionStatus === "delivered" ? "Fondos retenidos · entrega reportada" : "Fondos retenidos"}</p>
             <p>Abierta: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(new Date(item.openedAt))}</p>
-            <form action={resolveTransactionDisputeAction} className="auth-form">
-              <input type="hidden" name="disputeId" value={item.disputeId} />
-              <label className="form-field" htmlFor={`resolution-${item.disputeId}`}><span>Decisión</span>
-                <select id={`resolution-${item.disputeId}`} name="resolutionCode" required>
-                  {Object.entries(disputeResolutionLabels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-                </select>
-              </label>
-              <button className="button button--primary" type="submit">Guardar decisión</button>
-            </form>
+            {result.canResolve ? <div className="admin-dispute-actions">
+              <form action={settleProtectedPurchaseDisputeAction}>
+                <input type="hidden" name="disputeId" value={item.disputeId} />
+                <input type="hidden" name="decision" value="release" />
+                <button className="button button--primary" type="submit">Liberar pago al vendedor</button>
+              </form>
+              <form action={settleProtectedPurchaseDisputeAction}>
+                <input type="hidden" name="disputeId" value={item.disputeId} />
+                <input type="hidden" name="decision" value="refund" />
+                <button className="button button--secondary" type="submit">Reembolsar al comprador</button>
+              </form>
+            </div> : <p>La resolución requiere una cuenta administradora con MFA AAL2.</p>}
           </li>)}
         </ul>}
         <nav aria-label="Páginas de disputas">

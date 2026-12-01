@@ -16,13 +16,13 @@ const transactionStatuses = [
 ] as const;
 
 export const financeStatusLabels: Record<(typeof transactionStatuses)[number], string> = {
-  pending_payment: "Pago pendiente",
-  paid: "Pagada",
-  awaiting_delivery: "En espera de entrega",
-  delivered: "Entregada",
-  completed: "Completada",
+  pending_payment: "Pendiente de confirmación",
+  paid: "Fondos retenidos",
+  awaiting_delivery: "Fondos retenidos · entrega pendiente",
+  delivered: "Entrega reportada · fondos retenidos",
+  completed: "Pago liberado",
   cancelled: "Cancelada",
-  refunded: "Reembolsada",
+  refunded: "Reembolso registrado",
   externally_closed: "Cierre externo",
 };
 

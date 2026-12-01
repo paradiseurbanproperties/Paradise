@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseRefundFormData, parseSimulatedPaymentFormData, parseTransactionActionFormData } from "@/features/payments/schemas";
-import { simulatedPaymentProvider } from "@/features/payments/provider";
+import {
+  parseProtectedCheckoutFormData,
+  parseProtectedPaymentFormData,
+  parseTransactionActionFormData,
+} from "@/features/payments/schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
@@ -20,7 +23,7 @@ async function loadTransactionForActor(transactionId: string, role: "buyer" | "s
 
   const { data, error } = await supabase
     .from("transactions")
-    .select("id, conversation_id, listing_id, buyer_id, seller_id, status")
+    .select("id, conversation_id, listing_id, buyer_id, seller_id, status, client_request_id")
     .eq("id", transactionId)
     .maybeSingle();
   const transaction = data;
@@ -41,67 +44,85 @@ async function loadTransactionForActor(transactionId: string, role: "buyer" | "s
 function refreshCommerce(destination: string, listingId: string) {
   revalidatePath("/cuenta/mensajes");
   revalidatePath(destination);
+  revalidatePath("/cuenta/operaciones");
   revalidatePath(`/publicaciones/${listingId}`);
   revalidatePath("/cuenta/publicaciones");
 }
 
-export async function simulatePaymentAction(formData: FormData): Promise<never> {
-  const parsed = parseSimulatedPaymentFormData(formData);
+async function recordProtectedPayment(actorId: string, transactionId: string, clientRequestId: string) {
+  const service = createSupabaseServiceClient();
+  const { data, error } = await service.rpc("process_simulated_payment", {
+    p_actor_user_id: actorId,
+    p_transaction_id: transactionId,
+    p_client_request_id: clientRequestId,
+    p_scenario: "success",
+  });
+  const result = resultObject(data);
+  return !error && result?.payment_status === "succeeded";
+}
+
+export async function confirmProtectedPurchaseAction(formData: FormData): Promise<never> {
+  const parsed = parseProtectedCheckoutFormData(formData);
+  if (!parsed.success) redirect("/publicaciones?compra=invalida");
+
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) redirect(`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/checkout/${parsed.data.listingId}`)}`);
+
+  const { data, error } = await supabase.rpc("start_protected_listing_purchase", {
+    p_listing_id: parsed.data.listingId,
+    p_expected_price_mxn_minor: parsed.data.expectedPriceMxnMinor,
+    p_client_request_id: parsed.data.clientRequestId,
+  });
+  if (error?.code === "40001") redirect(`/publicaciones/${parsed.data.listingId}?compra=precio-cambio`);
+  if (error?.code === "42501") redirect(`/publicaciones/${parsed.data.listingId}?compra=no-disponible`);
+  if (error?.code === "55000") redirect(`/publicaciones/${parsed.data.listingId}?compra=espera`);
+  if (error) redirect(`/publicaciones/${parsed.data.listingId}?compra=error`);
+
+  const purchase = resultObject(data);
+  if (typeof purchase?.transaction_id !== "string" || typeof purchase.transaction_status !== "string") {
+    redirect(`/publicaciones/${parsed.data.listingId}?compra=error`);
+  }
+  const transactionId = purchase.transaction_id;
+  const paymentRequestId = typeof purchase.client_request_id === "string"
+    ? purchase.client_request_id
+    : parsed.data.clientRequestId;
+
+  if (purchase.transaction_status === "pending_payment") {
+    const recorded = await recordProtectedPayment(user.id, transactionId, paymentRequestId);
+    if (!recorded) redirect("/cuenta/operaciones?compra=pendiente");
+  } else if (purchase.transaction_status !== "awaiting_delivery" && purchase.transaction_status !== "delivered") {
+    redirect(`/publicaciones/${parsed.data.listingId}?compra=no-disponible`);
+  }
+
+  refreshCommerce(`/cuenta/operaciones`, parsed.data.listingId);
+  redirect("/cuenta/operaciones?compra=retenida");
+}
+
+export async function confirmProtectedPaymentAction(formData: FormData): Promise<never> {
+  const parsed = parseProtectedPaymentFormData(formData);
   if (!parsed.success) redirect("/cuenta/mensajes?pago=invalido");
 
   const { user, transaction, destination } = await loadTransactionForActor(parsed.data.transactionId, "buyer");
   if (transaction.status !== "pending_payment") redirect(`${destination}?pago=cerrado`);
-
-  const outcome = await simulatedPaymentProvider.executeScenario(parsed.data.scenario);
-  const service = createSupabaseServiceClient();
-  const { data, error } = await service.rpc("process_simulated_payment", {
-    p_actor_user_id: user.id,
-    p_transaction_id: transaction.id,
-    p_client_request_id: parsed.data.clientRequestId,
-    p_scenario: outcome.scenario,
-  });
-
-  if (error?.code === "42501") redirect(`${destination}?pago=no-disponible`);
-  if (error?.code === "55000") redirect(`${destination}?pago=cerrado`);
-  if (error) redirect(`${destination}?pago=error`);
-
-  const result = resultObject(data);
-  const status = result?.payment_status;
-  const statusQuery = status === "succeeded" ? "simulado"
-    : status === "failed" ? "fallido"
-      : status === "pending" ? "pendiente"
-        : status === "cancelled" ? "cancelado"
-          : null;
-  if (!statusQuery) redirect(`${destination}?pago=error`);
+  const recorded = await recordProtectedPayment(user.id, transaction.id, parsed.data.clientRequestId);
+  if (!recorded) redirect(`${destination}?pago=error`);
 
   refreshCommerce(destination, transaction.listing_id);
-  redirect(`${destination}?pago=${statusQuery}`);
+  redirect(`${destination}?pago=retenido`);
 }
 
-export async function refundSimulatedPaymentAction(formData: FormData): Promise<never> {
-  const parsed = parseRefundFormData(formData);
-  if (!parsed.success) redirect("/cuenta/mensajes?reembolso=invalido");
-
+export async function retryProtectedPurchaseAction(formData: FormData): Promise<never> {
+  const parsed = parseTransactionActionFormData(formData);
+  if (!parsed.success) redirect("/cuenta/operaciones?compra=invalida");
   const { user, transaction, destination } = await loadTransactionForActor(parsed.data.transactionId, "buyer");
-  if (transaction.status !== "awaiting_delivery") redirect(`${destination}?reembolso=no-disponible`);
-
-  const service = createSupabaseServiceClient();
-  const { data, error } = await service.rpc("refund_simulated_payment", {
-    p_actor_user_id: user.id,
-    p_transaction_id: transaction.id,
-    p_client_request_id: parsed.data.clientRequestId,
-  });
-  if (error?.code === "42501") redirect(`${destination}?reembolso=no-disponible`);
-  if (error?.code === "55000") redirect(`${destination}?reembolso=cerrado`);
-  if (error) redirect(`${destination}?reembolso=error`);
-
-  const result = resultObject(data);
-  if (result?.status !== "succeeded" || result?.mode !== "simulated") {
-    redirect(`${destination}?reembolso=error`);
+  if (transaction.status !== "pending_payment" || !transaction.client_request_id) {
+    redirect("/cuenta/operaciones?compra=no-disponible");
   }
-
+  const recorded = await recordProtectedPayment(user.id, transaction.id, transaction.client_request_id);
+  if (!recorded) redirect("/cuenta/operaciones?compra=pendiente");
   refreshCommerce(destination, transaction.listing_id);
-  redirect(`${destination}?reembolso=simulado`);
+  redirect("/cuenta/operaciones?compra=retenida");
 }
 
 export async function markTransactionDeliveredAction(formData: FormData): Promise<never> {
@@ -135,5 +156,7 @@ export async function completeMarketTransactionAction(formData: FormData): Promi
   if (error || !result || result.status !== "completed") redirect(`${destination}?operacion=error`);
 
   refreshCommerce(destination, transaction.listing_id);
-  redirect(`${destination}?operacion=completada`);
+  redirect(parsed.data.returnTo === "history"
+    ? "/cuenta/operaciones?operacion=completada"
+    : `${destination}?operacion=completada`);
 }

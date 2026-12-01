@@ -54,6 +54,7 @@ export default async function PublicListingPage({ params, searchParams }: Listin
   ]);
   const favoriteStatus = Array.isArray(rawParams.favorito) ? rawParams.favorito[0] : rawParams.favorito;
   const conversationStatus = Array.isArray(rawParams.conversacion) ? rawParams.conversacion[0] : rawParams.conversacion;
+  const purchaseStatus = Array.isArray(rawParams.compra) ? rawParams.compra[0] : rawParams.compra;
 
   const location = [listing.municipality, listing.state].filter(Boolean).join(", ");
 
@@ -101,10 +102,20 @@ export default async function PublicListingPage({ params, searchParams }: Listin
               <h1 id="listing-title">{listing.title}</h1>
               <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
               <p className="field-hint">Precio por unidad</p>
+              {purchaseStatus === "no-disponible" ? <p className="field-error" role="alert">El artículo ya no está disponible o tu cuenta no reúne los requisitos para comprarlo.</p> : null}
+              {purchaseStatus === "precio-cambio" ? <p className="field-error" role="alert">El precio cambió antes de confirmar. Revisa el importe actualizado antes de continuar.</p> : null}
+              {purchaseStatus === "espera" ? <p className="field-error" role="alert">No se pudo iniciar la operación ahora. Espera un momento e inténtalo otra vez.</p> : null}
+              {purchaseStatus === "error" ? <p className="field-error" role="alert">No se pudo iniciar la compra. Inténtalo de nuevo.</p> : null}
               {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
                 <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
               ) : null}
               {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
+              {!isOwnListing ? <div className="listing-detail__purchase">
+                {identity && contactState.canMessage ? <Link className="button button--primary listing-detail__contact-link" href={`/cuenta/checkout/${listing.id}`}>Comprar ahora</Link>
+                  : !identity ? <Link className="button button--primary listing-detail__contact-link" href={`/iniciar-sesion?next=${encodeURIComponent(`/cuenta/checkout/${listing.id}`)}`}>Inicia sesión para comprar</Link>
+                    : <Link className="button button--primary listing-detail__contact-link" href="/cuenta/verificacion">Completar verificación para comprar</Link>}
+                <p className="field-hint">El pago protegido no requiere datos bancarios y no realiza cargos.</p>
+              </div> : null}
               {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
               {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
               {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}

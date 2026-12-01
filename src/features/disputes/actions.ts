@@ -27,6 +27,8 @@ export async function openTransactionDisputeAction(formData: FormData): Promise<
   if (error || !data || typeof data !== "object" || !("disputeId" in data)) {
     redirect("/cuenta/disputas?resultado=error");
   }
+  revalidatePath("/cuenta/operaciones");
+  revalidatePath("/cuenta/mensajes");
   revalidatePath("/cuenta/disputas");
   redirect("/cuenta/disputas?resultado=registrado");
 }

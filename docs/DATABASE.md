@@ -7,7 +7,7 @@ Las migraciones de `supabase/migrations` definen el esquema vigente. PostgreSQL 
 - **Cuentas**: perfiles, preferencias, roles, consentimientos y controles de cuenta
 - **Publicaciones**: artículos, imágenes, historial, categorías y ubicaciones aproximadas privadas
 - **Comunidad**: favoritos, conversaciones, mensajes, notificaciones, reportes y reseñas
-- **Operaciones**: ofertas, transacciones, pagos simulados, comisiones y ledger
+- **Operaciones**: ofertas, compras protegidas, transacciones, pagos internos, comisiones, reclamaciones y ledger de referencia
 - **Administración**: permisos delegados, auditoría, verificaciones, reportes y configuración
 - **Impacto**: actividad declarada y catálogo de factores, sin cálculo ambiental automático no sustentado
 - **Mayoreo y donaciones**: precio preferencial por cantidad en publicaciones; perfiles institucionales revisados, solicitudes, ofrecimientos y transiciones de entrega
@@ -21,6 +21,7 @@ Los tipos de las tablas expuestas se mantienen en `src/types/database.types.ts`.
 - Usa el repositorio del módulo para consultas y RPC para transiciones atómicas.
 - Las tablas del esquema `private` no deben exponerse a la API de datos.
 - El cliente no establece el actor, rol, propietario, precio, comisión ni estado financiero.
+- La compra directa se crea con `start_protected_listing_purchase`; las resoluciones administrativas se aplican con `admin_settle_transaction_dispute`. Las transiciones de transacciones y pagos comprueban reclamaciones abiertas en PostgreSQL.
 - Los documentos de identidad permanecen en un bucket privado; el navegador no los lee directamente.
 - Las fotos de publicación también usan almacenamiento privado y URLs temporales emitidas por servidor. Los avatares son públicos por diseño.
 

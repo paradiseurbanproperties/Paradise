@@ -501,14 +501,14 @@ isOneToOne: false
                   ]
                 },"offers": {
                   Row: {
-                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at": string,"currency": string,"expires_at": string,"from_user_id": string,"id": string,"parent_offer_id": string | null,"responded_at": string | null,"status": string,"to_user_id": string
+                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at": string,"currency": string,"expires_at": string,"from_user_id": string,"id": string,"parent_offer_id": string | null,"responded_at": string | null,"source": string,"status": string,"to_user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at"?: string,"currency"?: string,"expires_at": string,"from_user_id": string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"status"?: string,"to_user_id": string
+                    "amount_mxn_minor": number,"client_request_id": string,"conversation_id": string,"created_at"?: string,"currency"?: string,"expires_at": string,"from_user_id": string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"source"?: string,"status"?: string,"to_user_id": string
                   }
                   Update: {
-                    "amount_mxn_minor"?: number,"client_request_id"?: string,"conversation_id"?: string,"created_at"?: string,"currency"?: string,"expires_at"?: string,"from_user_id"?: string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"status"?: string,"to_user_id"?: string
+                    "amount_mxn_minor"?: number,"client_request_id"?: string,"conversation_id"?: string,"created_at"?: string,"currency"?: string,"expires_at"?: string,"from_user_id"?: string,"id"?: string,"parent_offer_id"?: string | null,"responded_at"?: string | null,"source"?: string,"status"?: string,"to_user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1061,6 +1061,9 @@ isOneToOne: false
 "admin_resolve_transaction_dispute":
 { Args: { "p_dispute_id": string,"p_resolution_code": string }; Returns: Json
                            },
+"admin_settle_transaction_dispute":
+{ Args: { "p_decision": string,"p_dispute_id": string }; Returns: Json
+                           },
 "admin_review_environmental_factor":
 { Args: { "p_client_request_id": string,"p_decision": string,"p_factor_id": string,"p_reason_code": string }; Returns: Json
                            },
@@ -1317,6 +1320,9 @@ isOneToOne: false
 { Args: { "p_body": string,"p_client_message_id": string,"p_listing_id": string }; Returns: {
               "conversation_id": string,"message_id": string,"rate_limited": boolean,"sent_at": string
             }[]
+                           },
+"start_protected_listing_purchase":
+{ Args: { "p_client_request_id": string,"p_expected_price_mxn_minor": number,"p_listing_id": string }; Returns: Json
                            },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string

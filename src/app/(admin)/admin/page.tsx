@@ -66,7 +66,7 @@ export default async function AdminDashboardPage({
         <div>
           <p className="eyebrow">Administración · MFA AAL2</p>
           <h1 id="admin-dashboard-title">Resumen de Paradise</h1>
-          <p className="admin-dashboard__intro">Indicadores agregados de la operación. Las cantidades financieras de esta versión corresponden al simulador académico.</p>
+          <p className="admin-dashboard__intro">Indicadores agregados de la operación. Los importes son referencias internas; Paradise no procesa cargos ni transferencias.</p>
         </div>
         <nav className="admin-periods" aria-label="Periodo de métricas">
           {[7, 30, 90].map((days) => (
@@ -158,18 +158,17 @@ function DashboardData({ summary }: { summary: NonNullable<Awaited<ReturnType<ty
       <section aria-labelledby="admin-finance-title" className="admin-dashboard__section">
         <div className="admin-dashboard__section-heading">
           <div>
-            <h2 id="admin-finance-title">Finanzas simuladas</h2>
-            <p>Estos importes no son ingresos recibidos ni dinero liquidado.</p>
+            <h2 id="admin-finance-title">Finanzas</h2>
+            <p>Estos importes no representan dinero recibido ni liquidado.</p>
           </div>
-          <span className="admin-dashboard__simulation">Solo simulación</span>
         </div>
         <div className="admin-metric-grid admin-metric-grid--finance">
           <Metric label="Volumen bruto interno" value={formatMxnMinor(summary.sales.completedInternalGrossMxnMinor)} />
-          <Metric label="Comisión simulada" value={formatMxnMinor(summary.simulatedFinance.commissionGeneratedMxnMinor)} detail={`${formatCount(summary.simulatedFinance.paymentSucceededCount)} pagos de prueba exitosos`} />
+          <Metric label="Comisión calculada" value={formatMxnMinor(summary.simulatedFinance.commissionGeneratedMxnMinor)} detail={`${formatCount(summary.simulatedFinance.paymentSucceededCount)} registros exitosos`} />
           <Metric label="Comisiones pendientes" value={formatMxnMinor(summary.simulatedFinance.commissionPendingMxnMinor)} />
           <Metric label="Comisiones revertidas" value={formatMxnMinor(summary.simulatedFinance.commissionReversedMxnMinor)} />
           <Metric label="Tasa configurada" value={summary.simulatedFinance.currentCommissionRateBps === null ? "No configurada" : `${(summary.simulatedFinance.currentCommissionRateBps / 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })}%`} />
-          <Metric label="Reembolsos simulados" value={formatCount(summary.simulatedFinance.paymentRefundedCount)} />
+          <Metric label="Reembolsos registrados" value={formatCount(summary.simulatedFinance.paymentRefundedCount)} />
         </div>
       </section>
 

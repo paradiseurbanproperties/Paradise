@@ -7,8 +7,7 @@ import {
 import {
   completeMarketTransactionAction,
   markTransactionDeliveredAction,
-  refundSimulatedPaymentAction,
-  simulatePaymentAction,
+  confirmProtectedPaymentAction,
 } from "@/features/payments/actions";
 import type { ConversationCommerce } from "@/features/offers/repository";
 
@@ -25,28 +24,20 @@ const transactionStatusLabels: Record<string, string> = {
   pending_payment: "Reserva pendiente de pago",
   cancelled: "Operación cancelada",
   externally_closed: "Cierre fuera de Paradise",
-  paid: "Pago simulado registrado",
-  awaiting_delivery: "Pendiente de entrega",
-  delivered: "Entrega confirmada por el vendedor",
-  completed: "Operación completada",
-  refunded: "Pago simulado reembolsado",
+  paid: "Fondos retenidos",
+  awaiting_delivery: "Fondos retenidos · coordina la entrega",
+  delivered: "Entrega reportada · fondos retenidos",
+  completed: "Pago liberado",
+  refunded: "Reembolsado al comprador",
 };
 
 const paymentStatusLabels: Record<string, string> = {
   pending: "Pendiente de resolver",
-  succeeded: "Simulación exitosa",
-  failed: "Simulación rechazada o con error",
-  cancelled: "Intento cancelado",
-  refunded: "Reembolso simulado",
+  succeeded: "Fondos retenidos",
+  failed: "No se pudo registrar el pago",
+  cancelled: "Operación cancelada",
+  refunded: "Reembolsado al comprador",
 };
-
-const paymentScenarioLabels = {
-  success: "Éxito simulado",
-  declined: "Pago rechazado",
-  pending: "Dejar pendiente",
-  cancelled: "Cancelar intento",
-  provider_error: "Error del simulador",
-} as const;
 
 const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const dateTime = new Intl.DateTimeFormat("es-MX", {
@@ -70,7 +61,7 @@ function TransactionFinancialControls({
     <div className="transaction-finance">
       {transaction.commission ? (
         <div className="transaction-finance__summary" aria-label="Resumen de comisión calculada">
-          <strong>Comisión {transaction.commission.status === "simulated" ? "simulada" : "calculada"}</strong>
+          <strong>Comisión calculada</strong>
           <span>Tasa: {(transaction.commission.rate_bps / 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })}%</span>
           <span>Comisión: {mxn.format(transaction.commission.commission_amount_mxn_minor / 100)}</span>
           <span>Neto estimado del vendedor: {mxn.format(transaction.commission.seller_net_mxn_minor / 100)}</span>
@@ -88,20 +79,12 @@ function TransactionFinancialControls({
       ) : null}
 
       {transaction.status === "pending_payment" && transaction.isBuyer && canOperate ? (
-        <form action={simulatePaymentAction} className="auth-form payment-simulator-form">
+        <form action={confirmProtectedPaymentAction} className="auth-form payment-simulator-form">
           <input name="transactionId" type="hidden" value={transaction.id} />
           <input name="clientRequestId" type="hidden" value={paymentRequestId ?? randomUUID()} />
-          <label className="form-field" htmlFor={`payment-scenario-${transaction.id}`}>
-            <span>Resultado del simulador académico</span>
-            <select defaultValue="success" id={`payment-scenario-${transaction.id}`} name="scenario" required>
-              {Object.entries(paymentScenarioLabels).map(([scenario, label]) => (
-                <option key={scenario} value={scenario}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <p className="field-hint">No uses tarjetas ni datos bancarios. Esta acción no mueve dinero real.</p>
+          <p className="field-hint">Método: pago protegido interno. Paradise no realiza cargos ni transferencias. No ingreses datos bancarios.</p>
           <button className="button button--primary button--small" type="submit">
-            {transaction.latestPayment?.status === "pending" ? "Resolver intento simulado" : "Probar pago simulado"}
+            Confirmar compra protegida
           </button>
         </form>
       ) : null}
@@ -110,14 +93,6 @@ function TransactionFinancialControls({
         <form action={markTransactionDeliveredAction}>
           <input name="transactionId" type="hidden" value={transaction.id} />
           <button className="button button--secondary button--small" type="submit">Confirmar entrega</button>
-        </form>
-      ) : null}
-
-      {transaction.status === "awaiting_delivery" && transaction.isBuyer && canOperate ? (
-        <form action={refundSimulatedPaymentAction}>
-          <input name="transactionId" type="hidden" value={transaction.id} />
-          <input name="clientRequestId" type="hidden" value={randomUUID()} />
-          <button className="button button--secondary button--small" type="submit">Solicitar reembolso simulado</button>
         </form>
       ) : null}
 
@@ -174,7 +149,7 @@ export function OfferPanel({
       <div>
         <p className="eyebrow">Compra y venta</p>
         <h2 id="offer-panel-title">Ofertas y operación</h2>
-        <p className="field-hint">Los pagos de demostración solo registran resultados simulados. Paradise no recibe ni transfiere dinero.</p>
+        <p className="field-hint">El pago protegido usa un método interno. Paradise no recibe ni transfiere dinero.</p>
       </div>
 
       {commerce.transactions.length ? (

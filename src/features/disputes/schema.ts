@@ -3,7 +3,7 @@ import { z } from "zod";
 export const disputeReasonLabels = {
   item_not_received: "Artículo no recibido",
   not_as_described: "Artículo distinto a lo acordado",
-  payment_issue: "Problema con el pago simulado",
+  payment_issue: "Problema con el pago",
   other: "Otro problema",
 } as const;
 

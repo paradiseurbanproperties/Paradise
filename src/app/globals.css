@@ -3963,6 +3963,135 @@ select {
   }
 }
 
+.listing-detail__purchase {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 1rem;
+}
+
+.listing-detail__purchase > .field-hint {
+  margin: 0;
+}
+
+.protected-checkout {
+  display: grid;
+  gap: 1rem;
+}
+
+.protected-checkout h1 {
+  margin-bottom: 0;
+}
+
+.protected-checkout__item {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  padding: 0.85rem;
+}
+
+.protected-checkout__item img {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  object-fit: cover;
+}
+
+.protected-checkout__item h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.protected-checkout__item p {
+  margin: 0;
+  color: var(--primary);
+  font-weight: 750;
+}
+
+.protected-checkout__details {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.protected-checkout__details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+}
+
+.protected-checkout__details dt {
+  color: var(--muted-foreground);
+}
+
+.protected-checkout__details dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.protected-checkout > form > button {
+  width: 100%;
+}
+
+.admin-dispute-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.profile-activity {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+
+.profile-activity__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profile-activity__heading h2 {
+  margin: 0.35rem 0 0;
+  font-size: 1.25rem;
+}
+
+.profile-activity .transaction-history-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.profile-activity .transaction-history-card > p {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .admin-dispute-actions,
+  .admin-dispute-actions form,
+  .admin-dispute-actions .button {
+    width: 100%;
+  }
+
+  .profile-activity__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 40rem) {
   .admin-account-search,
   .admin-account-card__controls,

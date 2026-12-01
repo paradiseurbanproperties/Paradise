@@ -2,6 +2,9 @@
 
 ## Próxima actualización
 
+- Se agregó checkout de compra protegida con método interno fijo, retención de estado y aviso al vendedor. La confirmación de recepción libera la operación; los perfiles privados muestran compras y ventas recientes.
+- Las reclamaciones abiertas bloquean cambios de estado y reembolsos. El panel administrativo muestra el importe y el estado de cada operación, y permite a un administrador con MFA AAL2 liberar la operación o registrar su reembolso.
+- El checkout y las pantallas financieras explican que Paradise no solicita datos bancarios ni realiza cargos o transferencias.
 - La identidad pública, las categorías activas y los enlaces temporales de fotos visibles se reutilizan durante 60 segundos entre solicitudes. Las páginas públicas ya no consultan el rol administrativo y los paneles y el menú evitan precargar rutas costosas sin una acción del usuario. Las funciones de Vercel se ejecutan en `sfo1`, más cerca del proyecto Supabase.
 - Se redujeron las consultas repetidas de identidad y fichas dentro de una misma solicitud; la ficha registra las visitas después de responder y los archivos públicos dejan de pasar por la renovación de sesión.
 - Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.

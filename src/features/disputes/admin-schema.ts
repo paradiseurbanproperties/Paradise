@@ -1,12 +1,5 @@
 import { z } from "zod";
 
-export const disputeResolutionLabels = {
-  agreement_recorded: "Acuerdo registrado entre las partes",
-  resolved_externally: "Resuelto fuera de Paradise",
-  insufficient_information: "Información insuficiente",
-  outside_scope: "Fuera del alcance de Paradise",
-} as const;
-
 export const adminDisputeQueueSchema = z.object({
   total: z.string().regex(/^(0|[1-9]\d*)$/),
   items: z.array(z.object({
@@ -16,10 +9,16 @@ export const adminDisputeQueueSchema = z.object({
     details: z.string(),
     openedAt: z.iso.datetime({ offset: true }),
     itemTitle: z.string(),
+    transactionStatus: z.enum([
+      "pending_payment", "cancelled", "externally_closed", "paid", "awaiting_delivery",
+      "delivered", "completed", "refunded",
+    ]),
+    amountMxnMinor: z.number().int().nonnegative(),
+    currency: z.literal("MXN"),
   })),
 });
 
-export const resolveDisputeSchema = z.object({
+export const settleDisputeSchema = z.object({
   disputeId: z.uuid(),
-  resolutionCode: z.enum(["agreement_recorded", "resolved_externally", "insufficient_information", "outside_scope"]),
+  decision: z.enum(["release", "refund"]),
 });

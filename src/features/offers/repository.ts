@@ -77,6 +77,7 @@ export async function getConversationCommerce(
     supabase.from("offers")
       .select("id, from_user_id, to_user_id, parent_offer_id, amount_mxn_minor, status, created_at, expires_at, responded_at")
       .eq("conversation_id", conversationId)
+      .eq("source", "negotiated")
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(50),

@@ -15,6 +15,7 @@ export type PrivateTransactionSummary = Pick<TransactionRow,
   | "price_mxn_minor"
   | "currency"
   | "status"
+  | "client_request_id"
   | "created_at"
 > & { isPurchase: boolean; isSale: boolean; itemTitle: string };
 
@@ -32,7 +33,7 @@ export async function getMyTransactionHistory(expectedUserId: string) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user || user.id !== expectedUserId) return { transactions: [], error: false };
 
-  const columns = "id, buyer_id, seller_id, channel, conversation_id, listing_snapshot, price_mxn_minor, currency, status, created_at";
+  const columns = "id, buyer_id, seller_id, channel, conversation_id, listing_snapshot, price_mxn_minor, currency, status, client_request_id, created_at";
   const [purchasesResult, salesResult] = await Promise.all([
     supabase.from("transactions").select(columns).eq("buyer_id", user.id).order("created_at", { ascending: false }).limit(50),
     supabase.from("transactions").select(columns).eq("seller_id", user.id).order("created_at", { ascending: false }).limit(50),
@@ -54,6 +55,7 @@ export async function getMyTransactionHistory(expectedUserId: string) {
       price_mxn_minor: row.price_mxn_minor,
       currency: row.currency,
       status: row.status,
+      client_request_id: row.client_request_id,
       created_at: row.created_at,
       isPurchase: row.buyer_id === user.id,
       isSale: row.seller_id === user.id,

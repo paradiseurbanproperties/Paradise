@@ -10,9 +10,17 @@ import { platformTimeZone } from "@/config/locale";
 
 const commissionStatusLabels = {
   pending: "Pendiente",
-  simulated: "Simulada",
+  simulated: "Registrada",
   cancelled: "Cancelada",
   reversed: "Revertida",
+} as const;
+
+const paymentStatusLabels = {
+  pending: "Pendiente",
+  succeeded: "Fondos retenidos",
+  failed: "No registrado",
+  cancelled: "Cancelado",
+  refunded: "Reembolso registrado",
 } as const;
 
 function groupDigits(value: string) {
@@ -81,9 +89,9 @@ export function AdminFinanceView({
     <section className="admin-finance" aria-labelledby="admin-finance-title">
       <header className="admin-dashboard__header">
         <div>
-          <p className="eyebrow">Administración · MFA AAL2 · solo simulación</p>
+          <p className="eyebrow">Administración · MFA AAL2</p>
           <h1 id="admin-finance-title">Finanzas y comisiones.</h1>
-          <p className="admin-dashboard__intro">Revisa ventas internas, cierres externos y los asientos netos del ledger. Paradise no recibe ni liquida dinero real.</p>
+          <p className="admin-dashboard__intro">Revisa operaciones e importes de referencia. Paradise no procesa cargos ni recibe o transfiere dinero.</p>
         </div>
         <a className="button button--secondary" href={exportUrl}>Descargar CSV</a>
       </header>
@@ -109,11 +117,11 @@ export function AdminFinanceView({
         <p className="privacy-notice" role="alert">No se pudo consultar el reporte financiero de forma segura.</p>
       ) : (
         <>
-          <p className="admin-users__count" role="status">{report.rowCount} operaciones · página {filters.page} · importes financieros simulados</p>
+          <p className="admin-users__count" role="status">{report.rowCount} operaciones · página {filters.page} · importes de referencia</p>
           <FinanceOverview report={report} />
           <div className="admin-finance__breakdowns">
-            <FinanceBreakdown title="Volumen por categoría" rows={report.byCategory.map((row) => ({ label: row.category, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión neta simulada` }))} />
-            <FinanceBreakdown title="Volumen por vendedor" rows={report.bySeller.map((row) => ({ label: `@${row.username}`, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión neta simulada` }))} />
+            <FinanceBreakdown title="Volumen por categoría" rows={report.byCategory.map((row) => ({ label: row.category, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión calculada` }))} />
+            <FinanceBreakdown title="Volumen por vendedor" rows={report.bySeller.map((row) => ({ label: `@${row.username}`, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión calculada` }))} />
           </div>
 
           <section className="admin-dashboard-card admin-finance__recent" aria-labelledby="finance-recent-title">
@@ -122,20 +130,20 @@ export function AdminFinanceView({
               <div className="admin-finance__recent-main"><span className="admin-finance__recent-title">{row.title}</span><span>{row.category} · @{row.sellerUsername}</span></div>
               <div className="admin-finance__recent-value"><strong>{formatMxnMinor(row.grossMxnMinor)}</strong><span>{financeStatusLabels[row.status]} · {financeChannelLabels[row.channel]}</span></div>
               <time dateTime={row.createdAt}>{formatDate(row.createdAt)}</time>
-            </li>)}</ol> : <p className="empty-state">No hay operaciones para estos filtros. No se muestran datos de demostración.</p>}
+            </li>)}</ol> : <p className="empty-state">No hay operaciones para estos filtros.</p>}
           </section>
 
           <section className="admin-dashboard-card" aria-labelledby="finance-transactions-title" id="finance-transactions">
             <div className="admin-dashboard-card__heading"><div><h2 id="finance-transactions-title">Operaciones</h2><p>Los importes de cierres externos son declarados por el vendedor, sin pago ni comisión Paradise.</p></div></div>
-            {report.items.length ? <div className="admin-finance__table-scroll"><table className="admin-finance__table admin-finance__table--transactions"><thead><tr><th>Referencia y fecha</th><th>Artículo / categoría</th><th>Vendedor / comprador</th><th>Canal / estado</th><th>Bruto</th><th>Comisión</th><th>Ledger simulado</th></tr></thead><tbody>{report.items.map((row) => <tr key={row.transactionId}>
+            {report.items.length ? <div className="admin-finance__table-scroll"><table className="admin-finance__table admin-finance__table--transactions"><thead><tr><th>Referencia y fecha</th><th>Artículo / categoría</th><th>Vendedor / comprador</th><th>Canal / estado</th><th>Importe</th><th>Comisión</th><th>Registro interno</th></tr></thead><tbody>{report.items.map((row) => <tr key={row.transactionId}>
               <td><code title={row.transactionId}>#{row.transactionId.slice(0, 8)}</code><time dateTime={row.createdAt}>{formatDate(row.createdAt)}</time></td>
               <td><strong>{row.title}</strong><span>{row.category}</span></td>
               <td><span>@{row.sellerUsername}</span><span>{row.buyerUsername ? `@${row.buyerUsername}` : "Sin comprador Paradise"}</span></td>
-              <td><span>{financeChannelLabels[row.channel]}</span><span>{financeStatusLabels[row.status]}</span>{row.paymentMode ? <small>Pago simulado · {row.paymentStatus}</small> : null}</td>
+              <td><span>{financeChannelLabels[row.channel]}</span><span>{financeStatusLabels[row.status]}</span>{row.paymentMode && row.paymentStatus ? <small>Pago interno · {paymentStatusLabels[row.paymentStatus]}</small> : null}</td>
               <td>{formatMxnMinor(row.grossMxnMinor)}{row.channel === "external" ? <small>Declarado fuera de Paradise</small> : null}</td>
               <td>{row.commissionMxnMinor === null ? "—" : <>{formatMxnMinor(row.commissionMxnMinor)}<small>{formatRateBps(row.commissionRateBps)} · {row.commissionStatus ? commissionStatusLabels[row.commissionStatus] : ""}</small></>}</td>
               <td><span>Comisión: {formatMxnMinor(row.commissionPostedNetMxnMinor)}</span><span>Vendedor: {formatMxnMinor(row.sellerNetPostedMxnMinor)}</span>{row.refundMxnMinor ? <small>Reembolso: {formatMxnMinor(row.refundMxnMinor)}</small> : null}</td>
-            </tr>)}</tbody></table></div> : <p className="empty-state">No hay operaciones para estos filtros. No se muestran datos de demostración.</p>}
+            </tr>)}</tbody></table></div> : <p className="empty-state">No hay operaciones para estos filtros.</p>}
             <nav aria-label="Páginas de operaciones" className="admin-pagination">
               {filters.page > 1 ? <Link className="button button--secondary" href={`/admin/finanzas?${queryString(filters, filters.page - 1)}`}>Anterior</Link> : <span />}
               {hasNext ? <Link className="button button--secondary" href={`/admin/finanzas?${queryString(filters, filters.page + 1)}`}>Siguiente</Link> : null}
@@ -169,15 +177,15 @@ function FinanceOverview({ report }: { report: AdminFinanceReport }) {
   const metrics = [
     { label: "Volumen interno", value: formatMxnMinor(report.summary.internalGrossMxnMinor), detail: "Ventas internas completadas" },
     { label: "Ventas completadas", value: report.summary.internalCompletedCount, detail: "Operaciones dentro del periodo" },
-    { label: "Comisión neta simulada", value: formatMxnMinor(report.summary.commissionPostedNetMxnMinor), detail: "Asientos del ledger; no es dinero recibido" },
+    { label: "Comisión neta calculada", value: formatMxnMinor(report.summary.commissionPostedNetMxnMinor), detail: "Importe de referencia; no es dinero recibido" },
     { label: "Comisión pendiente", value: formatMxnMinor(report.summary.pendingCommissionMxnMinor), detail: "Aún sin asiento final" },
   ];
   const secondary = [
-    ["Comisión simulada generada", formatMxnMinor(report.summary.generatedCommissionMxnMinor)],
-    ["Comisión simulada revertida", formatMxnMinor(report.summary.reversedCommissionMxnMinor)],
-    ["Neto simulado del vendedor", formatMxnMinor(report.summary.sellerNetPostedMxnMinor)],
-    ["Pagos simulados exitosos", report.summary.successfulPaymentCount],
-    ["Reembolsos simulados", report.summary.refundedPaymentCount],
+    ["Comisión calculada generada", formatMxnMinor(report.summary.generatedCommissionMxnMinor)],
+    ["Comisión calculada revertida", formatMxnMinor(report.summary.reversedCommissionMxnMinor)],
+    ["Neto calculado del vendedor", formatMxnMinor(report.summary.sellerNetPostedMxnMinor)],
+    ["Registros de pago exitosos", report.summary.successfulPaymentCount],
+    ["Reembolsos registrados", report.summary.refundedPaymentCount],
     ["Cierres externos declarados", `${report.summary.externalClosureCount} · ${formatMxnMinor(report.summary.externalReportedMxnMinor)}`],
     ["Tasa actual", formatRateBps(report.currentCommissionRateBps)],
   ] as const;
