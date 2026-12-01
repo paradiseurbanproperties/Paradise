@@ -64,6 +64,7 @@ export default async function VerificationQueuePage({
         {(requests ?? []).map((request) => {
           const profile = profileById.get(request.user_id);
           const detail = detailsByRequest.get(request.id);
+          const isSelfReview = realMode && request.user_id === context.user.id;
           return (
             <article className="verification-card" key={request.id}>
               <div>
@@ -74,36 +75,45 @@ export default async function VerificationQueuePage({
                   <div><dt>Fecha de nacimiento</dt><dd>{new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: platformTimeZone }).format(new Date(`${detail.date_of_birth}T12:00:00Z`))}</dd></div>
                   <div><dt>Domicilio declarado</dt><dd>{detail.residential_address}</dd></div>
                 </dl>}
-                {realMode && !detail && <p className="field-error" role="status">Los datos privados no están disponibles; no decidas hasta poder revisarlos.</p>}
+                {isSelfReview && <p className="field-error" role="status">Esta solicitud pertenece a tu cuenta. Por seguridad, no puedes revisar sus datos ni su documento ni decidir sobre ella. Otro revisor con permiso de verificación y MFA debe hacerlo.</p>}
+                {realMode && !isSelfReview && !detail && <p className="field-error" role="status">Los datos privados no están disponibles; no decidas hasta poder revisarlos. Actualiza la cola o solicita ayuda técnica.</p>}
                 <p className="field-hint">Recibida: {new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(request.created_at))}</p>
               </div>
-              {/* La ruta autenticada sirve solo JPEG saneados y no permite caché. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="verification-preview"
-                src={`/api/admin/verificaciones/${request.id}/documento`}
-                width={960}
-                height={600}
-                alt={realMode ? "Imagen privada del documento enviado para verificación de identidad" : "Imagen ficticia de Paradise marcada FICTICIO y NO VÁLIDA"}
-              />
-              <form action={reviewIdentityVerificationAction} className="auth-form verification-review-form">
-                <input name="requestId" type="hidden" value={request.id} />
-                <label className="form-field" htmlFor={`decision-${request.id}`}>
-                  <span>Decisión</span>
-                  <select defaultValue="approved" id={`decision-${request.id}`} name="decision">
-                    <option value="approved">{realMode ? "Aprobar identidad" : "Aprobar demostración"}</option>
-                    <option value="resubmission_required">{realMode ? "Solicitar nueva documentación" : "Solicitar otro archivo ficticio"}</option>
-                    <option value="rejected">{realMode ? "Rechazar identidad" : "Rechazar demostración"}</option>
-                  </select>
-                </label>
-                <label className="form-field" htmlFor={`reason-${request.id}`}>
-                  <span>Motivo</span>
-                  <select defaultValue={realMode ? "document_matches" : "demo_fixture_reviewed"} id={`reason-${request.id}`} name="reasonCode">
-                    {Object.entries(reasonLabels).filter(([value]) => realMode ? !value.startsWith("demo_") && value !== "inconsistent_demo" : value.startsWith("demo_") || value === "inconsistent_demo").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </label>
-                <button className="button button--primary" disabled={realMode && !detail} type="submit">Guardar decisión</button>
-              </form>
+              {isSelfReview ? (
+                <div className="verification-preview verification-preview--unavailable" role="status">El documento solo puede verlo otro revisor autorizado.</div>
+              ) : (
+                <>
+                  {/* La ruta autenticada sirve solo JPEG saneados y no permite caché. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="verification-preview"
+                    src={`/api/admin/verificaciones/${request.id}/documento`}
+                    width={960}
+                    height={600}
+                    alt={realMode ? "Imagen privada del documento enviado para verificación de identidad" : "Imagen ficticia de Paradise marcada FICTICIO y NO VÁLIDA"}
+                  />
+                </>
+              )}
+              {!isSelfReview && (
+                <form action={reviewIdentityVerificationAction} className="auth-form verification-review-form">
+                  <input name="requestId" type="hidden" value={request.id} />
+                  <label className="form-field" htmlFor={`decision-${request.id}`}>
+                    <span>Decisión</span>
+                    <select defaultValue="approved" id={`decision-${request.id}`} name="decision">
+                      <option value="approved">{realMode ? "Aprobar identidad" : "Aprobar demostración"}</option>
+                      <option value="resubmission_required">{realMode ? "Solicitar nueva documentación" : "Solicitar otro archivo ficticio"}</option>
+                      <option value="rejected">{realMode ? "Rechazar identidad" : "Rechazar demostración"}</option>
+                    </select>
+                  </label>
+                  <label className="form-field" htmlFor={`reason-${request.id}`}>
+                    <span>Motivo</span>
+                    <select defaultValue={realMode ? "document_matches" : "demo_fixture_reviewed"} id={`reason-${request.id}`} name="reasonCode">
+                      {Object.entries(reasonLabels).filter(([value]) => realMode ? !value.startsWith("demo_") && value !== "inconsistent_demo" : value.startsWith("demo_") || value === "inconsistent_demo").map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </label>
+                  <button className="button button--primary" disabled={realMode && !detail} type="submit">{realMode && !detail ? "Datos no disponibles" : "Guardar decisión"}</button>
+                </form>
+              )}
             </article>
           );
         })}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 — Estado claro para autorrevisión de identidad
+
+- La cola de identidad ahora explica que una persona administradora no puede revisar su propia solicitud. Para ese caso oculta la imagen privada y la acción de decisión; indica que debe intervenir otro revisor activo, confirmado, con alcance `verification` y MFA AAL2.
+- Cuando faltan datos de una solicitud ajena, el botón declara que no hay datos disponibles en vez de parecer que está cargando; el cursor de controles deshabilitados ya no indica espera.
+- La guía administrativa documenta cómo asignar un revisor delegado. Producción confirmó mediante agregados de solo lectura una solicitud propia pendiente y ningún revisor alternativo elegible. No se leyeron datos personales, no se asignaron permisos y no se modificó el esquema.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `git diff --check` e Impeccable detect (`[]`) PASS. No se realizó una sesión autenticada ni se ejecutaron pruebas con escrituras.
+
 ## 2026-11-30 — Artículos recientes, impacto y contacto
 
 - La portada obtiene hasta 10 artículos visibles más recientes desde la vista pública del catálogo. Se actualiza en cada visita/recarga y muestra menos cuando hay menos disponibles; las imágenes usan URLs firmadas breves y se conservan los controles de favoritos.

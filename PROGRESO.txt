@@ -1,3 +1,12 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, autorrevisión de identidad en panel admin
+- Estado: IMPLEMENTADO; pendiente publicar por fast-forward y consultar estado inicial de Vercel.
+- Diagnóstico de solo lectura en Supabase Production: hay 1 solicitud real pendiente y pertenece a una cuenta con rol admin; no hay otro revisor activo/confirmado con alcance `verification`. La función `read_identity_verification_details` rechaza explícitamente la autorrevisión. No se consultaron nombres, domicilios, fechas de nacimiento ni bytes de documentos.
+- La pantalla ahora identifica una solicitud propia y explica que debe revisarla otra cuenta con alcance `verification` y MFA AAL2; no intenta servir el documento ni muestra el formulario. Si falla la carga en una solicitud ajena, conserva el bloqueo de decisión y propone actualizar o solicitar soporte. Los botones deshabilitados ya no presentan cursor de espera.
+- Actualizada la guía administrativa con los pasos para habilitar un segundo revisor mediante una cuenta confirmada y activa, y el permiso delegado existente. No se asignaron permisos ni se crearon cuentas.
+- Archivos: `src/app/(admin)/admin/verificaciones/page.tsx`, `src/app/globals.css`, `docs/ADMIN_GUIDE.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `git diff --check` e Impeccable detect (`[]`) PASS. No se ejecutó una sesión administrativa autenticada ni se hicieron escrituras en Producción o servicios locales. El build conserva el aviso deprecado de Node `module.register()`.
+- Hallazgo operacional: sin un segundo revisor activo, la solicitud propia no se puede decidir; no se eliminó la regla de no auto-revisión.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, artículos recientes, impacto y contacto
 - Estado: IMPLEMENTADO; pendiente publicar y revisar el smoke del deployment sin esperar `READY`.
 - La portada consulta la vista pública `marketplace_listings`, ordena por fecha descendente y muestra hasta 10 artículos disponibles. Usa la ruta dinámica existente: las publicaciones que se aprueben aparecen en la siguiente visita/recarga, sin editar la portada. Las tarjetas conservan favoritos, imagen firmada y el estado de propietario.
