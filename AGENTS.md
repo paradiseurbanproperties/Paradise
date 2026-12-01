@@ -1,77 +1,36 @@
-# Paradise Circular — instrucciones para agentes
+# Instrucciones del repositorio
 
-## Al retomar el trabajo
+Estas reglas orientan cambios de código y documentación en Paradise Circular.
 
-1. Lee PROGRESO.txt y continúa desde su siguiente tarea exacta.
-2. Lee PLAN_MAESTRO.md y README.md; luego las secciones temáticas necesarias de docs/.
-3. Revisa git status, rama, commits recientes y archivos modificados antes de editar.
-4. Distingue lo verificado en esta sesión de lo reportado por el propietario. No inventes estado de servicios.
-5. Respeta las fases y sus puertas de salida. No implementes una fase dependiente con fallos críticos pendientes.
+## Antes de editar
 
-## Ritmo de entrega académica — prioridad del propietario (2026-11-30)
+1. Lee `README.md` y la guía del área que vas a modificar.
+2. Revisa `git status`, la rama actual y los últimos commits. Conserva los cambios preexistentes.
+3. Comprueba el comportamiento en el código antes de describirlo como disponible o verificado.
+4. Para cambios de Next.js, consulta la guía correspondiente en `node_modules/next/dist/docs/`.
 
-- Conserva el alcance funcional previsto: el usuario quiere que Paradise funcione completo. No recortes módulos ni fases por la urgencia.
-- Durante la implementación, prueba solo el comportamiento modificado y sus dependencias directas. Ejecuta lint, typecheck, build, pgTAP y E2E completos cuando el cambio lo justifique o en la verificación integral final; no repitas todas las suites después de cada ajuste pequeño.
-- Para cambios de documentación o tests aislados, revisa el diff y ejecuta solo la comprobación pertinente. Para cambios de UI, comprueba el flujo afectado; para cambios de SQL, comprueba la migración y los permisos afectados. Registra con precisión qué se probó y qué queda pendiente.
-- Investiga y corrige defectos de seguridad concretos que puedan exponer datos, permitir operaciones no autorizadas o romper el flujo. No conviertas cada aviso del advisor ni cada riesgo hipotético en una auditoría exhaustiva que bloquee el avance funcional.
-- Conserva los controles básicos ya implementados: secretos fuera del cliente y Git, permisos de servidor/RLS para datos privados, pagos y documentos solo ficticios, pruebas con escritura solo en localhost y migraciones incrementales sin borrados remotos.
-- Agrupa tareas relacionadas en bloques funcionales más amplios para reducir compilaciones, documentación y deployments repetidos; publica cada bloque verificado según la autorización vigente.
+## Arquitectura
 
-## Dominio y arquitectura
+- Usa Next.js App Router, React, TypeScript estricto, Tailwind CSS, Supabase, Zod y pnpm.
+- Mantén los módulos de producto en `src/features`; deja la autorización, validación y reglas financieras en servidor.
+- Encapsula consultas en repositorios y aplica RLS en tablas expuestas.
+- Mantén los tipos generados en sincronía con las migraciones.
+- No añadas dependencias si el código existente resuelve la necesidad.
 
-- Paradise es un marketplace de economía circular en español de México, con MXN y zona horaria de presentación configurable.
-- Usa Next.js App Router, React, TypeScript estricto, Tailwind, Supabase, Zod y pnpm; verifica package.json y pnpm-lock.yaml antes de cambiar versiones.
-- Mantén un monolito modular. La UI compone casos de uso en src/features; validación, autorización y reglas de negocio viven en servidor; repositorios encapsulan acceso a datos.
-- Cada artículo y metadata de imágenes viven en PostgreSQL. Binarios van a Supabase Storage según sus políticas. Documentos privados nunca viven en buckets públicos.
-- El alta de Auth crea perfil, preferencias, rol base `user` y consentimientos versionados mediante trigger DB; nunca derive roles desde metadata del cliente.
-- Auth local usa hCaptcha nativo de Supabase Auth y correo de confirmación en Mailpit. Las claves oficiales de prueba solo se aceptan en el helper E2E con endpoint loopback; Auth local valida el passcode. La configuración real de hCaptcha/SMTP de Production sigue sin comprobarse.
-- No habilites operaciones comerciales solo porque el usuario inició sesión: exige correo confirmado y, desde la Fase 06, identidad aprobada y cuenta activa.
-- Un usuario puede comprar y vender con la misma cuenta. Rol, estado de verificación y estado de cuenta son conceptos distintos.
-- Antes de escribir código Next.js, lee la guía pertinente en node_modules/next/dist/docs/. Respeta las convenciones de la versión instalada.
-- No instales dependencias si no son necesarias. Conserva un solo gestor y lockfile pnpm.
+## Seguridad y datos
 
-## Seguridad, privacidad y finanzas
+- Nunca expongas secretos, claves de servicio, mensajes privados ni documentos de identidad en cliente, logs, pruebas o commits.
+- No derives roles desde metadata editable del navegador. Valida permisos en servidor y vuelve a aplicarlos en la base de datos.
+- No ejecutes pruebas con escritura contra Production o Preview conectado a Production.
+- Usa cuentas y documentos ficticios en pruebas. La demostración de identidad acepta solo el fixture aprobado y el backend loopback.
+- Los pagos son simulados; no recolectes datos de tarjeta ni describas el ledger como dinero recibido.
+- No inventes factores ambientales ni beneficios evitados.
+- No hagas reset de bases compartidas, force push ni borrados remotos.
 
-- El propietario confirmó y completó el 2026-11-29 un reset único del esquema de aplicación del Supabase existente `fqrzfulabbjvcdusrvhu` y autorizó aplicar ahí migraciones locales validadas. El historial actual tiene 48 migraciones. No repitas reset ni uses `DROP`, `TRUNCATE` o borres usuarios/Storage sin autorización específica.
-- En el corte del 2026-11-29, el esquema circular quedó aplicado y el conteo remoto de `auth.users` pasó de 7 a 0; confirma siempre el estado observado, no infieras el comportamiento de otros resets. Storage conservó `property-images` con 18 objetos. No borres estos objetos/buckets mediante SQL directo.
-- Nunca expongas service_role ni secretos en el navegador, NEXT_PUBLIC, logs, tests, documentación o commits.
-- El flujo de verificación de Fase 06 solo puede procesar `public/demo/verificacion-ficticia.png` por SHA-256 exacto. El modo demo requiere backend loopback y flag explícito; se apaga en `PARADISE_DEPLOYMENT_ENV=production` y en Vercel. No agregar uploads reales sin autorización independiente y revisión de privacidad.
-- `identity-documents` no tiene policy Storage cliente para lectura/carga. Usa únicamente los handlers server-only de verificación, que validan rol admin+AAL2, auditan el acceso y responden `no-store`.
-- `SUPABASE_SERVICE_ROLE_KEY` solo va a servidor; las pruebas E2E solo lo aceptan cuando el helper comprueba que el Supabase URL es el loopback local.
-- Las migraciones `20261129011735`, `20261129014122` y `20261129015503` están aplicadas al stack local. No las edites; crea una nueva con CLI. No reinicies con reset: preserva el volumen local.
-- Valida entradas y permisos en servidor; activa RLS en tablas expuestas y aplica mínimo privilegio a Storage, funciones y roles.
-- No confíes en roles, importes, estados de pago o propiedad enviados por el navegador.
-- Usa solo identificaciones ficticias marcadas como demostración. No uses OCR, biometría ni documentos reales sin autorización independiente.
-- Pagos académicos siempre simulados. No recolectes tarjetas ni afirmes que dinero simulado se recibió. No actives cobros reales sin autorización específica.
-- No inventes factores ambientales. Métricas sin fuente metodológica se muestran como no disponibles o estimadas con incertidumbre.
-- Auditoría minimizada: nunca registrar secretos, documentos o mensajes privados íntegros.
+## Cambios y validación
 
-## Git, respaldos y servicios remotos
-
-- La rama de trabajo local es rebuild/paradise-circular; la versión previa está en backup/paradise-inmobiliaria-2026-11-28 y en el archivo local descrito en PROGRESO.txt.
-- No uses git reset --hard, git clean destructivo ni force push. No sobrescribas cambios locales ajenos.
-- No elimines recursos remotos ni generes costos sin autorización específica. El propietario autorizó reutilizar el Supabase `fqrzfulabbjvcdusrvhu`, reemplazar el esquema inmobiliario con el local y aplicar migraciones incrementales verificadas; no repitas el reset inicial.
-- El propietario requiere publicar cada bloque funcional verificado mediante fast-forward a `origin/main`. Antes de cada push revisa el SHA remoto; nunca uses force push. El push puede iniciar el deployment automático de Vercel conectado; inspecciona y registra su estado real.
-- El propietario autorizó migraciones incrementales verificadas en el mismo Supabase `fqrzfulabbjvcdusrvhu`. Verifica ref e historial antes de aplicar cada una. Nunca ejecutes pruebas con escritura contra Preview conectado a Production. Pagos reales y borrados remotos de Auth/Storage requieren autorización específica.
-- MCP instalado no significa conectado ni autorizado: inspecciona herramientas, project_ref, permisos y resultados de cada llamada.
-- No afirmes que Vercel, GitHub, Auth, correo, backups o despliegues funcionan sin comprobarlo.
-- `pnpm test:e2e:local` y `pnpm test:e2e:local:captcha-fail` solo deben apuntar al endpoint `127.0.0.1` comprobado por el script; no cambies esos controles para aceptar destinos remotos.
-
-## Documentación y calidad
-
-- Después de cada bloque sustancial actualiza PROGRESO.txt, CHANGELOG.md y la documentación temática afectada.
-- Registra estado, archivos, pruebas ejecutadas, errores y correcciones, dependencias externas, migraciones y siguiente tarea.
-- Estados permitidos: PENDIENTE, EN PROGRESO, BLOQUEADO, IMPLEMENTADO y VERIFICADO. Una pantalla sin flujo probado no es VERIFICADO.
-- Antes del commit, revisa el diff, git status y git diff --check. Ejecuta las pruebas pertinentes según el ritmo de entrega académica; no ocultes fallos ni llames VERIFICADO a un flujo sin prueba suficiente.
-- No afirmes que una integración real funciona si solo se probó con mocks.
-
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- Agrupa cambios relacionados y ejecuta las comprobaciones que correspondan: lint, typecheck, pruebas focales, build o validaciones de base.
+- Las pruebas con escritura deben apuntar a `127.0.0.1`, comprobado por el helper existente.
+- Después de un cambio sustancial, actualiza `CHANGELOG.md` y las guías afectadas. No mantengas bitácoras de sesión ni planes de fases en el repositorio público.
+- Antes de un commit, revisa `git diff`, `git status` y `git diff --check`.
+- El propietario autorizó publicar bloques verificados en `main`. Comprueba el SHA remoto antes de cada push y usa solo fast-forward. Revisa el estado inicial de Vercel después del push; no es necesario esperar a `READY`.

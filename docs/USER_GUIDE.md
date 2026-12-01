@@ -1,17 +1,40 @@
 # Guía de usuario
 
-## Estado
+Esta guía explica cómo explorar, publicar y completar operaciones en Paradise Circular. La experiencia usa español de México y muestra precios en MXN.
 
-La cuenta permite registrarse con email y contraseña (el formulario solicita confirmar la contraseña y el servidor comprueba que coincida), confirmar el correo, iniciar/cerrar sesión, recuperar y cambiar la contraseña, editar un perfil y consultar una vista pública que omite el correo. La confirmación se valida en servidor y no se envía ni se almacena en Auth. El encabezado público ordena el control luna/sol, “Publicar artículo” y el icono del perfil; la foto opcional se configura en `/cuenta/perfil` y aparece en la cuenta, perfil público y artículos publicados. El icono abre “Mi cuenta” cuando hay sesión o login sin sesión; para cerrar sesión, entra a Mi cuenta y pulsa “Cerrar sesión”. Auth renueva el token durante la navegación y siguen aplicando los controles de expiración o revocación de Auth. En una sesión vigente, visitar `/iniciar-sesion` regresa a la cuenta o al destino interno solicitado. Las cuentas con rol global admin también ven “Panel de administración” en `/cuenta`; `/admin` requiere correo confirmado, cuenta activa y MFA AAL2. El CAPTCHA usa hCaptcha; las claves de prueba son solo para la pila local. Los términos y el aviso son borradores académicos. Desde `/cuenta/seguridad` se puede descargar un JSON de los datos principales, solicitar eliminación de cuenta y cancelar una solicitud pendiente. La descarga no incluye binarios; solicitar eliminación aún no borra la cuenta automáticamente.
+## Crear una cuenta
 
-En Fase 07, la sesión puede crear, editar y duplicar borradores en `/cuenta/publicaciones`; la copia conserva campos del artículo, crea un título «Copia de…» y no copia las fotos. En el editor, la vista previa y el historial de precios son privados para la persona dueña. Se pueden subir hasta diez fotos, reordenarlas o eliminarlas; el servidor acepta JPEG/PNG/WebP, quita metadatos y guarda WebP. Para enviar a revisión hay que aceptar la versión vigente de la [Política de publicaciones](/politica-de-publicaciones), tener correo confirmado, identidad aprobada y cuenta activa. La pantalla no publica directamente ni vende: una persona administradora con MFA revisa y decide.
+1. Abre **Crear cuenta** y completa el formulario.
+2. Confirma el correo desde el mensaje que recibas.
+3. Inicia sesión. La sesión permanece activa hasta que cierres sesión o Auth la revoque.
+4. Abre **Mi cuenta** desde el icono de perfil para editar tus datos, añadir foto y gestionar seguridad.
 
-El catálogo `/publicaciones` consulta artículos activos reales y permite buscar por título o descripción, filtrar por categoría, precio, condición, circularidad, identidad verificada, municipio/estado y fecha de publicación, además de ordenar y paginar. “Publicado desde” incluye ese día y “Publicado hasta” incluye el día calendario completo de Ciudad de México. Para buscar por distancia, selecciona un radio y pulsa “Buscar con mi zona aproximada”; el navegador solicita permiso. La zona se redondea a ~1 km, solo permanece en memoria mientras la página está abierta y no se añade a la URL. Los resultados muestran distancia aproximada; “Quitar ubicación” borra la búsqueda temporal. Un vendedor puede compartir voluntariamente una zona aproximada por publicación activa y quitarla desde el editor; se elimina automáticamente al pausar, rechazar, vender o archivar el artículo. Una ficha muestra fotografías con acceso temporal, detalles públicos y perfil del vendedor. Desde una ficha o tarjeta una persona con sesión puede guardar o quitar un artículo de favoritos. La lista privada está en `/cuenta/favoritos`, pagina 24 artículos y conserva una fila genérica removible cuando el producto deja de estar activo. Los favoritos no son visibles en perfiles ni para otras cuentas. Desde la ficha se puede escribir a la persona vendedora si la cuenta tiene correo confirmado y verificación aprobada. `/cuenta/mensajes` muestra las conversaciones activas y archivadas; un hilo presenta los mensajes, avisa si la conexión en tiempo real está activa y permite enviar, marcar leído, archivar, bloquear y reportar. `/cuenta/notificaciones` guarda un aviso privado por cada mensaje recibido, muestra el remitente y artículo sin copiar el texto del mensaje, permite marcarlo leído y se actualiza en tiempo real. Solo los participantes pueden leer el historial y cada persona solo ve sus propios avisos. Las ofertas, pagos simulados y entregas se gestionan desde el hilo de conversación.
+Una cuenta puede comprar y vender. Para publicar o iniciar operaciones comerciales, Paradise puede exigir correo confirmado, identidad aprobada y cuenta activa.
 
-Una persona con sesión puede denunciar una publicación activa de otra cuenta en `/publicaciones/{id}/denunciar`. El vendedor no ve quién reportó ni los detalles; la persona que reporta puede consultar el estado y la resolución en `/cuenta/reportes`. Solo se permite un reporte abierto por cuenta y publicación; una vez resuelto puede iniciarse otro. `/admin/reportes` es una cola privada con MFA. Catálogo, favoritos y ficha se probaron con Auth, Postgres y Storage locales, datos sintéticos y un navegador anónimo. El flujo de verificación demostrado usa únicamente un fixture ficticio local.
+## Encontrar y guardar artículos
 
-En una conversación cuyo pago simulado, entrega y compra estén completados, ambas partes pueden dejar una opinión inmutable dentro de los 14 días. La calificación y el comentario se revelan juntos cuando opinan ambas personas o al vencer el plazo. La persona reseñada puede responder una vez; una cuenta verificada puede reportar una opinión pública. El perfil muestra reseñas, promedios separados por rol y conteos de compras/ventas internas completadas. La cola de reportes está disponible solo para administración con MFA AAL2; la moderación se audita. `/cuenta/operaciones` muestra el historial privado de compras/ventas solo a sus participantes e incluye un enlace a la conversación para ver la reseña u operación.
+Abre **Publicaciones** para buscar por texto y filtrar resultados. Una ficha muestra la descripción, el estado, las fotos y el perfil público de quien vende. Puedes guardar o quitar favoritos desde la ficha o la tarjeta; tu lista está en **Mi cuenta → Favoritos**.
 
-Si surge un problema en una operación interna pagada o completada, el comprador o vendedor puede abrir una disputa desde `/cuenta/disputas`. El formulario muestra operaciones recientes elegibles y solicita motivo y descripción. El caso no modifica automáticamente el estado de la operación o del pago simulado; ambas partes ven el caso y su decisión desde esa página. Un moderador ajeno a la operación puede registrar una resolución, pero no cambiar el pago desde ese módulo.
+La búsqueda por zona es opcional. Si la activas, el navegador solicita permiso y la interfaz usa una ubicación aproximada mientras la búsqueda permanece abierta.
 
-Estos flujos de reseñas se probaron con cuentas sintéticas en localhost. El esquema F12 está aplicado en Production y la interfaz se publica desde `main`; Auth y correo remotos aún requieren verificación autenticada.
+## Publicar un artículo
+
+Desde **Publicar artículo**, crea un borrador, añade la descripción, precio y fotografías, y envíalo a revisión. Acepta la [Política de publicaciones](LISTING_POLICY.md) vigente. Una persona moderadora revisa la publicación antes de mostrarla en el catálogo.
+
+Puedes editar o pausar tus publicaciones desde **Mi cuenta → Mis publicaciones**. Las fotos de los artículos son distintas de tu foto de perfil; esta última aparece públicamente en tu cuenta, perfil y publicaciones.
+
+## Mensajes y operaciones
+
+Abre una ficha para contactar a quien vende. La conversación permite enviar mensajes y, cuando el artículo y la cuenta cumplen las reglas, enviar o responder ofertas. Si aceptan una oferta, Paradise registra una operación y muestra sus siguientes pasos dentro del hilo.
+
+Los pagos y reembolsos son simulados. No introduzcas datos de tarjeta ni interpretes un pago exitoso en pantalla como dinero recibido. Cuando la operación elegible queda completada, comprador y vendedor pueden dejar una reseña.
+
+## Reportes, disputas y privacidad
+
+Denuncia una publicación desde su ficha. Consulta el estado desde **Mi cuenta → Reportes**. Para un problema en una operación elegible, abre una disputa desde **Mi cuenta → Disputas**.
+
+En **Mi cuenta → Seguridad** encontrarás opciones de seguridad, exportación de datos y solicitudes relacionadas con el cierre de cuenta. Consulta el [aviso de privacidad](PRIVACY.md) para conocer el tratamiento de los datos. Los documentos de identidad se muestran solo a personal autorizado y se retienen durante el plazo descrito allí.
+
+## Límites del servicio
+
+Paradise es una versión académica. No procesa pagos reales, no ofrece custodia de fondos y no acredita beneficios ambientales sin una metodología aplicable. Los términos y el aviso de privacidad requieren revisión profesional antes de operar comercialmente.

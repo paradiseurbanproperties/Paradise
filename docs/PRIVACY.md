@@ -1,34 +1,33 @@
 # Privacidad
 
-## Estado
+Esta guía resume el tratamiento técnico de datos en Paradise. Las páginas `/privacidad` y `/terminos` son borradores académicos y requieren revisión profesional antes de cualquier operación comercial.
 
-Las páginas `/terminos` y `/privacidad` siguen siendo borradores académicos pendientes de revisión profesional. Signup registra sus versiones. Production ya permite iniciar verificación con documento real mediante autorización electrónica expresa y aviso específico; esta implementación técnica no acredita cumplimiento legal. No usar documentos reales en pruebas automatizadas ni fixtures.
+## Datos de cuenta y contenido
 
-## Principios
+Supabase Auth conserva correo y credenciales de acceso. El perfil puede incluir nombre público, usuario, biografía, municipio y foto opcional. El correo y domicilio exacto no aparecen en el perfil público.
 
-- Minimizar datos y separar perfil público de información privada.
-- No exponer correo, domicilio exacto, documentos ni información financiera en perfiles públicos.
-- Los favoritos son privados por cuenta: no aparecen en perfiles, catálogo público, conteos de reputación ni analítica compartida. La relación no duplica título, precio, vendedor o imágenes del artículo.
-- La ubicación del visitante se solicita solo tras pulsar “Buscar con mi zona aproximada” y aceptar el permiso del navegador. Se redondea a dos decimales (~1 km) antes de enviarse al servidor y de nuevo allí; el valor no se persiste ni se incluye en URL, analytics o logs de aplicación. La interfaz conserva la coordenada redondeada únicamente en memoria mientras esa página permanece abierta; al quitar la búsqueda, se borra de memoria. El backend recibe la zona aproximada y responde resultados públicos con distancia entera aproximada, nunca coordenadas.
-- El vendedor puede compartir voluntariamente una zona redondeada para una publicación activa. Se guarda en un esquema privado accesible únicamente mediante RPCs que vuelven a validar al propietario. Se borra al pausar, rechazar, vender, archivar o eliminar el artículo; el dueño puede quitarla manualmente mientras esté activa. El catálogo público no devuelve la zona almacenada.
-- La geolocalización y el radio están verificados solo con Supabase local y coordenadas sintéticas. La interacción opt-in no equivale a revisión profesional del aviso/consentimiento legal; revisar base jurídica, plazos y controles de abuso antes de exponer el servicio públicamente. Se mantienen los filtros manuales por municipio/estado aproximados.
-- El correo vive en Supabase Auth y no se copia al perfil público. `/perfil/[username]` expone nombre de usuario, nombre público, biografía, foto opcional, municipio y fecha de creación. Las fotos de perfil se guardan en `avatars`, un bucket público: cualquier persona puede ver la foto y el nombre del vendedor en los artículos; solo el propietario puede subir/reemplazar sus propios objetos bajo su UID.
-- Consentimientos se guardan en filas separadas y versionadas en la transacción de alta. Los valores actuales identifican los documentos como borradores académicos.
-- El registro de analítica del catálogo solo conserva contadores agregados por publicación y hora UTC. No guarda cookie, IP, user ID, user-agent ni eventos individuales. Cuenta solicitudes/renderizados de páginas públicas, incluidos refrescos y bots; no identifica visitantes ni personas únicas. El acceso a los totales se limita a administración+AAL2. La política de privacidad académica debe mencionar analítica agregada antes de operar comercialmente.
-- La aceptación de la Política de publicaciones se registra aparte en `listing_policy_acceptances` por usuario y versión, con fecha del servidor. La UI requiere la casilla y la Server Action llama una RPC no accesible a usuarios autenticados; el cliente solo puede consultar sus propias aceptaciones. No hay escritura, actualización ni borrado desde el navegador. La regla de conservación y los derechos sobre estos registros siguen sujetos a revisión legal.
-- `identity-documents` es privado y no tiene policies de lectura/carga para clientes. La demo local acepta solo `public/demo/verificacion-ficticia.png` por SHA-256 exacto. Production tiene una ruta separada que admite JPEG/PNG/WebP hasta 4 MiB, comprueba la imagen, la reescribe como JPEG y elimina metadata incrustada; no admite PDF.
-- La ruta de Production captura nombre completo, fecha de nacimiento y domicilio en `private.verification_identity_details`, nunca en el perfil. Solo personal con alcance `verification`, cuenta activa y MFA AAL2 puede leer esos campos mediante RPC auditada. La imagen se entrega por proxy autenticado con `no-store`; no se emite URL firmada.
-- La imagen y los campos se programan para purga al cumplirse 24 horas desde la decisión final; `pg_cron` de Supabase invoca cada hora la purga y vuelve a intentar errores, así que el borrado ocurre en el siguiente ciclo después del límite de 24 horas. Las solicitudes pendientes caducan a los 7 días. Estado, motivo y auditoría minimizada se purgan después de 90 días. Son plazos técnicos declarados, no una garantía legal independiente del proveedor.
-- La casilla electrónica registra consentimiento expreso/versionado y fecha en servidor. El aviso informa finalidad, datos, acceso y retención; requiere revisión profesional antes de uso comercial. No hay OCR, reconocimiento facial ni inferencia biométrica.
-- Los reportes conservan motivo, detalles y snapshot del título para que el reportante consulte su caso y el equipo AAL2 pueda moderarlo. El vendedor no puede leer quién lo reportó ni el contenido. La base pone en `NULL` las referencias a usuarios eliminados y conserva snapshots operativos; el periodo de conservación, eliminación/anonimización de reportes y tratamiento de solicitudes de derechos aún no están definidos y requieren revisión legal antes de operar.
-- No usar OCR, reconocimiento facial o biometría sin autorización independiente.
-- `GET /api/cuenta/datos` exige sesión y usa el cliente SSR con RLS para descargar un JSON de perfil, preferencias, consentimientos, publicaciones, metadata de fotos, favoritos, mensajes propios, ofertas emitidas, transacciones propias, pagos simulados propios, reseñas emitidas, reportes propios, notificaciones y datos aún retenidos de verificación. La RPC solo devuelve los campos de la cuenta actual. No incluye binarios de fotos o documentos privados ni credenciales.
-- Definir rectificación, eliminación, anonimización y conservación legal. La exportación JSON no sustituye el procedimiento legal de acceso a todos los datos.
-- `/cuenta/seguridad` permite solicitar/cancelar y, al escribir `CERRAR`, iniciar el cierre definitivo. El procedimiento marca la cuenta cerrada, pseudonimiza nombre y perfil, archiva publicaciones no vendidas, redacta mensajes enviados, revoca la verificación, elimina preferencias/favoritos/notificaciones y registra rutas privadas de Storage para su limpieza. Bloquea cierre con ventas/disputas activas u ofertas pendientes.
-- La finalización borra imágenes y documentos personales de los buckets permitidos, elimina su metadata y llama desde servidor a Supabase Auth Admin `deleteUser(id, true)`. Supabase documenta esta opción como soft-delete irreversible: la identidad se retiene en forma no reversible; no debe presentarse como borrado físico de todos los rastros. El historial financiero, reseñas y auditoría se conservan para mantener integridad. La migración ya está en Production; no se procesaron cuentas remotas ni se ejercitaron APIs Storage/Auth Admin contra cuentas reales.
-- Si un servicio falla, la solicitud queda en `processing` y puede reintentarse desde la cuenta o `/admin/eliminaciones`; la cola solo ofrece reintento al personal de cuentas con MFA AAL2, con autocontrol bloqueado. Reintentos de inicio/finalización son idempotentes y la RPC de solicitud no permite reabrirla tras cierre. La prueba focal SQL local cubrió confirmación, aislamiento por grants, pseudónimo, cierre de acceso comercial, finalización idempotente y auditoría (20 aserciones); no ejercitó llamadas reales a Storage/Auth Admin.
-- `/admin/eliminaciones` no ofrece documentos ni datos privados: ve nombre público, usuario y fecha. El uso de este flujo es académico y las políticas legales/retención siguen siendo borradores que requieren revisión profesional antes de operar comercialmente.
-- Las disputas transaccionales guardan motivo y explicación privada, visible solo a los participantes de la operación mediante una RPC autenticada. Los avisos in-app guardan solo códigos de evento y título del artículo; no copian el detalle de la disputa, mensajes ni documentos. La cola `/admin/disputas` expone el caso solo a personal de moderación con MFA AAL2 ajeno a la operación; la decisión se registra sin alterar el pago. No se admiten evidencias adjuntas todavía.
-- No guardar PII, secretos ni mensajes privados íntegros en auditoría o analítica.
+Las publicaciones, conversaciones, ofertas, operaciones, reseñas, reportes y notificaciones contienen la información necesaria para sus funciones. Los mensajes y notificaciones son privados para las cuentas participantes; la administración no tiene un inbox general.
 
-Usar archivos de identidad ficticios claramente marcados como demostración. Una revisión visual no garantiza por sí sola la autenticidad de una identidad. La ruta de alta no solicita identificaciones, CURP ni domicilio.
+## Fotos y documentos
+
+Las fotos de artículos se guardan en Storage privado y se sirven mediante URLs temporales según la visibilidad del artículo. Las fotos de perfil se guardan en el bucket público `avatars`; cualquier persona puede verlas junto al perfil o publicación.
+
+El flujo de verificación puede recibir nombre completo, fecha de nacimiento, domicilio y una imagen del documento. Solo personal activo con permiso `verification` y MFA AAL2 puede consultar la solicitud pendiente. Cada lectura queda auditada y el documento no usa URLs públicas ni OCR o reconocimiento facial.
+
+La política técnica programa la purga del documento y los campos privados 24 horas después de la decisión. Los reintentos ocurren en ciclos posteriores. Las solicitudes sin decisión vencen a los siete días; metadatos mínimos e historial tienen un plazo técnico de 90 días. Estos plazos no sustituyen una política legal aprobada.
+
+## Ubicación y métricas
+
+La búsqueda por zona requiere permiso explícito del navegador. Paradise redondea la ubicación del visitante a una zona aproximada, la mantiene en memoria durante la búsqueda y no la guarda en la URL ni el perfil. El vendedor puede compartir una zona aproximada de una publicación; deja de estar disponible al desactivarla.
+
+El catálogo conserva conteos agregados por publicación y hora UTC. Estos conteos miden solicitudes de página, no personas únicas.
+
+## Exportación y cierre de cuenta
+
+Desde **Mi cuenta → Seguridad** puedes descargar un JSON de los datos principales y solicitar el cierre de la cuenta. La exportación no contiene archivos binarios. El cierre puede bloquearse mientras existan operaciones abiertas.
+
+El sistema anonimiza parte del perfil y conserva registros necesarios para integridad de operaciones, auditoría y reseñas. La eliminación de Auth usa baja reversible del proveedor y no equivale a borrar físicamente todos los rastros. El proceso y los plazos requieren revisión legal.
+
+## Contacto y revisión
+
+Antes de operar comercialmente, define quién es responsable del tratamiento, base legal, canales de derechos, conservación de reportes y procedimiento de rectificación o eliminación. Esta guía describe el comportamiento técnico y no constituye asesoría legal.

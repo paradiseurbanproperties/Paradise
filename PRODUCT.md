@@ -1,28 +1,23 @@
-# Paradise Circular — contexto de producto
+# Paradise Circular
 
-## Qué es
+## Propósito
 
-Paradise es un marketplace comunitario en español de México para artículos reutilizados, restaurados, reacondicionados y recuperables. Una cuenta puede comprar y vender. La moneda visible es MXN; la identidad, verificación y privilegios se gestionan con los controles existentes del servidor y Supabase.
+Paradise es un marketplace académico en español de México para encontrar, vender y reutilizar artículos. Una misma cuenta puede comprar y vender.
 
-## Lo que la experiencia debe comunicar
+## Personas y tareas
 
-- Los objetos útiles pueden continuar su historia.
-- El catálogo muestra solo publicaciones reales y disponibles.
-- Las conversaciones y operaciones ocurren dentro de Paradise cuando el usuario elige ese flujo.
-- El pago actual es simulado; nunca debe parecer un cobro real.
-- Las métricas ambientales son estimaciones o actividad declarada y solo se presentan con su estado y metodología reales.
+- **Visita**: explorar categorías, buscar artículos y revisar fichas públicas.
+- **Compra o venta**: publicar artículos, conversar, negociar ofertas y gestionar operaciones.
+- **Administración**: moderar publicaciones y reportes, revisar verificaciones y configurar funciones del marketplace.
 
-## Límites de producto visibles
+## Principios
 
-- No inventar listings, vendedores, reseñas, ventas, impacto ni cifras para completar una composición.
-- No exponer ubicación precisa, datos personales, documentos de identidad o información financiera.
-- No comunicar que una identidad está plenamente autenticada por una revisión visual.
-- Los estados vacíos deben explicar qué puede hacer el visitante y enlazar al catálogo o a la publicación.
+- Mostrar publicaciones, vendedores y operaciones que existen en los datos.
+- Mantener ubicaciones y datos de perfil en el nivel de detalle que cada función necesita.
+- Distinguir con claridad una operación o comisión simulada de un cobro real.
+- Contar actividad ambiental sin atribuir emisiones, agua o residuos evitados sin evidencia compatible.
+- Aplicar permisos en el servidor y en PostgreSQL; la interfaz no es una barrera de autorización.
 
-## Audiencias y tareas
+## Alcance de la demostración
 
-- Visitante: descubrir artículos y entender el modelo circular.
-- Comprador o vendedor: buscar, conversar, ofertar, publicar y gestionar operaciones.
-- Moderación y administración: revisar colas y métricas con la autorización actual.
-
-La interfaz conserva las rutas, Server Actions, repositorios, políticas y permisos existentes. El rediseño reorganiza presentación y navegación; no reemplaza reglas de negocio.
+Paradise integra catálogo, perfiles, favoritos, mensajería, ofertas, operaciones, reseñas y administración. Los pagos y reembolsos no mueven dinero. Las páginas legales requieren revisión profesional antes de una operación comercial.
