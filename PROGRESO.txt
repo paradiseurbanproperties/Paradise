@@ -1,3 +1,10 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, paleta neutra con acento verde
+- Estado: IMPLEMENTADO y validado; pendiente commit y push fast-forward a `main`.
+- La dirección ahora usa blanco, negro y grises como base, con verde bosque (`#17633D`) solo en acentos/foco/selección. El modo oscuro usa un verde más claro (`#65AD80`), sin pistache.
+- Archivos previstos: `src/styles/tokens.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Validación: `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste calculado: texto 14.89:1/15.32:1, gris secundario 6.36:1/9.77:1 y acento 7.27:1/6.80:1 (claro/oscuro). El build conserva aviso preexistente de Node `module.register()`.
+- Siguiente paso: revisar SHA remoto y publicar este cambio antes de continuar perfil y encabezado.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, corrección de paleta formal
 - Estado: IMPLEMENTADO y validado; pendiente push separado a `main` antes de continuar el encabezado/perfil.
 - A solicitud del propietario, se reemplazó la paleta violeta/lavanda/azafrán por azul marino, blanco y grises neutros en los dos temas. La decisión seleccionada prioriza familiaridad, lectura y acciones visibles; mantiene los estados semánticos de éxito, advertencia y error.

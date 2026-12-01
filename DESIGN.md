@@ -2,17 +2,17 @@
 
 ## Concepto
 
-**Mercado claro y confiable.** Paradise se siente como un marketplace cuidado y fácil de recorrer: azul marino, blanco y grises neutros dan prioridad a la lectura y a las acciones. La marca combina fotografía documental, jerarquía directa y controles familiares.
+**Mercado claro y confiable.** Paradise se siente como un marketplace cuidado y fácil de recorrer: blanco, negro y grises neutros dan prioridad a la lectura; un verde profundo aparece solo en acentos y estados activos. La marca combina fotografía documental, jerarquía directa y controles familiares.
 
 ## Sistema visual
 
-- **Paleta:** azul marino (`#183A56`) para acciones principales; blanco (`#FFFFFF`) y grises fríos (`#F5F7F9`, `#E8EDF1`, `#C9D1D9`) para superficies y separadores; gris carbón (`#202B35`) para lectura. En tema oscuro se usan azul pálido, carbón y grises; no se invierten los valores mecánicamente. Error, éxito y advertencia conservan roles semánticos propios.
+- **Paleta:** negro y grises (`#17191B`, `#555B60`, `#E9EAEB`, `#F6F6F5`) para texto, superficies y separadores; verde bosque (`#17633D`) solo para acentos, foco y navegación activa. El tema oscuro usa carbón, grises y un verde claro sobrio (`#65AD80`). Error y advertencia mantienen colores semánticos propios.
 - **Tipografía:** serif expresiva para titulares de marca y sans del sistema para lectura, filtros y tareas operativas. Cuerpo de 16 px o mayor; números y precios con cifras tabulares.
 - **Composición pública:** barra superior sobria; portada editorial en dos columnas con búsqueda dominante y foto de objetos restaurados; categorías como navegación; secciones cortas y densas en información útil.
 - **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas de imagen y metadatos con precio y condición legibles; nada de insignias ornamentales.
-- **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada con fondo berenjena/lavanda y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
+- **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada en verde y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
 - **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; navegación y contenido de panel usan un cambio de selección y un barrido de entrada breves; `prefers-reduced-motion` elimina el barrido y acorta transiciones.
-- **Tema oscuro:** superficies carbón y azul grisáceo con contraste calibrado, no una inversión matemática de la paleta clara.
+- **Tema oscuro:** superficies carbón y grises con contraste calibrado, no una inversión matemática de la paleta clara.
 
 ## Reglas de contenido visual
 
@@ -27,7 +27,7 @@
 - **Taste Skill:** una sola dirección visual, contenido en voz concreta y foto editorial realista en lugar de bloques decorativos repetidos.
 - **Frontend Design:** implementar la composición con componentes y CSS del proyecto, manteniendo la app modular.
 - **Impeccable:** auditar jerarquía, densidad, contraste, copys y ausencia de patrones genéricos después de cada vista.
-- **Design System:** remapear roles semánticos para los dos temas y los estados de navegación; se eligió violeta/lavanda/azafrán por contraste y carácter editorial, sin depender de verde como señal de circularidad.
+- **Design System:** los roles semánticos se remapearon para los dos temas; la preferencia final del propietario fija la paleta neutra con verde reservado a acentos.
 - **Web Design Guidelines:** teclado, foco, contraste AA, controles táctiles, motion reducido y estados de formulario.
 - **Vercel React Best Practices:** conservar Server Components para páginas de lectura y evitar JavaScript de cliente sin necesidad.
 - **Playwright:** capturas iniciales y de comparación por viewport/tema; probar rutas modificadas con navegación real.

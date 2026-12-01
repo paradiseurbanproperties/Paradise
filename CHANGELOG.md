@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Paleta neutra con acento verde
+
+- Se cambió el azul marino por una base de blanco, negro y grises; un verde bosque sobrio queda reservado para acentos, foco y navegación activa. En modo oscuro se usa un verde claro de contraste, sin tonos pistache.
+- `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste medido: texto 14.89:1 claro/15.32:1 oscuro; acento 7.27:1/6.80:1. El build mantiene el aviso preexistente de Node `module.register()`.
+
 ## 2026-12-01 — Paleta formal azul marino y neutros
 
 - Reemplazada la paleta violeta/lavanda/azafrán por azul marino, blanco y grises sobrios en modo claro y oscuro. Se mantienen los roles semánticos de éxito, advertencia y error.
