@@ -864,8 +864,8 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, tipografía de encabezados de pane
 - Siguiente paso: revisar Mi cuenta y Administración en Production después de que Vercel termine; no se capturó una sesión admin autenticada durante esta tarea.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, icono de marca unificado
-- Estado: IMPLEMENTADO y validado localmente; publicación pendiente.
+- Estado: IMPLEMENTADO y publicado por fast-forward a `main` como `06ed3f12ebc93ef19d22fa0670dd81b376900a2a`; Vercel Production `dpl_DuNP8zXXQ6W69mUgorULxSwyrGBD` observado en BUILDING, sin esperar READY.
 - Se sustituyó el dibujo inline de `SiteBrand` por el SVG entregado en la raíz. El favicon mantiene su URL estable con el arte nuevo; los PNG de 192/512 px del manifest y el icono Apple de 180 px se derivaron del mismo archivo.
 - Archivos: `paradise-icon-v4.svg`, `public/icons/favicon.svg`, `public/icons/paradise-192.png`, `public/icons/paradise-512.png`, `public/icons/apple-touch-icon.png`, `src/components/layout/site-brand.tsx`, `src/app/layout.tsx`, `src/app/manifest.ts`, `src/app/globals.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: referencias y SHA del SVG confirmadas; PNG 192/512/180 generados y revisados; `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Build mantiene el aviso no fatal `module.register()`; se restauró `next-env.d.ts`. Sin cambios de consultas, permisos, datos o servicios.
-- Siguiente paso: revisar SHA remoto y publicar por fast-forward; consultar el estado inicial de Vercel sin esperar READY.
+- Siguiente paso: al terminar el deployment, el propietario puede recargar la página para revisar el icono de marca en el encabezado, paneles, pestaña y al instalar la app.

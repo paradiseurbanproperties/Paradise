@@ -4,6 +4,7 @@
 
 - El SVG proporcionado sustituye la marca dibujada en `SiteBrand`, favicon, iconos PWA y Apple touch icon. Las variantes PNG se generaron desde el mismo SVG.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, asset PNG inspeccionado y `git diff --check` PASS. Se confirmó que el SVG de raíz y `public/icons/favicon.svg` tienen el mismo SHA-256; no quedan las rutas del dibujo anterior.
+- Publicado en `main` como `06ed3f1`; Vercel Production `dpl_DuNP8zXXQ6W69mUgorULxSwyrGBD` observado en BUILDING, sin esperar READY.
 
 ## 2026-12-01 — Tipografía clara en los paneles
 
