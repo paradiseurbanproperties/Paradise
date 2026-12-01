@@ -855,3 +855,10 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, dashboard financiero
 - Archivos: `src/features/admin/finance-view.tsx`, `src/app/globals.css`, `docs/ADMIN_GUIDE.md`, `docs/PAYMENTS_AND_COMMISSIONS.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable (`[]`) y `git diff --check` PASS. Build conserva el aviso no fatal `module.register()`; se restauró `next-env.d.ts`. No se capturó la vista autenticada porque aquí no hay sesión admin disponible. No se ejecutaron pruebas con escritura ni se consultó Supabase Production.
 - Siguiente paso: el propietario puede revisar `/admin/finanzas` cuando termine el deployment e iniciar sesión como administrador con MFA AAL2. La vista no se verificó visualmente en una sesión autenticada.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, tipografía de encabezados de panel
+- Estado: IMPLEMENTADO y validado localmente; publicación pendiente.
+- Los H1, H2 y H3 dentro de `.private-main` y `.admin-main` usan DM Sans, estilo normal y pesos jerárquicos. Se conserva el sistema tipográfico editorial en el resto del sitio.
+- Archivos: `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`. Sin cambios de comportamiento, consultas, dependencias ni servicios.
+- Verificación: detector Impeccable tipo (`[]`), `pnpm lint`, `pnpm build` y `git diff --check` PASS. El primer build falló al leer temporalmente `tsc --showConfig`; el reintento secuencial pasó sin cambios de configuración. Build conserva el aviso no fatal conocido de Node `module.register()`. La captura autenticada no está disponible en esta sesión.
+- Siguiente paso: completar validación, publicar por fast-forward a `main` y comprobar el primer estado de Vercel, sin esperar READY.

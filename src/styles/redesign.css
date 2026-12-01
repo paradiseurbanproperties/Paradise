@@ -1700,3 +1700,34 @@ th {
     width: 100%;
   }
 }
+
+/* Panel headings use the readable interface face; editorial serif stays on public pages. */
+.private-main h1,
+.private-main h2,
+.private-main h3,
+.admin-main h1,
+.admin-main h2,
+.admin-main h3 {
+  font-family: var(--font-body);
+  font-style: normal;
+}
+
+.private-main h1,
+.admin-main h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.private-main h2,
+.admin-main h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.private-main h3,
+.admin-main h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
