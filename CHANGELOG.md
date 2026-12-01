@@ -4,6 +4,7 @@
 
 - Los encabezados dentro de Mi cuenta y Administración usan DM Sans en estilo normal y pesos marcados; se conserva su tamaño, estructura y contraste. La fuente editorial se mantiene en páginas públicas.
 - Verificación: detector Impeccable tipo (`[]`), `pnpm lint`, `pnpm build` y `git diff --check` PASS. El primer build falló al leer temporalmente `tsc --showConfig`; el reintento secuencial pasó sin cambios de configuración. Build conserva el aviso no fatal conocido de Node `module.register()`.
+- Publicado en `main` como `6b3af23`; Vercel Production `dpl_8Nk4HmyFpgW3MNDMMHm4WZQ3izQk` observado en BUILDING, sin esperar READY.
 
 ## 2026-12-01 — Vista de dashboard para finanzas
 

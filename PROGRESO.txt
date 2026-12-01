@@ -857,8 +857,8 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, dashboard financiero
 - Siguiente paso: el propietario puede revisar `/admin/finanzas` cuando termine el deployment e iniciar sesión como administrador con MFA AAL2. La vista no se verificó visualmente en una sesión autenticada.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, tipografía de encabezados de panel
-- Estado: IMPLEMENTADO y validado localmente; publicación pendiente.
+- Estado: IMPLEMENTADO y publicado por fast-forward en `main` como `6b3af2319f7241dd795703f9af88f73108260922`; Vercel Production `dpl_8Nk4HmyFpgW3MNDMMHm4WZQ3izQk` observado en BUILDING, sin esperar READY.
 - Los H1, H2 y H3 dentro de `.private-main` y `.admin-main` usan DM Sans, estilo normal y pesos jerárquicos. Se conserva el sistema tipográfico editorial en el resto del sitio.
 - Archivos: `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`. Sin cambios de comportamiento, consultas, dependencias ni servicios.
 - Verificación: detector Impeccable tipo (`[]`), `pnpm lint`, `pnpm build` y `git diff --check` PASS. El primer build falló al leer temporalmente `tsc --showConfig`; el reintento secuencial pasó sin cambios de configuración. Build conserva el aviso no fatal conocido de Node `module.register()`. La captura autenticada no está disponible en esta sesión.
-- Siguiente paso: completar validación, publicar por fast-forward a `main` y comprobar el primer estado de Vercel, sin esperar READY.
+- Siguiente paso: revisar Mi cuenta y Administración en Production después de que Vercel termine; no se capturó una sesión admin autenticada durante esta tarea.
