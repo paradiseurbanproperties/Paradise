@@ -110,19 +110,22 @@ export function AdminFinanceView({
       ) : (
         <>
           <p className="admin-users__count" role="status">{report.rowCount} operaciones · página {filters.page} · importes financieros simulados</p>
-          <FinanceMetrics report={report} />
+          <FinanceOverview report={report} />
           <div className="admin-finance__breakdowns">
-            <section className="admin-dashboard-card" aria-labelledby="finance-categories-title">
-              <h2 id="finance-categories-title">Ventas completadas por categoría</h2>
-              {report.byCategory.length ? <div className="admin-finance__table-scroll"><table className="admin-finance__table"><thead><tr><th>Categoría</th><th>Ventas</th><th>Volumen bruto</th><th>Comisión neta simulada</th></tr></thead><tbody>{report.byCategory.map((row) => <tr key={row.category}><th scope="row">{row.category}</th><td>{row.completedCount}</td><td>{formatMxnMinor(row.grossMxnMinor)}</td><td>{formatMxnMinor(row.commissionPostedNetMxnMinor)}</td></tr>)}</tbody></table></div> : <p className="empty-state">Sin resultados para el periodo y los filtros elegidos.</p>}
-            </section>
-            <section className="admin-dashboard-card" aria-labelledby="finance-sellers-title">
-              <h2 id="finance-sellers-title">Ventas completadas por vendedor</h2>
-              {report.bySeller.length ? <div className="admin-finance__table-scroll"><table className="admin-finance__table"><thead><tr><th>Usuario</th><th>Ventas</th><th>Volumen bruto</th><th>Comisión neta simulada</th></tr></thead><tbody>{report.bySeller.map((row) => <tr key={row.username}><th scope="row">@{row.username}</th><td>{row.completedCount}</td><td>{formatMxnMinor(row.grossMxnMinor)}</td><td>{formatMxnMinor(row.commissionPostedNetMxnMinor)}</td></tr>)}</tbody></table></div> : <p className="empty-state">Sin resultados para el periodo y los filtros elegidos.</p>}
-            </section>
+            <FinanceBreakdown title="Volumen por categoría" rows={report.byCategory.map((row) => ({ label: row.category, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión neta simulada` }))} />
+            <FinanceBreakdown title="Volumen por vendedor" rows={report.bySeller.map((row) => ({ label: `@${row.username}`, count: row.completedCount, amount: row.grossMxnMinor, detail: `${formatMxnMinor(row.commissionPostedNetMxnMinor)} de comisión neta simulada` }))} />
           </div>
 
-          <section className="admin-dashboard-card" aria-labelledby="finance-transactions-title">
+          <section className="admin-dashboard-card admin-finance__recent" aria-labelledby="finance-recent-title">
+            <div className="admin-dashboard-card__heading"><div><h2 id="finance-recent-title">Operaciones recientes</h2><p>Las más recientes dentro de los filtros seleccionados.</p></div><a className="button button--secondary" href="#finance-transactions">Ver detalle completo</a></div>
+            {report.items.length ? <ol className="admin-finance__recent-list">{report.items.slice(0, 5).map((row) => <li key={row.transactionId}>
+              <div className="admin-finance__recent-main"><span className="admin-finance__recent-title">{row.title}</span><span>{row.category} · @{row.sellerUsername}</span></div>
+              <div className="admin-finance__recent-value"><strong>{formatMxnMinor(row.grossMxnMinor)}</strong><span>{financeStatusLabels[row.status]} · {financeChannelLabels[row.channel]}</span></div>
+              <time dateTime={row.createdAt}>{formatDate(row.createdAt)}</time>
+            </li>)}</ol> : <p className="empty-state">No hay operaciones para estos filtros. No se muestran datos de demostración.</p>}
+          </section>
+
+          <section className="admin-dashboard-card" aria-labelledby="finance-transactions-title" id="finance-transactions">
             <div className="admin-dashboard-card__heading"><div><h2 id="finance-transactions-title">Operaciones</h2><p>Los importes de cierres externos son declarados por el vendedor, sin pago ni comisión Paradise.</p></div></div>
             {report.items.length ? <div className="admin-finance__table-scroll"><table className="admin-finance__table admin-finance__table--transactions"><thead><tr><th>Referencia y fecha</th><th>Artículo / categoría</th><th>Vendedor / comprador</th><th>Canal / estado</th><th>Bruto</th><th>Comisión</th><th>Ledger simulado</th></tr></thead><tbody>{report.items.map((row) => <tr key={row.transactionId}>
               <td><code title={row.transactionId}>#{row.transactionId.slice(0, 8)}</code><time dateTime={row.createdAt}>{formatDate(row.createdAt)}</time></td>
@@ -162,19 +165,43 @@ export function AdminFinanceView({
   );
 }
 
-function FinanceMetrics({ report }: { report: AdminFinanceReport }) {
+function FinanceOverview({ report }: { report: AdminFinanceReport }) {
   const metrics = [
-    ["Ventas internas completadas", report.summary.internalCompletedCount, undefined],
-    ["Volumen bruto interno", formatMxnMinor(report.summary.internalGrossMxnMinor), undefined],
-    ["Comisión pendiente", formatMxnMinor(report.summary.pendingCommissionMxnMinor), undefined],
-    ["Comisión simulada generada", formatMxnMinor(report.summary.generatedCommissionMxnMinor), "No es ingreso recibido"],
-    ["Comisión simulada revertida", formatMxnMinor(report.summary.reversedCommissionMxnMinor), undefined],
-    ["Comisión neta en ledger", formatMxnMinor(report.summary.commissionPostedNetMxnMinor), "Asientos simulados después de reversiones"],
-    ["Neto del vendedor en ledger", formatMxnMinor(report.summary.sellerNetPostedMxnMinor), undefined],
-    ["Cierres externos declarados", report.summary.externalClosureCount, `${formatMxnMinor(report.summary.externalReportedMxnMinor)} · no cobrado por Paradise`],
-    ["Pagos simulados exitosos", report.summary.successfulPaymentCount, undefined],
-    ["Reembolsos simulados", report.summary.refundedPaymentCount, undefined],
+    { label: "Volumen interno", value: formatMxnMinor(report.summary.internalGrossMxnMinor), detail: "Ventas internas completadas" },
+    { label: "Ventas completadas", value: report.summary.internalCompletedCount, detail: "Operaciones dentro del periodo" },
+    { label: "Comisión neta simulada", value: formatMxnMinor(report.summary.commissionPostedNetMxnMinor), detail: "Asientos del ledger; no es dinero recibido" },
+    { label: "Comisión pendiente", value: formatMxnMinor(report.summary.pendingCommissionMxnMinor), detail: "Aún sin asiento final" },
+  ];
+  const secondary = [
+    ["Comisión simulada generada", formatMxnMinor(report.summary.generatedCommissionMxnMinor)],
+    ["Comisión simulada revertida", formatMxnMinor(report.summary.reversedCommissionMxnMinor)],
+    ["Neto simulado del vendedor", formatMxnMinor(report.summary.sellerNetPostedMxnMinor)],
+    ["Pagos simulados exitosos", report.summary.successfulPaymentCount],
+    ["Reembolsos simulados", report.summary.refundedPaymentCount],
+    ["Cierres externos declarados", `${report.summary.externalClosureCount} · ${formatMxnMinor(report.summary.externalReportedMxnMinor)}`],
+    ["Tasa actual", formatRateBps(report.currentCommissionRateBps)],
   ] as const;
 
-  return <div className="admin-metric-grid admin-metric-grid--finance">{metrics.map(([label, value, detail]) => <article className="admin-metric-card" key={label}><h3>{label}</h3><p>{value}</p>{detail ? <span>{detail}</span> : null}</article>)}<article className="admin-metric-card"><h3>Tasa actual</h3><p>{formatRateBps(report.currentCommissionRateBps)}</p><span>Vigente en este momento</span></article></div>;
+  return <>
+    <div className="admin-finance__headline-metrics">{metrics.map((metric) => <article key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.detail}</small></article>)}</div>
+    <details className="admin-finance__secondary-metrics"><summary>Ver otros indicadores financieros</summary><dl>{secondary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
+  </>;
+}
+
+function barWidth(value: string, maximum: string) {
+  const max = BigInt(maximum);
+  if (max === BigInt(0)) return 0;
+  return Number((BigInt(value) * BigInt(100)) / max);
+}
+
+function FinanceBreakdown({ title, rows }: { title: string; rows: { label: string; count: string; amount: string; detail: string }[] }) {
+  const maximum = rows.reduce((max, row) => BigInt(row.amount) > BigInt(max) ? row.amount : max, "0");
+  return <section className="admin-dashboard-card admin-finance__chart" aria-label={title}>
+    <div className="admin-dashboard-card__heading"><div><h2>{title}</h2><p>Ventas internas completadas · periodo y filtros actuales</p></div></div>
+    {rows.length ? <ol className="admin-finance__bar-list">{rows.slice(0, 6).map((row) => <li key={row.label}>
+      <div className="admin-finance__bar-label"><strong>{row.label}</strong><span>{row.count} {row.count === "1" ? "venta" : "ventas"}</span></div>
+      <div className="admin-finance__bar-track" role="meter" aria-label={`Volumen de ${row.label}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={barWidth(row.amount, maximum)}><span style={{ width: `${barWidth(row.amount, maximum)}%` }} /></div>
+      <div className="admin-finance__bar-value"><strong>{formatMxnMinor(row.amount)}</strong><span>{row.detail}</span></div>
+    </li>)}</ol> : <p className="empty-state">Sin ventas internas completadas con estos filtros.</p>}
+  </section>;
 }

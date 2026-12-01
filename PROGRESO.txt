@@ -847,3 +847,11 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, iconos y movimiento en los paneles
 - Archivos: `src/components/ui/line-icon.tsx`, navegación y layouts de cuenta/admin, favoritos, reseñas, portada pública, `src/styles/redesign.css`, `src/app/globals.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, búsqueda de pictogramas, detector Impeccable y `git diff --check` PASS. Build conserva el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts`. No se capturó una vista autenticada en navegador.
 - Vercel confirmó Production `dpl_6xp9BAHd8L3cX4yEi4rvyGemAQV9` en BUILDING para este commit; no se esperó READY.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, dashboard financiero
+- Estado: IMPLEMENTADO y validado localmente; publicación pendiente.
+- `/admin/finanzas` ahora prioriza cuatro indicadores y agrega comparativas gráficas de volumen por categoría/vendedor, cinco operaciones recientes y el detalle tabular existente. Los gráficos respetan los filtros actuales y solo muestran ventas internas completadas; la lista reciente sigue el orden de fecha descendente que devuelve la consulta existente.
+- No se crea una serie temporal a partir de una página limitada ni se añaden consultas, fixtures o datos financieros. La vista sigue distinguiendo ledger/comisiones simuladas y cierres externos declarados. Sin migraciones, dependencias, cambios a servicios o datos.
+- Archivos: `src/features/admin/finance-view.tsx`, `src/app/globals.css`, `docs/ADMIN_GUIDE.md`, `docs/PAYMENTS_AND_COMMISSIONS.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable (`[]`) y `git diff --check` PASS. Build conserva el aviso no fatal `module.register()`; se restauró `next-env.d.ts`. No se capturó la vista autenticada porque aquí no hay sesión admin disponible. No se ejecutaron pruebas con escritura ni se consultó Supabase Production.
+- Siguiente paso: verificar el bloque, revisar SHA de `origin/main` y publicar únicamente por fast-forward; consultar el estado inicial del deployment Vercel sin esperar READY.

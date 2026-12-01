@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 — Vista de dashboard para finanzas
+
+- La ruta financiera reorganiza sus indicadores en un resumen de cuatro métricas, barras comparativas por categoría y vendedor, una lista de cinco operaciones recientes y el detalle tabular completo. Se conservan filtros, CSV y edición de la tasa.
+- Los gráficos usan exclusivamente agregados ya devueltos por `admin_finance_report`; no se añadieron series o cifras de ejemplo. La copia indica que las comisiones son simuladas y que los cierres externos son declarados por los vendedores.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. No hubo vista autenticada disponible para captura; se conserva la limitación en PROGRESO.
+
 ## 2026-12-01 — Iconos y animación para paneles
 
 - Los encabezados de navegación se centran, aumentan de tamaño y peso y tienen una línea inferior fina. Cada destino de cuenta y administración lleva un icono SVG coherente; la lista aparece con una entrada breve escalonada y microinteracción sobre los iconos.

@@ -30,3 +30,9 @@ Se distinguirán volumen bruto, comisión calculada, comisión efectivamente cob
 - Vitest cubre escenarios admitidos y UUIDs; pgTAP local pasa 13 archivos/581 checks; E2E local prueba éxito, pendiente, entrega, finalización y devolución con dos usuarios ficticios. No valida un proveedor real ni el comportamiento de la app en Vercel.
 
 Cobros reales requieren autorización independiente y revisión del proveedor, conciliación y obligaciones aplicables.
+
+## Panel financiero administrativo
+
+`/admin/finanzas` conserva los filtros de fecha, estado, canal, categoría y texto. El resumen muestra cuatro indicadores prioritarios; los desgloses visuales comparan el volumen de ventas internas completadas por categoría y vendedor y la lista de recientes toma las últimas filas devueltas por el mismo reporte. El detalle tabular y la exportación CSV siguen disponibles debajo.
+
+Las barras no son una serie por fecha: el reporte no devuelve esa serie para sus filtros actuales. Los cierres externos permanecen en indicadores secundarios como importes declarados por vendedores y no cobrados por Paradise. Las comisiones y el ledger son simulados; no representan ingreso recibido. No se agregaron datos ni consultas financieras nuevas para construir esta vista.
