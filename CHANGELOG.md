@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-30 — Pulido visual de la experiencia
+
+- La portada ahora usa el acento terracota existente para destacar el concepto, presenta la foto del taller con una entrada breve y añade navegación por categorías en chips legibles. Los tres pasos tienen una jerarquía numérica; no se agregó contenido de catálogo ni métricas.
+- Botones, enlaces y fotos de artículos tienen respuesta de hover/toque más clara. Las tarjetas del catálogo muestran la imagen, precio y metadatos dentro de una superficie definida; el foco de teclado queda fuera del recorte de la imagen.
+- `prefers-reduced-motion` desactiva la entrada animada; se mantiene el sistema de bosque/crema/salvia y sus roles semánticos.
+- Revisé la portada de Production en escritorio 1440 px y móvil 390 px. No recorrí cuenta/admin autenticados ni el catálogo con listings. `pnpm lint`, `pnpm typecheck`, `pnpm build`, `git diff --check` PASS; detector Impeccable sin hallazgos. Sin cambios a datos, API, Supabase o Vercel.
+
 ## 2026-11-30 — Verificación de identidad en Production
 
 - Production captura nombre completo, fecha de nacimiento, domicilio e imagen mediante consentimiento explícito. Los datos viven fuera del perfil, bajo esquema privado y acceso admin+AAL2 auditado.

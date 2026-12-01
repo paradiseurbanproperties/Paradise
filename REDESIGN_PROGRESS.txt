@@ -4,6 +4,12 @@ Rama: redesign/paradise-circular
 Base: 12618e1 (rebuild/paradise-circular)
 Avance estimado: 60% (portada, impacto, auth pública y páginas legales revisadas; sistema visual y manual del proyecto documentados; catálogo sigue bloqueado, aunque sus estilos y los de detalle/perfil ya están implementados)
 
+ACTUALIZACIÓN — 2026-11-30, pulido visual del frontend
+- La portada de Production se inspeccionó en 1440 px y 390 px a través del alias público `paradise-kappa-gray.vercel.app` (tema claro). Las capturas guardadas de la rama no son la evidencia de este corte.
+- Se mantuvo la dirección «Objetos con historia»: énfasis terracota usando el token existente, entrada editorial acotada de la fotografía, categorías como controles legibles y orden visual para los tres pasos existentes.
+- Mejoras compartidas: respuesta breve para botones y enlaces, acercamiento leve de fotografía dentro de su marco y superficie clara en tarjetas del catálogo; el foco de teclado no se recorta. `prefers-reduced-motion` deja la foto estática.
+- Lint, typecheck, build y detector Impeccable PASS. No se ejecutaron suites E2E; no se probaron interacciones autenticadas, el tema oscuro de Production ni el catálogo con listings. La variante pública generada de Vercel está protegida con SSO; se usó el alias de Production disponible.
+
 DIAGNÓSTICO INICIAL
 - Producto confirmado: marketplace Paradise Circular, no inmobiliaria. Se trabaja solo en este worktree/branch; los cambios inmobiliarios de otro worktree quedan fuera.
 - Git al iniciar: rama limpia; ningún cambio de usuario en el worktree Circular.

@@ -1,3 +1,9 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, pulido visual del frontend
+- Estado: IMPLEMENTADO en la rama `fix/persist-auth-session`; solo estilos compartidos, sin cambios de API/datos.
+- La portada usa el acento terracota existente para la palabra destacada, una entrada editorial de foto respetuosa con movimiento reducido, chips de categoría y mejor jerarquía para los tres pasos. Botones, navegación y fotos de tarjetas tienen respuestas breves de hover/toque; las tarjetas de artículos ganan superficie clara sin recortar el foco.
+- Baseline de Production inspeccionado por la URL pública `paradise-kappa-gray.vercel.app`: escritorio 1440 px y móvil 390 px, tema claro. No se accedió a cuenta/admin ni se revisaron listings reales en esta sesión.
+- Validación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, `git diff --check` PASS; Impeccable detect devolvió `[]`. El build conserva el aviso deprecado de Node `module.register()`. No se ejecutaron suites E2E ni escrituras de datos; no se usó Supabase local.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, verificación de identidad real
 - Estado: IMPLEMENTADO en código y esquema Production; commit `aed7a246114124692f6d549894d4a9ce13908d62` publicado por fast-forward a `main`. Vercel creó Production `dpl_7wXoSfUwHprkxUFt4eS1PqHjpjp7`, observado en `BUILDING` (no se esperó `READY`, según instrucción del propietario).
 - Production ahora captura nombre completo, fecha de nacimiento, domicilio e imagen del documento con consentimiento electrónico versionado. Los campos están en `private.verification_identity_details`, fuera del perfil. Bucket privado, carga server-only; admin con permiso `verification` y MFA AAL2 ve datos e imagen por rutas sin caché. Cada lectura queda auditada sin copiar PII al evento. Sin OCR ni reconocimiento facial.
