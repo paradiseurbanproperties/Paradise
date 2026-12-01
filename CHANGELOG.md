@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30 — Acceso visible al panel admin
+
+- Las cuentas con rol global `admin` ahora ven “Panel de administración” en `/cuenta`; el acceso abre `/admin`, que conserva sus controles de correo confirmado, estado activo y MFA AAL2. Publicación pendiente.
+
 ## 2026-11-30 — Bucle entre login y cuenta para admin
 
 - `getCurrentIdentity()` ya no asume que cada cuenta tiene una sola fila de rol. Busca el rol global `admin` de forma específica y conserva `user` como rol base cuando esa fila no existe.

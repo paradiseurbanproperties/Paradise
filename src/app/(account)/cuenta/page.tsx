@@ -36,6 +36,7 @@ export default async function AccountPage() {
         </div>
       </div>
       <nav aria-label="Acciones frecuentes" className="account-links">
+        {identity.role === "admin" ? <Link className="account-link" href="/admin"><span>Panel de administración</span><span aria-hidden="true">→</span></Link> : null}
         <Link className="account-link" href="/cuenta/publicaciones"><span>Gestionar publicaciones</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/mensajes"><span>Ver mensajes</span><span aria-hidden="true">→</span></Link>
         <Link className="account-link" href="/cuenta/notificaciones"><span>Ver notificaciones</span><span>{unreadNotifications > 0 ? `${unreadNotifications} sin leer` : "→"}</span></Link>

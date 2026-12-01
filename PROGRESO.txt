@@ -1,3 +1,8 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, acceso al panel desde Mi cuenta
+- Estado: IMPLEMENTADO en código; publicación a Production pendiente.
+- Las cuentas con rol global `admin` ven el enlace “Panel de administración” en `/cuenta`, hacia `/admin`. Las validaciones de servidor y el requisito de MFA AAL2 no cambian.
+- Validación pendiente: `pnpm lint`, `pnpm build`, `pnpm typecheck`, `git diff --check`; después fast-forward a `main`. El propietario pidió no esperar a que Vercel esté `READY`; basta confirmar que el deployment de Production se inició para que lo pruebe.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-11-30, bucle de acceso de la cuenta admin
 - Estado: CORREGIDO y publicado por fast-forward a `main` como `b9fb956038c02e7c998417a5ac3f8572ab8c3e78`; Vercel Production `dpl_Ayg2oQsEaVV9p9wPuJA7AMa7qkvX` está `READY`.
 - Causa verificada: la cuenta objetivo tiene simultáneamente `user` y `admin` en `public.user_roles`. `getCurrentIdentity()` leía ambas filas con `maybeSingle()`, obtenía error, devolvía identidad nula y `/cuenta` redirigía a login; el login detectaba la sesión y regresaba a `/cuenta`.
