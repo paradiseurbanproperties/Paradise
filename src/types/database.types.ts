@@ -1006,6 +1006,7 @@ isOneToOne: false
           }
           Functions: {
             "get_my_organization": { Args: Record<PropertyKey, never>; Returns: { id: string; name: string; organization_type: string; website: string | null; municipality: string; state: string; verification_status: string; created_at: string }[] };
+            "get_my_seller_wallet": { Args: Record<PropertyKey, never>; Returns: Json };
             "submit_donation_offer": { Args: { p_request_id: string; p_quantity: number; p_note?: string | null }; Returns: string };
             "transition_donation_offer": { Args: { p_offer_id: string; p_action: string; p_utilized_quantity?: number | null }; Returns: string };
             "accept_current_listing_policy":
@@ -1049,6 +1050,9 @@ isOneToOne: false
 "admin_list_permission_assignments":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: Json
                            },
+"admin_list_seller_wallet_transfer_requests":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_list_transaction_disputes":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
@@ -1057,6 +1061,9 @@ isOneToOne: false
                            },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
+                           },
+"admin_reject_seller_wallet_transfer":
+{ Args: { "p_transfer_request_id": string }; Returns: Json
                            },
 "admin_resolve_transaction_dispute":
 { Args: { "p_dispute_id": string,"p_resolution_code": string }; Returns: Json
@@ -1114,6 +1121,9 @@ isOneToOne: false
                            },
 "clear_my_listing_approximate_location":
 { Args: { "p_listing_id": string }; Returns: undefined
+                           },
+"cancel_my_seller_wallet_transfer":
+{ Args: { "p_transfer_request_id": string }; Returns: Json
                            },
 "close_listing_externally":
 { Args: { "p_client_request_id": string,"p_listing_id": string,"p_reported_amount_mxn_minor": number }; Returns: Json
@@ -1272,6 +1282,9 @@ isOneToOne: false
                            },
 "request_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"request_seller_wallet_transfer":
+{ Args: { "p_amount_mxn_minor": number,"p_client_request_id": string }; Returns: Json
                            },
 "respond_to_listing_offer":
 { Args: { "p_action": string,"p_offer_id": string }; Returns: Json

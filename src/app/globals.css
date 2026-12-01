@@ -4041,6 +4041,140 @@ select {
   width: 100%;
 }
 
+.seller-wallet {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.seller-wallet > h1,
+.seller-wallet > .eyebrow,
+.seller-wallet > .auth-card__intro {
+  margin-bottom: 0;
+}
+
+.seller-wallet__balances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.seller-wallet__balance {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface-raised);
+}
+
+.seller-wallet__balance--available {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-raised));
+}
+
+.seller-wallet__balance span,
+.seller-wallet__list li span {
+  color: var(--text-soft);
+}
+
+.seller-wallet__balance strong {
+  color: var(--foreground);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.seller-wallet__notice {
+  margin: 0;
+}
+
+.seller-wallet__request,
+.seller-wallet__section {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface-raised);
+}
+
+.seller-wallet__request h2,
+.seller-wallet__section h2 {
+  margin: 0;
+}
+
+.seller-wallet__request p {
+  margin: 0.45rem 0 0;
+  color: var(--text-soft);
+}
+
+.seller-wallet__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+.seller-wallet__form .form-field {
+  margin: 0;
+}
+
+.seller-wallet__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seller-wallet__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.seller-wallet__list li > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.seller-wallet__list li strong {
+  color: var(--foreground);
+}
+
+.seller-wallet__credit {
+  color: var(--accent);
+}
+
+.seller-wallet__debit {
+  color: var(--text-soft);
+}
+
+.seller-wallet-admin {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .seller-wallet__balances {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-wallet__form {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-wallet__form button {
+    width: 100%;
+  }
+
+  .seller-wallet__list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .admin-dispute-actions {
   display: flex;
   flex-wrap: wrap;

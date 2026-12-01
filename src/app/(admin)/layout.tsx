@@ -28,6 +28,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ...(canModerate ? [{ href: "/admin/resenas", icon: "star" as const, label: "Reseñas" }] : []),
     ...(canModerate ? [{ href: "/admin/disputas", icon: "scale" as const, label: "Disputas" }] : []),
     ...(context.isAdmin ? [{ href: "/admin/finanzas", icon: "receipt" as const, label: "Finanzas" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/cartera", icon: "wallet" as const, label: "Retiros" }] : []),
     ...(context.isAdmin ? [{ href: "/admin/sostenibilidad", icon: "leaf" as const, label: "Sostenibilidad" }] : []),
     ...(context.isAdmin ? [{ href: "/admin/configuracion", icon: "settings" as const, label: "Configuración" }] : []),
     ...(context.isAdmin ? [{ href: "/admin/configuracion/general", icon: "id-card" as const, label: "Identidad" }] : []),

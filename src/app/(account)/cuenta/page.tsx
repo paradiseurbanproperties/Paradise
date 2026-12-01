@@ -52,6 +52,7 @@ export default async function AccountPage() {
         {identity.role === "admin" ? <Link className="account-link" href="/admin"><span>Panel de administración</span><span aria-hidden="true" className="account-link__arrow">→</span></Link> : null}
         <Link className="account-link" href="/cuenta/publicaciones"><span>Gestionar publicaciones</span><span aria-hidden="true" className="account-link__arrow">→</span></Link>
         <Link className="account-link" href="/cuenta/mensajes"><span>Ver mensajes</span><span aria-hidden="true" className="account-link__arrow">→</span></Link>
+        <Link className="account-link" href="/cuenta/cartera"><span>Consultar mi cartera</span><span aria-hidden="true" className="account-link__arrow">→</span></Link>
         <Link className="account-link" href="/cuenta/notificaciones">
           <span>Ver notificaciones</span>
           {unreadNotifications > 0 ? <span className="account-link__count">{unreadNotifications} sin leer</span> : null}

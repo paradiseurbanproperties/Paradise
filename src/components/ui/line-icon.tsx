@@ -22,7 +22,8 @@ export type LineIconName =
   | "star"
   | "trash"
   | "user"
-  | "users";
+  | "users"
+  | "wallet";
 
 const iconArtwork: Record<LineIconName, ReactNode> = {
   activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
@@ -47,6 +48,7 @@ const iconArtwork: Record<LineIconName, ReactNode> = {
   trash: <><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
   users: <><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 4.2a4 4 0 0 1 0 7.6M21 21v-2a4 4 0 0 0-3-3.9" /></>,
+  wallet: <><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v16H6.5A2.5 2.5 0 0 1 4 17.5v-11Z" /><path d="M4 7h13a3 3 0 0 1 3 3v2h-5a2 2 0 0 0 0 4h5" /><circle cx="15" cy="14" r=".7" fill="currentColor" stroke="none" /></>,
 };
 
 export function LineIcon({

@@ -31,7 +31,9 @@ Puedes editar o pausar tus publicaciones desde **Mi cuenta → Mis publicaciones
 
 Abre una ficha para contactar a quien vende. La conversación permite enviar mensajes y, cuando el artículo y la cuenta cumplen las reglas, enviar o responder ofertas. Si aceptan una oferta, Paradise registra una operación y muestra sus siguientes pasos dentro del hilo.
 
-Los pagos y reembolsos son simulados. No introduzcas datos de tarjeta ni interpretes un pago exitoso en pantalla como dinero recibido. Cuando la operación elegible queda completada, comprador y vendedor pueden dejar una reseña.
+El checkout no solicita datos bancarios y Paradise no procesa cargos o transferencias. Cuando el comprador confirma la recepción, la operación queda completada y el neto de referencia aparece en la cartera interna del vendedor. Comprador y vendedor pueden dejar una reseña.
+
+En **Cartera** puedes consultar el saldo interno y registrar una solicitud de retiro. Una solicitud reserva el importe; tú puedes cancelarla o administración puede rechazarla y devolverlo al saldo disponible. La solicitud no envía dinero a una cuenta bancaria y la app no pide esos datos. Las operaciones completadas antes de habilitar la cartera no reciben saldo retroactivo.
 
 ## Mayoreo y cotizaciones
 

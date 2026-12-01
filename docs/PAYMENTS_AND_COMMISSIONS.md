@@ -8,7 +8,9 @@ El comprador puede confirmar el precio publicado desde el checkout, o el vendedo
 
 El checkout requiere una cuenta activa, correo confirmado e identidad aprobada. Al abrir una reclamación, las transiciones de entrega, liberación y reembolso quedan bloqueadas. Solo un administrador global con MFA AAL2 puede resolver el caso liberando la operación o registrando el reembolso. Ambos resultados actualizan el historial de transacciones y notifican a las partes.
 
-El historial privado de cuenta muestra compras y ventas; las operaciones negociadas conservan su historial en la conversación. Los importes y estados no representan dinero recibido, custodiado o transferido por Paradise.
+El historial privado de cuenta muestra compras y ventas; las operaciones negociadas conservan su historial en la conversación. Al completar una venta, el neto del vendedor se acredita en su cartera interna. Las ventas completadas antes de esta función no se acreditan retroactivamente.
+
+El vendedor puede registrar una solicitud de retiro por un importe disponible. La solicitud reserva el saldo hasta que el vendedor la cancele o un administrador la rechace, lo que devuelve el importe al disponible. No hay datos bancarios, proveedor de pagos ni acción para enviar una transferencia. El saldo y las solicitudes son registros internos, no dinero recibido, custodiado o transferible fuera de Paradise.
 
 ## Cálculo de comisiones
 
@@ -20,7 +22,7 @@ Paradise distingue las operaciones internas de los cierres externos declarados p
 
 ## Panel de finanzas
 
-`/admin/finanzas` requiere administración global y MFA AAL2. Resume operaciones e importes de referencia; desglosa ventas internas completadas por categoría y vendedor. Los filtros también aplican a la lista reciente, la tabla completa y la exportación CSV. `/admin/disputas` incluye el importe y el estado de las reclamaciones abiertas y las dos resoluciones permitidas.
+`/admin/finanzas` requiere administración global y MFA AAL2. Resume operaciones e importes de referencia; desglosa ventas internas completadas por categoría y vendedor. Los filtros también aplican a la lista reciente, la tabla completa y la exportación CSV. `/admin/disputas` incluye el importe y el estado de las reclamaciones abiertas y las dos resoluciones permitidas. `/admin/cartera` permite revisar solicitudes pendientes y rechazarlas para devolver el saldo; no realiza pagos.
 
 Los importes de cierre externo son declaraciones del vendedor. No se presentan como ventas pagadas ni como ingresos de Paradise.
 

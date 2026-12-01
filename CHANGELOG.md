@@ -2,6 +2,7 @@
 
 ## Próxima actualización
 
+- Se añadió una cartera interna que acredita el neto al completar una venta. Los vendedores pueden solicitar retiros de saldo disponible y cancelar solicitudes pendientes; administración puede rechazarlas y devolver el saldo. No se envían transferencias ni se recopilan datos bancarios.
 - Se agregó checkout de compra protegida con método interno fijo, retención de estado y aviso al vendedor. La confirmación de recepción libera la operación; los perfiles privados muestran compras y ventas recientes.
 - Las reclamaciones abiertas bloquean cambios de estado y reembolsos. El panel administrativo muestra el importe y el estado de cada operación, y permite a un administrador con MFA AAL2 liberar la operación o registrar su reembolso.
 - El checkout y las pantallas financieras explican que Paradise no solicita datos bancarios ni realiza cargos o transferencias.

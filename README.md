@@ -26,14 +26,15 @@ Paradise Circular reúne búsqueda, publicaciones, mensajes y operaciones en una
 
 La versión académica implementa los flujos principales de un marketplace: cuentas, publicaciones, catálogo, favoritos, mensajería, ofertas, operaciones, reseñas y herramientas administrativas. La interfaz funciona en escritorio y móvil, con modo claro y oscuro.
 
-Los pagos y reembolsos son simulados. Paradise no cobra ni transfiere dinero. Las métricas ambientales muestran actividad registrada; el peso orgánico procede de cantidades declaradas en donaciones recibidas y no equivale a residuos o emisiones evitados. Los términos y el aviso de privacidad requieren revisión profesional antes de cualquier operación comercial.
+Los pagos y reembolsos registran estados internos; Paradise no cobra ni transfiere dinero. Las carteras muestran saldos internos de ventas completadas y las solicitudes de retiro no envían dinero. Las métricas ambientales muestran actividad registrada; el peso orgánico procede de cantidades declaradas en donaciones recibidas y no equivale a residuos o emisiones evitados. Los términos y el aviso de privacidad requieren revisión profesional antes de cualquier operación comercial.
 
 ## Funciones
 
 - **Explorar**: búsqueda y filtros del catálogo, ubicación aproximada opcional y fichas públicas de artículos
 - **Publicar**: administrar artículos, imágenes, borradores y solicitudes de revisión
 - **Conversar**: contactar a vendedores, enviar ofertas y recibir notificaciones privadas
-- **Completar operaciones**: registrar pagos simulados, entrega, finalización, reembolsos de demostración y reseñas verificadas
+- **Completar operaciones**: confirmar compra protegida, coordinar entrega, resolver reclamaciones y registrar reseñas verificadas
+- **Consultar la cartera**: ver saldos internos de ventas completadas y registrar o cancelar solicitudes de retiro, sin transferencias bancarias
 - **Comprar al mayoreo**: consultar publicaciones con precios preferenciales por cantidad y solicitar una cotización privada al vendedor
 - **Donar recursos**: ofrecer productos y materiales a instituciones aprobadas y confirmar entregas desde la cuenta
 - **Ubicar artículos**: elegir una zona aproximada en el mapa al preparar una publicación; las fichas anteriores indican el punto de referencia compartido en CDMX

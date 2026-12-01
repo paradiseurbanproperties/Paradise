@@ -9,8 +9,8 @@ Paradise usa Next.js App Router. Las páginas componen módulos de producto y la
 | Catálogo | `/`, `/publicaciones`, `/publicaciones/[listingId]` |
 | Mayoreo y donaciones | `/mayoreo`, `/donaciones`, `/cuenta/donaciones` |
 | Acceso | `/registro`, `/iniciar-sesion`, `/recuperar`, `/nueva-contrasena` |
-| Cuenta | `/cuenta`, `/cuenta/publicaciones`, `/cuenta/favoritos`, `/cuenta/mensajes`, `/cuenta/operaciones` |
-| Administración | `/admin`, `/admin/publicaciones`, `/admin/verificaciones`, `/admin/finanzas`, `/admin/reportes` |
+| Cuenta | `/cuenta`, `/cuenta/publicaciones`, `/cuenta/favoritos`, `/cuenta/mensajes`, `/cuenta/operaciones`, `/cuenta/cartera` |
+| Administración | `/admin`, `/admin/publicaciones`, `/admin/verificaciones`, `/admin/finanzas`, `/admin/cartera`, `/admin/reportes` |
 | Revisión de instituciones | `/admin/instituciones` |
 
 Las páginas de cuenta requieren sesión. Las rutas administrativas requieren rol global o permiso delegado, cuenta activa, correo confirmado y el nivel de autenticación multifactor que corresponda.

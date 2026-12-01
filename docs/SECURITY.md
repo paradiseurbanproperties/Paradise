@@ -24,7 +24,7 @@ Paradise aplica autenticación en servidor y políticas de base de datos para se
 - `SUPABASE_SERVICE_ROLE_KEY` solo puede importarse desde módulos de servidor.
 - No uses el prefijo `NEXT_PUBLIC_` para claves privadas.
 - Protege operaciones repetibles con idempotencia y vuelve a comprobar propiedad, estado y elegibilidad en PostgreSQL.
-- Los pagos actuales son simulados; no guardes tarjetas, credenciales bancarias ni webhooks de pago.
+- Los pagos y la cartera son internos; no guardes tarjetas, datos bancarios ni webhooks de pago. Una solicitud de retiro solo reserva saldo y no realiza una transferencia.
 - Ejecuta pruebas con escritura solo en loopback y datos ficticios.
 - Aplica migraciones de forma incremental; no reinicies servicios compartidos ni borres usuarios u objetos remotos durante el desarrollo.
 

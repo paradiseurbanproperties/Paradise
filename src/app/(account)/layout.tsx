@@ -11,6 +11,7 @@ const accountNavigation: PanelNavigationItem[] = [
   { href: "/cuenta", icon: "grid", label: "Resumen" },
   { href: "/cuenta/publicaciones", icon: "archive", label: "Mis publicaciones" },
   { href: "/cuenta/operaciones", icon: "shopping-bag", label: "Compras y ventas" },
+  { href: "/cuenta/cartera", icon: "wallet", label: "Cartera" },
   { href: "/cuenta/mensajes", icon: "message", label: "Mensajes" },
   { href: "/cuenta/favoritos", icon: "star", label: "Favoritos" },
   { href: "/cuenta/notificaciones", icon: "bell", label: "Notificaciones" },
