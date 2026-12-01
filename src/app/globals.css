@@ -383,6 +383,9 @@ select {
 }
 
 .button {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   display: inline-flex;
   min-height: 2.9rem;
   align-items: center;
@@ -392,6 +395,8 @@ select {
   border-radius: var(--radius-control);
   padding: 0.65rem 1rem;
   font-weight: 700;
+  line-height: 1.25;
+  -webkit-text-fill-color: currentColor;
   text-align: center;
   cursor: pointer;
   transition: transform 150ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
@@ -2481,7 +2486,7 @@ select {
 
 .marketplace-card__category {
   width: fit-content;
-  color: var(--primary);
+  color: var(--accent);
   font-size: 0.82rem;
   font-weight: 750;
 }

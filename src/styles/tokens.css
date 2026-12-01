@@ -27,7 +27,8 @@
   /* Formal palette: black, white, neutral grays, and green for highlights. */
   --palette-ink: #202124;
   --palette-black: #17191b;
-  --palette-green: #17633d;
+  --palette-green: #176b40;
+  --palette-green-soft: #e8f2eb;
   --palette-gray-700: #555b60;
   --palette-gray-300: #c9ccce;
   --palette-gray-100: #e9eaeb;
@@ -37,13 +38,14 @@
   /* Semantic roles. */
   --background: var(--palette-gray-50);
   --foreground: var(--palette-ink);
-  --primary: var(--palette-black);
+  --primary: var(--palette-green);
   --primary-foreground: var(--palette-white);
   --secondary: var(--palette-gray-100);
   --secondary-foreground: var(--palette-ink);
   --muted: var(--palette-gray-100);
   --muted-foreground: var(--palette-gray-700);
   --accent: var(--palette-green);
+  --accent-soft: var(--palette-green-soft);
   --accent-foreground: var(--palette-white);
   --border: var(--palette-gray-300);
   --card: var(--palette-white);
@@ -78,7 +80,8 @@
   color-scheme: dark;
   --palette-ink: #f0f0ef;
   --palette-black: #111213;
-  --palette-green: #65ad80;
+  --palette-green: #69b985;
+  --palette-green-soft: #26382d;
   --palette-gray-700: #c0c2c3;
   --palette-gray-300: #45484a;
   --palette-gray-100: #292b2d;
@@ -86,13 +89,14 @@
   --palette-white: #222426;
   --background: var(--palette-gray-50);
   --foreground: var(--palette-ink);
-  --primary: #f0f0ef;
-  --primary-foreground: #181a1b;
+  --primary: var(--palette-green);
+  --primary-foreground: #101713;
   --secondary: var(--palette-gray-100);
   --secondary-foreground: #f0f0ef;
   --muted: var(--palette-gray-100);
   --muted-foreground: var(--palette-gray-700);
   --accent: var(--palette-green);
+  --accent-soft: var(--palette-green-soft);
   --accent-foreground: #101713;
   --border: var(--palette-gray-300);
   --card: var(--palette-white);

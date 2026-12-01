@@ -235,6 +235,7 @@ select is((select pg_catalog.count(*) from public.messages), 0::bigint, 'an unre
 select is((select pg_catalog.count(*) from public.list_my_conversations()), 0::bigint, 'an unrelated third user receives an empty inbox');
 select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'an unrelated third user cannot discover notifications by known ID');
 select is((select pg_catalog.count(*) from public.list_my_notifications()), 0::bigint, 'an unrelated third user receives an empty notification inbox');
+select throws_ok($$select * from public.admin_open_conversation_reports()$$, '42501', null, 'a user without moderation scope cannot read message reports');
 select throws_ok($$select public.mark_conversation_read((select conversation_id from messaging_test_state limit 1), (select first_message_id from messaging_test_state))$$, '42501', null, 'a third party cannot mark messages read');
 select throws_ok($$select * from public.send_conversation_message((select conversation_id from messaging_test_state limit 1), 'Mensaje no autorizado.', '96200000-0000-4000-8000-000000000007')$$, '42501', null, 'a third party cannot send into another conversation');
 select throws_ok($$select public.report_conversation_user((select conversation_id from messaging_test_state limit 1), 'spam', '', null)$$, '42501', null, 'a third party cannot report a private conversation');
@@ -250,6 +251,24 @@ select is((select pg_catalog.count(*) from public.list_my_conversations()), 0::b
 select is((select pg_catalog.count(*) from public.notifications), 0::bigint, 'admin has no general notification access');
 select is((select pg_catalog.count(*) from public.conversation_reports), 0::bigint, 'admin has no unscoped report access');
 select throws_ok($$select * from public.send_conversation_message((select conversation_id from messaging_test_state limit 1), 'Mensaje administrativo no autorizado.', '96200000-0000-4000-8000-000000000008')$$, '42501', null, 'admin cannot send as an unlisted participant');
+
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = '96000000-0000-4000-8000-000000000004';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"96000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal1"}';
+select throws_ok($$select * from public.admin_open_conversation_reports()$$, '42501', null, 'AAL1 admin cannot read message reports');
+select throws_ok($$select public.moderate_conversation_report((select report_id from messaging_test_state), 'dismissed')$$, '42501', null, 'AAL1 admin cannot resolve message reports');
+set local request.jwt.claims = '{"sub":"96000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}';
+select is((select pg_catalog.count(*) from public.admin_open_conversation_reports()), 1::bigint, 'AAL2 admin can see the open message report');
+select is((select message_body from public.admin_open_conversation_reports()), 'Sí, la batería está incluida.', 'the report queue exposes only the specifically reported message');
+select is(public.moderate_conversation_report((select report_id from public.admin_open_conversation_reports()), 'dismissed'), true, 'AAL2 admin can resolve an open message report');
+select throws_ok($$select public.moderate_conversation_report((select report_id from messaging_test_state), 'reviewed')$$, '22023', null, 'resolved message reports cannot be decided twice');
+reset role;
+set local role service_role;
+select is((select status from public.conversation_reports), 'dismissed', 'resolution is stored with the report');
+select is((select new_status from private.conversation_report_moderation_events), 'dismissed', 'resolution is recorded in the private audit log');
+select ok(not has_table_privilege('authenticated', 'private.conversation_report_moderation_events', 'SELECT'), 'moderation audit remains private');
 
 reset role;
 set local role authenticated;

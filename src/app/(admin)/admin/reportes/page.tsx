@@ -3,22 +3,27 @@ import { platformTimeZone } from "@/config/locale";
 import { reviewListingReportAction } from "@/features/listings/report-actions";
 import { listingReportReasons, listingReportResolutions } from "@/features/listings/report-schemas";
 import { getOpenListingReportsForModeration } from "@/features/listings/report-repository";
+import { getOpenConversationReportsForModeration } from "@/features/messaging/report-admin-repository";
+import { moderateConversationReportAction } from "@/features/messaging/report-admin-actions";
 
-export const metadata = { title: "Reportes de publicaciones" };
+export const metadata = { title: "Reportes de la comunidad" };
 
 export default async function ListingReportsAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ review?: string }>;
+  searchParams: Promise<{ review?: string; conversationReview?: string }>;
 }) {
   const query = await searchParams;
-  const result = await getOpenListingReportsForModeration();
+  const [result, conversationResult] = await Promise.all([
+    getOpenListingReportsForModeration(),
+    getOpenConversationReportsForModeration(),
+  ]);
   if (!result.authorized) notFound();
 
   return (
     <section aria-labelledby="listing-reports-title" className="admin-listing-reports">
       <p className="eyebrow">Administración · MFA AAL2</p>
-      <h1 id="listing-reports-title">Reportes de publicaciones.</h1>
+      <h1 id="listing-reports-title">Reportes de la comunidad.</h1>
       <p className="auth-card__intro">Los reportes y sus detalles son privados. Solo el equipo con MFA puede revisarlos; la identidad del reportante no se muestra al vendedor.</p>
       {query.review === "saved" && <p className="form-feedback form-feedback--success" role="status">La decisión quedó guardada en el historial del reporte.</p>}
       {query.review === "stale" && <p className="privacy-notice" role="status">La publicación cambió mientras se revisaba. Actualiza la cola antes de decidir.</p>}
@@ -78,6 +83,56 @@ export default async function ListingReportsAdminPage({
           </li>
         ))}
       </ol>
+
+      <section aria-labelledby="conversation-reports-title" className="conversation-report-section">
+        <h2 id="conversation-reports-title">Reportes de mensajes y conversaciones</h2>
+        <p className="field-hint">Solo se muestra el mensaje señalado y la información necesaria para revisar el caso. Los reportes propios no aparecen en la cola.</p>
+        {query.conversationReview === "saved" && <p className="form-feedback form-feedback--success" role="status">La decisión del reporte quedó registrada.</p>}
+        {query.conversationReview === "stale" && <p className="privacy-notice" role="status">El reporte ya fue atendido o ya no está disponible. Actualiza la cola.</p>}
+        {query.conversationReview === "invalid" || query.conversationReview === "error" ? <p className="field-error" role="alert">No se pudo guardar la decisión. Actualiza la cola e inténtalo de nuevo.</p> : null}
+        {conversationResult.error ? <p className="field-error" role="alert">No se pudo cargar la cola de reportes de mensajes.</p> : null}
+        {!conversationResult.error && conversationResult.reports.length === 0 ? <p className="empty-state">No hay reportes de mensajes pendientes.</p> : null}
+        <ol className="conversation-report-queue">
+          {conversationResult.reports.map((report) => (
+            <li className="conversation-report-card" key={report.report_id}>
+              <header>
+                <div>
+                  <p className="eyebrow">{conversationReportReasons[report.reason_code] ?? "Otro motivo"}</p>
+                  <h3>{report.listing_title ? `Conversación sobre ${report.listing_title}` : "Reporte de conversación"}</h3>
+                </div>
+                <time dateTime={report.created_at}>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: platformTimeZone }).format(new Date(report.created_at))}</time>
+              </header>
+              <dl className="listing-report-facts">
+                <div><dt>Reportó</dt><dd>@{report.reporter_username}</dd></div>
+                <div><dt>Cuenta reportada</dt><dd>@{report.reported_username}</dd></div>
+              </dl>
+              {report.message_body ? <blockquote className="conversation-report-card__message"><strong>Mensaje señalado</strong><p>{report.message_body}</p></blockquote> : <p className="field-hint">No se señaló un mensaje específico.</p>}
+              {report.details ? <p className="listing-report-details">{report.details}</p> : <p className="field-hint">Sin detalles adicionales.</p>}
+              <form action={moderateConversationReportAction} className="conversation-report-card__actions">
+                <input name="reportId" type="hidden" value={report.report_id} />
+                <label className="form-field" htmlFor={`conversation-resolution-${report.report_id}`}>
+                  <span>Decisión</span>
+                  <select defaultValue="dismissed" id={`conversation-resolution-${report.report_id}`} name="resolutionCode">
+                    <option value="action_taken">Tomar medidas</option>
+                    <option value="reviewed">Dar seguimiento</option>
+                    <option value="dismissed">Cerrar sin sanción</option>
+                  </select>
+                </label>
+                <button className="button button--primary" type="submit">Guardar decisión</button>
+              </form>
+            </li>
+          ))}
+        </ol>
+      </section>
     </section>
   );
 }
+
+const conversationReportReasons: Record<string, string> = {
+  spam: "Spam o mensajes repetidos",
+  harassment: "Acoso o lenguaje ofensivo",
+  scam: "Fraude o intento de estafa",
+  unsafe_item: "Riesgo relacionado con el artículo",
+  privacy: "Exposición de datos personales",
+  other: "Otro motivo",
+};

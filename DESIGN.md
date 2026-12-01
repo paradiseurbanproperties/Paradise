@@ -6,12 +6,12 @@
 
 ## Sistema visual
 
-- **Paleta:** negro y grises (`#17191B`, `#555B60`, `#E9EAEB`, `#F6F6F5`) para texto, superficies y separadores; verde bosque (`#17633D`) solo para acentos, foco y navegación activa. El tema oscuro usa carbón, grises y un verde claro sobrio (`#65AD80`). Error y advertencia mantienen colores semánticos propios.
+- **Paleta:** negro y grises (`#17191B`, `#555B60`, `#E9EAEB`, `#F6F6F5`) para texto, superficies y separadores; verde bosque (`#176B40`) para acciones primarias, foco y navegación activa, con fondos verdes suaves reservados a orientación y selección. El tema oscuro usa carbón, grises y un verde claro sobrio (`#69B985`). Error y advertencia mantienen colores semánticos propios.
 - **Tipografía:** serif expresiva para titulares de marca y sans del sistema para lectura, filtros y tareas operativas. Cuerpo de 16 px o mayor; números y precios con cifras tabulares.
 - **Composición pública:** barra superior sobria; portada editorial en dos columnas con búsqueda dominante y foto de objetos restaurados; categorías como navegación; secciones cortas y densas en información útil.
 - **Encabezado:** a la derecha, el orden es luna/sol, “Publicar artículo” e icono de perfil. El icono muestra la foto de la persona y abre “Mi cuenta”.
 - **Foto de perfil:** imagen circular de 40–80 px, recorte centrado y fallback con inicial; se reutiliza en perfiles públicos y junto al vendedor de cada artículo.
-- **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas de imagen y metadatos con precio y condición legibles; nada de insignias ornamentales.
+- **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas con fotografía circular y metadatos con precio y condición legibles; nada de insignias ornamentales.
 - **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada en verde y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
 - **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; navegación y contenido de panel usan un cambio de selección y un barrido de entrada breves; `prefers-reduced-motion` elimina el barrido y acorta transiciones.
 - **Tema oscuro:** superficies carbón y grises con contraste calibrado, no una inversión matemática de la paleta clara.

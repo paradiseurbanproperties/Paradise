@@ -999,6 +999,11 @@ isOneToOne: false
 "admin_finance_report":
 { Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
                            },
+"admin_open_conversation_reports":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "conversation_id": string,"created_at": string,"details": string,"listing_title": string,"message_body": string | null,"reason_code": string,"reported_message_id": string | null,"reported_username": string,"report_id": string,"reporter_username": string
+            }[]
+                           },
 "admin_get_account_closure_subject":
 { Args: { "p_request_id": string }; Returns: Json
                            },
@@ -1208,6 +1213,9 @@ isOneToOne: false
                            },
 "moderate_transaction_review_report":
 { Args: { "p_report_id": string,"p_resolution_code": string }; Returns: Json
+                           },
+"moderate_conversation_report":
+{ Args: { "p_report_id": string,"p_resolution_code": string }; Returns: boolean
                            },
 "open_transaction_dispute":
 { Args: { "p_details": string,"p_reason_code": string,"p_transaction_id": string }; Returns: Json

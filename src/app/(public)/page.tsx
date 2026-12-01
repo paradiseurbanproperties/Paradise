@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [categories, listings, identity] = await Promise.all([
     getActiveCategories().catch(() => []),
-    getLatestMarketplaceListings(10).catch(() => []),
+    getLatestMarketplaceListings(8).catch(() => []),
     getCurrentIdentity().catch(() => null),
   ]);
   const favoriteIds = identity && listings.length
