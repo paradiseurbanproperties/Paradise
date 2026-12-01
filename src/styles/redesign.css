@@ -960,10 +960,9 @@ body {
 
 .marketplace-card__image {
   display: grid;
-  width: min(calc(100% - 2rem), 17rem);
-  margin: 1rem auto 0;
+  width: 100%;
+  margin: 0;
   overflow: hidden;
-  border-radius: 50%;
   aspect-ratio: 1;
   background: var(--muted);
   color: var(--muted-foreground);
@@ -987,7 +986,6 @@ body {
 
 .marketplace-card__image img {
   display: block;
-  border-radius: 50%;
   transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 

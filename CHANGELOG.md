@@ -1,10 +1,15 @@
 # Changelog
 
+## 2026-12-01 — Corregir recorte de artículo y avatar
+
+- Aclarado el uso de imágenes en las fichas: la fotografía del artículo es cuadrada (1:1) y con esquinas rectas; la imagen de perfil de quien publica es circular junto a su nombre.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Sin datos ni servicios locales.
+
 ## 2026-12-01 — Reportes de mensajes y ajustes visuales
 
 - La cola `/admin/reportes` ahora integra reportes abiertos de conversaciones. El flujo de Producción tenía un reporte abierto guardado que no aparecía porque la pantalla solo leía reportes de publicaciones.
 - Se añadió una RPC protegida por permiso `moderation`+MFA AAL2 que expone solo el mensaje señalado, y una RPC de decisión con auditoría privada append-only y exclusión de autorrevisión.
-- Las fotos de las fichas del marketplace ahora son circulares y la portada limita sus publicaciones recientes a ocho. Las acciones principales usan verde bosque con texto contrastado, los botones quedan por encima del contenido cercano y las superficies de categoría dan más presencia al acento.
+- Las imágenes de artículos en las fichas son cuadradas; los avatares circulares corresponden a quien publica la ficha. La portada limita sus publicaciones recientes a ocho. Las acciones principales usan verde bosque con texto contrastado, los botones quedan por encima del contenido cercano y las superficies de categoría dan más presencia al acento.
 - Se añadieron comprobaciones pgTAP para alcance, AAL2, lectura limitada al mensaje reportado y registro de decisiones; no se ejecutaron porque requieren datos sintéticos locales. `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Impeccable solo marca la fuente Instrument Serif preexistente.
 - Migración aplicada en Supabase Production `fqrzfulabbjvcdusrvhu` como versión remota `20261201044612`; metadatos confirmaron RPC ejecutables solo por `authenticated` (no `anon`), tabla de auditoría con RLS y sin lectura autenticada. El reporte abierto permanece en la cola. Commit `18d4c45976b7336a53915acd9c7c70a0a9cc75f6` publicado por fast-forward a `main`; Vercel Production `dpl_5P8oakpdqLULUdYpFxeq1XvbRsUA` se observó `BUILDING`, sin esperar `READY`.
 

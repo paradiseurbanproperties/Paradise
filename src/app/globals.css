@@ -2555,7 +2555,17 @@ select {
 
 .listing-seller-card__avatar img { display: block; }
 
-.marketplace-card__seller-avatar { width: 2.25rem; height: 2.25rem; }
+.marketplace-card__seller-avatar {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+}
 
 .marketplace-card__seller-avatar img,
 .listing-seller-card__avatar img,
