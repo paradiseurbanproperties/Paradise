@@ -5,6 +5,7 @@
 - La ruta financiera reorganiza sus indicadores en un resumen de cuatro métricas, barras comparativas por categoría y vendedor, una lista de cinco operaciones recientes y el detalle tabular completo. Se conservan filtros, CSV y edición de la tasa.
 - Los gráficos usan exclusivamente agregados ya devueltos por `admin_finance_report`; no se añadieron series o cifras de ejemplo. La copia indica que las comisiones son simuladas y que los cierres externos son declarados por los vendedores.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. No hubo vista autenticada disponible para captura; se conserva la limitación en PROGRESO.
+- Publicado en `main` como `b21d971`; Vercel Production `dpl_HXLbbqhohdifHxYzrzQ5tFphkJxb` observado en BUILDING, sin esperar READY.
 
 ## 2026-12-01 — Iconos y animación para paneles
 
