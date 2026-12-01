@@ -4,6 +4,7 @@
 
 - Los títulos de artículo pasan a DM Sans con peso medio y los precios a DM Sans seminegrita, con cifras tabulares. El resto de páginas conserva su tipografía editorial.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer intento de build no pudo leer la configuración de TypeScript; el reintento completó correctamente.
+- Publicado en `main`; Vercel inició el deployment de Production `dpl_HFRBcSi7hTCkvBYAmSaFfUJSsd1B` (BUILDING, no se esperó READY).
 
 ## 2026-12-01 — Corregir recorte de artículo y avatar
 
