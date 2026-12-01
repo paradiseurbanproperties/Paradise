@@ -3,9 +3,16 @@
 ## 2026-11-30 — Verificación de identidad en Production
 
 - Production captura nombre completo, fecha de nacimiento, domicilio e imagen mediante consentimiento explícito. Los datos viven fuera del perfil, bajo esquema privado y acceso admin+AAL2 auditado.
-- La demo local continúa limitada al fixture ficticio. No hay OCR ni reconocimiento facial. Documento y campos se programan para purga 24 horas después de la decisión; el Cron corre cada hora.
+- La demo local continúa limitada al fixture ficticio. No hay OCR ni reconocimiento facial. Documento y campos se programan para purga 24 horas después de la decisión; Supabase `pg_cron` + `pg_net` llama cada hora el endpoint autenticado de Vercel.
 - Migración `20261201003711` y bucket privado verificados en Supabase Production. Variables de habilitación y secreto de Cron configuradas solo para Production. Sin solicitudes ni documentos reales de prueba.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` pasan. Falta observar el primer Cron remoto y que el propietario pruebe el flujo con su propia sesión.
+
+## 2026-11-30 — Scheduler de retención para Vercel Hobby
+
+- El primer deployment de identidad falló porque Vercel Hobby no admite cron horario. Se eliminó `crons` de `vercel.json` y se trasladó la programación horaria a Supabase Production con `pg_cron` y `pg_net`; el endpoint protegido y la elegibilidad de purga a 24 horas se mantienen.
+- `CRON_SECRET` se rotó como valor sensible Production-only de Vercel y se guardó también en Supabase Vault, sin exponerlo. La migración incremental `20261201020000_schedule_verification_purge_in_supabase.sql` instala las extensiones y el job.
+- Migración `20261201020000_schedule_verification_purge_in_supabase` aplicada a Production. MCP confirmó `pg_cron` y `pg_net` activos, el secreto nombrado en Vault y el job `paradise-purge-verifications` activo con horario `0 * * * *`. No se invocó manualmente el endpoint ni se modificaron documentos.
+- El deployment inicial `dpl_54VDDPid5L1nhkbXxqSusSvMQppq` falló porque Vercel Hobby rechaza cron horario; `vercel.json` ya no solicita Cron de Vercel. Pendiente publicar la corrección por fast-forward y confirmar únicamente que Vercel inició el siguiente deployment.
 
 ## 2026-11-30 — Acceso visible al panel admin
 

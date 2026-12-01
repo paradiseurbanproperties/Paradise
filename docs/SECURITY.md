@@ -67,7 +67,7 @@ Los reportes de publicaciones activas se insertan mediante `submit_listing_repor
 - Los helpers E2E usan las claves dummy oficiales únicamente contra Supabase local. El script comprueba el endpoint loopback y no hace reset ni elimina datos de la base.
 - `SUPABASE_SERVICE_ROLE_KEY` solo se consume en módulos `server-only`; el helper E2E solo la obtiene de `supabase status` después de exigir el endpoint local loopback y nunca imprime su valor.
 - TOTP se habilita en `supabase/config.jsonc`; la pila local se reinició conservando el volumen y el E2E comprobó enrolamiento, reto de login y operación bajo admin+AAL2. pgTAP confirma que las RPC administrativas rechazan AAL1 y admiten AAL2.
-- El endpoint de retención requiere `CRON_SECRET` y no guarda el secreto. Vercel Production ya tiene un secreto configurado sin exponer su valor y el Cron corre cada hora. pgTAP y E2E local confirman la guarda de purga; la operación automática remota queda pendiente de verificar en su primer ciclo.
+- El endpoint de retención requiere `CRON_SECRET` y no guarda el secreto. La programación horaria vive en Supabase Production (`pg_cron` + `pg_net`); Vault contiene el mismo secreto que Vercel Production. La operación automática remota requiere confirmar su primer ciclo.
 - La pila local establece límites nativos de Supabase Auth para sign-in/sign-up, verificación de tokens, refresh y envío de correo. Falta revisar/configurar límites por proyecto remoto; no hay rate limiting global por IP para toda la aplicación.
 
 ## Verificación

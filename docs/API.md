@@ -56,7 +56,7 @@ Las acciones de autenticación validan entradas con Zod, obtienen CAPTCHA de Sup
 - `GET /api/admin/verificaciones/{requestId}/documento`: comprueba permiso `verification` y MFA AAL2 en servidor; solo sirve solicitudes pendientes. Registra intento/resultado y responde JPEG con `private, no-store`, `nosniff` y CSP `sandbox`. Si la auditoría falla, no entrega bytes.
 - `read_identity_verification_details(request_id)`: llamada SSR autenticada, exige alcance `verification`+AAL2, excluye auto-revisión y casos cerrados, y registra cada lectura sin copiar los campos al evento.
 - Acción `reviewIdentityVerificationAction`: valida decisión/motivo contra enums y vuelve a comprobar admin+AAL2. Para solicitud real, programa retención de 24 horas y el Cron horario realiza la eliminación posterior; para la demo local conserva su borrado inmediato.
-- `GET /api/internal/purge-verifications`: Cron de Vercel autenticado con `Authorization: Bearer $CRON_SECRET`; purga objetos vencidos, los campos privados y metadata/eventos tras 90 días. Production tiene la configuración; el primer ciclo remoto no se ha observado.
+- `GET /api/internal/purge-verifications`: invocado cada hora por `pg_cron` + `pg_net` en Supabase Production y autenticado con `Authorization: Bearer $CRON_SECRET` leído desde Supabase Vault. Purga objetos vencidos, los campos privados y metadata/eventos tras 90 días.
 - Verificación de este bloque: lint, typecheck, build, migración incremental Production y comprobación read-after-write de esquema, bucket privado y cero solicitudes/documentos. No se cargaron archivos de prueba ni documentos reales en Production; no se verificó el flujo con una sesión de usuario real.
 
 ## Fase 07 — Publicaciones (verificada en local)
