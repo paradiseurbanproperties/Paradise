@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import type { AuthActionState } from "@/features/auth/action-state";
 import { createAuthRedirectUrl } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -184,4 +185,36 @@ export async function updateProfileAction(
   if (!userId) redirect("/iniciar-sesion?next=/cuenta/perfil");
 
   return { status: "success", message: "Tu perfil se guardó." };
+}
+
+export async function saveProfileAvatarAction(path: string): Promise<{ status: "success" | "error"; message: string }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error: claimsError } = await supabase.auth.getClaims();
+  const userId = typeof data?.claims.sub === "string" ? data.claims.sub : null;
+  if (claimsError || !userId) return { status: "error", message: "Tu sesión venció. Inicia sesión y vuelve a intentarlo." };
+
+  const uuidPattern = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  if (!new RegExp(`^${userId}/${uuidPattern}\\.(?:jpg|jpeg|png|webp)$`, "i").test(path)) {
+    return { status: "error", message: "No pudimos guardar esa foto. Selecciona una imagen válida y vuelve a intentar." };
+  }
+
+  const { data: previous } = await supabase.from("profiles").select("avatar_path").eq("id", userId).maybeSingle();
+  const { data: updated, error } = await supabase
+    .from("profiles")
+    .update({ avatar_path: path })
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error || !updated) return { status: "error", message: "No pudimos guardar tu foto. Inténtalo de nuevo." };
+
+  if (previous?.avatar_path && previous.avatar_path !== path && previous.avatar_path.startsWith(`${userId}/`)) {
+    await supabase.storage.from("avatars").remove([previous.avatar_path]);
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/cuenta");
+  revalidatePath("/cuenta/perfil");
+  revalidatePath("/perfil/[username]", "page");
+  revalidatePath("/publicaciones", "page");
+  return { status: "success", message: "Foto de perfil guardada." };
 }

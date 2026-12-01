@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { SiteBrand } from "@/components/layout/site-brand";
-import { ThemePreferenceSelect } from "@/components/navigation/theme-preference-select";
-import { signOutAction } from "@/features/auth/actions";
+import { ThemeToggle } from "@/components/navigation/theme-toggle";
 
-export function PublicHeader({ siteName, isAuthenticated }: { siteName: string; isAuthenticated: boolean }) {
+export function PublicHeader({ siteName, isAuthenticated, avatarUrl }: { siteName: string; isAuthenticated: boolean; avatarUrl: string | null }) {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
@@ -12,16 +11,21 @@ export function PublicHeader({ siteName, isAuthenticated }: { siteName: string; 
           <Link href="/publicaciones">Artículos</Link>
           <Link href="/impacto">Impacto</Link>
           <Link href="/#como-funciona">Cómo funciona</Link>
-          {isAuthenticated ? <Link href="/cuenta">Mi cuenta</Link> : <Link href="/iniciar-sesion">Iniciar sesión</Link>}
-          {isAuthenticated && (
-            <form action={signOutAction} className="site-nav__form">
-              <button className="site-nav__logout" type="submit">Cerrar sesión</button>
-            </form>
-          )}
         </nav>
         <div className="site-header__actions">
+          <ThemeToggle />
           <Link className="button button--primary button--small" href="/cuenta/publicaciones">Publicar artículo</Link>
-          <ThemePreferenceSelect />
+          <Link aria-label={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"} className="profile-action" href={isAuthenticated ? "/cuenta" : "/iniciar-sesion"} title={isAuthenticated ? "Mi cuenta" : "Iniciar sesión"}>
+            {isAuthenticated && avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Public avatar is served from the Supabase Storage bucket.
+              <img alt="" height="40" src={avatarUrl} width="40" />
+            ) : (
+              <svg aria-hidden="true" fill="none" height="22" viewBox="0 0 24 24" width="22">
+                <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
+              </svg>
+            )}
+          </Link>
         </div>
       </div>
     </header>

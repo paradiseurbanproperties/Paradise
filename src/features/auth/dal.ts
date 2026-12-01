@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-const profileFields = "id, username, display_name, bio, municipality, created_at" as const;
+const profileFields = "id, username, display_name, bio, avatar_path, municipality, created_at" as const;
 
 export async function hasAuthenticatedSession() {
   try {
@@ -17,6 +17,7 @@ export type PublicProfile = {
   username: string;
   display_name: string;
   bio: string;
+  avatar_path: string | null;
   municipality: string | null;
   created_at: string;
 };

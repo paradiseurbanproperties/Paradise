@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicHeader } from "@/components/navigation/public-header";
-import { hasAuthenticatedSession } from "@/features/auth/dal";
+import { getCurrentIdentity, hasAuthenticatedSession } from "@/features/auth/dal";
+import { getPublicAvatarUrl } from "@/features/auth/avatar";
 import { getPublicPlatformIdentity } from "@/features/admin/platform-identity-repository";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,16 +19,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
-  const [identity, isAuthenticated] = await Promise.all([
+  const [platformIdentity, isAuthenticated, currentIdentity] = await Promise.all([
     getPublicPlatformIdentity(),
     hasAuthenticatedSession(),
+    getCurrentIdentity().catch(() => null),
   ]);
+  const avatarUrl = await getPublicAvatarUrl(currentIdentity?.profile.avatar_path);
   return (
     <>
       <a className="skip-link" href="#contenido">Saltar al contenido</a>
-      <PublicHeader isAuthenticated={isAuthenticated} siteName={identity.siteName} />
+      <PublicHeader avatarUrl={avatarUrl} isAuthenticated={isAuthenticated} siteName={platformIdentity.siteName} />
       {children}
-      <PublicFooter identity={identity} />
+      <PublicFooter identity={platformIdentity} />
     </>
   );
 }

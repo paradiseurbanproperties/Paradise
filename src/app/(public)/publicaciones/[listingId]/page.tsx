@@ -111,6 +111,9 @@ export default async function PublicListingPage({ params, searchParams }: Listin
           </section>
 
           <section aria-labelledby="listing-seller-title" className="listing-seller-card">
+            <div aria-hidden="true" className="listing-seller-card__avatar">
+              {listing.sellerAvatarUrl ? <img alt="" height="56" src={listing.sellerAvatarUrl} width="56" /> : <span>{listing.seller_display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX") || "P"}</span>}
+            </div>
             <p className="eyebrow">Vendedor</p>
             <h2 id="listing-seller-title">
               <Link href={`/perfil/${listing.seller_username}`}>{listing.seller_display_name}</Link>

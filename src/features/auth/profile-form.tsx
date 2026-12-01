@@ -2,15 +2,18 @@
 
 import { useActionState } from "react";
 import { updateProfileAction } from "@/features/auth/actions";
+import { AvatarUploadForm } from "@/features/auth/avatar-upload-form";
 import { initialAuthActionState } from "@/features/auth/action-state";
 import { FieldError, FormFeedback, SubmitButton } from "@/features/auth/form-ui";
 import type { PublicProfile } from "@/features/auth/dal";
 
-export function ProfileForm({ profile }: { profile: PublicProfile }) {
+export function ProfileForm({ profile, avatarUrl }: { profile: PublicProfile; avatarUrl: string | null }) {
   const [state, formAction] = useActionState(updateProfileAction, initialAuthActionState);
 
   return (
-    <form action={formAction} className="auth-form profile-form">
+    <div className="profile-form">
+      <AvatarUploadForm avatarUrl={avatarUrl} displayName={profile.display_name} />
+      <form action={formAction} className="auth-form">
       <label className="form-field" htmlFor="username">
         <span>Nombre de usuario público</span>
         <input autoComplete="username" defaultValue={profile.username} id="username" maxLength={30} name="username" pattern="[A-Za-z0-9_]{3,30}" required />
@@ -34,6 +37,7 @@ export function ProfileForm({ profile }: { profile: PublicProfile }) {
       </label>
       <FormFeedback state={state} />
       <SubmitButton pendingLabel="Guardando…">Guardar perfil</SubmitButton>
-    </form>
+      </form>
+    </div>
   );
 }

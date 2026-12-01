@@ -1,7 +1,8 @@
 import "server-only";
 
-import type { MarketplaceListing } from "@/features/search/repository";
+import type { MarketplaceListingWithAssets } from "@/features/search/repository";
 import { marketplaceListingSelect, signListingImages } from "@/features/search/repository";
+import { getPublicAvatarUrls } from "@/features/auth/avatar";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const favoritePageSize = 24;
@@ -23,7 +24,7 @@ export async function getFavoriteListingIds(userId: string, listingIds: string[]
 export type FavoriteListingEntry = {
   listingId: string;
   createdAt: string;
-  listing: (MarketplaceListing & { imageUrl: string | null }) | null;
+  listing: MarketplaceListingWithAssets | null;
 };
 
 export async function getMyFavorites(userId: string, page: number): Promise<{
@@ -51,10 +52,14 @@ export async function getMyFavorites(userId: string, page: number): Promise<{
 
   if (listingError || !activeListings) throw new Error("No fue posible cargar los artículos guardados.");
 
-  const imageUrls = await signListingImages(activeListings);
+  const [imageUrls, avatarUrls] = await Promise.all([
+    signListingImages(activeListings),
+    getPublicAvatarUrls(activeListings.map((listing) => listing.seller_avatar_path)),
+  ]);
   const listingById = new Map(activeListings.map((listing) => [listing.id, {
     ...listing,
     imageUrl: listing.primary_image_path ? imageUrls.get(listing.primary_image_path) ?? null : null,
+    sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
   }]));
 
   return {

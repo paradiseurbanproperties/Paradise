@@ -6,9 +6,11 @@ import type { ApproximateCoordinates } from "@/features/search/geolocation";
 import { roundCoordinatesForSharing } from "@/features/search/geolocation";
 import { mexicoCityDateStartUtc, mexicoCityDayAfterStartUtc } from "@/features/search/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getPublicAvatarUrls } from "@/features/auth/avatar";
 
 export type MarketplaceListing = Omit<Database["public"]["Views"]["marketplace_listings"]["Row"], "search_document">;
-export type NearbyMarketplaceListing = MarketplaceListing & { imageUrl: string | null; distanceKm: number };
+export type MarketplaceListingWithAssets = MarketplaceListing & { imageUrl: string | null; sellerAvatarUrl: string | null };
+export type NearbyMarketplaceListing = MarketplaceListingWithAssets & { distanceKm: number };
 
 export const marketplaceListingSelect = "id, category_id, category_name, category_slug, title, description, brand, physical_condition, circularity_type, price_mxn_minor, currency, weight_grams, municipality, state, delivery_options, is_price_negotiable, created_at, updated_at, seller_username, seller_display_name, seller_avatar_path, seller_verified, primary_image_path, primary_image_alt, primary_image_width, primary_image_height" as const;
 
@@ -35,10 +37,14 @@ export async function getLatestMarketplaceListings(limit = 10) {
     .limit(safeLimit);
 
   if (error || !data) throw new Error("No fue posible cargar los artículos recientes.");
-  const signedUrls = await signListingImages(data);
+  const [signedUrls, avatarUrls] = await Promise.all([
+    signListingImages(data),
+    getPublicAvatarUrls(data.map((listing) => listing.seller_avatar_path)),
+  ]);
   return data.map((listing) => ({
     ...listing,
     imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+    sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
   }));
 }
 
@@ -72,11 +78,15 @@ export async function searchMarketplaceListings(filters: MarketplaceFilters) {
   const { data, error, count } = await query.range(offset, offset + pageSize - 1);
   if (error || !data) throw new Error("No fue posible cargar el catálogo.");
 
-  const signedUrls = await signListingImages(data);
+  const [signedUrls, avatarUrls] = await Promise.all([
+    signListingImages(data),
+    getPublicAvatarUrls(data.map((listing) => listing.seller_avatar_path)),
+  ]);
   return {
     listings: data.map((listing) => ({
       ...listing,
       imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+      sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
     })),
     totalCount: count ?? 0,
     pageSize,
@@ -129,10 +139,12 @@ export async function searchMarketplaceListingsNearby(
     return listing && distanceKm !== undefined ? [{ ...listing, distanceKm }] : [];
   });
   const signedUrls = await signListingImages(ordered);
+  const avatarUrls = await getPublicAvatarUrls(ordered.map((listing) => listing.seller_avatar_path));
   return {
     listings: ordered.map((listing): NearbyMarketplaceListing => ({
       ...listing,
       imageUrl: listing.primary_image_path ? signedUrls.get(listing.primary_image_path) ?? null : null,
+      sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
     })),
     totalCount: matches[0]?.total_count ?? 0,
     pageSize,
@@ -162,9 +174,11 @@ export async function getPublicMarketplaceListing(listingId: string) {
     ? await supabase.storage.from("listing-images").createSignedUrls(images.map((image) => image.storage_path), 300)
     : { data: [], error: null };
   const urls = new Map((signed.data ?? []).flatMap((image) => image.signedUrl ? [[image.path, image.signedUrl] as const] : []));
+  const avatarUrls = await getPublicAvatarUrls([listing.seller_avatar_path]);
 
   return {
     ...listing,
+    sellerAvatarUrl: listing.seller_avatar_path ? avatarUrls.get(listing.seller_avatar_path) ?? null : null,
     images: images.map((image) => ({ ...image, signedUrl: urls.get(image.storage_path) ?? null })),
   };
 }

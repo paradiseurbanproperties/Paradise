@@ -1,9 +1,19 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezado y foto de perfil
+- Estado: IMPLEMENTADO y validado localmente; pendiente publicar este bloque por fast-forward a `main`.
+- El encabezado cambia al orden luna/sol, publicar artículo, perfil. El icono lleva a `/cuenta` con sesión y a login sin sesión. `/cuenta/perfil` sube/reemplaza JPG/PNG/WebP hasta 2 MiB al bucket público `avatars`; la UI indica que la imagen aparece públicamente en cuenta, perfil y publicaciones.
+- Server Action exige sesión y limita object key al UID autenticado más filename UUID y extensión admitida; perfil se actualiza bajo RLS. La policy ya existente limita upload/replace/delete al folder del usuario. No hubo cambios de esquema, datos, Auth o Storage remotos ni uploads reales.
+- Archivos: header/theme toggle, DAL/actions de perfil, upload de avatar, tarjetas/ficha/perfil/cuenta, estilos y docs de usuario/seguridad/privacidad.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer build reveló que `getCurrentIdentity()` necesitaba fallback cuando no había configuración Supabase; el layout ahora muestra el icono por defecto y compila sin variables ni servicios Supabase locales. No se corrieron pruebas ni se escribieron datos Production.
+- Siguiente paso: revisar diff, publicar por fast-forward a `main` y consultar el estado inicial de Vercel sin esperar `READY`.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, paleta neutra con acento verde
-- Estado: IMPLEMENTADO y validado; pendiente commit y push fast-forward a `main`.
+- Estado: IMPLEMENTADO, validado y publicado fast-forward a `main` como `b97186fa55ef98faf6a1c091e2a20845bd94d3c3`.
 - La dirección ahora usa blanco, negro y grises como base, con verde bosque (`#17633D`) solo en acentos/foco/selección. El modo oscuro usa un verde más claro (`#65AD80`), sin pistache.
 - Archivos previstos: `src/styles/tokens.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Validación: `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste calculado: texto 14.89:1/15.32:1, gris secundario 6.36:1/9.77:1 y acento 7.27:1/6.80:1 (claro/oscuro). El build conserva aviso preexistente de Node `module.register()`.
-- Siguiente paso: revisar SHA remoto y publicar este cambio antes de continuar perfil y encabezado.
+- Deployment Vercel Production `dpl_G1XjhqPUPZUu616oEZ6aa8vWWnJG` observado en `BUILDING`; no se esperó a `READY`.
+- `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste calculado: texto 14.89:1/15.32:1, gris secundario 6.36:1/9.77:1 y acento 7.27:1/6.80:1 (claro/oscuro). El build conserva aviso preexistente de Node `module.register()`.
+- Siguiente paso: terminar el bloque de encabezado y foto de perfil y publicarlo.
 
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, corrección de paleta formal
 - Estado: IMPLEMENTADO y validado; pendiente push separado a `main` antes de continuar el encabezado/perfil.

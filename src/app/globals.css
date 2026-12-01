@@ -142,15 +142,6 @@ select {
   text-underline-offset: 0.22em;
 }
 
-.theme-select {
-  min-height: 2.75rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--card-foreground);
-  padding: 0.4rem 2.15rem 0.4rem 0.75rem;
-}
-
 .site-main {
   overflow: clip;
 }
@@ -1360,7 +1351,60 @@ select {
   color: var(--primary);
   font-family: var(--font-display);
   font-size: 2.25rem;
+  overflow: hidden;
 }
+
+.account-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.account-profile-heading h1 { margin-block: 0 0.25rem; }
+
+.account-profile-heading__avatar {
+  display: grid;
+  width: 4rem;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.avatar-settings {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  border-block: 1px solid var(--border);
+  padding-block: 1.25rem;
+}
+
+.avatar-settings__preview {
+  display: grid;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.avatar-settings__preview img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-settings__content h2 { margin: 0; font-size: 1.05rem; }
+.avatar-settings__content > p { margin-block: 0.25rem 0.7rem; color: var(--muted-foreground); font-size: 0.9rem; }
+.avatar-settings__form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.65rem; }
+.avatar-settings__form .form-field { min-width: 0; margin: 0; }
+.avatar-settings__form input[type="file"] { max-width: 100%; font-size: 0.85rem; }
 
 .profile-card h1 {
   margin: 0.5rem 0 0.2rem;
@@ -2065,10 +2109,6 @@ select {
     font-size: 0.85rem;
   }
 
-  .theme-select {
-    min-height: 2.6rem;
-  }
-
   .hero {
     min-height: 35rem;
     min-height: min(40rem, calc(100svh - 7.7rem));
@@ -2484,6 +2524,44 @@ select {
   color: var(--foreground);
   font-weight: 700;
 }
+
+.listing-seller-card {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+}
+
+.listing-seller-card__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 700;
+  width: 3.5rem;
+  height: 3.5rem;
+  grid-row: span 3;
+  font-size: 1.35rem;
+}
+
+.listing-seller-card__avatar img { display: block; }
+
+.marketplace-card__seller-avatar { width: 2.25rem; height: 2.25rem; }
+
+.marketplace-card__seller-avatar img,
+.listing-seller-card__avatar img,
+.profile-avatar img,
+.account-profile-heading__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.marketplace-card__seller-info { display: grid; gap: 0.2rem; }
 
 .verified-badge {
   display: inline-flex;

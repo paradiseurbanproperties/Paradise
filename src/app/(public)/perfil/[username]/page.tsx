@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { platformTimeZone } from "@/config/locale";
 import { getCurrentIdentity, getPublicProfileByUsername } from "@/features/auth/dal";
+import { getPublicAvatarUrl } from "@/features/auth/avatar";
 import { reportTransactionReviewAction, respondToTransactionReviewAction } from "@/features/reviews/actions";
 import { getPublicProfileReviews } from "@/features/reviews/repository";
 import { reviewReportReasonCodes, reviewReportReasons } from "@/features/reviews/schemas";
@@ -43,12 +44,18 @@ export default async function PublicProfilePage({ params, searchParams }: Profil
   const isOwnProfile = identity?.profile.username === profile.username;
   const canReportReview = Boolean(identity && reviewData.canReport && !isOwnProfile);
   const reviewStatus = query.resena;
+  const avatarUrl = await getPublicAvatarUrl(profile.avatar_path);
 
   return (
     <main className="container public-profile" id="contenido">
       <div className="public-profile__content">
         <section aria-labelledby="profile-title" className="profile-card">
-          <div aria-hidden="true" className="profile-avatar">{profile.display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX")}</div>
+          <div aria-hidden="true" className="profile-avatar">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Public avatar is served from Supabase Storage.
+              <img alt="" height="80" src={avatarUrl} width="80" />
+            ) : profile.display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX")}
+          </div>
           <p className="eyebrow">Comunidad Paradise</p>
           <h1 id="profile-title">{profile.display_name}</h1>
           <p className="profile-username">@{profile.username}</p>

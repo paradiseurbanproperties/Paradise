@@ -1,6 +1,15 @@
 # Changelog
 
+## 2026-12-01 — Encabezado simple y foto de perfil
+
+- El encabezado público ahora ordena el control luna/sol, “Publicar artículo” y el icono de perfil. El icono abre “Mi cuenta” con sesión o login sin sesión; el cierre explícito queda dentro de la cuenta.
+- `/cuenta/perfil` permite subir o reemplazar una foto JPG/PNG/WebP de hasta 2 MB. La imagen aparece en el inicio con sesión, en la cuenta, en el perfil público y junto a las publicaciones del vendedor.
+- La carga usa la sesión autenticada y políticas actuales de Storage; la Server Action valida que la ruta pertenezca al UID antes de actualizar `profiles.avatar_path`. Sin cambios de esquema ni escrituras de datos realizadas por esta implementación.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El layout mantiene el encabezado utilizable si una sesión/identidad no está disponible; build completó sin configurar ni conectar Supabase local.
+
 ## 2026-12-01 — Paleta neutra con acento verde
+
+- Publicado por fast-forward a `main` como `b97186fa55ef98faf6a1c091e2a20845bd94d3c3`. Vercel creó el deployment Production `dpl_G1XjhqPUPZUu616oEZ6aa8vWWnJG`, observado en `BUILDING`; no se esperó a `READY`.
 
 - Se cambió el azul marino por una base de blanco, negro y grises; un verde bosque sobrio queda reservado para acentos, foco y navegación activa. En modo oscuro se usa un verde claro de contraste, sin tonos pistache.
 - `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste medido: texto 14.89:1 claro/15.32:1 oscuro; acento 7.27:1/6.80:1. El build mantiene el aviso preexistente de Node `module.register()`.
