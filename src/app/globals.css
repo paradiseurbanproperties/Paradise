@@ -4054,19 +4054,6 @@ select {
   cursor: crosshair;
 }
 
-.approximate-location-map[data-map-error="true"]::after {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  color: var(--muted-foreground);
-  content: "No se pudo cargar el mapa. Intenta actualizar la página.";
-  font-size: 0.9rem;
-  padding: 1rem;
-  text-align: center;
-}
-
 .maplibregl-ctrl-group {
   overflow: hidden;
   border: 1px solid var(--line) !important;

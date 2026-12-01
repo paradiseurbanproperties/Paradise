@@ -5,10 +5,7 @@ import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 import { roundCoordinatesForSharing, type ApproximateCoordinates } from "@/features/search/geolocation";
 
 const referenceCenter: ApproximateCoordinates = { latitude: 19.43, longitude: -99.13 };
-const mapStyles = {
-  light: "https://tiles.openfreemap.org/styles/positron",
-  dark: "https://tiles.openfreemap.org/styles/dark",
-} as const;
+const mapStyle = "https://tiles.openfreemap.org/styles/positron";
 
 export function ApproximateLocationMap({
   coordinates,
@@ -26,7 +23,7 @@ export function ApproximateLocationMap({
   const markerRef = useRef<MapLibreMarker | null>(null);
   const coordinatesRef = useRef(coordinates);
   const onChangeRef = useRef(onCoordinatesChange);
-  const [theme, setTheme] = useState<"dark" | "light">("light");
+  const [mapError, setMapError] = useState(false);
 
   useEffect(() => {
     coordinatesRef.current = coordinates;
@@ -34,35 +31,41 @@ export function ApproximateLocationMap({
   }, [coordinates, onCoordinatesChange]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => setTheme(root.dataset.theme === "dark" ? "dark" : "light");
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     let cancelled = false;
     let map: MapLibreMap | null = null;
     let marker: MapLibreMarker | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let visibilityObserver: IntersectionObserver | null = null;
 
     void import("maplibre-gl").then(({ Map, Marker, NavigationControl }) => {
       if (cancelled || !containerRef.current) return;
-      delete container.dataset.mapError;
       const current = coordinatesRef.current;
       map = new Map({
         container,
-        style: mapStyles[theme],
+        style: mapStyle,
         center: current ? [current.longitude, current.latitude] : [referenceCenter.longitude, referenceCenter.latitude],
         zoom: current ? 13 : 10,
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,
       });
+      map.on("error", () => setMapError(true));
       map.addControl(new NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
+      resizeObserver = new ResizeObserver(() => {
+        map?.resize();
+        map?.triggerRepaint();
+      });
+      resizeObserver.observe(container);
+      visibilityObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        requestAnimationFrame(() => {
+          map?.resize();
+          map?.triggerRepaint();
+        });
+      }, { rootMargin: "120px" });
+      visibilityObserver.observe(container);
 
       const showMarker = (point: ApproximateCoordinates) => {
         const position: [number, number] = [point.longitude, point.latitude];
@@ -102,18 +105,20 @@ export function ApproximateLocationMap({
       markerRef.current = marker;
     }).catch(() => {
       if (!cancelled && containerRef.current) {
-        containerRef.current.dataset.mapError = "true";
+        setMapError(true);
       }
     });
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
       marker?.remove();
       map?.remove();
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, [interactive, theme]);
+  }, [interactive]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -135,5 +140,9 @@ export function ApproximateLocationMap({
     }
   }, [coordinates, interactive]);
 
-  return <div aria-label={label} className={`approximate-location-map${interactive ? " approximate-location-map--interactive" : ""}`} ref={containerRef} role="region" />;
+  return (
+    <div aria-label={label} className={`approximate-location-map${interactive ? " approximate-location-map--interactive" : ""}`} ref={containerRef} role="region">
+      {mapError ? <p className="approximate-location-map__error" role="status">No se pudo cargar el mapa. Actualiza la página para intentarlo de nuevo.</p> : null}
+    </div>
+  );
 }

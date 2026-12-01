@@ -65,17 +65,17 @@ export default async function PublicListingPage({ params, searchParams }: Listin
       </nav>
 
       <article className="listing-detail__layout">
-        <section aria-label={`Fotografías de ${listing.title}`} className="listing-gallery">
-          {listing.images.length ? listing.images.map((image) => (
-            <figure className="listing-gallery__item" key={image.id}>
-              {image.signedUrl ? (
-                <img alt={image.alt_text || `Fotografía de ${listing.title}`} fetchPriority={listing.images[0]?.id === image.id ? "high" : "auto"} height={image.height} loading={listing.images[0]?.id === image.id ? "eager" : "lazy"} src={image.signedUrl} width={image.width} />
-              ) : <div className="listing-gallery__unavailable">La fotografía no está disponible ahora.</div>}
-            </figure>
-          )) : <div className="listing-gallery__unavailable">Este artículo no tiene fotografías disponibles.</div>}
-        </section>
+        <div className="listing-detail__hero">
+          <section aria-label={`Fotografías de ${listing.title}`} className="listing-gallery">
+            {listing.images.length ? listing.images.map((image) => (
+              <figure className="listing-gallery__item" key={image.id}>
+                {image.signedUrl ? (
+                  <img alt={image.alt_text || `Fotografía de ${listing.title}`} fetchPriority={listing.images[0]?.id === image.id ? "high" : "auto"} height={image.height} loading={listing.images[0]?.id === image.id ? "eager" : "lazy"} src={image.signedUrl} width={image.width} />
+                ) : <div className="listing-gallery__unavailable">La fotografía no está disponible ahora.</div>}
+              </figure>
+            )) : <div className="listing-gallery__unavailable">Este artículo no tiene fotografías disponibles.</div>}
+          </section>
 
-        <div className="listing-detail__content">
           <section aria-labelledby="listing-title" className="listing-detail__summary">
             <h1 id="listing-title">{listing.title}</h1>
             <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
@@ -98,7 +98,9 @@ export default async function PublicListingPage({ params, searchParams }: Listin
               returnTo={`/publicaciones/${listing.id}`}
             />
           </section>
+        </div>
 
+        <div className="listing-detail__secondary">
           <section aria-labelledby="listing-description-title" className="listing-detail__section">
             <h2 id="listing-description-title">Descripción</h2>
             <p className="listing-detail__description">{listing.description}</p>
