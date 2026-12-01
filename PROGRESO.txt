@@ -1,3 +1,11 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, nueva paleta y navegación de paneles
+- Estado: IMPLEMENTADO; pendiente publicar y que el propietario revise la vista autenticada en Production.
+- Dirección visual elegida con Impeccable, Frontend Design y Design System: tinta berenjena, lavanda fría y azafrán; reemplaza el conjunto bosque/crema/salvia en ambos temas. Los roles de error, éxito y advertencia siguen separados.
+- Las rutas activas de las barras Mi cuenta y Administración reciben fondo y texto de alto contraste más `aria-current="page"`; las rutas administrativas anidadas seleccionan el enlace más específico. Los paneles usan una entrada breve y las transiciones respetan `prefers-reduced-motion`.
+- Se mantiene el límite de no auto-revisar identidades. La cuenta administradora aún necesita otro revisor elegible para verificar su solicitud; no se aprobaron solicitudes ni se asignaron permisos.
+- Archivos: `src/styles/tokens.css`, `src/styles/redesign.css`, `src/app/globals.css`, `src/components/layout/panel-navigation.tsx`, layouts de cuenta/admin, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Sin cambios de esquema, datos, Auth, Storage o permisos remotos. `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Contraste computado: texto principal 14.4:1 claro/16.19:1 oscuro; navegación activa 10.87:1/8.37:1; acento 8.12:1/9.71:1. Impeccable detectó únicamente una advertencia tipográfica preexistente sobre Instrument Serif. No se capturó una sesión autenticada ni se esperó Vercel READY; se consultará el estado inicial tras el fast-forward.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, autorrevisión de identidad en panel admin
 - Estado: IMPLEMENTADO; pendiente publicar por fast-forward y consultar estado inicial de Vercel.
 - Diagnóstico de solo lectura en Supabase Production: hay 1 solicitud real pendiente y pertenece a una cuenta con rol admin; no hay otro revisor activo/confirmado con alcance `verification`. La función `read_identity_verification_details` rechaza explícitamente la autorrevisión. No se consultaron nombres, domicilios, fechas de nacimiento ni bytes de documentos.

@@ -694,13 +694,59 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  border: 1px solid transparent;
 }
 
 .account-sidebar__nav a:hover,
 .admin-sidebar__nav a:hover {
   background: var(--muted);
   color: var(--foreground);
+}
+
+.account-sidebar__nav a[aria-current="page"],
+.admin-sidebar__nav a[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--panel-nav-active-foreground) 18%, transparent);
+  background: var(--panel-nav-active-background);
+  color: var(--panel-nav-active-foreground);
+  font-weight: 750;
+  animation: panel-nav-arrive 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.account-sidebar__nav a[aria-current="page"]:hover,
+.admin-sidebar__nav a[aria-current="page"]:hover {
+  background: var(--panel-nav-active-background);
+  color: var(--panel-nav-active-foreground);
+}
+
+.account-sidebar__nav a:focus-visible,
+.admin-sidebar__nav a:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@keyframes panel-nav-arrive {
+  from {
+    transform: translateX(-0.2rem);
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  to {
+    transform: translateX(0);
+    background-color: var(--panel-nav-active-background);
+    color: var(--panel-nav-active-foreground);
+  }
+}
+
+.private-main > :first-child,
+.admin-main > :first-child {
+  animation: panel-content-reveal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes panel-content-reveal {
+  from { clip-path: inset(0 0 calc(100% - 2.5rem) 0); }
+  to { clip-path: inset(0); }
 }
 
 .account-sidebar__back,

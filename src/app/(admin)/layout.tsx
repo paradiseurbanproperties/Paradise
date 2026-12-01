@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteBrand } from "@/components/layout/site-brand";
+import { PanelNavigation, type PanelNavigationItem } from "@/components/layout/panel-navigation";
 import { getAdminAal2Context, hasAdminPermission } from "@/features/admin/authorization";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -17,28 +18,30 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!context.isAdmin && !canManageAccounts && !canReviewIdentity && !canModerate) redirect("/");
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
+  const adminNavigation: PanelNavigationItem[] = [
+    ...(context.isAdmin ? [{ href: "/admin", label: "Resumen" }] : []),
+    ...(canModerate ? [{ href: "/admin/publicaciones", label: "Publicaciones" }] : []),
+    ...(canReviewIdentity ? [{ href: "/admin/verificaciones", label: "Verificaciones" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/usuarios", label: "Cuentas" }] : []),
+    ...(canModerate ? [{ href: "/admin/reportes", label: "Reportes" }] : []),
+    ...(canModerate ? [{ href: "/admin/resenas", label: "Reseñas" }] : []),
+    ...(canModerate ? [{ href: "/admin/disputas", label: "Disputas" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/finanzas", label: "Finanzas" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/sostenibilidad", label: "Sostenibilidad" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion", label: "Configuración" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion/general", label: "Identidad" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion/publicaciones", label: "Límites de publicación" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/eliminaciones", label: "Eliminaciones" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/auditoria", label: "Auditoría" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/permisos", label: "Permisos" }] : []),
+  ];
+
   return (
     <div className="private-shell admin-shell">
       <aside className="admin-sidebar">
         <SiteBrand />
         <p className="private-header__label">Administración</p>
-        <nav aria-label="Navegación administrativa" className="admin-sidebar__nav">
-          {context.isAdmin ? <Link href="/admin">Resumen</Link> : null}
-          {canModerate ? <Link href="/admin/publicaciones">Publicaciones</Link> : null}
-          {canReviewIdentity ? <Link href="/admin/verificaciones">Verificaciones</Link> : null}
-          {canManageAccounts ? <Link href="/admin/usuarios">Cuentas</Link> : null}
-          {canModerate ? <Link href="/admin/reportes">Reportes</Link> : null}
-          {canModerate ? <Link href="/admin/resenas">Reseñas</Link> : null}
-          {canModerate ? <Link href="/admin/disputas">Disputas</Link> : null}
-          {context.isAdmin ? <Link href="/admin/finanzas">Finanzas</Link> : null}
-          {context.isAdmin ? <Link href="/admin/sostenibilidad">Sostenibilidad</Link> : null}
-          {context.isAdmin ? <Link href="/admin/configuracion">Configuración</Link> : null}
-          {context.isAdmin ? <Link href="/admin/configuracion/general">Identidad</Link> : null}
-          {context.isAdmin ? <Link href="/admin/configuracion/publicaciones">Límites de publicación</Link> : null}
-          {canManageAccounts ? <Link href="/admin/eliminaciones">Eliminaciones</Link> : null}
-          {canManageAccounts ? <Link href="/admin/auditoria">Auditoría</Link> : null}
-          {context.isAdmin ? <Link href="/admin/permisos">Permisos</Link> : null}
-        </nav>
+        <PanelNavigation ariaLabel="Navegación administrativa" className="admin-sidebar__nav" items={adminNavigation} />
         <Link className="admin-sidebar__back" href="/">Volver al marketplace</Link>
       </aside>
       <div className="admin-workspace">

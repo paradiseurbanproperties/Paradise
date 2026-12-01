@@ -403,7 +403,7 @@ select {
   font-weight: 700;
   text-align: center;
   cursor: pointer;
-  transition: transform 150ms ease;
+  transition: transform 150ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
 }
 
 .button:hover:not(:disabled) {
@@ -1773,6 +1773,7 @@ select {
   padding-inline: 0.85rem;
   font-size: 0.875rem;
   font-weight: 700;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .admin-periods__link:hover,

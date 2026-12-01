@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01 — Paleta nueva y orientación en paneles
+
+- Remapeada la paleta global de claro/oscuro a tinta berenjena, lavanda fría y azafrán mediante primitivas y tokens semánticos; se conservaron colores semánticos independientes para error, éxito y advertencia.
+- Cuenta y Administración usan un componente compartido de navegación que marca la ruta actual con `aria-current="page"`, color de alto contraste y transición breve. Las rutas anidadas seleccionan la opción más específica.
+- Añadida una entrada breve para el contenido de cada panel y transiciones para acciones y navegación. `prefers-reduced-motion` mantiene la interfaz sin movimiento espacial.
+- No se modificaron el flujo de verificación, los datos ni los permisos. La solicitud de identidad de la cuenta admin sigue requiriendo un segundo revisor.
+- Lint, typecheck, build y diff check pasan. Los pares principales de texto y navegación superan 4.5:1 en ambos temas. Impeccable detect solo marca Instrument Serif, ya existente. La vista autenticada queda pendiente de inspección del propietario en Production.
+
 ## 2026-12-01 — Estado claro para autorrevisión de identidad
 
 - La cola de identidad ahora explica que una persona administradora no puede revisar su propia solicitud. Para ese caso oculta la imagen privada y la acción de decisión; indica que debe intervenir otro revisor activo, confirmado, con alcance `verification` y MFA AAL2.

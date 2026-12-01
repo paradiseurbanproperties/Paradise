@@ -2,17 +2,17 @@
 
 ## Concepto
 
-**Objetos con historia.** Una publicación merece sentirse como una pieza cuidada que sigue en circulación. La marca combina fotografía documental de reparación y reutilización, jerarquía editorial y controles de marketplace claros.
+**Mercado de hallazgos.** Paradise se siente como un mercado curado de objetos que cambian de manos: etiquetas intensas, papel lavanda y una tinta berenjena que mantiene el catálogo legible. La marca combina fotografía documental, jerarquía editorial y controles de marketplace claros.
 
 ## Sistema visual
 
-- **Paleta:** mantener la identidad forestal/crema/salvia/tierra de Paradise, pero ajustar el balance y contraste en un set pequeño de tokens semánticos. No usar el azul genérico devuelto por la búsqueda de UI/UX Pro Max para marketplaces.
+- **Paleta:** reemplazar la identidad forestal/crema/salvia por tinta berenjena (`#4B2A72`), papel lavanda (`#F2EEF7`), lavanda clara (`#E2D9ED`), tinta de lectura (`#241B30`) y azafrán (`#E5B735`). Berenjena organiza superficies y acciones; azafrán señala acentos y datos; lavanda separa el lienzo de las tarjetas. Error, éxito y advertencia conservan roles semánticos propios. Los tokens de modo oscuro se componen de forma independiente.
 - **Tipografía:** serif expresiva para titulares de marca y sans del sistema para lectura, filtros y tareas operativas. Cuerpo de 16 px o mayor; números y precios con cifras tabulares.
 - **Composición pública:** barra superior sobria; portada editorial en dos columnas con búsqueda dominante y foto de objetos restaurados; categorías como navegación; secciones cortas y densas en información útil.
 - **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas de imagen y metadatos con precio y condición legibles; nada de insignias ornamentales.
-- **Cuenta y administración:** marca compartida, navegación distinta por tarea; tablas y estados con prioridad a lectura, densidad controlada y jerarquía funcional.
-- **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; transiciones breves; `prefers-reduced-motion` respetado.
-- **Tema oscuro:** superficie carbón verdosa y contraste calibrado, no una inversión matemática de la paleta clara.
+- **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada con fondo berenjena/lavanda y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
+- **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; navegación y contenido de panel usan un cambio de selección y un barrido de entrada breves; `prefers-reduced-motion` elimina el barrido y acorta transiciones.
+- **Tema oscuro:** superficie tinta violeta con lavanda y azafrán calibrados para contraste, no una inversión matemática de la paleta clara.
 
 ## Reglas de contenido visual
 
@@ -27,6 +27,7 @@
 - **Taste Skill:** una sola dirección visual, contenido en voz concreta y foto editorial realista en lugar de bloques decorativos repetidos.
 - **Frontend Design:** implementar la composición con componentes y CSS del proyecto, manteniendo la app modular.
 - **Impeccable:** auditar jerarquía, densidad, contraste, copys y ausencia de patrones genéricos después de cada vista.
+- **Design System:** remapear roles semánticos para los dos temas y los estados de navegación; se eligió violeta/lavanda/azafrán por contraste y carácter editorial, sin depender de verde como señal de circularidad.
 - **Web Design Guidelines:** teclado, foco, contraste AA, controles táctiles, motion reducido y estados de formulario.
 - **Vercel React Best Practices:** conservar Server Components para páginas de lectura y evitar JavaScript de cliente sin necesidad.
 - **Playwright:** capturas iniciales y de comparación por viewport/tema; probar rutas modificadas con navegación real.
