@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Quitar subrayados y reforzar encabezados de panel
+
+- Se eliminaron subrayados de enlaces y estados hover en la interfaz. “Mi cuenta” y “Administración” destacan con DM Sans en negrita, texto verde y fondo verde suave; las etiquetas superiores también ganan contraste.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. No quedan reglas CSS de subrayado en `src/`.
+
 ## 2026-12-01 — Refinar los paneles de cuenta y notificaciones
 
 - El CTA del estado vacío de notificaciones fija su color de texto para mantener el contraste. Los accesos del resumen de cuenta usan filas con superficie y una flecha en círculo, sin subrayados; la navegación lateral gana espacio y separación.

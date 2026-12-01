@@ -65,18 +65,14 @@ body {
   color: var(--text-soft);
   font-size: 0.9rem;
   font-weight: 600;
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.32em;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
+  text-decoration: none;
+  transition: color 160ms ease;
 }
 
 .site-nav a:hover,
 .site-nav__logout:hover,
 .quiet-link:hover {
   color: var(--primary);
-  text-decoration-color: var(--accent);
 }
 
 .site-nav__form {
@@ -246,11 +242,11 @@ body {
   color: var(--primary);
   font-size: 0.93rem;
   font-weight: 650;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 
 .circular-hero__link:hover {
-  text-decoration: underline;
+  color: var(--foreground);
 }
 
 .circular-hero__visual {
@@ -694,10 +690,15 @@ body {
 .account-sidebar > .private-header__label,
 .admin-sidebar > .private-header__label {
   margin: 2rem 0 0.75rem 0.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
+  border-radius: 0.4rem;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 0.4rem 0.65rem;
   text-transform: uppercase;
+  width: fit-content;
 }
 
 .account-sidebar__nav,
@@ -805,9 +806,10 @@ body {
 .account-topbar .private-header__label,
 .admin-topbar .private-header__label {
   margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.84rem;
-  font-weight: 600;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
 .private-main,

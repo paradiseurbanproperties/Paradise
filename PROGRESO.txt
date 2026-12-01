@@ -829,3 +829,9 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, legibilidad de acciones y navegaci
 - Verificación visual de referencia: capturas proporcionadas por el propietario muestran el CTA verde sin etiqueta visible, la barra lateral compacta y enlaces del resumen subrayados. No se cambian rutas, datos ni permisos.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. Build emitió el aviso no fatal ya conocido de Node `module.register()`. Se revisaron las capturas aportadas y se restauró el `next-env.d.ts` que el build regeneró.
 - Vercel inició el deployment Production `dpl_HQinaKt6sbXP3Dp3kwqK9MG2mEdp` para este commit y se observó BUILDING; no se esperó READY. La vista autenticada corregida no se capturó en navegador en esta sesión.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, enlaces sin subrayado y etiquetas de panel visibles
+- Estado: IMPLEMENTADO; se eliminaron los estilos de subrayado en estados normales y hover, y se reforzaron con peso, contraste y fondo suave los rótulos “Mi cuenta” y “Administración”.
+- Archivos: `src/app/globals.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable, `git diff --check` y búsqueda de reglas de subrayado en `src/` PASS. Build mostró el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts` regenerado por build.
+- Pendiente: publicar por fast-forward a `main` y confirmar el estado inicial de Vercel sin esperar READY.
