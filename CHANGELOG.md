@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Afinar la tipografía de las fichas
+
+- Los títulos de artículo pasan a DM Sans con peso medio y los precios a DM Sans seminegrita, con cifras tabulares. El resto de páginas conserva su tipografía editorial.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer intento de build no pudo leer la configuración de TypeScript; el reintento completó correctamente.
+
 ## 2026-12-01 — Corregir recorte de artículo y avatar
 
 - Aclarado el uso de imágenes en las fichas: la fotografía del artículo es cuadrada (1:1) y con esquinas rectas; la imagen de perfil de quien publica es circular junto a su nombre.
