@@ -12,7 +12,7 @@
 - **Encabezado:** a la derecha, el orden es luna/sol, “Publicar artículo” e icono de perfil. El icono muestra la foto de la persona y abre “Mi cuenta”.
 - **Foto de perfil:** imagen circular de 40–80 px, recorte centrado y fallback con inicial; se reutiliza en perfiles públicos y junto al vendedor de cada artículo.
 - **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas con fotografías de artículo cuadradas, título sans de peso medio y precio sans en negrita con cifras tabulares. El avatar de quien publica aparece en círculo junto a su nombre; nada de insignias ornamentales.
-- **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada en verde y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
+- **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada en verde y `aria-current="page"`. Los accesos del resumen de cuenta usan filas clicables con una flecha en un círculo suave, sin subrayado continuo. Los estados y tablas conservan prioridad a lectura, densidad controlada y jerarquía funcional.
 - **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; navegación y contenido de panel usan un cambio de selección y un barrido de entrada breves; `prefers-reduced-motion` elimina el barrido y acorta transiciones.
 - **Tema oscuro:** superficies carbón y grises con contraste calibrado, no una inversión matemática de la paleta clara.
 

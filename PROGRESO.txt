@@ -822,3 +822,10 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, tipografía de fichas de artículo
 - Archivos: `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. El primer intento de build no pudo leer la configuración de TypeScript; el reintento completó correctamente. El build reescribió `next-env.d.ts`; se restauró su contenido previo.
 - Vercel confirmó el deployment de Production `dpl_HFRBcSi7hTCkvBYAmSaFfUJSsd1B` como BUILDING para este SHA; se dejó correr sin esperar READY.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, legibilidad de acciones y navegación de cuenta
+- Estado: IMPLEMENTADO; ajustes visuales para hacer visible el texto del CTA vacío de notificaciones, ordenar visualmente la navegación lateral y dar un tratamiento de opción clicable a los accesos de `/cuenta`.
+- Archivos: `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación visual de referencia: capturas proporcionadas por el propietario muestran el CTA verde sin etiqueta visible, la barra lateral compacta y enlaces del resumen subrayados. No se cambian rutas, datos ni permisos.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. Build emitió el aviso no fatal ya conocido de Node `module.register()`. Se revisaron las capturas aportadas y se restauró el `next-env.d.ts` que el build regeneró.
+- Pendiente: publicar por fast-forward a `main` y registrar el deployment inicial sin esperar READY. La vista autenticada corregida no se capturó en navegador en esta sesión.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Refinar los paneles de cuenta y notificaciones
+
+- El CTA del estado vacío de notificaciones fija su color de texto para mantener el contraste. Los accesos del resumen de cuenta usan filas con superficie y una flecha en círculo, sin subrayados; la navegación lateral gana espacio y separación.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. La revisión visual se basó en las capturas del propietario; no se cambió navegación ni comportamiento de datos.
+
 ## 2026-12-01 — Afinar la tipografía de las fichas
 
 - Los títulos de artículo pasan a DM Sans con peso medio y los precios a DM Sans seminegrita, con cifras tabulares. El resto de páginas conserva su tipografía editorial.
