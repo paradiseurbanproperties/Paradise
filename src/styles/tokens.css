@@ -63,6 +63,8 @@
   --chart-5: #34383b;
   --panel-nav-active-background: var(--palette-green);
   --panel-nav-active-foreground: var(--palette-white);
+  --panel-heading-background: #ffffff;
+  --panel-heading-foreground: #17191b;
   --font-body: "DM Sans", Arial, sans-serif;
   --font-display: "Instrument Serif", Georgia, serif;
   --content-width: 80rem;
@@ -114,6 +116,8 @@
   --chart-5: #e2e3e3;
   --panel-nav-active-background: var(--palette-green);
   --panel-nav-active-foreground: #101713;
+  --panel-heading-background: #111213;
+  --panel-heading-foreground: #ffffff;
   --surface: #222426;
   --surface-raised: #292b2d;
   --surface-deep: #111213;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Contraste monocromático en encabezados de panel
+
+- Las etiquetas de sección y el título superior de los paneles usan fondo blanco con texto negro en claro y fondo negro con texto blanco en oscuro; conservan peso alto.
+- `pnpm lint`, `pnpm build` y `git diff --check` PASS. Impeccable solo reporta la advertencia tipográfica ya existente sobre Instrument Serif. Se restauró `next-env.d.ts` tras generarlo el build.
+
 ## 2026-12-01 — Quitar subrayados y reforzar encabezados de panel
 
 - Se eliminaron subrayados de enlaces y estados hover en la interfaz. “Mi cuenta” y “Administración” destacan con DM Sans en negrita, texto verde y fondo verde suave; las etiquetas superiores también ganan contraste.

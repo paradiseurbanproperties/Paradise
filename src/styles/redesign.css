@@ -691,8 +691,8 @@ body {
 .admin-sidebar > .private-header__label {
   margin: 2rem 0 0.75rem 0.5rem;
   border-radius: 0.4rem;
-  background: var(--accent-soft);
-  color: var(--primary);
+  background: var(--panel-heading-background);
+  color: var(--panel-heading-foreground);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.07em;
@@ -806,10 +806,13 @@ body {
 .account-topbar .private-header__label,
 .admin-topbar .private-header__label {
   margin: 0;
-  color: var(--foreground);
+  border-radius: 0.4rem;
+  background: var(--panel-heading-background);
+  color: var(--panel-heading-foreground);
   font-size: 0.9rem;
   font-weight: 750;
   letter-spacing: -0.01em;
+  padding: 0.4rem 0.65rem;
 }
 
 .private-main,
