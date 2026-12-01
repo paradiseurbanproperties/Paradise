@@ -2,17 +2,17 @@
 
 ## Concepto
 
-**Mercado de hallazgos.** Paradise se siente como un mercado curado de objetos que cambian de manos: etiquetas intensas, papel lavanda y una tinta berenjena que mantiene el catálogo legible. La marca combina fotografía documental, jerarquía editorial y controles de marketplace claros.
+**Mercado claro y confiable.** Paradise se siente como un marketplace cuidado y fácil de recorrer: azul marino, blanco y grises neutros dan prioridad a la lectura y a las acciones. La marca combina fotografía documental, jerarquía directa y controles familiares.
 
 ## Sistema visual
 
-- **Paleta:** reemplazar la identidad forestal/crema/salvia por tinta berenjena (`#4B2A72`), papel lavanda (`#F2EEF7`), lavanda clara (`#E2D9ED`), tinta de lectura (`#241B30`) y azafrán (`#E5B735`). Berenjena organiza superficies y acciones; azafrán señala acentos y datos; lavanda separa el lienzo de las tarjetas. Error, éxito y advertencia conservan roles semánticos propios. Los tokens de modo oscuro se componen de forma independiente.
+- **Paleta:** azul marino (`#183A56`) para acciones principales; blanco (`#FFFFFF`) y grises fríos (`#F5F7F9`, `#E8EDF1`, `#C9D1D9`) para superficies y separadores; gris carbón (`#202B35`) para lectura. En tema oscuro se usan azul pálido, carbón y grises; no se invierten los valores mecánicamente. Error, éxito y advertencia conservan roles semánticos propios.
 - **Tipografía:** serif expresiva para titulares de marca y sans del sistema para lectura, filtros y tareas operativas. Cuerpo de 16 px o mayor; números y precios con cifras tabulares.
 - **Composición pública:** barra superior sobria; portada editorial en dos columnas con búsqueda dominante y foto de objetos restaurados; categorías como navegación; secciones cortas y densas en información útil.
 - **Catálogo:** filtros claramente visibles en escritorio y accesibles en móvil; tarjetas de imagen y metadatos con precio y condición legibles; nada de insignias ornamentales.
 - **Cuenta y administración:** marca compartida, navegación distinta por tarea; la ruta actual queda resaltada con fondo berenjena/lavanda y `aria-current="page"`. Tablas y estados conservan prioridad a lectura, densidad controlada y jerarquía funcional.
 - **Forma y movimiento:** bordes finos, radios discretos, sin sombras decorativas ni glassmorphism; navegación y contenido de panel usan un cambio de selección y un barrido de entrada breves; `prefers-reduced-motion` elimina el barrido y acorta transiciones.
-- **Tema oscuro:** superficie tinta violeta con lavanda y azafrán calibrados para contraste, no una inversión matemática de la paleta clara.
+- **Tema oscuro:** superficies carbón y azul grisáceo con contraste calibrado, no una inversión matemática de la paleta clara.
 
 ## Reglas de contenido visual
 

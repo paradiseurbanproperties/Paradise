@@ -1,3 +1,11 @@
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, corrección de paleta formal
+- Estado: IMPLEMENTADO y validado; pendiente push separado a `main` antes de continuar el encabezado/perfil.
+- A solicitud del propietario, se reemplazó la paleta violeta/lavanda/azafrán por azul marino, blanco y grises neutros en los dos temas. La decisión seleccionada prioriza familiaridad, lectura y acciones visibles; mantiene los estados semánticos de éxito, advertencia y error.
+- Se conservan la navegación activa por panel y las transiciones del bloque anterior.
+- Archivos: `src/styles/tokens.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Validación: `pnpm lint`, `pnpm build` y `git diff --check` PASS. Contraste de texto principal 13.41:1 claro/15.73:1 oscuro; navegación/acciones 11.81:1 claro/8.49:1 oscuro; acento 5.67:1/7.74:1. Build con aviso no fatal preexistente de Node `module.register()`.
+- Próximo paso inmediato: revisar SHA remoto, publicar por fast-forward y consultar estado inicial de Vercel. Después continuar mejoras del encabezado/foto de perfil.
+
 ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, nueva paleta y navegación de paneles
 - Estado: IMPLEMENTADO; pendiente publicar y que el propietario revise la vista autenticada en Production.
 - Dirección visual elegida con Impeccable, Frontend Design y Design System: tinta berenjena, lavanda fría y azafrán; reemplaza el conjunto bosque/crema/salvia en ambos temas. Los roles de error, éxito y advertencia siguen separados.

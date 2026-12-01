@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 — Paleta formal azul marino y neutros
+
+- Reemplazada la paleta violeta/lavanda/azafrán por azul marino, blanco y grises sobrios en modo claro y oscuro. Se mantienen los roles semánticos de éxito, advertencia y error.
+- Se conservan los estados activos, la navegación y las animaciones ya implementados en los paneles.
+- `pnpm lint`, `pnpm build` y `git diff --check` PASS; contraste de texto y acciones principales supera 4.5:1 en ambos temas.
+
 ## 2026-12-01 — Paleta nueva y orientación en paneles
 
 - Remapeada la paleta global de claro/oscuro a tinta berenjena, lavanda fría y azafrán mediante primitivas y tokens semánticos; se conservaron colores semánticos independientes para error, éxito y advertencia.
