@@ -1,0 +1,158 @@
+.site-page-transition {
+  animation: page-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center top;
+}
+
+.site-page-transition :where(h1) {
+  animation: title-arrive 480ms cubic-bezier(0.16, 1, 0.3, 1) 35ms both;
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0.75;
+    transform: translateY(0.55rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes title-arrive {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.2em);
+  }
+
+  to {
+    clip-path: inset(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes list-item-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.7rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.site-page-transition .marketplace-grid > .marketplace-card,
+.site-page-transition .circular-how__steps > article {
+  animation: list-item-arrive 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(1),
+.site-page-transition .circular-how__steps > article:nth-child(1) { animation-delay: 50ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(2),
+.site-page-transition .circular-how__steps > article:nth-child(2) { animation-delay: 90ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(3),
+.site-page-transition .circular-how__steps > article:nth-child(3) { animation-delay: 130ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(4) { animation-delay: 170ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(5) { animation-delay: 210ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(6) { animation-delay: 250ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(7) { animation-delay: 290ms; }
+.site-page-transition .marketplace-grid > .marketplace-card:nth-child(8) { animation-delay: 330ms; }
+
+.circular-hero__copy {
+  animation: home-copy-arrive 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes home-copy-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.circular-categories li {
+  animation: list-item-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.circular-categories li:nth-child(1) { animation-delay: 80ms; }
+.circular-categories li:nth-child(2) { animation-delay: 120ms; }
+.circular-categories li:nth-child(3) { animation-delay: 160ms; }
+.circular-categories li:nth-child(4) { animation-delay: 200ms; }
+.circular-categories li:nth-child(5) { animation-delay: 240ms; }
+.circular-categories li:nth-child(6) { animation-delay: 280ms; }
+
+.site-page-transition :where(.admin-metric-card, .admin-dashboard-card, .account-link, .notification-card, .conversation-inbox, .transaction-history-card) {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.site-page-transition :where(.admin-dashboard-card, .admin-metric-card):hover {
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--line));
+}
+
+.site-page-transition :where(.marketplace-card):focus-within {
+  border-color: var(--primary);
+}
+
+.site-page-transition :where(.button, .action-button, .theme-toggle, .profile-action) {
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
+}
+
+.site-page-transition :where(.button, .action-button, .theme-toggle, .profile-action):active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.site-page-transition :where(.button, .action-button) svg {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site-page-transition :where(.button, .action-button):hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+.site-page-transition :where(input, textarea, select) {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.site-page-transition :where(input, textarea, select):focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-page-transition {
+    animation: reduced-page-arrive 180ms ease both !important;
+    transform: none;
+  }
+
+  .site-page-transition :where(h1) {
+    animation: reduced-title-arrive 180ms ease both !important;
+    clip-path: none;
+  }
+
+  .site-page-transition .marketplace-grid > .marketplace-card,
+  .site-page-transition .circular-how__steps > article,
+  .site-page-transition .circular-categories li,
+  .circular-hero__copy {
+    animation: reduced-page-arrive 180ms ease both !important;
+    transform: none;
+  }
+
+  .site-page-transition :where(.button, .action-button, .theme-toggle, .profile-action):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@keyframes reduced-page-arrive {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+@keyframes reduced-title-arrive {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}

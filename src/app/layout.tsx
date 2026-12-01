@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import "@/styles/tokens.css";
 import "@/styles/redesign.css";
+import "@/styles/motion.css";
 import { getPublicSiteUrl } from "@/lib/supabase/config";
 
 const themeBootstrapScript =

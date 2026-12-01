@@ -4,6 +4,9 @@
 
 Paradise Circular reúne en una aplicación los flujos de marketplace y administración.
 
+- Navegación con transiciones breves, títulos revelados, aparición escalonada de artículos y respuesta animada en controles.
+- Las preferencias de movimiento reducido conservan señales de estado y quitan los desplazamientos.
+
 - Catálogo con búsqueda, filtros, publicaciones y favoritos
 - Perfiles públicos, fotos de perfil, mensajería y notificaciones
 - Ofertas, operaciones, pagos simulados, entregas, reembolsos de demostración y reseñas
