@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RatingStars } from "@/components/ui/line-icon";
 import { platformTimeZone } from "@/config/locale";
 import { respondToTransactionReviewAction, submitTransactionReviewAction } from "@/features/reviews/actions";
 import type { ConversationReviewState } from "@/features/reviews/repository";
@@ -58,7 +59,7 @@ export function ConversationReviewPanel({
       {state.received_review_id ? (
         <article className="review-received-card">
           <h3>Opinión recibida</h3>
-          <p className="review-card__rating" aria-label={`${state.received_rating} de 5 estrellas`}>{"★".repeat(state.received_rating)}{"☆".repeat(5 - state.received_rating)}</p>
+          <RatingStars className="review-card__rating" rating={state.received_rating} />
           <blockquote>{state.received_comment}</blockquote>
           <p className="field-hint">De <Link href={`/perfil/${state.received_reviewer_username}`}>{state.received_reviewer_display_name} (@{state.received_reviewer_username})</Link></p>
           {state.received_response ? <div className="review-response"><strong>Tu respuesta</strong><p>{state.received_response}</p></div> : null}

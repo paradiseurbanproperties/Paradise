@@ -157,6 +157,16 @@ body {
   padding-inline: 1rem;
 }
 
+.favorite-control__icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 160ms ease, fill 160ms ease;
+}
+
+.favorite-control .button:hover .favorite-control__icon {
+  transform: scale(1.12);
+}
+
 .circular-hero {
   display: grid;
   min-height: min(42rem, calc(100svh - 5rem));
@@ -247,6 +257,17 @@ body {
 
 .circular-hero__link:hover {
   color: var(--foreground);
+}
+
+.circular-hero__link-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  transition: transform 160ms ease;
+}
+
+.circular-hero__link:hover .circular-hero__link-icon {
+  transform: translate(2px, -2px);
 }
 
 .circular-hero__visual {
@@ -689,16 +710,23 @@ body {
 
 .account-sidebar > .private-header__label,
 .admin-sidebar > .private-header__label {
-  margin: 2rem 0 0.75rem 0.5rem;
-  border-radius: 0.4rem;
+  display: flex;
+  width: 100%;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 1.6rem 0 0.85rem;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
   background: var(--panel-heading-background);
   color: var(--panel-heading-foreground);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  padding: 0.4rem 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 850;
+  letter-spacing: 0.015em;
+  padding: 0.7rem 0.5rem 0.8rem;
   text-transform: uppercase;
-  width: fit-content;
+  text-align: center;
+  animation: panel-heading-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .account-sidebar__nav,
@@ -720,8 +748,23 @@ body {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 160ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
   border: 1px solid transparent;
+  animation: panel-nav-item-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--panel-nav-delay, 0ms);
+}
+
+.panel-navigation__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  margin-inline-end: 0.7rem;
+  opacity: 0.82;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.panel-navigation__label {
+  min-width: 0;
 }
 
 .account-sidebar__nav a:hover,
@@ -731,19 +774,34 @@ body {
   transform: translateX(2px);
 }
 
+.account-sidebar__nav a:hover .panel-navigation__icon,
+.admin-sidebar__nav a:hover .panel-navigation__icon {
+  opacity: 1;
+  transform: translateX(2px) scale(1.06);
+}
+
 .account-sidebar__nav a[aria-current="page"],
 .admin-sidebar__nav a[aria-current="page"] {
   border-color: color-mix(in srgb, var(--panel-nav-active-foreground) 18%, transparent);
   background: var(--panel-nav-active-background);
   color: var(--panel-nav-active-foreground);
   font-weight: 750;
-  animation: panel-nav-arrive 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-name: panel-nav-item-arrive, panel-nav-arrive;
+  animation-duration: 360ms, 220ms;
+  animation-delay: var(--panel-nav-delay, 0ms), 0ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both, both;
 }
 
 .account-sidebar__nav a[aria-current="page"]:hover,
 .admin-sidebar__nav a[aria-current="page"]:hover {
   background: var(--panel-nav-active-background);
   color: var(--panel-nav-active-foreground);
+}
+
+.account-sidebar__nav a[aria-current="page"] .panel-navigation__icon,
+.admin-sidebar__nav a[aria-current="page"] .panel-navigation__icon {
+  opacity: 1;
 }
 
 .account-sidebar__nav a:focus-visible,
@@ -764,6 +822,16 @@ body {
     background-color: var(--panel-nav-active-background);
     color: var(--panel-nav-active-foreground);
   }
+}
+
+@keyframes panel-heading-arrive {
+  from { opacity: 0; transform: translateY(-0.25rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes panel-nav-item-arrive {
+  from { opacity: 0; transform: translateY(0.3rem); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .private-main > :first-child,
@@ -1243,7 +1311,7 @@ th {
 
   .account-sidebar > .private-header__label,
   .admin-sidebar > .private-header__label {
-    margin-block-start: 0.8rem;
+    margin-block: 0.8rem 0.5rem;
   }
 
   .account-sidebar__nav,

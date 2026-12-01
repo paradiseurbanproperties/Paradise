@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { RatingStars } from "@/components/ui/line-icon";
 import { platformTimeZone } from "@/config/locale";
 import { moderateTransactionReviewAction } from "@/features/reviews/actions";
 import { getOpenReviewReportsForModeration } from "@/features/reviews/repository";
@@ -35,7 +36,7 @@ export default async function ReviewReportsAdminPage({ searchParams }: { searchP
             {report.details ? <p className="review-report-card__details">{report.details}</p> : <p className="field-hint">El reporte no incluye detalles adicionales.</p>}
             {report.review ? (
               <blockquote className="review-report-card__quote">
-                <span aria-label={`${report.review.rating} de 5 estrellas`}>{"★".repeat(report.review.rating)}{"☆".repeat(5 - report.review.rating)}</span>
+                <RatingStars rating={report.review.rating} />
                 <p>{report.review.comment}</p>
                 <footer><Link href={`/perfil/${report.review.subject_username}`}>Perfil de @{report.review.subject_username}</Link> · reseña como {report.review.reviewed_as === "seller" ? "vendedor" : "comprador"}</footer>
               </blockquote>

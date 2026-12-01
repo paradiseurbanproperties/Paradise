@@ -19,21 +19,21 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (!context.isAal2) redirect("/cuenta/seguridad?mfa=required");
 
   const adminNavigation: PanelNavigationItem[] = [
-    ...(context.isAdmin ? [{ href: "/admin", label: "Resumen" }] : []),
-    ...(canModerate ? [{ href: "/admin/publicaciones", label: "Publicaciones" }] : []),
-    ...(canReviewIdentity ? [{ href: "/admin/verificaciones", label: "Verificaciones" }] : []),
-    ...(canManageAccounts ? [{ href: "/admin/usuarios", label: "Cuentas" }] : []),
-    ...(canModerate ? [{ href: "/admin/reportes", label: "Reportes" }] : []),
-    ...(canModerate ? [{ href: "/admin/resenas", label: "Reseñas" }] : []),
-    ...(canModerate ? [{ href: "/admin/disputas", label: "Disputas" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/finanzas", label: "Finanzas" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/sostenibilidad", label: "Sostenibilidad" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/configuracion", label: "Configuración" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/configuracion/general", label: "Identidad" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/configuracion/publicaciones", label: "Límites de publicación" }] : []),
-    ...(canManageAccounts ? [{ href: "/admin/eliminaciones", label: "Eliminaciones" }] : []),
-    ...(canManageAccounts ? [{ href: "/admin/auditoria", label: "Auditoría" }] : []),
-    ...(context.isAdmin ? [{ href: "/admin/permisos", label: "Permisos" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin", icon: "grid" as const, label: "Resumen" }] : []),
+    ...(canModerate ? [{ href: "/admin/publicaciones", icon: "archive" as const, label: "Publicaciones" }] : []),
+    ...(canReviewIdentity ? [{ href: "/admin/verificaciones", icon: "badge-check" as const, label: "Verificaciones" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/usuarios", icon: "users" as const, label: "Cuentas" }] : []),
+    ...(canModerate ? [{ href: "/admin/reportes", icon: "flag" as const, label: "Reportes" }] : []),
+    ...(canModerate ? [{ href: "/admin/resenas", icon: "star" as const, label: "Reseñas" }] : []),
+    ...(canModerate ? [{ href: "/admin/disputas", icon: "scale" as const, label: "Disputas" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/finanzas", icon: "receipt" as const, label: "Finanzas" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/sostenibilidad", icon: "leaf" as const, label: "Sostenibilidad" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion", icon: "settings" as const, label: "Configuración" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion/general", icon: "id-card" as const, label: "Identidad" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/configuracion/publicaciones", icon: "file-search" as const, label: "Límites de publicación" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/eliminaciones", icon: "trash" as const, label: "Eliminaciones" }] : []),
+    ...(canManageAccounts ? [{ href: "/admin/auditoria", icon: "history" as const, label: "Auditoría" }] : []),
+    ...(context.isAdmin ? [{ href: "/admin/permisos", icon: "key" as const, label: "Permisos" }] : []),
   ];
 
   return (

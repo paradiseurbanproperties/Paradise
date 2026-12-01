@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LineIcon } from "@/components/ui/line-icon";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getActiveCategories } from "@/features/listings/repository";
@@ -36,7 +37,7 @@ export default async function HomePage() {
             </label>
             <button className="button button--primary" type="submit">Buscar artículos</button>
           </form>
-          <Link className="circular-hero__link" href="/publicaciones">Ver todos los artículos <span aria-hidden="true">↗</span></Link>
+          <Link className="circular-hero__link" href="/publicaciones">Ver todos los artículos <LineIcon className="circular-hero__link-icon" name="arrow-up-right" /></Link>
         </div>
         <figure className="circular-hero__visual">
           <Image
@@ -70,7 +71,7 @@ export default async function HomePage() {
               <p className="eyebrow">Lo más reciente de la comunidad</p>
               <h2 id="home-listings-title">Artículos recién publicados.</h2>
             </div>
-            <Link className="quiet-link" href="/publicaciones">Ver todos los artículos <span aria-hidden="true">↗</span></Link>
+            <Link className="quiet-link" href="/publicaciones">Ver todos los artículos <LineIcon className="circular-hero__link-icon" name="arrow-up-right" /></Link>
           </div>
           <div className="marketplace-grid">
             {listings.map((listing) => (

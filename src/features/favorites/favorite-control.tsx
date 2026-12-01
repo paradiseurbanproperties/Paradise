@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LineIcon } from "@/components/ui/line-icon";
 import { addFavoriteAction, removeFavoriteAction } from "@/features/favorites/actions";
 
 export function FavoriteControl({
@@ -34,7 +35,7 @@ export function FavoriteControl({
         className="button button--secondary button--small"
         type="submit"
       >
-        <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+        <LineIcon className="favorite-control__icon" filled={isFavorite} name="star" />
         {isFavorite ? "Guardado" : "Guardar"}
       </button>
     </form>

@@ -1,25 +1,25 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SiteBrand } from "@/components/layout/site-brand";
-import { PanelNavigation } from "@/components/layout/panel-navigation";
+import { PanelNavigation, type PanelNavigationItem } from "@/components/layout/panel-navigation";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-const accountNavigation = [
-  { href: "/cuenta", label: "Resumen" },
-  { href: "/cuenta/publicaciones", label: "Mis publicaciones" },
-  { href: "/cuenta/operaciones", label: "Compras y ventas" },
-  { href: "/cuenta/mensajes", label: "Mensajes" },
-  { href: "/cuenta/favoritos", label: "Favoritos" },
-  { href: "/cuenta/notificaciones", label: "Notificaciones" },
-  { href: "/cuenta/impacto", label: "Mi impacto" },
-  { href: "/cuenta/perfil", label: "Perfil público" },
-  { href: "/cuenta/verificacion", label: "Verificación" },
-  { href: "/cuenta/seguridad", label: "Seguridad" },
-  { href: "/cuenta/disputas", label: "Disputas" },
-  { href: "/cuenta/reportes", label: "Reportes" },
+const accountNavigation: PanelNavigationItem[] = [
+  { href: "/cuenta", icon: "grid", label: "Resumen" },
+  { href: "/cuenta/publicaciones", icon: "archive", label: "Mis publicaciones" },
+  { href: "/cuenta/operaciones", icon: "shopping-bag", label: "Compras y ventas" },
+  { href: "/cuenta/mensajes", icon: "message", label: "Mensajes" },
+  { href: "/cuenta/favoritos", icon: "star", label: "Favoritos" },
+  { href: "/cuenta/notificaciones", icon: "bell", label: "Notificaciones" },
+  { href: "/cuenta/impacto", icon: "leaf", label: "Mi impacto" },
+  { href: "/cuenta/perfil", icon: "user", label: "Perfil público" },
+  { href: "/cuenta/verificacion", icon: "badge-check", label: "Verificación" },
+  { href: "/cuenta/seguridad", icon: "shield", label: "Seguridad" },
+  { href: "/cuenta/disputas", icon: "scale", label: "Disputas" },
+  { href: "/cuenta/reportes", icon: "flag", label: "Reportes" },
 ];
 
 export default function AccountLayout({ children }: { children: ReactNode }) {

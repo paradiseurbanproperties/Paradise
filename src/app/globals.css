@@ -1527,9 +1527,16 @@ select {
 
 .review-card__rating {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.12rem;
   color: var(--primary);
-  letter-spacing: 0.08em;
   white-space: nowrap;
+}
+
+.review-card__rating svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .profile-review-card__comment {

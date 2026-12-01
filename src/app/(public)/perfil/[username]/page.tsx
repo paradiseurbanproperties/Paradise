@@ -7,6 +7,7 @@ import { reportTransactionReviewAction, respondToTransactionReviewAction } from 
 import { getPublicProfileReviews } from "@/features/reviews/repository";
 import { reviewReportReasonCodes, reviewReportReasons } from "@/features/reviews/schemas";
 import Link from "next/link";
+import { RatingStars } from "@/components/ui/line-icon";
 
 type ProfilePageProps = {
   params: Promise<{ username: string }>;
@@ -89,7 +90,7 @@ export default async function PublicProfilePage({ params, searchParams }: Profil
                     <Link href={`/perfil/${review.reviewer_username}`}>{review.reviewer_display_name} (@{review.reviewer_username})</Link>
                     <p className="field-hint">Opinó como {review.reviewer_role === "buyer" ? "comprador" : "vendedor"} · {review.reviewed_as === "seller" ? "calificación como vendedor" : "calificación como comprador"}</p>
                   </div>
-                  <span aria-label={`${review.rating} de 5 estrellas`} className="review-card__rating">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
+                  <RatingStars className="review-card__rating" rating={review.rating} />
                 </header>
                 <p className="profile-review-card__comment">{review.comment}</p>
                 <time dateTime={review.created_at}>{new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: platformTimeZone }).format(new Date(review.created_at))}</time>

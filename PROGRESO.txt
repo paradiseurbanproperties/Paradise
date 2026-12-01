@@ -841,3 +841,9 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, encabezados blanco y negro en pane
 - Archivos: `src/styles/tokens.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
 - Verificación: `pnpm lint`, `pnpm build` y `git diff --check` PASS. El build mostró el aviso no fatal conocido de Node `module.register()`; Impeccable reporta solo su advertencia tipográfica previa sobre Instrument Serif. Se restauró `next-env.d.ts` generado por el build.
 - Vercel confirmó Production `dpl_2Zr3rNhrF5Em4JubYDpmv4TL7cxB` en BUILDING para este commit; no se esperó READY.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, iconos y movimiento en los paneles
+- Estado: IMPLEMENTADO; navegación de cuenta/admin incorpora iconos SVG, títulos centrados con línea inferior y una entrada escalonada breve; estrellas de favoritos/valoraciones y flecha decorativa de la portada pasan a SVG. El movimiento respeta `prefers-reduced-motion`.
+- Archivos: `src/components/ui/line-icon.tsx`, navegación y layouts de cuenta/admin, favoritos, reseñas, portada pública, `src/styles/redesign.css`, `src/app/globals.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, búsqueda de pictogramas, detector Impeccable y `git diff --check` PASS. Build conserva el aviso no fatal conocido de Node `module.register()`; se restauró `next-env.d.ts`. No se capturó una vista autenticada en navegador.
+- Pendiente: publicar por fast-forward a `main` y consultar el estado inicial de Vercel sin esperar READY.
