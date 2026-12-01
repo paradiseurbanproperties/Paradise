@@ -2093,9 +2093,9 @@ th {
 
 .listing-detail__hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(21rem, 0.75fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(19rem, 0.8fr);
   align-items: start;
-  gap: clamp(1rem, 2vw, 1.75rem);
+  gap: clamp(1rem, 2vw, 2rem);
 }
 
 .listing-gallery,
@@ -2113,7 +2113,7 @@ th {
 .listing-detail__secondary {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1rem, 2vw, 1.5rem);
+  gap: clamp(1rem, 2vw, 2rem);
 }
 
 .listing-detail__primary-info,
@@ -2177,7 +2177,7 @@ th {
   text-align: center;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 58.01rem) {
   .listing-detail__secondary {
     grid-template-columns: minmax(0, 1.2fr) minmax(19rem, 0.8fr);
     align-items: start;

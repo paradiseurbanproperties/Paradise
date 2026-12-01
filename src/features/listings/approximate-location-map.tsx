@@ -31,7 +31,6 @@ export function ApproximateLocationMap({
   }, [coordinates, onCoordinatesChange]);
 
   useEffect(() => {
-    if (!interactive) return;
     const container = containerRef.current;
     if (!container) return;
     let cancelled = false;

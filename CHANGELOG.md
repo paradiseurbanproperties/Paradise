@@ -9,7 +9,8 @@
 - Las fichas anteriores muestran un punto de referencia común en Ciudad de México, identificado explícitamente. Los mapas usan OpenFreeMap con datos de OpenStreetMap y OpenMapTiles.
 - El mapa conserva calles legibles también en modo oscuro; las fichas distribuyen descripción, detalles, vendedor y ubicación en una cuadrícula adaptable y sin desbordes en móvil.
 - El mapa ya no desaparece por errores aislados de teselas: solo muestra el estado de recuperación si el estilo no termina de iniciar.
-- La ficha separa descripción y detalles de vendedor, mapa y contacto en dos columnas alineadas; en pantallas pequeñas vuelve a una sola columna.
+- La ficha separa descripción y detalles de vendedor, mapa y contacto en columnas que conservan la misma alineación del encabezado; en pantallas pequeñas vuelve a una sola columna.
+- Los mapas de lectura inicializan su capa de mapa igual que el selector de ubicación y muestran el punto guardado en la publicación.
 
 ## Versión de demostración · 1 de diciembre de 2026
 
