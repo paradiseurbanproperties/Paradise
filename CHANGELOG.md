@@ -4,6 +4,7 @@
 
 - El CTA del estado vacío de notificaciones fija su color de texto para mantener el contraste. Los accesos del resumen de cuenta usan filas con superficie y una flecha en círculo, sin subrayados; la navegación lateral gana espacio y separación.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`, detector Impeccable y `git diff --check` PASS. La revisión visual se basó en las capturas del propietario; no se cambió navegación ni comportamiento de datos.
+- Publicado en `main` como `9a3350a`; Vercel inició Production `dpl_HQinaKt6sbXP3Dp3kwqK9MG2mEdp` (BUILDING, no se esperó READY).
 
 ## 2026-12-01 — Afinar la tipografía de las fichas
 
