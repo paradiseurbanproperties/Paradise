@@ -6,9 +6,9 @@
 - Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.
 - Las estadísticas públicas suman donaciones confirmadas, escuelas beneficiadas y cantidad orgánica declarada en gramos o kilogramos, sin afirmar emisiones o residuos evitados.
 - Las fichas reorganizan fotos, precio, datos del vendedor y contacto; las publicaciones aceptan una zona aproximada seleccionada en mapa.
-- Las fichas anteriores muestran un punto de referencia común en Ciudad de México, identificado explícitamente. Los mapas usan OpenFreeMap con datos de OpenStreetMap y OpenMapTiles.
+- Las fichas anteriores muestran un punto de referencia común en Ciudad de México, identificado explícitamente. El selector de ubicación usa OpenFreeMap; la ficha pública usa teselas raster de OpenStreetMap.
 - El mapa conserva calles legibles también en modo oscuro; las fichas distribuyen descripción, detalles, vendedor y ubicación en una cuadrícula adaptable y sin desbordes en móvil.
-- El mapa ya no desaparece por errores aislados de teselas: solo muestra el estado de recuperación si el estilo no termina de iniciar.
+- Las fichas públicas muestran las calles sin depender de WebGL, con marcador y controles de zoom.
 - La ficha separa descripción y detalles de vendedor, mapa y contacto en columnas que conservan la misma alineación del encabezado; en pantallas pequeñas vuelve a una sola columna.
 - Los mapas de lectura inicializan su capa de mapa igual que el selector de ubicación y muestran el punto guardado en la publicación.
 

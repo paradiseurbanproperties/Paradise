@@ -10,6 +10,8 @@ export default function PrivacyPage() {
       <p>Para crear una cuenta se usa un correo para autenticación y confirmación, además de nombre visible, nombre de usuario y las aceptaciones de este aviso y los términos. El perfil puede incluir una biografía y municipio o zona aproximada que serán públicos.</p>
       <h2>Propósitos</h2>
       <p>Los datos de cuenta se usan para acceso, seguridad y presentación del perfil. Quienes publican también almacenan descripción, categoría, precio, zona aproximada e imágenes del artículo. Las conversaciones, ofertas y operaciones académicas guardan su historial; los pagos son exclusivamente simulados.</p>
+      <h2>Mapas</h2>
+      <p>El selector de ubicación usa OpenFreeMap. Al abrir una ficha, el navegador solicita teselas de calles a OpenStreetMap para mostrar el área aproximada; el proveedor recibe esas solicitudes y metadatos técnicos de conexión. La ubicación publicada se redondea y no muestra una dirección exacta.</p>
       <h2>Reportes de publicaciones</h2>
       <p>Al denunciar una publicación se conservan el motivo, detalles y una copia del título para que puedas consultar el caso. Solo tú y el equipo autorizado de moderación con MFA pueden leer el reporte. El vendedor no ve tu identidad ni los detalles. El plazo de conservación y el procedimiento final para solicitudes de eliminación están pendientes de revisión legal antes de cualquier operación comercial.</p>
       <h2>Verificación de identidad</h2>

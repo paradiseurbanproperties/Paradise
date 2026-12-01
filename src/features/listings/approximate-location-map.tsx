@@ -7,7 +7,90 @@ import { roundCoordinatesForSharing, type ApproximateCoordinates } from "@/featu
 const referenceCenter: ApproximateCoordinates = { latitude: 19.43, longitude: -99.13 };
 const mapStyle = "https://tiles.openfreemap.org/styles/positron";
 
-export function ApproximateLocationMap({
+type ApproximateLocationMapProps = {
+  coordinates: ApproximateCoordinates | null;
+  interactive?: boolean;
+  onCoordinatesChange?: (coordinates: ApproximateCoordinates) => void;
+  label: string;
+};
+
+export function ApproximateLocationMap(props: ApproximateLocationMapProps) {
+  if (!props.interactive) {
+    return <StaticApproximateLocationMap coordinates={props.coordinates} label={props.label} />;
+  }
+
+  return (
+    <InteractiveApproximateLocationMap
+      coordinates={props.coordinates}
+      interactive
+      label={props.label}
+      onCoordinatesChange={props.onCoordinatesChange}
+    />
+  );
+}
+
+function StaticApproximateLocationMap({ coordinates, label }: Pick<ApproximateLocationMapProps, "coordinates" | "label">) {
+  const [zoom, setZoom] = useState(11);
+  const point = coordinates ?? referenceCenter;
+  const tiles = getRasterTiles(point, zoom);
+
+  return (
+    <div aria-label={label} className="approximate-location-map approximate-location-map--static" role="region">
+      <div aria-hidden="true" className="approximate-location-map__tile-layer">
+        {tiles.map((tile) => (
+          // Render tiles directly so the browser honors OpenStreetMap's tile cache headers.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            alt=""
+            className="approximate-location-map__tile"
+            decoding="async"
+            draggable={false}
+            height="256"
+            key={tile.key}
+            loading="lazy"
+            src={tile.url}
+            style={{ left: `calc(50% + ${tile.left}px)`, top: `calc(50% + ${tile.top}px)` }}
+            width="256"
+          />
+        ))}
+      </div>
+      <span aria-hidden="true" className="approximate-location-map__marker" />
+      <div aria-label="Controles del mapa" className="approximate-location-map__controls">
+        <button aria-label="Acercar mapa" disabled={zoom >= 16} onClick={() => setZoom((current) => Math.min(current + 1, 16))} type="button">+</button>
+        <button aria-label="Alejar mapa" disabled={zoom <= 5} onClick={() => setZoom((current) => Math.max(current - 1, 5))} type="button">−</button>
+      </div>
+      <a className="approximate-location-map__attribution" href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">© OpenStreetMap contributors</a>
+    </div>
+  );
+}
+
+function getRasterTiles({ latitude, longitude }: ApproximateCoordinates, zoom: number) {
+  const tileCount = 2 ** zoom;
+  const boundedLatitude = Math.max(Math.min(latitude, 85.051129), -85.051129);
+  const latitudeRadians = boundedLatitude * Math.PI / 180;
+  const worldX = (longitude + 180) / 360 * tileCount;
+  const worldY = (1 - Math.log(Math.tan(latitudeRadians) + 1 / Math.cos(latitudeRadians)) / Math.PI) / 2 * tileCount;
+  const tileX = Math.floor(worldX);
+  const tileY = Math.floor(worldY);
+  const offsetX = (worldX - tileX) * 256;
+  const offsetY = (worldY - tileY) * 256;
+
+  return Array.from({ length: 9 }, (_, index) => {
+    const deltaX = index % 3 - 1;
+    const deltaY = Math.floor(index / 3) - 1;
+    const x = ((tileX + deltaX) % tileCount + tileCount) % tileCount;
+    const y = tileY + deltaY;
+    if (y < 0 || y >= tileCount) return null;
+    return {
+      key: `${zoom}/${x}/${y}`,
+      url: `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`,
+      left: deltaX * 256 - offsetX,
+      top: deltaY * 256 - offsetY,
+    };
+  }).filter((tile) => tile !== null);
+}
+
+function InteractiveApproximateLocationMap({
   coordinates,
   interactive = false,
   onCoordinatesChange,

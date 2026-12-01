@@ -22,7 +22,7 @@ La política técnica programa la purga del documento y los campos privados 24 h
 
 La búsqueda por zona requiere permiso explícito del navegador. Paradise redondea la ubicación del visitante a una zona aproximada, la mantiene en memoria durante la búsqueda y no la guarda en la URL ni el perfil. Al publicar, el vendedor puede elegir un punto en el mapa; el servidor lo redondea a dos decimales antes de guardarlo. Solo se muestra para artículos activos y se elimina al pausarlos, reservarlos, rechazarlos, venderlos o archivarlos. Las publicaciones activas que ya existían usan un punto de referencia común en Ciudad de México, identificado como tal en la ficha.
 
-Los mapas usan OpenFreeMap, con datos de OpenStreetMap y OpenMapTiles. El navegador solicita las teselas cartográficas para el área mostrada; el proveedor recibe esas solicitudes de red y el área aproximada del mapa.
+El selector para elegir una ubicación usa OpenFreeMap. Las fichas públicas descargan directamente teselas raster de OpenStreetMap para mostrar las calles sin depender de WebGL. En ambos casos, el proveedor recibe solicitudes de red para la zona aproximada mostrada, además de metadatos técnicos de conexión del navegador. La ubicación visible tiene precisión aproximada y no revela una dirección exacta.
 
 El catálogo conserva conteos agregados por publicación y hora UTC. Estos conteos miden solicitudes de página, no personas únicas.
 

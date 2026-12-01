@@ -65,49 +65,24 @@ export default async function PublicListingPage({ params, searchParams }: Listin
       </nav>
 
       <article className="listing-detail__layout">
-        <div className="listing-detail__hero">
-          <section aria-label={`Fotografías de ${listing.title}`} className="listing-gallery">
-            {listing.images.length ? listing.images.map((image) => (
-              <figure className="listing-gallery__item" key={image.id}>
-                {image.signedUrl ? (
-                  <img alt={image.alt_text || `Fotografía de ${listing.title}`} fetchPriority={listing.images[0]?.id === image.id ? "high" : "auto"} height={image.height} loading={listing.images[0]?.id === image.id ? "eager" : "lazy"} src={image.signedUrl} width={image.width} />
-                ) : <div className="listing-gallery__unavailable">La fotografía no está disponible ahora.</div>}
-              </figure>
-            )) : <div className="listing-gallery__unavailable">Este artículo no tiene fotografías disponibles.</div>}
-          </section>
+        <div className="listing-detail__columns">
+          <div className="listing-detail__main-column">
+            <section aria-label={`Fotografías de ${listing.title}`} className="listing-gallery">
+              {listing.images.length ? listing.images.map((image) => (
+                <figure className="listing-gallery__item" key={image.id}>
+                  {image.signedUrl ? (
+                    <img alt={image.alt_text || `Fotografía de ${listing.title}`} fetchPriority={listing.images[0]?.id === image.id ? "high" : "auto"} height={image.height} loading={listing.images[0]?.id === image.id ? "eager" : "lazy"} src={image.signedUrl} width={image.width} />
+                  ) : <div className="listing-gallery__unavailable">La fotografía no está disponible ahora.</div>}
+                </figure>
+              )) : <div className="listing-gallery__unavailable">Este artículo no tiene fotografías disponibles.</div>}
+            </section>
 
-          <section aria-labelledby="listing-title" className="listing-detail__summary">
-            <h1 id="listing-title">{listing.title}</h1>
-            <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
-            <p className="field-hint">Precio por unidad</p>
-            {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
-              <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
-            ) : null}
-            {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
-            {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
-            {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
-            {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
-            {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
-            {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
-            <FavoriteControl
-              isAuthenticated={Boolean(identity)}
-              isFavorite={favoriteIds.has(listing.id)}
-              isOwnListing={isOwnListing}
-              listingId={listing.id}
-              listingTitle={listing.title}
-              returnTo={`/publicaciones/${listing.id}`}
-            />
-          </section>
-        </div>
-
-        <div className="listing-detail__secondary">
-          <div className="listing-detail__primary-info">
-            <section aria-labelledby="listing-description-title" className="listing-detail__section">
+            <section aria-labelledby="listing-description-title" className="listing-detail__section listing-detail__description-card">
               <h2 id="listing-description-title">Descripción</h2>
               <p className="listing-detail__description">{listing.description}</p>
             </section>
 
-            <section aria-labelledby="listing-facts-title" className="listing-detail__section">
+            <section aria-labelledby="listing-facts-title" className="listing-detail__section listing-detail__facts-card">
               <h2 id="listing-facts-title">Detalles del artículo</h2>
               <dl className="listing-detail__facts">
                 <div><dt>Estado físico</dt><dd>{conditionLabels[listing.physical_condition] ?? listing.physical_condition}</dd></div>
@@ -120,7 +95,30 @@ export default async function PublicListingPage({ params, searchParams }: Listin
             </section>
           </div>
 
-          <aside aria-label="Información del vendedor y contacto" className="listing-detail__aside">
+          <aside aria-label="Información del artículo y del vendedor" className="listing-detail__side-column">
+            <section aria-labelledby="listing-title" className="listing-detail__summary">
+              <h1 id="listing-title">{listing.title}</h1>
+              <p className="listing-detail__price">{formatMxn(listing.price_mxn_minor)}</p>
+              <p className="field-hint">Precio por unidad</p>
+              {listing.wholesale_min_quantity && listing.wholesale_price_mxn_minor !== null ? (
+                <p className="listing-detail__wholesale">Precio de mayoreo desde {listing.wholesale_min_quantity} unidades: <strong>{formatMxn(listing.wholesale_price_mxn_minor)} por unidad</strong></p>
+              ) : null}
+              {listing.is_price_negotiable ? <p className="listing-detail__negotiable">Precio negociable</p> : null}
+              {!isOwnListing ? <Link className="button button--primary listing-detail__contact-link" href="#contactar">Contactar al vendedor</Link> : null}
+              {favoriteStatus === "added" ? <p className="form-feedback form-feedback--success" role="status">El artículo se agregó a tus favoritos.</p> : null}
+              {favoriteStatus === "removed" ? <p className="form-feedback form-feedback--success" role="status">El artículo se quitó de tus favoritos.</p> : null}
+              {favoriteStatus === "unavailable" ? <p className="field-error" role="alert">No se pudo guardar. El artículo dejó de estar disponible o pertenece a tu cuenta.</p> : null}
+              {favoriteStatus === "error" ? <p className="field-error" role="alert">No se pudo actualizar tus favoritos. Inténtalo de nuevo.</p> : null}
+              <FavoriteControl
+                isAuthenticated={Boolean(identity)}
+                isFavorite={favoriteIds.has(listing.id)}
+                isOwnListing={isOwnListing}
+                listingId={listing.id}
+                listingTitle={listing.title}
+                returnTo={`/publicaciones/${listing.id}`}
+              />
+            </section>
+
             <section aria-labelledby="listing-seller-title" className="listing-seller-card">
               <div aria-hidden="true" className="listing-seller-card__avatar">
                 {listing.sellerAvatarUrl ? <img alt="" height="56" src={listing.sellerAvatarUrl} width="56" /> : <span>{listing.seller_display_name.trim().slice(0, 1).toLocaleUpperCase("es-MX") || "P"}</span>}
@@ -145,7 +143,6 @@ export default async function PublicListingPage({ params, searchParams }: Listin
                   label={`Mapa con la zona aproximada de ${listing.title}`}
                 />
               ) : <p className="listing-location-card__empty">No hay un mapa para esta publicación.</p>}
-              <p className="listing-location-card__attribution">Mapa de OpenFreeMap · Datos de OpenStreetMap y OpenMapTiles</p>
             </section>
 
             <ListingContact

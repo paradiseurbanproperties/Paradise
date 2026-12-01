@@ -2247,3 +2247,131 @@ th {
     width: 100%;
   }
 }
+
+/* Listing pages use independent columns so the purchase panel and seller details
+   continue below one another without leaving an empty band beside the gallery. */
+.listing-detail__layout {
+  display: block;
+}
+
+.listing-detail__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(19rem, 0.8fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.listing-detail__main-column,
+.listing-detail__side-column {
+  display: grid;
+  align-content: start;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+
+.listing-detail__main-column > *,
+.listing-detail__side-column > * {
+  min-width: 0;
+}
+
+.approximate-location-map__tile-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #e8ece8;
+}
+
+.approximate-location-map__tile {
+  position: absolute;
+  display: block;
+  width: 256px;
+  max-width: none;
+  height: 256px;
+  border: 0;
+}
+
+.approximate-location-map__marker {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 1.15rem;
+  height: 1.15rem;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #18734b;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 42%);
+}
+
+.approximate-location-map__controls {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #c5cbc6;
+  border-radius: 0.55rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+}
+
+.approximate-location-map__controls button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: #fff;
+  color: #202522;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.approximate-location-map__controls button + button {
+  border-top: 1px solid #d7dcd8;
+}
+
+.approximate-location-map__controls button:disabled {
+  color: #8b918d;
+  cursor: not-allowed;
+}
+
+.approximate-location-map__attribution {
+  position: absolute;
+  z-index: 3;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 94%);
+  color: #26312b;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.67rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.approximate-location-map__attribution:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (max-width: 58rem) {
+  .listing-detail__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing-detail__main-column,
+  .listing-detail__side-column {
+    display: contents;
+  }
+
+  .listing-gallery { order: 1; }
+  .listing-detail__summary { order: 2; }
+  .listing-detail__description-card { order: 3; }
+  .listing-detail__facts-card { order: 4; }
+  .listing-seller-card { order: 5; }
+  .listing-location-card { order: 6; }
+  .listing-contact-card { order: 7; }
+  .listing-detail__report { order: 8; }
+}
