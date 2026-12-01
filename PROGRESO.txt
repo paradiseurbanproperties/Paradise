@@ -862,3 +862,10 @@ ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, tipografía de encabezados de pane
 - Archivos: `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`. Sin cambios de comportamiento, consultas, dependencias ni servicios.
 - Verificación: detector Impeccable tipo (`[]`), `pnpm lint`, `pnpm build` y `git diff --check` PASS. El primer build falló al leer temporalmente `tsc --showConfig`; el reintento secuencial pasó sin cambios de configuración. Build conserva el aviso no fatal conocido de Node `module.register()`. La captura autenticada no está disponible en esta sesión.
 - Siguiente paso: revisar Mi cuenta y Administración en Production después de que Vercel termine; no se capturó una sesión admin autenticada durante esta tarea.
+
+ACTUALIZACIÓN DE CONTINUIDAD — 2026-12-01, icono de marca unificado
+- Estado: IMPLEMENTADO y validado localmente; publicación pendiente.
+- Se sustituyó el dibujo inline de `SiteBrand` por el SVG entregado en la raíz. El favicon mantiene su URL estable con el arte nuevo; los PNG de 192/512 px del manifest y el icono Apple de 180 px se derivaron del mismo archivo.
+- Archivos: `paradise-icon-v4.svg`, `public/icons/favicon.svg`, `public/icons/paradise-192.png`, `public/icons/paradise-512.png`, `public/icons/apple-touch-icon.png`, `src/components/layout/site-brand.tsx`, `src/app/layout.tsx`, `src/app/manifest.ts`, `src/app/globals.css`, `src/styles/redesign.css`, `DESIGN.md`, `CHANGELOG.md`, `PROGRESO.txt`.
+- Verificación: referencias y SHA del SVG confirmadas; PNG 192/512/180 generados y revisados; `pnpm lint`, `pnpm typecheck`, `pnpm build` y `git diff --check` PASS. Build mantiene el aviso no fatal `module.register()`; se restauró `next-env.d.ts`. Sin cambios de consultas, permisos, datos o servicios.
+- Siguiente paso: revisar SHA remoto y publicar por fast-forward; consultar el estado inicial de Vercel sin esperar READY.

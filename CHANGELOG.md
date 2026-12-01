@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01 — Icono de marca unificado
+
+- El SVG proporcionado sustituye la marca dibujada en `SiteBrand`, favicon, iconos PWA y Apple touch icon. Las variantes PNG se generaron desde el mismo SVG.
+- Verificación: `pnpm lint`, `pnpm typecheck`, `pnpm build`, asset PNG inspeccionado y `git diff --check` PASS. Se confirmó que el SVG de raíz y `public/icons/favicon.svg` tienen el mismo SHA-256; no quedan las rutas del dibujo anterior.
+
 ## 2026-12-01 — Tipografía clara en los paneles
 
 - Los encabezados dentro de Mi cuenta y Administración usan DM Sans en estilo normal y pesos marcados; se conserva su tamaño, estructura y contraste. La fuente editorial se mantiene en páginas públicas.

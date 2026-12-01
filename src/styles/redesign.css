@@ -44,10 +44,6 @@ body {
   color: var(--primary-foreground);
 }
 
-.brand__mark svg path:nth-child(2) {
-  stroke: var(--primary-foreground);
-}
-
 .site-nav,
 .site-header__actions {
   display: flex;

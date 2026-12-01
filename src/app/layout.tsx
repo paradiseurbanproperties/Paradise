@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   applicationName: "Paradise",
   description: "Dale una segunda vida. Construye un mejor planeta.",
   metadataBase: new URL(getPublicSiteUrl()),
-  icons: { icon: "/icons/favicon.svg" },
+  icons: {
+    icon: "/icons/favicon.svg",
+    apple: "/icons/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "es_MX",
