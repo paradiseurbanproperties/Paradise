@@ -58,7 +58,7 @@ export async function createDonationOfferAction(formData: FormData): Promise<nev
   const { error } = await supabase.rpc("submit_donation_offer", {
     p_request_id: parsed.data.requestId,
     p_quantity: parsed.data.quantity,
-    p_note: parsed.data.note || null,
+    p_note: parsed.data.note || undefined,
   });
   if (error) redirect("/donaciones?estado=oferta-no-disponible");
   revalidatePath("/donaciones");
@@ -83,7 +83,7 @@ export async function transitionDonationOfferAction(formData: FormData): Promise
   const { error } = await supabase.rpc("transition_donation_offer", {
     p_offer_id: parsed.data.offerId,
     p_action: parsed.data.action,
-    p_utilized_quantity: parsed.data.action === "confirm_received" ? Number(parsed.data.quantityUtilized || "0") : null,
+    p_utilized_quantity: parsed.data.action === "confirm_received" ? Number(parsed.data.quantityUtilized || "0") : undefined,
   });
   if (error) redirect("/cuenta/donaciones?estado=accion-no-disponible");
   revalidatePath("/cuenta/donaciones");

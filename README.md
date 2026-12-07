@@ -5,7 +5,7 @@
 <h1 align="center">Paradise Circular</h1>
 
 <p align="center">
-  Un marketplace en español para dar una segunda vida a los artículos.
+  Marketplace académico en español para México: encuentra, vende, reutiliza y dona artículos, con mayoreo, mensajería y seguimiento de operaciones.
 </p>
 
 <p align="center">

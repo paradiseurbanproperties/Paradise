@@ -10,7 +10,8 @@ type AxeApi = {
   }>;
 };
 
-test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", async ({ page }) => {
+test("la portada ofrece un control de tema funcional y cumple axe WCAG", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "es-MX");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marketplace de artículos reutilizados");
@@ -18,19 +19,9 @@ test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", asy
   await expect(page.getByRole("search")).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver todos los artículos" })).toHaveAttribute("href", "/publicaciones");
 
-  const theme = page.getByLabel("Preferencia de apariencia");
-  await expect(theme).toHaveValue("system");
-  await theme.selectOption("light");
+  const themeToggle = page.getByRole("button", { name: "Activar modo oscuro" });
+  await expect(themeToggle).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await theme.selectOption("dark");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await theme.selectOption("system");
-  await page.emulateMedia({ colorScheme: "dark" });
-  expect(await page.evaluate(() => window.matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-
   await page.addScriptTag({ content: axe.source });
   const audit = async () => page.evaluate(async () => {
     const axeApi = (window as Window & { axe?: AxeApi }).axe;
@@ -43,11 +34,22 @@ test("la portada ofrece preferencias de tema funcionales y cumple axe WCAG", asy
   const lightViolations = await audit();
   expect(lightViolations, JSON.stringify(lightViolations, null, 2)).toEqual([]);
 
-  await theme.selectOption("dark");
+  await themeToggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect.poll(() => page.locator(".site-nav a").first().evaluate((link) => getComputedStyle(link).color)).toBe("rgb(196, 208, 195)");
+  await expect(page.getByRole("button", { name: "Activar modo claro" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("paradise-theme"))).toBe("dark");
+  await expect.poll(() => page.locator(".site-nav a").first().evaluate((link) => getComputedStyle(link).color)).toBe("rgb(192, 194, 195)");
   const darkViolations = await audit();
   expect(darkViolations, JSON.stringify(darkViolations, null, 2)).toEqual([]);
+
+  await page.getByRole("button", { name: "Activar modo claro" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.evaluate(() => localStorage.removeItem("paradise-theme"));
+  await page.reload();
+  expect(await page.evaluate(() => window.matchMedia("(prefers-color-scheme: dark)").matches)).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 test("el catálogo público acepta búsquedas y muestra un vacío real sin datos de ejemplo", async ({ page }) => {

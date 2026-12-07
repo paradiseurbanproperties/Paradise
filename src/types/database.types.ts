@@ -5,24 +5,6 @@ export type Database = {
 
   "public": {
           Tables: {
-            "organizations": {
-              Row: { id: string; owner_id: string; name: string; organization_type: string; website: string | null; municipality: string; state: string; verification_status: string; reviewed_at: string | null; reviewed_by: string | null; created_at: string; updated_at: string };
-              Insert: { id?: string; owner_id: string; name: string; organization_type: string; website?: string | null; municipality: string; state: string; verification_status?: string; reviewed_at?: string | null; reviewed_by?: string | null; created_at?: string; updated_at?: string };
-              Update: { id?: string; owner_id?: string; name?: string; organization_type?: string; website?: string | null; municipality?: string; state?: string; verification_status?: string; reviewed_at?: string | null; reviewed_by?: string | null; created_at?: string; updated_at?: string };
-              Relationships: [];
-            },
-            "donation_requests": {
-              Row: { id: string; organization_id: string; title: string; description: string; material_type: string; quantity: number; unit: string; status: string; created_at: string; updated_at: string };
-              Insert: { id?: string; organization_id: string; title: string; description: string; material_type: string; quantity: number; unit: string; status?: string; created_at?: string; updated_at?: string };
-              Update: { id?: string; organization_id?: string; title?: string; description?: string; material_type?: string; quantity?: number; unit?: string; status?: string; created_at?: string; updated_at?: string };
-              Relationships: [];
-            },
-            "donation_offers": {
-              Row: { id: string; request_id: string; donor_id: string; offered_quantity: number; note: string | null; status: string; reported_utilized_quantity: number; created_at: string; updated_at: string };
-              Insert: { id?: string; request_id: string; donor_id: string; offered_quantity: number; note?: string | null; status?: string; reported_utilized_quantity?: number; created_at?: string; updated_at?: string };
-              Update: { id?: string; request_id?: string; donor_id?: string; offered_quantity?: number; note?: string | null; status?: string; reported_utilized_quantity?: number; created_at?: string; updated_at?: string };
-              Relationships: [];
-            },
             "categories": {
                   Row: {
                     "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"parent_id": string | null,"slug": string,"sort_order": number,"updated_at": string
@@ -131,14 +113,14 @@ isOneToOne: false
                   ]
                 },"conversation_reports": {
                   Row: {
-                    "conversation_id": string,"created_at": string,"details": string,"id": string,"reason_code": string,"reported_message_id": string | null,"reported_user_id": string,"reporter_id": string,"status": string
+                    "conversation_id": string,"created_at": string,"details": string,"id": string,"reason_code": string,"reported_message_id": string | null,"reported_user_id": string,"reporter_id": string,"resolution_code": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "conversation_id": string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code": string,"reported_message_id"?: string | null,"reported_user_id": string,"reporter_id": string,"status"?: string
+                    "conversation_id": string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code": string,"reported_message_id"?: string | null,"reported_user_id": string,"reporter_id": string,"resolution_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Update: {
-                    "conversation_id"?: string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code"?: string,"reported_message_id"?: string | null,"reported_user_id"?: string,"reporter_id"?: string,"status"?: string
+                    "conversation_id"?: string,"created_at"?: string,"details"?: string,"id"?: string,"reason_code"?: string,"reported_message_id"?: string | null,"reported_user_id"?: string,"reporter_id"?: string,"resolution_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
                   }
                   Relationships: [
                     {
@@ -191,6 +173,52 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "listings"
       referencedColumns: ["id","seller_id"]
+    }
+                  ]
+                },"donation_offers": {
+                  Row: {
+                    "created_at": string,"donor_id": string,"id": string,"note": string | null,"offered_quantity": number,"reported_utilized_quantity": number,"request_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"donor_id": string,"id"?: string,"note"?: string | null,"offered_quantity": number,"reported_utilized_quantity"?: number,"request_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"donor_id"?: string,"id"?: string,"note"?: string | null,"offered_quantity"?: number,"reported_utilized_quantity"?: number,"request_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "donation_offers_donor_id_fkey"
+      columns: ["donor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "donation_offers_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "donation_requests"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"donation_requests": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"material_type": string,"organization_id": string,"quantity": number,"status": string,"title": string,"unit": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"id"?: string,"material_type": string,"organization_id": string,"quantity": number,"status"?: string,"title": string,"unit": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"material_type"?: string,"organization_id"?: string,"quantity"?: number,"status"?: string,"title"?: string,"unit"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "donation_requests_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"favorites": {
@@ -403,7 +431,7 @@ isOneToOne: false
                   ]
                 },"listings": {
                   Row: {
-                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[] ,"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"search_document": unknown,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null,"wholesale_min_quantity": number | null,"wholesale_price_mxn_minor": number | null
+                    "brand": string | null,"category_id": string,"circularity_type": string,"created_at": string,"currency": string,"delivery_options": (string)[],"description": string,"id": string,"is_price_negotiable": boolean,"municipality": string | null,"physical_condition": string,"price_mxn_minor": number,"search_document": unknown,"seller_id": string,"state": string | null,"status": string,"title": string,"updated_at": string,"weight_grams": number | null,"wholesale_min_quantity": number | null,"wholesale_price_mxn_minor": number | null
                   }
                   ComputedFields: never
                   Insert: {
@@ -529,6 +557,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "conversation_participants"
       referencedColumns: ["conversation_id","user_id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "created_at": string,"id": string,"municipality": string,"name": string,"organization_type": string,"owner_id": string,"reviewed_at": string | null,"reviewed_by": string | null,"state": string,"updated_at": string,"verification_status": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"municipality": string,"name": string,"organization_type": string,"owner_id": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"state": string,"updated_at"?: string,"verification_status"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"municipality"?: string,"name"?: string,"organization_type"?: string,"owner_id"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"state"?: string,"updated_at"?: string,"verification_status"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organizations_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"payment_events": {
@@ -1005,10 +1053,6 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "get_my_organization": { Args: Record<PropertyKey, never>; Returns: { id: string; name: string; organization_type: string; website: string | null; municipality: string; state: string; verification_status: string; created_at: string }[] };
-            "get_my_seller_wallet": { Args: Record<PropertyKey, never>; Returns: Json };
-            "submit_donation_offer": { Args: { p_request_id: string; p_quantity: number; p_note?: string | null }; Returns: string };
-            "transition_donation_offer": { Args: { p_offer_id: string; p_action: string; p_utilized_quantity?: number | null }; Returns: string };
             "accept_current_listing_policy":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
@@ -1020,11 +1064,6 @@ isOneToOne: false
                            },
 "admin_finance_report":
 { Args: { "p_category_id"?: string,"p_channel"?: string,"p_from_utc": string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_status"?: string,"p_to_exclusive_utc": string }; Returns: Json
-                           },
-"admin_open_conversation_reports":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "conversation_id": string,"created_at": string,"details": string,"listing_title": string,"message_body": string | null,"reason_code": string,"reported_message_id": string | null,"reported_username": string,"report_id": string,"reporter_username": string
-            }[]
                            },
 "admin_get_account_closure_subject":
 { Args: { "p_request_id": string }; Returns: Json
@@ -1059,6 +1098,11 @@ isOneToOne: false
 "admin_listing_conversion_summary":
 { Args: { "p_days"?: number }; Returns: Json
                            },
+"admin_open_conversation_reports":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "conversation_id": string,"created_at": string,"details": string,"listing_title": string,"message_body": string,"reason_code": string,"report_id": string,"reported_message_id": string,"reported_username": string,"reporter_username": string
+            }[]
+                           },
 "admin_recent_audit_events":
 { Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
@@ -1067,9 +1111,6 @@ isOneToOne: false
                            },
 "admin_resolve_transaction_dispute":
 { Args: { "p_dispute_id": string,"p_resolution_code": string }; Returns: Json
-                           },
-"admin_settle_transaction_dispute":
-{ Args: { "p_decision": string,"p_dispute_id": string }; Returns: Json
                            },
 "admin_review_environmental_factor":
 { Args: { "p_client_request_id": string,"p_decision": string,"p_factor_id": string,"p_reason_code": string }; Returns: Json
@@ -1088,6 +1129,9 @@ isOneToOne: false
                            },
 "admin_set_user_permission":
 { Args: { "p_granted": boolean,"p_permission_code": string,"p_reason_code": string,"p_subject_user_id": string }; Returns: Json
+                           },
+"admin_settle_transaction_dispute":
+{ Args: { "p_decision": string,"p_dispute_id": string }; Returns: Json
                            },
 "admin_submit_environmental_factor":
 { Args: { "p_category_id": string,"p_client_request_id": string,"p_factor_value": number,"p_indicator_code": string,"p_methodology": string,"p_scope_description": string,"p_source_title": string,"p_source_url": string,"p_uncertainty_basis": string,"p_uncertainty_percent": number,"p_unit": string,"p_valid_from": string,"p_valid_to": string }; Returns: Json
@@ -1119,11 +1163,11 @@ isOneToOne: false
 "cancel_market_transaction":
 { Args: { "p_transaction_id": string }; Returns: Json
                            },
-"clear_my_listing_approximate_location":
-{ Args: { "p_listing_id": string }; Returns: undefined
-                           },
 "cancel_my_seller_wallet_transfer":
 { Args: { "p_transfer_request_id": string }; Returns: Json
+                           },
+"clear_my_listing_approximate_location":
+{ Args: { "p_listing_id": string }; Returns: undefined
                            },
 "close_listing_externally":
 { Args: { "p_client_request_id": string,"p_listing_id": string,"p_reported_amount_mxn_minor": number }; Returns: Json
@@ -1146,6 +1190,9 @@ isOneToOne: false
 "get_circular_impact_summary":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"get_circular_impact_summary_base":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_conversation_review_state":
 { Args: { "p_conversation_id": string }; Returns: {
               "can_respond": boolean,"can_review": boolean,"received_at": string,"received_comment": string,"received_rating": number,"received_response": string,"received_response_at": string,"received_review_id": string,"received_reviewer_display_name": string,"received_reviewer_username": string,"review_window_ends_at": string,"transaction_id": string,"your_comment": string,"your_rating": number,"your_review_id": string,"your_review_status": string,"your_review_visible": boolean
@@ -1159,11 +1206,6 @@ isOneToOne: false
                            },
 "get_my_account_deletion_request":
 { Args: Record<PropertyKey, never>; Returns: Json
-                           },
-"read_identity_verification_details":
-{ Args: { "p_request_id": string }; Returns: {
-              "date_of_birth": string,"full_name": string,"residential_address": string
-            }[]
                            },
 "get_my_admin_access":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1179,9 +1221,9 @@ isOneToOne: false
               "latitude": number,"longitude": number
             }[]
                            },
-"get_public_listing_approximate_location":
-{ Args: { "p_listing_id": string }; Returns: {
-              "is_reference_location": boolean,"latitude": number,"longitude": number
+"get_my_organization":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"id": string,"municipality": string,"name": string,"organization_type": string,"state": string,"verification_status": string,"website": string
             }[]
                            },
 "get_my_reviews_for_export":
@@ -1206,16 +1248,24 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"get_my_seller_wallet":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "get_my_transaction_disputes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
-"get_my_verification_data":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "consented_at": string | null,"consent_version": string | null,"created_at": string,"date_of_birth": string | null,"full_name": string | null,"is_demo": boolean,"request_id": string,"residential_address": string | null,"reviewed_at": string | null,"status": string
-            }[]
-                           },
 "get_my_unread_dispute_notification_count":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_my_verification_data":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "consent_version": string,"consented_at": string,"created_at": string,"date_of_birth": string,"full_name": string,"is_demo": boolean,"request_id": string,"residential_address": string,"reviewed_at": string,"status": string
+            }[]
+                           },
+"get_public_listing_approximate_location":
+{ Args: { "p_listing_id": string }; Returns: {
+              "is_reference_location": boolean,"latitude": number,"longitude": number
+            }[]
                            },
 "get_public_platform_identity":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1250,11 +1300,11 @@ isOneToOne: false
 "mark_notifications_read":
 { Args: { "p_notification_ids": (string)[] }; Returns: number
                            },
-"moderate_transaction_review_report":
-{ Args: { "p_report_id": string,"p_resolution_code": string }; Returns: Json
-                           },
 "moderate_conversation_report":
 { Args: { "p_report_id": string,"p_resolution_code": string }; Returns: boolean
+                           },
+"moderate_transaction_review_report":
+{ Args: { "p_report_id": string,"p_resolution_code": string }; Returns: Json
                            },
 "open_transaction_dispute":
 { Args: { "p_details": string,"p_reason_code": string,"p_transaction_id": string }; Returns: Json
@@ -1264,6 +1314,11 @@ isOneToOne: false
                            },
 "purge_old_verification_metadata":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"read_identity_verification_details":
+{ Args: { "p_request_id": string }; Returns: {
+              "date_of_birth": string,"full_name": string,"residential_address": string
+            }[]
                            },
 "refund_simulated_payment":
 { Args: { "p_actor_user_id": string,"p_client_request_id": string,"p_transaction_id": string }; Returns: Json
@@ -1337,17 +1392,23 @@ isOneToOne: false
 "start_protected_listing_purchase":
 { Args: { "p_client_request_id": string,"p_expected_price_mxn_minor": number,"p_listing_id": string }; Returns: Json
                            },
+"submit_donation_offer":
+{ Args: { "p_note"?: string,"p_quantity": number,"p_request_id": string }; Returns: string
+                           },
 "submit_identity_verification":
 { Args: { "p_byte_size": number,"p_object_path": string }; Returns: string
-                           },
-"submit_real_identity_verification":
-{ Args: { "p_byte_size": number,"p_consent_version": string,"p_date_of_birth": string,"p_full_name": string,"p_object_path": string,"p_residential_address": string }; Returns: string
                            },
 "submit_listing_report":
 { Args: { "p_details"?: string,"p_listing_id": string,"p_reason_code": string }; Returns: string
                            },
+"submit_real_identity_verification":
+{ Args: { "p_byte_size": number,"p_consent_version": string,"p_date_of_birth": string,"p_full_name": string,"p_object_path": string,"p_residential_address": string }; Returns: string
+                           },
 "submit_transaction_review":
 { Args: { "p_comment": string,"p_rating": number,"p_transaction_id": string }; Returns: Json
+                           },
+"transition_donation_offer":
+{ Args: { "p_action": string,"p_offer_id": string,"p_utilized_quantity"?: number }; Returns: string
                            },
 "transition_listing":
 { Args: { "p_action": string,"p_listing_id": string,"p_reason_code"?: string }; Returns: string

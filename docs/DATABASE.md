@@ -13,7 +13,7 @@ Las migraciones de `supabase/migrations` definen el esquema vigente. PostgreSQL 
 - **Mayoreo y donaciones**: precio preferencial por cantidad en publicaciones; perfiles institucionales revisados, solicitudes, ofrecimientos y transiciones de entrega
 - **Ubicaciones aproximadas**: coordenadas con precisión de dos decimales guardadas en `private.listing_approximate_locations`; las funciones públicas solo responden para artículos activos y el mapa etiqueta puntos de referencia compartidos
 
-Los tipos de las tablas expuestas se mantienen en `src/types/database.types.ts`. Regenera ese archivo cuando cambie el esquema y revisa el diff junto con la migración.
+Los tipos de las tablas expuestas se mantienen en `src/types/database.types.ts`. Regenera ese archivo cuando cambie el esquema y revisa el diff junto con la migración. El workflow **Database checks** usa Supabase CLI 3.4.0 para generarlos desde su base local efímera; conserva la misma versión al validar el archivo para evitar diferencias del generador.
 
 ## Acceso a datos
 
