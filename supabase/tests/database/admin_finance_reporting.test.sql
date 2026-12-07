@@ -48,7 +48,8 @@ insert into public.listings (
   circularity_type, price_mxn_minor, weight_grams, status
 ) values
   ('95100000-0000-4000-8000-000000000001', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'tecnologia'), 'Artículo interno de finanzas', 'Fixture sintético para el reporte financiero administrativo.', 'good', 'reused', 100000, 4200, 'active'),
-  ('95100000-0000-4000-8000-000000000002', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'hogar'), 'Artículo externo de finanzas', 'Fixture sintético de cierre externo sin pago Paradise.', 'fair', 'restored', 5000, 8000, 'active');
+  ('95100000-0000-4000-8000-000000000002', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'hogar'), 'Artículo externo de finanzas', 'Fixture sintético de cierre externo sin pago Paradise.', 'fair', 'restored', 5000, 8000, 'active'),
+  ('95100000-0000-4000-8000-000000000003', '95000000-0000-4000-8000-000000000002', (select id from public.categories where slug = 'hogar'), 'Artículo con disputa de finanzas', 'Fixture sintético para la prueba de disputas activas.', 'good', 'reused', 35000, null, 'active');
 
 create temporary table finance_report_test_state (
   conversation_id uuid,
@@ -56,6 +57,7 @@ create temporary table finance_report_test_state (
   external_transaction_id uuid,
   offer_id uuid,
   payment_id uuid,
+  dispute_transaction_id uuid,
   rate_change jsonb,
   replay jsonb,
   noop jsonb,
@@ -329,8 +331,26 @@ set local role authenticated;
 set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
-select is(public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'status', 'open', 'buyer can open a case on a completed internal transaction');
-select is(public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'disputeId', public.get_my_transaction_disputes() #>> '{0,disputeId}', 'retry returns the same open dispute');
+update finance_report_test_state
+set dispute_transaction_id = (public.start_protected_listing_purchase(
+  '95100000-0000-4000-8000-000000000003', 35000, '95300000-0000-4000-8000-000000000005'
+)->>'transaction_id')::uuid;
+reset role;
+
+set local role service_role;
+select is((public.process_simulated_payment(
+  '95000000-0000-4000-8000-000000000003',
+  (select dispute_transaction_id from finance_report_test_state),
+  '95300000-0000-4000-8000-000000000006', 'success'
+)->>'transaction_status'), 'awaiting_delivery', 'a separate transaction remains active for dispute coverage');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000003';
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal1"}';
+select is(public.open_transaction_dispute((select dispute_transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'status', 'open', 'buyer can open a case on an active internal transaction');
+select is(public.open_transaction_dispute((select dispute_transaction_id from finance_report_test_state), 'item_not_received', 'El artículo ficticio no llegó al punto de entrega acordado.')->>'disputeId', public.get_my_transaction_disputes() #>> '{0,disputeId}', 'retry returns the same open dispute');
 select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 1, 'buyer reads only their dispute case');
 reset role;
 
@@ -351,7 +371,7 @@ set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 select throws_ok(
-  $$select public.open_transaction_dispute((select transaction_id from finance_report_test_state), 'other', 'Soy un tercero y no participé en la venta ficticia.')$$,
+  $$select public.open_transaction_dispute((select dispute_transaction_id from finance_report_test_state), 'other', 'Soy un tercero y no participé en la venta ficticia.')$$,
   '42501', null, 'nonparticipant admin cannot open a transaction dispute'
 );
 select is(pg_catalog.jsonb_array_length(public.get_my_transaction_disputes()), 0, 'admin cannot read a participant case through the personal RPC');
@@ -392,7 +412,7 @@ set local request.jwt.claim.sub = '95000000-0000-4000-8000-000000000001';
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claims = '{"sub":"95000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}';
 select is(public.admin_list_transaction_disputes()->>'total', '1', 'moderator sees one open case');
-select is(public.admin_list_transaction_disputes() #>> '{items,0,itemTitle}', 'Artículo interno de finanzas', 'queue uses transaction title snapshot');
+select is(public.admin_list_transaction_disputes() #>> '{items,0,itemTitle}', 'Artículo con disputa de finanzas', 'queue uses transaction title snapshot');
 select is(public.admin_resolve_transaction_dispute((public.admin_list_transaction_disputes() #>> '{items,0,disputeId}')::uuid, 'agreement_recorded')->>'status', 'resolved', 'moderator records resolution');
 select is(public.admin_resolve_transaction_dispute((select dispute_id from finance_report_test_state), 'agreement_recorded')->>'changed', 'false', 'resolution retry is idempotent');
 select is(public.admin_list_transaction_disputes()->>'total', '0', 'resolved case leaves open queue');
