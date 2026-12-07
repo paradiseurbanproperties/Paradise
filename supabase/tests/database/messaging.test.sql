@@ -265,7 +265,6 @@ select is((select message_body from public.admin_open_conversation_reports()), '
 select is(public.moderate_conversation_report((select report_id from public.admin_open_conversation_reports()), 'dismissed'), true, 'AAL2 admin can resolve an open message report');
 select throws_ok($$select public.moderate_conversation_report((select report_id from messaging_test_state), 'reviewed')$$, '22023', null, 'resolved message reports cannot be decided twice');
 reset role;
-set local role service_role;
 select is((select status from public.conversation_reports), 'dismissed', 'resolution is stored with the report');
 select is((select new_status from private.conversation_report_moderation_events), 'dismissed', 'resolution is recorded in the private audit log');
 select ok(not has_table_privilege('authenticated', 'private.conversation_report_moderation_events', 'SELECT'), 'moderation audit remains private');

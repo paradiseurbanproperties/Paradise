@@ -92,7 +92,7 @@ select throws_ok(
 );
 select throws_ok(
   $$select public.review_identity_verification((select id from public.verification_requests where user_id = '60000000-0000-4000-8000-000000000001'), 'approved', 'demo_fixture_reviewed')$$,
-  '42501', 'administrator with aal2 required',
+  '42501', 'verification administrator with aal2 required',
   'a non-administrator cannot review an identity request'
 );
 
@@ -137,7 +137,7 @@ select is(
 );
 select throws_ok(
   $$select public.review_identity_verification((select id from public.verification_requests where user_id = '60000000-0000-4000-8000-000000000001'), 'approved', 'demo_fixture_reviewed')$$,
-  '42501', 'administrator with aal2 required',
+  '42501', 'verification administrator with aal2 required',
   'an administrator at AAL1 cannot make a review decision'
 );
 
