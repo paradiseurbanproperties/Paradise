@@ -64,6 +64,11 @@ export const adminDashboardSummarySchema = z.object({
   }).strict(),
 }).strict();
 
+export const adminDashboardRpcSchema = adminDashboardSummarySchema
+  .omit({ conversion: true })
+  .extend({ conversionRateAvailable: z.literal(false) })
+  .strict();
+
 export const adminDashboardConversionSchema = z.object({
   periodDays: z.number().int().min(7).max(90),
   viewRequests: aggregateCount,

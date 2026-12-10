@@ -5,7 +5,7 @@ Esta guía explica cómo explorar, publicar y completar operaciones en Paradise 
 ## Crear una cuenta
 
 1. Abre **Crear cuenta** y completa el formulario.
-2. Confirma el correo desde el mensaje que recibas.
+2. Confirma el correo desde el mensaje que recibas. Revisa también spam; si no llega, usa **Pide otro enlace** en la página de registro.
 3. Inicia sesión. La sesión permanece activa hasta que cierres sesión o Auth la revoque.
 4. Abre **Mi cuenta** desde el icono de perfil para editar tus datos, añadir foto y gestionar seguridad.
 

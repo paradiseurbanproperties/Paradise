@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminDashboardConversionSchema, adminDashboardPeriodSchema, adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
+import { adminDashboardConversionSchema, adminDashboardPeriodSchema, adminDashboardRpcSchema, adminDashboardSummarySchema } from "@/features/admin/dashboard-schema";
 
 const validSummary = {
   periodDays: 30,
@@ -31,6 +31,11 @@ const validSummary = {
 };
 
 describe("admin dashboard response contract", () => {
+  it("accepts the SQL summary before conversion metrics are added", () => {
+    const databaseSummary: Record<string, unknown> = { ...validSummary };
+    delete databaseSummary.conversion;
+    expect(adminDashboardRpcSchema.safeParse({ ...databaseSummary, conversionRateAvailable: false }).success).toBe(true);
+  });
   it("accepts integer-string money without converting it through floating point", () => {
     const input = structuredClone(validSummary);
     input.sales.completedInternalGrossMxnMinor = "9007199254740993";

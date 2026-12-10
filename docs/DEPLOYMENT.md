@@ -19,6 +19,8 @@ Crea un proyecto Supabase separado para Development o Preview. Configura las var
 
 No compartas ni registres valores secretos. Configura el secreto hCaptcha en Supabase Auth, no en variables públicas de Next.js. Configura las URL de redirección y correo de Auth para cada ambiente.
 
+Para que la confirmación y la recuperación lleguen a direcciones ajenas al equipo del proyecto, configura **Custom SMTP** en Supabase → Authentication → SMTP Settings con un proveedor de correo, su remitente verificado y sus credenciales. El servidor de correo incorporado de Supabase solo admite direcciones autorizadas del equipo y tiene un límite de dos mensajes por hora. Activa **Confirm email**, revisa la URL del sitio y permite el callback `/auth/callback` del dominio publicado en las URL de redirección. La aplicación permite reenviar la confirmación desde `/reenviar-confirmacion`; un evento `mail.send` en Auth confirma la solicitud de envío, no la entrega al buzón.
+
 ## Desarrollo local
 
 Usa una pila Supabase local o un proyecto aislado de Development. Nunca conectes pruebas de escritura a Production o Preview con datos reales.

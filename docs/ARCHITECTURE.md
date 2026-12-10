@@ -36,6 +36,8 @@ La identidad pública del sitio, las categorías activas y las URL firmadas de i
 
 PostgreSQL conserva artículos, perfiles, operaciones y metadata. Supabase Storage contiene los archivos. Las tablas expuestas aplican Row Level Security (RLS); las funciones de base y los repositorios vuelven a comprobar permisos.
 
+Las fotos de publicaciones visibles usan `/api/publicaciones/[listingId]/imagen`. La ruta comprueba la imagen con las políticas públicas de la base y genera un enlace nuevo de Storage por solicitud, evitando que una página abierta conserve un enlace vencido.
+
 La clave `service_role` solo se usa en módulos de servidor. El navegador no define roles, propiedad, precios, comisiones ni estados financieros. Los documentos de identidad usan almacenamiento privado y rutas de servidor con autorización y auditoría.
 
 ## Principios de producto

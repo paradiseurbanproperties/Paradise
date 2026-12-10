@@ -2,12 +2,15 @@
 
 ## Próxima actualización
 
+- El resumen administrativo vuelve a mostrar métricas: el contrato del repositorio ahora acepta la respuesta SQL antes de añadir los indicadores de conversión.
+- El registro ofrece reenviar el enlace de confirmación con hCaptcha y distingue entre solicitar el correo y su entrega. La configuración de un proveedor SMTP en Supabase sigue siendo necesaria para enviar a direcciones externas.
+- Las fotografías públicas usan una ruta estable que genera un enlace de Storage al solicitar cada imagen, para evitar que la página conserve enlaces caducados.
 - Se corrigieron los checks de GitHub: el smoke test cubre el control de tema actual, los tipos de Supabase siguen las migraciones y pgTAP valida las transiciones de pagos y permisos vigentes.
 - Se añadió una cartera interna que acredita el neto al completar una venta. Los vendedores pueden solicitar retiros de saldo disponible y cancelar solicitudes pendientes; administración puede rechazarlas y devolver el saldo. No se envían transferencias ni se recopilan datos bancarios.
 - Se agregó checkout de compra protegida con método interno fijo, retención de estado y aviso al vendedor. La confirmación de recepción libera la operación; los perfiles privados muestran compras y ventas recientes.
 - Las reclamaciones abiertas bloquean cambios de estado y reembolsos. El panel administrativo muestra el importe y el estado de cada operación, y permite a un administrador con MFA AAL2 liberar la operación o registrar su reembolso.
 - El checkout y las pantallas financieras explican que Paradise no solicita datos bancarios ni realiza cargos o transferencias.
-- La identidad pública, las categorías activas y los enlaces temporales de fotos visibles se reutilizan durante 60 segundos entre solicitudes. Las páginas públicas ya no consultan el rol administrativo y los paneles y el menú evitan precargar rutas costosas sin una acción del usuario. Las funciones de Vercel se ejecutan en `sfo1`, más cerca del proyecto Supabase.
+- La identidad pública y las categorías activas se reutilizan durante 60 segundos entre solicitudes. Las páginas públicas ya no consultan el rol administrativo y los paneles y el menú evitan precargar rutas costosas sin una acción del usuario. Las funciones de Vercel se ejecutan en `sfo1`, más cerca del proyecto Supabase.
 - Se redujeron las consultas repetidas de identidad y fichas dentro de una misma solicitud; la ficha registra las visitas después de responder y los archivos públicos dejan de pasar por la renovación de sesión.
 - Se añadieron precios preferenciales por cantidad y solicitud de cotización privada desde publicaciones al mayoreo.
 - Se incorporó el registro y revisión administrativa de instituciones, solicitudes públicas de donación y seguimiento hasta la confirmación de entrega.

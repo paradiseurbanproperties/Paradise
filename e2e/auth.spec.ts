@@ -207,7 +207,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByLabel(/He leído y acepto/).check();
   await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
+  await expect(page.getByRole("status")).toContainText("Solicitamos el correo de confirmación");
 
   const mailpit = process.env.LOCAL_MAILPIT_URL ?? "http://127.0.0.1:54324";
   let messageId = "";
@@ -272,23 +272,23 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.locator("#listingImage").setInputFiles({ name: "circular-1.jpg", mimeType: "image/jpeg", buffer: firstPhoto });
   await page.getByLabel("Texto alternativo (opcional)").fill("Primera foto");
   await page.getByRole("button", { name: "Añadir foto" }).click();
-  await expect(page.getByRole("status")).toContainText("Foto añadida.");
+  await expect(page.locator(".listing-image-manager").getByRole("status")).toContainText("Foto añadida.");
   await expect(page.locator(".listing-image-item")).toHaveCount(1);
 
   await page.locator("#listingImage").setInputFiles({ name: "circular-2.png", mimeType: "image/png", buffer: secondPhoto });
   await page.getByLabel("Texto alternativo (opcional)").fill("Segunda foto");
   await page.getByRole("button", { name: "Añadir foto" }).click();
-  await expect(page.getByRole("status")).toContainText("Foto añadida.");
+  await expect(page.locator(".listing-image-manager").getByRole("status")).toContainText("Foto añadida.");
   await expect(page.locator(".listing-image-item")).toHaveCount(2);
   await page.getByRole("button", { name: "Mover foto 2 arriba" }).click();
   await expect(page.locator(".listing-image-item__details").first()).toContainText("Segunda foto");
 
   await page.getByRole("button", { name: "Eliminar foto 1" }).click();
-  await expect(page.getByRole("status")).toContainText("Foto eliminada.");
+  await expect(page.locator(".listing-image-manager").getByRole("status")).toContainText("Foto eliminada.");
   await expect(page.locator(".listing-image-item")).toHaveCount(1);
   await expect(page.locator(".listing-image-item__details").first()).toContainText("Primera foto");
   await page.getByRole("button", { name: "Eliminar foto 1" }).click();
-  await expect(page.getByRole("status")).toContainText("Foto eliminada.");
+  await expect(page.locator(".listing-image-manager").getByRole("status")).toContainText("Foto eliminada.");
   await expect(page.locator(".listing-image-item")).toHaveCount(0);
 
   await page.locator("#priceMxn").fill("1325.50");
@@ -417,7 +417,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
   await page.getByLabel(/He leído y acepto/).check();
   await setLocalCaptchaTestResponse(page);
   await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
+  await expect(page.getByRole("status")).toContainText("Solicitamos el correo de confirmación");
 
   let reviewMessageId = "";
   await expect.poll(async () => {
@@ -458,8 +458,8 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     localTestAdminSql(username, "grant");
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Resumen de Paradise" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Finanzas simuladas" })).toBeVisible();
-    await expect(page.getByText("Solo simulación", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Finanzas", exact: true })).toBeVisible();
+    await expect(page.getByText("Estos importes no representan dinero recibido ni liquidado.")).toBeVisible();
     await page.getByRole("link", { name: "7 días" }).click();
     await expect(page).toHaveURL(/\/admin\?period=7$/);
     await expect(page.getByRole("link", { name: "7 días" })).toHaveAttribute("aria-current", "page");
@@ -533,7 +533,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
     runLocalSql(`do $$ declare v_actor uuid; begin select id into v_actor from public.profiles where username = '${username}'; if not exists (select 1 from public.verification_document_access_events where request_id = '${requestId}' and actor_id = v_actor and event_type = 'attempt') or not exists (select 1 from public.verification_document_access_events where request_id = '${requestId}' and actor_id = v_actor and event_type = 'served') then raise exception 'audited preview events were not recorded'; end if; end $$`);
 
     await requestCard.getByRole("button", { name: "Guardar decisión" }).click();
-    await expect(page.getByRole("status")).toContainText("La decisión quedó registrada y el archivo se eliminó.");
+    await expect(page.getByRole("status")).toContainText("La decisión quedó registrada y el archivo ficticio se eliminó.");
     runLocalSql(`do $$ declare v_reviewer uuid; begin select id into v_reviewer from public.profiles where username = '${username}'; if not exists (select 1 from public.verification_requests where id = '${requestId}' and status = 'approved') or not exists (select 1 from public.verification_reviews where request_id = '${requestId}' and reviewer_id = v_reviewer and decision = 'approved') or exists (select 1 from public.verification_documents where request_id = '${requestId}') or not exists (select 1 from public.verification_document_access_events where request_id = '${requestId}' and event_type = 'purged') then raise exception 'local review or immediate Storage cleanup was incomplete'; end if; end $$`);
 
     const sellerContext = await browser.newContext();
@@ -560,7 +560,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       testListingIds.push(pendingListingId!);
       await sellerPage.locator("#listingImage").setInputFiles({ name: "moderation.png", mimeType: "image/png", buffer: firstPhoto });
       await sellerPage.getByRole("button", { name: "Añadir foto" }).click();
-      await expect(sellerPage.getByRole("status")).toContainText("Foto añadida.");
+      await expect(sellerPage.locator(".listing-image-manager").getByRole("status")).toContainText("Foto añadida.");
 
       const policyAcceptance = sellerPage.locator(`#listing-policy-${pendingListingId}`);
       await expect(policyAcceptance).toHaveAttribute("required", "");
@@ -679,7 +679,7 @@ test("registro, confirmación por correo y perfil privado/público funcionan loc
       await reportPage.getByLabel(/He leído y acepto/).check();
       await setLocalCaptchaTestResponse(reportPage);
       await reportPage.getByRole("button", { name: "Crear cuenta" }).click();
-      await expect(reportPage.getByRole("status")).toContainText("recibirás un mensaje para confirmar la cuenta");
+      await expect(reportPage.getByRole("status")).toContainText("Solicitamos el correo de confirmación");
 
       let reportMessageId = "";
       await expect.poll(async () => {

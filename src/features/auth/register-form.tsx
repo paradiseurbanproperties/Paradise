@@ -52,6 +52,7 @@ export function RegisterForm({ siteKey }: { siteKey: string }) {
         <FormFeedback state={state} />
         <SubmitButton pendingLabel="Creando cuenta…">Crear cuenta</SubmitButton>
       </form>
+      <p className="auth-card__footer">¿No recibiste el correo? <Link href="/reenviar-confirmacion">Pide otro enlace</Link>.</p>
       <p className="auth-card__footer">¿Ya tienes cuenta? <Link href="/iniciar-sesion">Inicia sesión</Link></p>
     </section>
   );

@@ -63,7 +63,40 @@ export async function registerAction(_previousState: AuthActionState, formData: 
 
   return {
     status: "success",
-    message: "Si el correo y el nombre de usuario pueden registrarse, recibirás un mensaje para confirmar la cuenta.",
+    message: "Solicitamos el correo de confirmación. Revisa también la carpeta de spam; si no llega, puedes pedir otro enlace.",
+  };
+}
+
+export async function resendConfirmationAction(
+  _previousState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const parsed = recoverySchema.safeParse(getValues(formData, ["email", "captchaToken"]));
+  if (!parsed.success) return invalidFields(parsed.error);
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: parsed.data.email,
+      options: {
+        captchaToken: parsed.data.captchaToken,
+        emailRedirectTo: createAuthRedirectUrl("/auth/callback?next=/cuenta"),
+      },
+    });
+    if (error) return captchaFailure(error.code) ?? {
+      status: "error",
+      message: error.code === "over_email_send_rate_limit"
+        ? "Se alcanzó el límite temporal de correos. Espera antes de volver a intentarlo."
+        : "No pudimos solicitar otro enlace ahora. Inténtalo más tarde.",
+    };
+  } catch {
+    return { status: "error", message: "El envío de correos no está disponible en este momento." };
+  }
+
+  return {
+    status: "success",
+    message: "Si la cuenta está pendiente de confirmación, solicitamos un nuevo enlace. Revisa también la carpeta de spam.",
   };
 }
 
